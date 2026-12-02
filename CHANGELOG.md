@@ -1,3 +1,8 @@
+##### [Version 9.4.7](https://github.com/Codeinwp/tweet-old-post/compare/v9.4.6...v9.4.7) (2026-12-02)
+
+- Added a Help panel to make it easier to contact support and find answers
+- Updated dependencies
+
 ##### [Version 9.4.6](https://github.com/Codeinwp/tweet-old-post/compare/v9.4.5...v9.4.6) (2026-11-15)
 
 - Enhanced security
