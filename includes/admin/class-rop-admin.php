@@ -459,10 +459,14 @@ class Rop_Admin {
 				2
 			);
 		}
-		// Only Revive's own pages are internal: "Publish now" loads on the editors of the
-		// selected post types, which are core screens, and the SDK puts its Help button on
-		// every screen marked internal.
-		if ( 'publish_now' !== $page ) {
+		// The SDK shows its Help button, survey and AI Connect notice on every screen marked
+		// internal, so mark only Revive's own menu pages. $page cannot tell: "Publish now"
+		// loads on any screen whose ID matches a saved post type, core screens included.
+		$own_pages = array(
+			get_plugin_page_hookname( 'TweetOldPost', '' ),
+			get_plugin_page_hookname( 'rop_content_filters', 'TweetOldPost' ),
+		);
+		if ( in_array( get_current_screen()->id, $own_pages, true ) ) {
 			do_action( 'themeisle_internal_page', ROP_PRODUCT_SLUG, 'dashboard' );
 		}
 	}
