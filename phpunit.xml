@@ -82,5 +82,14 @@
         <testsuite name="docs-links">
             <directory>./tests/test-docs-links.php</directory>
         </testsuite>
+        <testsuite name="support-hub">
+            <directory>./tests/test-support-hub.php</directory>
+        </testsuite>
+        <testsuite name="black-friday">
+            <directory>./tests/test-black-friday.php</directory>
+        </testsuite>
+        <testsuite name="notice-dismissal">
+            <directory>./tests/test-notice-dismissal.php</directory>
+        </testsuite>
     </testsuites>
 </phpunit>

@@ -47,8 +47,10 @@ class Rop_Admin_Notices_Helpers {
 	  */
 	public static function rop_notice_dismissed() {
 
-		if ( ! wp_verify_nonce( $_REQUEST['rop_notice_nonce'], 'rop_notice_nonce_value' ) ) {
-			exit( 'Failed to verify nonce. Please try going back and refreshing the page to try again.' );
+		$nonce = isset( $_REQUEST['rop_notice_nonce'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['rop_notice_nonce'] ) ) : '';
+
+		if ( ! wp_verify_nonce( $nonce, 'rop_notice_nonce_value' ) ) {
+			wp_die( esc_html__( 'Failed to verify nonce. Please try going back and refreshing the page to try again.', 'tweet-old-post' ), '', 403 );
 		}
 
 		$notice_id = ! empty( $_REQUEST['rop_notice_id'] ) ? $_REQUEST['rop_notice_id'] : '';
@@ -59,7 +61,8 @@ class Rop_Admin_Notices_Helpers {
 
 			add_user_meta( $user_id, $notice_id, 'true', true );
 
-			wp_redirect( $_SERVER['HTTP_REFERER'] );
+			$referer = wp_get_referer();
+			wp_safe_redirect( $referer ? $referer : admin_url() );
 			exit;
 
 		} else {

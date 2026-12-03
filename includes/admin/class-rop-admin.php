@@ -459,7 +459,16 @@ class Rop_Admin {
 				2
 			);
 		}
-		do_action( 'themeisle_internal_page', ROP_PRODUCT_SLUG, 'dashboard' );
+		// The SDK can show its Help button, survey and AI Connect notice on any screen marked
+		// internal, so mark only Revive's own menu pages. $page cannot tell: "Publish now"
+		// loads on any screen whose ID matches a saved post type, core screens included.
+		$own_pages = array(
+			get_plugin_page_hookname( 'TweetOldPost', '' ),
+			get_plugin_page_hookname( 'rop_content_filters', 'TweetOldPost' ),
+		);
+		if ( in_array( get_current_screen()->id, $own_pages, true ) ) {
+			do_action( 'themeisle_internal_page', ROP_PRODUCT_SLUG, 'dashboard' );
+		}
 	}
 
 	/**
@@ -1956,11 +1965,17 @@ class Rop_Admin {
 	/**
 	 * Add the Black Friday configuration.
 	 *
-	 * @param array $configs An array of configurations.
+	 * @param array<string, mixed> $configs Notice configurations by product slug, with the SDK's under `default`.
 	 *
-	 * @return array The configurations.
+	 * @return array<string, mixed> The configurations, with Revive's added when `default` is an array.
 	 */
 	public static function add_black_friday_data( $configs ) {
+		// Another callback on this filter can drop the SDK's default notice. Revive's
+		// config extends it, so without it leave the configurations to the SDK.
+		if ( ! isset( $configs['default'] ) || ! is_array( $configs['default'] ) ) {
+			return $configs;
+		}
+
 		$config = $configs['default'];
 
 		$message = __( 'Custom schedules, multiple accounts, analytics. Automate your social sharing properly. Exclusively for existing Revive Social users.', 'tweet-old-post' );
