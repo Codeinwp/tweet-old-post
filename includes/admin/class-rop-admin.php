@@ -459,7 +459,7 @@ class Rop_Admin {
 				2
 			);
 		}
-		// The SDK shows its Help button, survey and AI Connect notice on every screen marked
+		// The SDK can show its Help button, survey and AI Connect notice on any screen marked
 		// internal, so mark only Revive's own menu pages. $page cannot tell: "Publish now"
 		// loads on any screen whose ID matches a saved post type, core screens included.
 		$own_pages = array(
