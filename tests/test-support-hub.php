@@ -1,60 +1,94 @@
 <?php
 /**
- * Themeisle SDK Support Hub placement tests.
+ * Themeisle SDK internal-page marking tests.
+ *
+ * The SDK shows its Help button on every screen a product marks with
+ * `themeisle_internal_page`, so Revive must mark only its own pages.
  *
  * @package     ROP
  * @subpackage  Tests
  */
 
 /**
- * The Help button stays on Revive's own screens.
+ * Revive marks only its own admin pages as internal.
  */
 class Test_RopSupportHub extends WP_UnitTestCase {
 
 	/**
-	 * Admin page before the test.
+	 * Page slugs Revive marked as internal during the test.
 	 *
-	 * @var string|null
+	 * @var string[]
 	 */
-	private $pagenow;
+	private $marked = array();
 
 	public function setUp(): void {
 		parent::setUp();
-		$this->pagenow = isset( $GLOBALS['pagenow'] ) ? $GLOBALS['pagenow'] : null;
+		wp_set_current_user( 1 );
+		add_action( 'themeisle_internal_page', array( $this, 'record' ), 10, 2 );
 	}
 
 	public function tearDown(): void {
-		$GLOBALS['pagenow'] = $this->pagenow;
+		remove_action( 'themeisle_internal_page', array( $this, 'record' ), 10 );
+		unset( $GLOBALS['post'], $GLOBALS['hook_suffix'] );
+		set_current_screen( 'front' );
 		parent::tearDown();
 	}
 
 	/**
-	 * The post editor loads the "Publish now" panel, which fires `themeisle_internal_page`;
-	 * the Help button must not follow it there.
+	 * Record an internal-page mark for Revive.
 	 *
-	 * @dataProvider post_editor_pages
-	 *
-	 * @param string $page Admin page file.
+	 * @param string $product Product slug.
+	 * @param string $page    Page slug.
 	 */
-	public function test_help_button_is_hidden_in_the_post_editor( $page ) {
-		$GLOBALS['pagenow'] = $page;
-
-		$this->assertTrue( apply_filters( 'tweet_old_post_hide_support_hub', false ) );
+	public function record( $product, $page ) {
+		if ( ROP_PRODUCT_SLUG === $product ) {
+			$this->marked[] = $page;
+		}
 	}
 
 	/**
-	 * @return array<string, array{string}>
+	 * Load Revive's admin scripts on a screen.
+	 *
+	 * @param string $screen_id Screen ID.
 	 */
-	public function post_editor_pages() {
-		return array(
-			'edit post' => array( 'post.php' ),
-			'new post'  => array( 'post-new.php' ),
-		);
+	private function enqueue_on( $screen_id ) {
+		// Like a real admin request: the screen comes from the hook suffix, which keeps its case.
+		$GLOBALS['hook_suffix'] = $screen_id;
+		set_current_screen();
+		( new Rop_Admin( 'rop', ROP_LITE_VERSION ) )->enqueue_scripts();
 	}
 
-	public function test_help_button_stays_on_the_revive_dashboard() {
-		$GLOBALS['pagenow'] = 'admin.php';
+	public function test_post_editor_is_not_marked_internal() {
+		$GLOBALS['post'] = self::factory()->post->create_and_get();
 
-		$this->assertFalse( apply_filters( 'tweet_old_post_hide_support_hub', false ) );
+		$this->enqueue_on( 'post' );
+
+		$this->assertTrue( wp_script_is( 'rop-publish_now', 'enqueued' ), 'The Publish now panel still loads.' );
+		$this->assertSame( array(), $this->marked );
+	}
+
+	public function test_core_screen_saved_as_a_post_type_is_not_marked_internal() {
+		( new Rop_Settings_Model() )->save_settings(
+			array(
+				'selected_post_types' => array(
+					array(
+						'name'  => 'Dashboard',
+						'value' => 'dashboard',
+					),
+				),
+			)
+		);
+
+		$GLOBALS['post'] = self::factory()->post->create_and_get();
+
+		$this->enqueue_on( 'dashboard' );
+
+		$this->assertSame( array(), $this->marked );
+	}
+
+	public function test_revive_dashboard_is_marked_internal() {
+		$this->enqueue_on( 'toplevel_page_TweetOldPost' );
+
+		$this->assertSame( array( 'dashboard' ), $this->marked );
 	}
 }

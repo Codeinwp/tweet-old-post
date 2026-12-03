@@ -281,19 +281,6 @@ function run_rop() {
 		}
 	);
 
-	/*
-	 * The "Publish now" panel fires `themeisle_internal_page` in the post editor, which
-	 * would put the Help button on every post and page editor. Keep it to Revive's screens.
-	 */
-	add_filter(
-		'tweet_old_post_hide_support_hub',
-		function ( $hide ) {
-			global $pagenow;
-
-			return $hide || in_array( $pagenow, array( 'post.php', 'post-new.php' ), true );
-		}
-	);
-
 	add_filter( 'themeisle_sdk_enable_telemetry', '__return_true' );
 
 	$plugin = new Rop();

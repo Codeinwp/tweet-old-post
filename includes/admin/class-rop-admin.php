@@ -459,7 +459,12 @@ class Rop_Admin {
 				2
 			);
 		}
-		do_action( 'themeisle_internal_page', ROP_PRODUCT_SLUG, 'dashboard' );
+		// Only Revive's own pages are internal: "Publish now" loads on the editors of the
+		// selected post types, which are core screens, and the SDK puts its Help button on
+		// every screen marked internal.
+		if ( 'publish_now' !== $page ) {
+			do_action( 'themeisle_internal_page', ROP_PRODUCT_SLUG, 'dashboard' );
+		}
 	}
 
 	/**
