@@ -345,6 +345,14 @@ http://revive.social/plugins/revive-old-post
 
 == Changelog ==
 
+##### [Version 9.4.8](https://github.com/Codeinwp/tweet-old-post/compare/v9.4.7...v9.4.8) (2026-12-03)
+
+- Fixed help button appearing in posts and pages
+- Fixed warning appearing in dashboard
+
+
+
+
 ##### [Version 9.4.7](https://github.com/Codeinwp/tweet-old-post/compare/v9.4.6...v9.4.7) (2026-12-02)
 
 - Added a Help panel to make it easier to contact support and find answers
