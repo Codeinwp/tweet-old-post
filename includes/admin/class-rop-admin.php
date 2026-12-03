@@ -1965,11 +1965,17 @@ class Rop_Admin {
 	/**
 	 * Add the Black Friday configuration.
 	 *
-	 * @param array $configs An array of configurations.
+	 * @param array<string, mixed> $configs Notice configurations by product slug, with the SDK's under `default`.
 	 *
-	 * @return array The configurations.
+	 * @return array<string, mixed> The configurations, with Revive's added when `default` is an array.
 	 */
 	public static function add_black_friday_data( $configs ) {
+		// Another callback on this filter can drop the SDK's default notice. Revive's
+		// config extends it, so without it leave the configurations to the SDK.
+		if ( ! isset( $configs['default'] ) || ! is_array( $configs['default'] ) ) {
+			return $configs;
+		}
+
 		$config = $configs['default'];
 
 		$message = __( 'Custom schedules, multiple accounts, analytics. Automate your social sharing properly. Exclusively for existing Revive Social users.', 'tweet-old-post' );
