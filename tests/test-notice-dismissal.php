@@ -64,6 +64,21 @@ class Test_RopNoticeDismissal extends WP_UnitTestCase {
 		$this->assertFalse( Rop_Admin_Notices_Helpers::rop_should_show_notice( 1, 'rop_test_notice' ), 'The notice stays dismissed.' );
 	}
 
+	public function test_dismissal_with_an_off_site_referer_returns_to_the_dashboard() {
+		$_REQUEST                = array(
+			'rop_notice_id'    => 'rop_test_notice',
+			'rop_notice_nonce' => wp_create_nonce( 'rop_notice_nonce_value' ),
+		);
+		$_SERVER['HTTP_REFERER'] = 'https://evil.example/';
+
+		try {
+			Rop_Admin_Notices_Helpers::rop_notice_dismissed();
+			$this->fail( 'The dismissal must redirect.' );
+		} catch ( Rop_Test_Redirect $redirect ) {
+			$this->assertSame( admin_url(), $redirect->getMessage() );
+		}
+	}
+
 	public function test_dismissal_returns_to_the_referring_admin_page() {
 		$_REQUEST                = array(
 			'rop_notice_id'    => 'rop_test_notice',
