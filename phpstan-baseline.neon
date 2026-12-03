@@ -607,18 +607,6 @@ parameters:
 			path: includes/admin/class-rop-admin.php
 
 		-
-			message: '#^Method Rop_Admin\:\:add_black_friday_data\(\) has parameter \$configs with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: includes/admin/class-rop-admin.php
-
-		-
-			message: '#^Method Rop_Admin\:\:add_black_friday_data\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: includes/admin/class-rop-admin.php
-
-		-
 			message: '#^Method Rop_Admin\:\:bitly_shortener_upgrade_notice\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
