@@ -1967,7 +1967,7 @@ class Rop_Admin {
 	 *
 	 * @param array<string, mixed> $configs Notice configurations by product slug, with the SDK's under `default`.
 	 *
-	 * @return array<string, mixed> The configurations, with Revive's added when `default` is present.
+	 * @return array<string, mixed> The configurations, with Revive's added when `default` is an array.
 	 */
 	public static function add_black_friday_data( $configs ) {
 		// Another callback on this filter can drop the SDK's default notice. Revive's
