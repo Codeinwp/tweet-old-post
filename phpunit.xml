@@ -88,5 +88,8 @@
         <testsuite name="black-friday">
             <directory>./tests/test-black-friday.php</directory>
         </testsuite>
+        <testsuite name="notice-dismissal">
+            <directory>./tests/test-notice-dismissal.php</directory>
+        </testsuite>
     </testsuites>
 </phpunit>
