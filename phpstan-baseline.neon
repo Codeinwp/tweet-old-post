@@ -1015,12 +1015,6 @@ parameters:
 			path: includes/admin/class-rop-global-settings.php
 
 		-
-			message: '#^Method Rop_Global_Settings\:\:get_license_data_view\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: includes/admin/class-rop-global-settings.php
-
-		-
 			message: '#^Property Rop_Global_Settings\:\:\$post_format type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
