@@ -52,6 +52,95 @@ class Test_RopLicenseMask extends WP_UnitTestCase {
 	}
 
 	/**
+	 * An activation failure does not make a future date expired.
+	 *
+	 * @dataProvider provide_license_statuses
+	 * @param string $status Stored activation status.
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 */
+	public function test_future_expiration_does_not_depend_on_activation( $status ) {
+		$view = $this->get_view(
+			array(
+				'license' => $status,
+				'expires' => '2099-11-10 23:59:59',
+			)
+		);
+
+		$this->assertSame( 'Expires on November 10, 2099.', $view['expires'] );
+		$this->assertSame( $status, $view['license'] );
+	}
+
+	/**
+	 * Activation status does not make a past date current.
+	 *
+	 * @dataProvider provide_license_statuses
+	 * @param string $status Stored activation status.
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 */
+	public function test_past_expiration_does_not_depend_on_activation( $status ) {
+		$view = $this->get_view(
+			array(
+				'license' => $status,
+				'expires' => '2000-11-10 23:59:59',
+			)
+		);
+
+		$this->assertSame( 'Expired on November 10, 2000.', $view['expires'] );
+		$this->assertSame( $status, $view['license'] );
+	}
+
+	/**
+	 * Activation states received by the license display.
+	 *
+	 * @return array<string, array{string}>
+	 */
+	public function provide_license_statuses() {
+		return array(
+			'invalid'    => array( 'invalid' ),
+			'expired'    => array( 'expired' ),
+			'not active' => array( 'not_active' ),
+			'valid'      => array( 'valid' ),
+		);
+	}
+
+	/**
+	 * A missing date cannot establish that the license expired.
+	 *
+	 * @dataProvider provide_unusable_expirations
+	 * @param mixed $expires Stored expiration value.
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 */
+	public function test_unusable_expiration_has_no_date_message( $expires ) {
+		$view = $this->get_view(
+			array(
+				'license' => 'invalid',
+				'expires' => $expires,
+			)
+		);
+
+		$this->assertSame( '', $view['expires'] );
+		$this->assertSame( 'invalid', $view['license'] );
+	}
+
+	/**
+	 * Values that do not describe an expiration date.
+	 *
+	 * @return array<string, array{mixed}>
+	 */
+	public function provide_unusable_expirations() {
+		return array(
+			'null'       => array( null ),
+			'empty'      => array( '' ),
+			'unparsable' => array( 'not-a-date' ),
+			'lifetime'   => array( 'lifetime' ),
+			'array'      => array( array() ),
+		);
+	}
+
+	/**
 	 * A key shorter than the displayed suffix must not crash.
 	 *
 	 * @runInSeparateProcess
