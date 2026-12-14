@@ -199,12 +199,6 @@ parameters:
 			path: cron-system/includes/class-rop-helpers.php
 
 		-
-			message: '#^Result of && is always true\.$#'
-			identifier: booleanAnd.alwaysTrue
-			count: 1
-			path: cron-system/includes/class-rop-helpers.php
-
-		-
 			message: '#^Variable \$cron_datetime in empty\(\) always exists and is not falsy\.$#'
 			identifier: empty.variable
 			count: 1
@@ -483,12 +477,6 @@ parameters:
 		-
 			message: '#^Property Rop_Services_Abstract\:\:\$user_default type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
-			count: 1
-			path: includes/admin/abstract/class-rop-services-abstract.php
-
-		-
-			message: '#^Result of \|\| is always false\.$#'
-			identifier: booleanOr.alwaysFalse
 			count: 1
 			path: includes/admin/abstract/class-rop-services-abstract.php
 
@@ -1519,18 +1507,6 @@ parameters:
 			path: includes/admin/class-rop-rest-api.php
 
 		-
-			message: '#^Method Rop_Rest_Api\:\:get_toast\(\) should return string but returns array\<string, array\>\.$#'
-			identifier: return.type
-			count: 1
-			path: includes/admin/class-rop-rest-api.php
-
-		-
-			message: '#^Method Rop_Rest_Api\:\:get_toast\(\) should return string but returns array\<string, list\>\.$#'
-			identifier: return.type
-			count: 1
-			path: includes/admin/class-rop-rest-api.php
-
-		-
 			message: '#^Method Rop_Rest_Api\:\:manage_cron\(\) has parameter \$data with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -2191,12 +2167,6 @@ parameters:
 			path: includes/admin/helpers/class-rop-db-upgrade.php
 
 		-
-			message: '#^Result of && is always true\.$#'
-			identifier: booleanAnd.alwaysTrue
-			count: 1
-			path: includes/admin/helpers/class-rop-db-upgrade.php
-
-		-
 			message: '#^Strict comparison using \!\=\= between array\<int\<0, max\>, mixed\> and null will always evaluate to true\.$#'
 			identifier: notIdentical.alwaysTrue
 			count: 1
@@ -2833,12 +2803,6 @@ parameters:
 			path: includes/admin/models/class-rop-posts-selector-model.php
 
 		-
-			message: '#^Parameter \#1 \$arr1 of function array_diff expects an array of values castable to string, array\<int\|WP_Post\> given\.$#'
-			identifier: argument.type
-			count: 2
-			path: includes/admin/models/class-rop-posts-selector-model.php
-
-		-
 			message: '#^Parameter \#1 \$post_id of function update_post_meta expects int, WP_Post\|null given\.$#'
 			identifier: argument.type
 			count: 1
@@ -3093,7 +3057,7 @@ parameters:
 		-
 			message: '#^Result of && is always false\.$#'
 			identifier: booleanAnd.alwaysFalse
-			count: 2
+			count: 1
 			path: includes/admin/models/class-rop-scheduler-model.php
 
 		-
