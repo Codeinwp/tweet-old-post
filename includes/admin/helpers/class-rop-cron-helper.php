@@ -56,7 +56,7 @@ class Rop_Cron_Helper {
 	 *
 	 * @param   array<string, mixed> $request Data passed from the REST call.
 	 *
-	 * @return  array{current_status: bool, next_event_on: int, logs_number: int, date_format: string, current_php_date: int|string, current_time: int} Current status.
+	 * @return  array{current_status: bool, next_event_on: int, logs_number: int<0, max>, date_format: string, current_php_date: string, current_time: int} Current status.
 	 * @since   8.0.0rc
 	 * @access  public
 	 */
@@ -130,7 +130,7 @@ class Rop_Cron_Helper {
 	 * Utility method to create a single event for publishing specific post(s).
 	 *
 	 * @access  private
-	 * @return bool
+	 * @return true
 	 */
 	private function publish_now() {
 		if ( ! $this->is_scheduled( self::CRON_NAMESPACE_PUBLISH_NOW ) ) {
@@ -146,7 +146,7 @@ class Rop_Cron_Helper {
 	 *
 	 * @param bool $first cron that runs once.
 	 *
-	 * @return bool
+	 * @return true
 	 * @since   8.0.0rc
 	 * @access  public
 	 */
@@ -191,7 +191,7 @@ class Rop_Cron_Helper {
 	 *
 	 * @param array<string, mixed> $request data transmitted via ajax.
 	 *
-	 * @return bool
+	 * @return false
 	 * @since   8.0.0rc
 	 * @access  public
 	 */
@@ -332,7 +332,7 @@ class Rop_Cron_Helper {
 	/**
 	 * Get number of active logs.
 	 *
-	 * @return int Timestamp.
+	 * @return int<0, max> Number of logs.
 	 */
 	public function get_logs_number() {
 		$logger = new Rop_Logger();

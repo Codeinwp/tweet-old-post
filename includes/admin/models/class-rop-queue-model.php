@@ -30,7 +30,7 @@ class Rop_Queue_Model extends Rop_Model_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  private
-	 * @var     string $queue_namespace The queue option key.
+	 * @var     'queue' $queue_namespace The queue option key.
 	 */
 	private $queue_namespace = 'queue';
 	/**
@@ -84,7 +84,7 @@ class Rop_Queue_Model extends Rop_Model_Abstract {
 	 * @param int                  $post_id The post ID referenced.
 	 * @param array<string, mixed> $custom_data The custom data.
 	 *
-	 * @return bool
+	 * @return true
 	 * @since   8.0.0
 	 * @access  public
 	 */
@@ -107,7 +107,7 @@ class Rop_Queue_Model extends Rop_Model_Abstract {
 	 * @param string $account_id The account ID.
 	 * @param bool   $refresh Whether to refresh the rop_data property in parent abstract class with new rop_data option value.
 	 *
-	 * @return mixed
+	 * @return bool
 	 * @since   8.0.0
 	 * @access  public
 	 */

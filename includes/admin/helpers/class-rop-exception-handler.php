@@ -51,7 +51,7 @@ class Rop_Exception_Handler {
 	 *
 	 * @param   object $helper The Facebook helper object.
 	 *
-	 * @return string
+	 * @return non-falsy-string
 	 */
 	public function get_fb_exeption_message( $helper ) {
 		$message = 'Error: ' . $helper->getError() . PHP_EOL;

@@ -28,7 +28,7 @@ class Rop_Api_Response {
 	 *
 	 * @since   8.0.0
 	 * @access  private
-	 * @var     string $status A status string reflecting a status code.
+	 * @var     'info'|'success'|'warning'|'error' $status A status string reflecting a status code.
 	 */
 	private $status;
 
@@ -46,7 +46,7 @@ class Rop_Api_Response {
 	 *
 	 * @since   8.0.0
 	 * @access  private
-	 * @var     string $message The message of the response.
+	 * @var     non-empty-string $message The message of the response.
 	 */
 	private $message;
 
@@ -73,7 +73,7 @@ class Rop_Api_Response {
 	 *
 	 * @since   8.0.0
 	 * @access  private
-	 * @var     list<string> $allowed_status_codes The allowed status codes for the response.
+	 * @var     list<'200'|'201'|'400'|'401'|'403'|'500'> $allowed_status_codes The allowed status codes for the response.
 	 */
 	private $allowed_status_codes = array( '200', '201', '400', '401', '403', '500' );
 
@@ -185,7 +185,7 @@ class Rop_Api_Response {
 	 *
 	 * @since   8.0.0
 	 * @access  public
-	 * @return array{code: string, status: string, title: string, message: string, silent: bool, show_to_user: bool, data: array<mixed>}
+	 * @return array{code: string, status: 'info'|'success'|'warning'|'error', title: string, message: non-empty-string, silent: bool, show_to_user: bool, data: array<mixed>}
 	 */
 	public function to_array() {
 		return array(

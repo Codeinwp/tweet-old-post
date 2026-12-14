@@ -35,7 +35,7 @@ class Rop_Log_Handler {
 	/**
 	 * How many logs to save.
 	 *
-	 * @var int Number of logs.
+	 * @var 100 Number of logs.
 	 */
 	private $limit = 100;
 
@@ -117,7 +117,7 @@ class Rop_Log_Handler {
 	/**
 	 * Write log handler.
 	 *
-	 * @param array{channel: string, context: array{type?: string}, formatted: string} $record Record written.
+	 * @param array{channel: string, context: array{type?: 'success'|'error'|'info'}, formatted: string} $record Record written.
 	 *
 	 * @return void
 	 */

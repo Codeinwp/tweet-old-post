@@ -658,7 +658,7 @@ class Rop_Posts_Selector_Model extends Rop_Model_Abstract {
 	/**
 	 * Utility method to get the maximum post age date.
 	 *
-	 * @return string The boundary date in `Y-m-d` format, or an empty string when no maximum age is set.
+	 * @return ''|non-falsy-string The boundary date in `Y-m-d` format, or an empty string when no maximum age is set.
 	 * @access  private
 	 */
 	private function get_maximum_post_age_date() {
@@ -894,7 +894,7 @@ class Rop_Posts_Selector_Model extends Rop_Model_Abstract {
 	 * Get the number of publish now entries a single drain may consume.
 	 *
 	 * @access public
-	 * @return int
+	 * @return positive-int
 	 */
 	public static function get_publish_now_batch_size() {
 		$batch_size = (int) apply_filters( 'rop_publish_now_batch_size', self::PUBLISH_NOW_BATCH_SIZE );

@@ -288,7 +288,7 @@ class Rop_Settings_Model extends Rop_Model_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  public
-	 * @return mixed
+	 * @return int
 	 */
 	public function get_minimum_post_age() {
 		return intval( $this->settings['minimum_post_age'] );
@@ -299,7 +299,7 @@ class Rop_Settings_Model extends Rop_Model_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  public
-	 * @return mixed
+	 * @return int
 	 */
 	public function get_maximum_post_age() {
 		return intval( $this->settings['maximum_post_age'] );
@@ -321,7 +321,7 @@ class Rop_Settings_Model extends Rop_Model_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  public
-	 * @return mixed
+	 * @return bool
 	 */
 	public function get_more_than_once() {
 		return (bool) $this->settings['more_than_once'];
@@ -357,7 +357,7 @@ class Rop_Settings_Model extends Rop_Model_Abstract {
 	 *
 	 * @since   9.3.7
 	 * @access  public
-	 * @return  array<int, string>
+	 * @return  list<non-empty-string>
 	 */
 	public function get_keyword_filter() {
 		$raw = isset( $this->settings['keyword_filter'] ) ? $this->settings['keyword_filter'] : '';
@@ -374,7 +374,7 @@ class Rop_Settings_Model extends Rop_Model_Abstract {
 	 * @access  public
 	 *
 	 * @param  mixed $raw The raw comma separated keywords.
-	 * @return array<int, string>
+	 * @return list<non-empty-string>
 	 */
 	public static function parse_keyword_string( $raw ) {
 		if ( ! is_string( $raw ) || '' === trim( $raw ) ) {
@@ -584,7 +584,7 @@ class Rop_Settings_Model extends Rop_Model_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  public
-	 * @return mixed
+	 * @return float
 	 */
 	public function get_interval() {
 		return round( $this->settings['default_interval'], 1 );
@@ -597,7 +597,7 @@ class Rop_Settings_Model extends Rop_Model_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  public
-	 * @return mixed
+	 * @return bool
 	 */
 	public function remove_excluded_posts( $post_id ) {
 		if ( ! is_numeric( $post_id ) ) {

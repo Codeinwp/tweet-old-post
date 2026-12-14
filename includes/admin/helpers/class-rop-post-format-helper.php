@@ -433,7 +433,7 @@ class Rop_Post_Format_Helper {
 	 * @since   8.0.0
 	 * @access  private
 	 *
-	 * @return int
+	 * @return int<0, max>
 	 */
 	private function get_custom_length() {
 		if ( empty( $this->post_format['custom_text'] ) ) {
@@ -449,7 +449,7 @@ class Rop_Post_Format_Helper {
 	 *
 	 * @param string $string String to check.
 	 *
-	 * @return int String length.
+	 * @return int<0, max> String length.
 	 */
 	public function string_length( $string ) {
 		if ( function_exists( 'mb_strlen' ) ) {
@@ -679,7 +679,7 @@ class Rop_Post_Format_Helper {
 	 * Get matching hashtag regex.
 	 * Based on https://github.com/ngnpope/twitter-text-php
 	 *
-	 * @return string Regex pattern.
+	 * @return non-falsy-string Regex pattern.
 	 */
 	public static function valid_hashtag_regex() {
 		// Expression to match latin accented characters.
@@ -975,7 +975,7 @@ class Rop_Post_Format_Helper {
 	 * @since   8.1.0
 	 * @access  public
 	 *
-	 * @param   string $tag The UTM tag to pull.
+	 * @param   'utm_campaign_source'|'utm_campaign_medium'|'utm_campaign_name' $tag The UTM tag to pull.
 	 *
 	 * @return string
 	 */
@@ -989,7 +989,7 @@ class Rop_Post_Format_Helper {
 	 * @since   8.1.0
 	 * @access  public
 	 *
-	 * @param   string $tag The UTM tag to set from get_utm_tags().
+	 * @param   'utm_campaign_source'|'utm_campaign_medium'|'utm_campaign_name' $tag The UTM tag to set from get_utm_tags().
 	 *
 	 * @return string
 	 */

@@ -23,14 +23,14 @@ class Rop_Db_Upgrade {
 	/**
 	 * Database version used for upgrading purposes.
 	 *
-	 * @var string $db_version Database version.
+	 * @var '1.0.0' $db_version Database version.
 	 */
 	private $db_version = '1.0.0';
 
 	/**
 	 * The database option key.
 	 *
-	 * @var string $db_namespace Database namespace.
+	 * @var 'rop_db_version' $db_namespace Database namespace.
 	 */
 	private $db_namespace = 'rop_db_version';
 

@@ -47,7 +47,7 @@ class Rop_Scheduler_Model extends Rop_Model_Abstract {
 	/**
 	 * Events timeline option key.
 	 *
-	 * @var string Events option key.
+	 * @var 'rop_events_timeline' Events option key.
 	 */
 	private $events_namespace = 'rop_events_timeline';
 	/**
@@ -182,7 +182,7 @@ class Rop_Scheduler_Model extends Rop_Model_Abstract {
 	/**
 	 * Return date format according to WordPress settings.
 	 *
-	 * @return string Current date format.
+	 * @return non-empty-string Current date format.
 	 */
 	public static function get_date_format() {
 		return get_option( 'date_format', '' ) . ' ' . get_option( 'time_format', '' );
@@ -475,7 +475,7 @@ class Rop_Scheduler_Model extends Rop_Model_Abstract {
 	 * @param float $value The value to be converted.
 	 * @param bool  $as_array Flag to change return type to array.
 	 *
-	 * @return ($as_array is true ? array{hours: float, minutes: int} : string)
+	 * @return ($as_array is true ? array{hours: float, minutes: int<-59, 59>} : non-falsy-string)
 	 * @since   8.0.0
 	 * @access  private
 	 */
@@ -579,7 +579,7 @@ class Rop_Scheduler_Model extends Rop_Model_Abstract {
 	 * @param int    $timestamp Timestamp value.
 	 * @param string $account_id Account id.
 	 *
-	 * @return int Index to remove.
+	 * @return int|false Index to remove, false when the timestamp is not in the timeline.
 	 */
 	public function remove_timestamp( $timestamp, $account_id ) {
 
@@ -597,7 +597,7 @@ class Rop_Scheduler_Model extends Rop_Model_Abstract {
 	 *
 	 * @param string $account_id The account ID.
 	 *
-	 * @return mixed
+	 * @return bool
 	 * @since   8.0.0
 	 * @access  public
 	 */

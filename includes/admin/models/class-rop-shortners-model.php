@@ -53,7 +53,7 @@ class Rop_Shortners_Model extends Rop_Model_Abstract {
 	 * @since   8.0.0
 	 * @access  public
 	 * @param   array<string, mixed> $credentials The credentials to store.
-	 * @return mixed
+	 * @return bool
 	 */
 	public function save( $credentials ) {
 		return $this->set( $this->shortner_name . '_credentials', $credentials );

@@ -40,7 +40,7 @@ class Rop_Services_Model extends Rop_Model_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  private
-	 * @var     string $services_namespace Defaults 'services'.
+	 * @var     'services' $services_namespace Defaults 'services'.
 	 */
 	private $services_namespace = 'services';
 
@@ -49,7 +49,7 @@ class Rop_Services_Model extends Rop_Model_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  private
-	 * @var     string $accounts_namespace Defaults 'active_accounts'.
+	 * @var     'active_accounts' $accounts_namespace Defaults 'active_accounts'.
 	 */
 	private $accounts_namespace = 'active_accounts';
 
@@ -103,7 +103,7 @@ class Rop_Services_Model extends Rop_Model_Abstract {
 	 *
 	 * @param array<string, RopService> $new_service The new service array.
 	 *
-	 * @return bool
+	 * @return true
 	 * @since 8.4.3
 	 * @access public
 	 */
@@ -124,7 +124,7 @@ class Rop_Services_Model extends Rop_Model_Abstract {
 	 *
 	 * @param array<string, RopService|array{}> $accounts_list An array of the connected services.
 	 *
-	 * @return bool
+	 * @return true
 	 * @since 8.4.3
 	 * @access public
 	 */

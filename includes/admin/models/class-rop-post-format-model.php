@@ -69,7 +69,7 @@ class Rop_Post_Format_Model extends Rop_Model_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  private
-	 * @var     string $service_name The current service name.
+	 * @var     string|false $service_name The current service name, false for all services.
 	 */
 	private $service_name;
 
@@ -79,7 +79,7 @@ class Rop_Post_Format_Model extends Rop_Model_Abstract {
 	 * @since   8.0.0
 	 * @access  public
 	 *
-	 * @param   string|bool $service_name The name of the service. Default false. Returns all.
+	 * @param   string|false $service_name The name of the service. Default false. Returns all.
 	 */
 	public function __construct( $service_name = false ) {
 		parent::__construct();

@@ -24,7 +24,7 @@ abstract class Rop_Model_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  protected
-	 * @var     string $namespace The namespace to use for the model.
+	 * @var     non-falsy-string $namespace The namespace to use for the model.
 	 */
 	protected $namespace = 'rop_data';
 
@@ -40,7 +40,7 @@ abstract class Rop_Model_Abstract {
 	/**
 	 * Rop_Model_Abstract constructor.
 	 *
-	 * @param bool|string $namespace Optional. Used to specify a new namespace for a model.
+	 * @param non-falsy-string|false $namespace Optional. Used to specify a new namespace for a model.
 	 *
 	 * @since   8.0.0
 	 * @access  public
@@ -77,7 +77,7 @@ abstract class Rop_Model_Abstract {
 	 * @param mixed  $value The value for the specified key.
 	 * @param bool   $refresh Whether to refresh the rop_data property in class with new rop_data option values.
 	 *
-	 * @return mixed
+	 * @return bool
 	 * @since   8.0.0
 	 * @access  protected
 	 */

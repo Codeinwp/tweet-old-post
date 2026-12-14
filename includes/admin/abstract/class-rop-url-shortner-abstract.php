@@ -25,7 +25,7 @@ abstract class Rop_Url_Shortner_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  protected
-	 * @var     string $service_name The service name in slug format.
+	 * @var     non-empty-string $service_name The service name in slug format.
 	 */
 	protected $service_name;
 
@@ -151,7 +151,7 @@ abstract class Rop_Url_Shortner_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  protected
-	 * @return string
+	 * @return non-empty-string
 	 */
 	protected function getSalt() {
 		$charset       = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/\\][{}\'";:?.>,<!@#$%^&*()-_=+|';
