@@ -143,7 +143,7 @@ class Test_RopNetworkPostText extends WP_UnitTestCase {
 
 		$this->assertFalse( $this->share_on_linkedin( "日本語\xE6\x9C" ) );
 		$this->assertSame( array(), $this->sent );
-		$this->assertStringContainsString( 'not shared on LinkedIn', wp_json_encode( ( new Rop_Logger() )->get_logs() ) );
+		$this->assertStringContainsString( '[LinkedIn] This post could not be shared', wp_json_encode( ( new Rop_Logger() )->get_logs() ) );
 	}
 
 	/**
@@ -156,7 +156,7 @@ class Test_RopNetworkPostText extends WP_UnitTestCase {
 
 		$this->assertTrue( $this->share_on_linkedin( "日本語\xE6\x9C" ) );
 		$this->assertSame( '日本語', json_decode( $this->sent[0], true )['commentary'] );
-		$this->assertStringContainsString( 'removed from this post before sharing it on LinkedIn', wp_json_encode( ( new Rop_Logger() )->get_logs() ) );
+		$this->assertStringContainsString( '[LinkedIn] Invalid characters were removed', wp_json_encode( ( new Rop_Logger() )->get_logs() ) );
 	}
 
 	/**
@@ -169,7 +169,7 @@ class Test_RopNetworkPostText extends WP_UnitTestCase {
 
 		$this->assertFalse( $this->share_on_bluesky( "日本語\xE6\x9C" ) );
 		$this->assertSame( array(), $this->sent );
-		$this->assertStringContainsString( 'not shared on Bluesky', wp_json_encode( ( new Rop_Logger() )->get_logs() ) );
+		$this->assertStringContainsString( '[Bluesky] This post could not be shared', wp_json_encode( ( new Rop_Logger() )->get_logs() ) );
 	}
 
 	/**
@@ -182,6 +182,6 @@ class Test_RopNetworkPostText extends WP_UnitTestCase {
 
 		$this->assertTrue( $this->share_on_bluesky( "日本語\xE6\x9C" ) );
 		$this->assertSame( '日本語', json_decode( $this->sent[0], true )['record']['text'] );
-		$this->assertStringContainsString( 'removed from this post before sharing it on Bluesky', wp_json_encode( ( new Rop_Logger() )->get_logs() ) );
+		$this->assertStringContainsString( '[Bluesky] Invalid characters were removed', wp_json_encode( ( new Rop_Logger() )->get_logs() ) );
 	}
 }

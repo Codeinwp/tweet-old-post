@@ -503,7 +503,7 @@
           class="divider"
         />
 
-        <!-- Remove invalid characters before sharing to X -->
+        <!-- Remove invalid characters before sharing -->
         <div class="columns py-2">
           <div class="column col-6 col-sm-12 vertical-align rop-control">
             <b>{{ labels.remove_invalid_characters_title }}</b>

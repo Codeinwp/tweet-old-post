@@ -528,12 +528,11 @@ abstract class Rop_Services_Abstract {
 	 * caller logs the removal only once the post is shared: a success line before a
 	 * failed send would break the run of errors behind the "Status: Error" alert.
 	 *
-	 * @param array<string, mixed> $data The payload, changed in place.
-	 * @param string $network The network name shown to the user.
-	 * @param bool   $removed Set to true when characters were removed.
+	 * @param array<string, mixed> $data    The payload, changed in place.
+	 * @param bool                 $removed Set to true when characters were removed.
 	 * @return bool False when the post must not be shared.
 	 */
-	protected function prepare_utf8( &$data, $network, &$removed ) {
+	protected function prepare_utf8( &$data, &$removed ) {
 		$invalid = false;
 		array_walk_recursive(
 			$data,
@@ -547,7 +546,15 @@ abstract class Rop_Services_Abstract {
 
 		$settings = new Rop_Settings_Model();
 		if ( ! $settings->get_remove_invalid_characters() ) {
-			$this->logger->alert_error( sprintf( Rop_I18n::get_labels( 'misc.invalid_characters' ), $network ) );
+			$labels = Rop_I18n::get_labels();
+			$this->logger->alert_error(
+				sprintf(
+					$labels['misc']['invalid_characters'],
+					$this->get_network_name(),
+					$labels['settings']['remove_invalid_characters_title'],
+					$labels['settings']['menu_item']
+				)
+			);
 
 			return false;
 		}
@@ -568,6 +575,24 @@ abstract class Rop_Services_Abstract {
 		$removed = true;
 
 		return true;
+	}
+
+	/**
+	 * Log that invalid characters were removed. Call it only after the post is shared.
+	 *
+	 * @return void
+	 */
+	protected function log_invalid_characters_removed() {
+		$this->logger->alert_success( sprintf( Rop_I18n::get_labels( 'misc.invalid_characters_removed' ), $this->get_network_name() ) );
+	}
+
+	/**
+	 * The network name shown to the user in messages.
+	 *
+	 * @return string
+	 */
+	protected function get_network_name() {
+		return $this->display_name;
 	}
 
 	/**

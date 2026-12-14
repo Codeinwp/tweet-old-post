@@ -183,7 +183,7 @@ class Rop_Bluesky_Service extends Rop_Services_Abstract {
 			'hashtags' => $hashtags,
 		);
 		$removed_invalid_characters = false;
-		if ( ! $this->prepare_utf8( $payload, 'Bluesky', $removed_invalid_characters ) ) {
+		if ( ! $this->prepare_utf8( $payload, $removed_invalid_characters ) ) {
 			return false;
 		}
 		$post_details = $payload['details'];
@@ -226,7 +226,7 @@ class Rop_Bluesky_Service extends Rop_Services_Abstract {
 
 			if ( $response && $response->validationStatus === 'valid' ) {
 				if ( $removed_invalid_characters ) {
-					$this->logger->alert_success( sprintf( Rop_I18n::get_labels( 'misc.invalid_characters_removed' ), 'Bluesky' ) );
+					$this->log_invalid_characters_removed();
 				}
 
 				// Save log.

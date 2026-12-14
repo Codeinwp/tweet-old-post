@@ -145,7 +145,7 @@ class Test_RopXPostText extends WP_UnitTestCase {
 		$this->assertSame( array(), $this->sent );
 
 		$logs = wp_json_encode( ( new Rop_Logger() )->get_logs() );
-		$this->assertStringContainsString( 'invalid characters', $logs );
+		$this->assertStringContainsString( '[X (Twitter)] This post could not be shared', $logs );
 	}
 
 	/**
@@ -160,7 +160,7 @@ class Test_RopXPostText extends WP_UnitTestCase {
 		$this->assertSame( '日本語のテキスト', $this->sent[0]['post_data']['text'] );
 
 		$logs = wp_json_encode( ( new Rop_Logger() )->get_logs() );
-		$this->assertStringContainsString( 'Invalid characters were removed', $logs );
+		$this->assertStringContainsString( '[X (Twitter)] Invalid characters were removed', $logs );
 	}
 
 	/**
@@ -215,7 +215,7 @@ class Test_RopXPostText extends WP_UnitTestCase {
 		$this->assertFalse( $this->share( 'Valid text', array( 'oauth_token' => 'a', 'oauth_token_secret' => 'b' ), "https://example.org/\xE6\x9C" ) );
 
 		$logs = wp_json_encode( ( new Rop_Logger() )->get_logs() );
-		$this->assertStringContainsString( 'invalid characters', $logs );
+		$this->assertStringContainsString( '[X (Twitter)] This post could not be shared', $logs );
 	}
 
 	/**

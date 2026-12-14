@@ -579,7 +579,7 @@ class Rop_Linkedin_Service extends Rop_Services_Abstract {
 			$payload['post'] = $new_post['commentary'];
 		}
 		$removed_invalid_characters = false;
-		if ( ! $this->prepare_utf8( $payload, 'LinkedIn', $removed_invalid_characters ) ) {
+		if ( ! $this->prepare_utf8( $payload, $removed_invalid_characters ) ) {
 			return false;
 		}
 		$new_post              = $payload['fields'];
@@ -638,7 +638,7 @@ class Rop_Linkedin_Service extends Rop_Services_Abstract {
 			$title = isset( $new_post['content']['media']['title'] ) ? $new_post['content']['media']['title'] : $new_post['content']['article']['title'];
 
 			if ( $removed_invalid_characters ) {
-				$this->logger->alert_success( sprintf( Rop_I18n::get_labels( 'misc.invalid_characters_removed' ), 'LinkedIn' ) );
+				$this->log_invalid_characters_removed();
 			}
 
 			// Save log.

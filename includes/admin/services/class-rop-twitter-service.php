@@ -55,6 +55,15 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 
 
 	/**
+	 * The network name shown to the user: "X (Twitter)".
+	 *
+	 * @return string
+	 */
+	protected function get_network_name() {
+		return Rop_I18n::get_labels( 'accounts.tw_new_name' );
+	}
+
+	/**
 	 * Method to inject functionality into constructor.
 	 * Defines the defaults and settings for this service.
 	 *
@@ -655,7 +664,7 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 			$texts['comment'] = $this->share_link_text;
 		}
 		$removed_invalid_characters = false;
-		if ( ! $this->prepare_utf8( $texts, 'X', $removed_invalid_characters ) ) {
+		if ( ! $this->prepare_utf8( $texts, $removed_invalid_characters ) ) {
 			return false;
 		}
 		$new_post['text']      = $texts['post'];
@@ -797,7 +806,7 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 			// Logged only once the post is shared: a success line before a failed send would
 			// break the run of errors that raises the "Status: Error" alert.
 			if ( $removed_invalid_characters ) {
-				$this->logger->alert_success( sprintf( Rop_I18n::get_labels( 'misc.invalid_characters_removed' ), 'X' ) );
+				$this->log_invalid_characters_removed();
 			}
 
 			$this->logger->alert_success(
