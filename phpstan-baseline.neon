@@ -445,12 +445,6 @@ parameters:
 			path: includes/admin/models/class-rop-settings-model.php
 
 		-
-			message: '#^Variable \$global_settings might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: includes/admin/models/class-rop-settings-model.php
-
-		-
 			message: '#^Negated boolean expression is always false\.$#'
 			identifier: booleanNot.alwaysFalse
 			count: 2

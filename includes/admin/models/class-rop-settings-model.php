@@ -461,6 +461,7 @@ class Rop_Settings_Model extends Rop_Model_Abstract {
 	 * @return mixed Sanitized data.
 	 */
 	private function validate_settings( $data ) {
+		$global_settings = new Rop_Global_Settings();
 
 		// TODO Move Pro related logic to pro plugin
 		if ( isset( $data['default_interval'] ) ) {
@@ -470,7 +471,6 @@ class Rop_Settings_Model extends Rop_Model_Abstract {
 				$data['default_interval'] = 0.1;
 			}
 
-			$global_settings = new Rop_Global_Settings();
 			$is_new_user     = (int) get_option( 'rop_is_new_user', 0 );
 			$min_hours       = $is_new_user ? 12 : 5;
 
