@@ -133,12 +133,6 @@ parameters:
 			path: includes/admin/class-rop-global-settings.php
 
 		-
-			message: '#^Variable \$service_name in isset\(\) always exists and is not nullable\.$#'
-			identifier: isset.variable
-			count: 1
-			path: includes/admin/class-rop-global-settings.php
-
-		-
 			message: '#^Call to function is_string\(\) with string will always evaluate to true\.$#'
 			identifier: function.alreadyNarrowedType
 			count: 1
@@ -178,12 +172,6 @@ parameters:
 			message: '#^Parameter \#2 \$context of method Rop_Logger\:\:alert_error\(\) expects array\<mixed\>, Exception given\.$#'
 			identifier: argument.type
 			count: 1
-			path: includes/admin/class-rop-rest-api.php
-
-		-
-			message: '#^Variable \$services in empty\(\) always exists and is not falsy\.$#'
-			identifier: empty.variable
-			count: 10
 			path: includes/admin/class-rop-rest-api.php
 
 		-
@@ -319,12 +307,6 @@ parameters:
 			path: includes/admin/helpers/class-rop-post-format-helper.php
 
 		-
-			message: '#^Variable \$message in isset\(\) always exists and is not nullable\.$#'
-			identifier: isset.variable
-			count: 1
-			path: includes/admin/models/class-rop-api-response.php
-
-		-
 			message: '#^Function trp_switch_language not found\.$#'
 			identifier: function.notFound
 			count: 1
@@ -343,12 +325,6 @@ parameters:
 			path: includes/admin/models/class-rop-posts-selector-model.php
 
 		-
-			message: '#^Variable \$account_id in isset\(\) always exists and is not nullable\.$#'
-			identifier: isset.variable
-			count: 2
-			path: includes/admin/models/class-rop-posts-selector-model.php
-
-		-
 			message: '#^Variable \$excluded in empty\(\) always exists and is not falsy\.$#'
 			identifier: empty.variable
 			count: 1
@@ -361,18 +337,6 @@ parameters:
 			path: includes/admin/models/class-rop-posts-selector-model.php
 
 		-
-			message: '#^Call to function is_array\(\) with non\-empty\-array\<string, mixed\> will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: includes/admin/models/class-rop-scheduler-model.php
-
-		-
-			message: '#^Variable \$schedule_data in empty\(\) always exists and is not falsy\.$#'
-			identifier: empty.variable
-			count: 1
-			path: includes/admin/models/class-rop-scheduler-model.php
-
-		-
 			message: '#^Offset ''value'' does not exist on float\|int\|numeric\-string\.$#'
 			identifier: offsetAccess.notFound
 			count: 1
@@ -382,12 +346,6 @@ parameters:
 			message: '#^Negated boolean expression is always false\.$#'
 			identifier: booleanNot.alwaysFalse
 			count: 2
-			path: includes/admin/services/class-rop-bluesky-service.php
-
-		-
-			message: '#^Right side of && is always true\.$#'
-			identifier: booleanAnd.rightAlwaysTrue
-			count: 1
 			path: includes/admin/services/class-rop-bluesky-service.php
 
 		-
@@ -424,12 +382,6 @@ parameters:
 			message: '#^Offset ''source'' on non\-empty\-array\<string, mixed\> in isset\(\) always exists and is not nullable\.$#'
 			identifier: isset.offset
 			count: 2
-			path: includes/admin/services/class-rop-facebook-service.php
-
-		-
-			message: '#^Right side of && is always true\.$#'
-			identifier: booleanAnd.rightAlwaysTrue
-			count: 1
 			path: includes/admin/services/class-rop-facebook-service.php
 
 		-
@@ -583,12 +535,6 @@ parameters:
 			path: includes/admin/services/class-rop-linkedin-service.php
 
 		-
-			message: '#^Right side of && is always true\.$#'
-			identifier: booleanAnd.rightAlwaysTrue
-			count: 1
-			path: includes/admin/services/class-rop-linkedin-service.php
-
-		-
 			message: '#^Undefined variable\: \$author_urn$#'
 			identifier: variable.undefined
 			count: 1
@@ -639,12 +585,6 @@ parameters:
 		-
 			message: '#^Property Rop_Mastodon_Service\:\:\$consumer_secret is never read, only written\.$#'
 			identifier: property.onlyWritten
-			count: 1
-			path: includes/admin/services/class-rop-mastodon-service.php
-
-		-
-			message: '#^Right side of && is always true\.$#'
-			identifier: booleanAnd.rightAlwaysTrue
 			count: 1
 			path: includes/admin/services/class-rop-mastodon-service.php
 
@@ -757,20 +697,8 @@ parameters:
 			path: includes/admin/services/class-rop-telegram-service.php
 
 		-
-			message: '#^Right side of && is always true\.$#'
-			identifier: booleanAnd.rightAlwaysTrue
-			count: 1
-			path: includes/admin/services/class-rop-telegram-service.php
-
-		-
 			message: '#^Parameter \#2 \$user_id of function get_the_author_meta expects int\|false, string given\.$#'
 			identifier: argument.type
-			count: 1
-			path: includes/admin/services/class-rop-tumblr-service.php
-
-		-
-			message: '#^Right side of && is always true\.$#'
-			identifier: booleanAnd.rightAlwaysTrue
 			count: 1
 			path: includes/admin/services/class-rop-tumblr-service.php
 
@@ -779,18 +707,6 @@ parameters:
 			identifier: variable.undefined
 			count: 1
 			path: includes/admin/services/class-rop-tumblr-service.php
-
-		-
-			message: '#^Right side of && is always true\.$#'
-			identifier: booleanAnd.rightAlwaysTrue
-			count: 1
-			path: includes/admin/services/class-rop-twitter-service.php
-
-		-
-			message: '#^Right side of && is always true\.$#'
-			identifier: booleanAnd.rightAlwaysTrue
-			count: 1
-			path: includes/admin/services/class-rop-vk-service.php
 
 		-
 			message: '#^Strict comparison using \!\=\= between int\<0, max\>\|false and true will always evaluate to true\.$#'
@@ -833,12 +749,6 @@ parameters:
 			identifier: class.notFound
 			count: 3
 			path: includes/admin/views/custom_fields_view.php
-
-		-
-			message: '#^Array has 2 duplicate keys with value ''service_popup_title'' \(''service_popup_title'', ''service_popup_title''\)\.$#'
-			identifier: array.duplicateKey
-			count: 1
-			path: includes/class-rop-i18n.php
 
 		-
 			message: '#^Parameter \#1 \$path of function basename expects string, null given\.$#'

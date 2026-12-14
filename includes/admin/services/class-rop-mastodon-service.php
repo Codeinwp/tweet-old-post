@@ -816,7 +816,7 @@ class Rop_Mastodon_Service extends Rop_Services_Abstract {
 
 		$hashtags = $post_details['hashtags'];
 
-		if ( ! empty( $post_format['hashtags_randomize'] ) && $post_format['hashtags_randomize'] ) {
+		if ( ! empty( $post_format['hashtags_randomize'] ) ) {
 			$hashtags = $this->shuffle_hashtags( $hashtags );
 		}
 

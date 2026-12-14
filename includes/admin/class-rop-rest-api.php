@@ -1099,9 +1099,7 @@ class Rop_Rest_Api {
 		$services[ $facebook_service->get_service_id() ] = $facebook_service->get_service();
 		$active_accounts                                 = array_merge( $active_accounts, $facebook_service->get_service_active_accounts() );
 
-		if ( ! empty( $services ) ) {
-			$model->add_authenticated_service( $services );
-		}
+		$model->add_authenticated_service( $services );
 
 		if ( ! empty( $active_accounts ) ) {
 			$db->migrate_schedule( $active_accounts );
@@ -1156,9 +1154,7 @@ class Rop_Rest_Api {
 		$services[ $twitter_service->get_service_id() ] = $twitter_service->get_service();
 		$active_accounts                                = array_merge( $active_accounts, $twitter_service->get_service_active_accounts() );
 
-		if ( ! empty( $services ) ) {
-			$model->add_authenticated_service( $services );
-		}
+		$model->add_authenticated_service( $services );
 
 		if ( ! empty( $active_accounts ) ) {
 			$db->migrate_schedule( $active_accounts );
@@ -1217,9 +1213,7 @@ class Rop_Rest_Api {
 		$services[ $linkedin_service->get_service_id() ] = $linkedin_service->get_service();
 		$active_accounts                                = array_merge( $active_accounts, $linkedin_service->get_service_active_accounts() );
 
-		if ( ! empty( $services ) ) {
-			$model->add_authenticated_service( $services );
-		}
+		$model->add_authenticated_service( $services );
 
 		if ( ! empty( $active_accounts ) ) {
 			$db->migrate_schedule( $active_accounts );
@@ -1269,9 +1263,7 @@ class Rop_Rest_Api {
 		$services[ $tumblr_service->get_service_id() ] = $tumblr_service->get_service();
 		$active_accounts                                = array_merge( $active_accounts, $tumblr_service->get_service_active_accounts() );
 
-		if ( ! empty( $services ) ) {
-			$model->add_authenticated_service( $services );
-		}
+		$model->add_authenticated_service( $services );
 
 		if ( ! empty( $active_accounts ) ) {
 			$db->migrate_schedule( $active_accounts );
@@ -1321,9 +1313,7 @@ class Rop_Rest_Api {
 		$services[ $gmb_service->get_service_id() ] = $gmb_service->get_service();
 		$active_accounts                                = array_merge( $active_accounts, $gmb_service->get_service_active_accounts() );
 
-		if ( ! empty( $services ) ) {
-			$model->add_authenticated_service( $services );
-		}
+		$model->add_authenticated_service( $services );
 
 		if ( ! empty( $active_accounts ) ) {
 			$db->migrate_schedule( $active_accounts );
@@ -1365,9 +1355,7 @@ class Rop_Rest_Api {
 		$services[ $vk_service->get_service_id() ] = $vk_service->get_service();
 		$active_accounts                                = array_merge( $active_accounts, $vk_service->get_service_active_accounts() );
 
-		if ( ! empty( $services ) ) {
-			$model->add_authenticated_service( $services );
-		}
+		$model->add_authenticated_service( $services );
 
 		if ( ! empty( $active_accounts ) ) {
 			$db->migrate_schedule( $active_accounts );
@@ -1459,9 +1447,7 @@ class Rop_Rest_Api {
 		$services[ $webhook_service->get_service_id() ] = $webhook_service->get_service();
 		$active_accounts                                = $webhook_service->get_service_active_accounts();
 
-		if ( ! empty( $services ) ) {
-			$model->add_authenticated_service( $services );
-		}
+		$model->add_authenticated_service( $services );
 
 		if ( ! empty( $active_accounts ) ) {
 			$db->migrate_schedule( $active_accounts );
@@ -1556,9 +1542,7 @@ class Rop_Rest_Api {
 		$services[ $webhook_service->get_service_id() ] = $webhook_service->get_service();
 		$active_accounts                                = $webhook_service->get_service_active_accounts();
 
-		if ( ! empty( $services ) ) {
-			$model->add_authenticated_service( $services );
-		}
+		$model->add_authenticated_service( $services );
 
 		if ( ! empty( $active_accounts ) ) {
 			$db->migrate_schedule( $active_accounts );
@@ -1601,9 +1585,7 @@ class Rop_Rest_Api {
 		$services[ $md_service->get_service_id() ] = $md_service->get_service();
 		$active_accounts                           = array_merge( $active_accounts, $md_service->get_service_active_accounts() );
 
-		if ( ! empty( $services ) ) {
-			$model->add_authenticated_service( $services );
-		}
+		$model->add_authenticated_service( $services );
 
 		if ( ! empty( $active_accounts ) ) {
 			$db->migrate_schedule( $active_accounts );
@@ -1646,9 +1628,7 @@ class Rop_Rest_Api {
 		$services[ $bs_service->get_service_id() ] = $bs_service->get_service();
 		$active_accounts                           = array_merge( $active_accounts, $bs_service->get_service_active_accounts() );
 
-		if ( ! empty( $services ) ) {
-			$model->add_authenticated_service( $services );
-		}
+		$model->add_authenticated_service( $services );
 
 		if ( ! empty( $active_accounts ) ) {
 			$db->migrate_schedule( $active_accounts );

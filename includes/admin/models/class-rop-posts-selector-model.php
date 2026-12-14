@@ -588,7 +588,7 @@ class Rop_Posts_Selector_Model extends Rop_Model_Abstract {
 	 */
 	private function build_exclude( $account_id, $excluded_by_user = array() ) {
 		$exclude = array();
-		if ( isset( $account_id ) && $account_id ) {
+		if ( $account_id ) {
 			$exclude = ( isset( $this->buffer[ $account_id ] ) ) ? $this->buffer[ $account_id ] : array();
 			$blocked = ( isset( $this->blocked[ $account_id ] ) ) ? $this->blocked[ $account_id ] : array();
 			$exclude = array_merge( $exclude, $blocked );
@@ -830,7 +830,7 @@ class Rop_Posts_Selector_Model extends Rop_Model_Abstract {
 	 * @access  public
 	 */
 	public function clear_buffer( $account_id = false ) {
-		if ( isset( $account_id ) && $account_id ) {
+		if ( $account_id ) {
 			unset( $this->buffer[ $account_id ] );
 		} else {
 			$admin = new Rop_Admin();

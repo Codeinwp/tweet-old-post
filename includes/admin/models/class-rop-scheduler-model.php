@@ -191,7 +191,7 @@ class Rop_Scheduler_Model extends Rop_Model_Abstract {
 
 		$this->schedules = $this->get_schedules();
 		$schedule        = ( isset( $this->schedules[ $account_id ] ) && ! empty( $this->schedules[ $account_id ] ) ) ? $this->schedules[ $account_id ] : $this->schedule_defaults;
-		if ( $schedule_data != false && is_array( $schedule_data ) && ! empty( $schedule_data ) ) {
+		if ( is_array( $schedule_data ) && ! empty( $schedule_data ) ) {
 			$schedule = $this->create_schedule( $schedule_data );
 		}
 		$this->schedules[ $account_id ] = $schedule;

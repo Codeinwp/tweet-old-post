@@ -675,7 +675,7 @@ class Rop_Global_Settings {
 			'exclude_keywords' => true,
 		);
 
-		if ( isset( $service_name ) && $service_name != false && isset( self::instance()->post_format[ $service_name ] ) ) {
+		if ( $service_name != false && isset( self::instance()->post_format[ $service_name ] ) ) {
 			return array_merge( $keyword_defaults, self::instance()->post_format[ $service_name ] );
 		}
 

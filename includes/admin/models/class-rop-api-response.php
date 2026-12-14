@@ -155,7 +155,7 @@ class Rop_Api_Response {
 	 * @return Rop_Api_Response $this
 	 */
 	public function set_message( $message ) {
-		if ( isset( $message ) && $message != '' ) {
+		if ( $message != '' ) {
 			$this->message = $message;
 		}
 

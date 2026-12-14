@@ -495,7 +495,7 @@ class Rop_Tumblr_Service extends Rop_Services_Abstract {
 			$post_details = apply_filters( 'rop_tumblr_custom_post_details', $post_details, $hashtags );
 		}
 
-		if ( ! empty( $post_format['hashtags_randomize'] ) && $post_format['hashtags_randomize'] ) {
+		if ( ! empty( $post_format['hashtags_randomize'] ) ) {
 			$hashtags = $this->shuffle_hashtags( $hashtags );
 		}
 

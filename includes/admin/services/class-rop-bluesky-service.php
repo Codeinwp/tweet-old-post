@@ -175,7 +175,7 @@ class Rop_Bluesky_Service extends Rop_Services_Abstract {
 		$post_format         = $model->get_post_format( $post_details['account_id'] );
 		$hashtags            = $post_details['hashtags'];
 
-		if ( ! empty( $post_format['hashtags_randomize'] ) && $post_format['hashtags_randomize'] ) {
+		if ( ! empty( $post_format['hashtags_randomize'] ) ) {
 			$hashtags = $this->shuffle_hashtags( $hashtags );
 		}
 
