@@ -27,7 +27,7 @@ class Rop_Registration_Check {
 	/**
 	 * Defining endpoint namespace.
 	 *
-	 * @var string Endpoint namespace.
+	 * @var non-empty-string Endpoint namespace.
 	 * @since 8.5.5
 	 * @access private
 	 * @static
@@ -37,7 +37,7 @@ class Rop_Registration_Check {
 	/**
 	 * Defined endpoint version.
 	 *
-	 * @var string Endpoint version.
+	 * @var non-empty-string Endpoint version.
 	 * @since 8.5.5
 	 * @access private
 	 * @static
@@ -47,7 +47,7 @@ class Rop_Registration_Check {
 	/**
 	 * Defined endpoint base.
 	 *
-	 * @var string Endpoint base tag.
+	 * @var non-empty-string Endpoint base tag.
 	 * @since 8.5.5
 	 * @access private
 	 * @static
@@ -124,7 +124,7 @@ class Rop_Registration_Check {
 	 * Handles the endpoint restriction.
 	 * Here we will validate the client token.
 	 *
-	 * @return bool
+	 * @return true
 	 * @since 8.5.5
 	 * @access public
 	 */

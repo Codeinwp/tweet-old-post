@@ -128,7 +128,7 @@ class Rop_Admin {
 	/**
 	 * Check if a shortener is in use.
 	 *
-	 * @param string $shortener The shortener to check.
+	 * @param non-empty-string $shortener The shortener to check.
 	 *
 	 * @return bool If shortener is in use.
 	 * @since    8.1.5
@@ -209,7 +209,7 @@ class Rop_Admin {
 	/**
 	 * Return current ROP admin page.
 	 *
-	 * @return bool|string Page slug.
+	 * @return false|'dashboard'|'exclude'|'publish_now' Page slug.
 	 */
 	private function get_current_page() {
 		$screen = get_current_screen();
@@ -240,7 +240,7 @@ class Rop_Admin {
 	/**
 	 * Whether we will display the toast message related to facebook
 	 *
-	 * @return mixed
+	 * @return false
 	 * @since 8.4.3
 	 */
 	private function facebook_exception_toast_display() {

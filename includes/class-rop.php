@@ -43,7 +43,7 @@ class Rop {
 	 *
 	 * @since    8.0.0
 	 * @access   protected
-	 * @var      string $plugin_name The string used to uniquely identify this plugin.
+	 * @var      non-empty-string $plugin_name The string used to uniquely identify this plugin.
 	 */
 	protected $plugin_name;
 
@@ -52,7 +52,7 @@ class Rop {
 	 *
 	 * @since    8.0.0
 	 * @access   protected
-	 * @var      string $version The current version of the plugin.
+	 * @var      non-empty-string $version The current version of the plugin.
 	 */
 	protected $version;
 
@@ -202,7 +202,7 @@ class Rop {
 	/**
 	 * Change uninstall feedback icon, add RS one.
 	 *
-	 * @return string New icon url.
+	 * @return non-empty-string New icon url.
 	 */
 	public function add_icon() {
 		return ROP_LITE_URL . 'assets/img/logo_rop.png';
@@ -254,7 +254,7 @@ class Rop {
 	 * WordPress and to define internationalization functionality.
 	 *
 	 * @since     8.0.0
-	 * @return    string    The name of the plugin.
+	 * @return    non-empty-string    The name of the plugin.
 	 */
 	public function get_plugin_name() {
 		return $this->plugin_name;
@@ -264,7 +264,7 @@ class Rop {
 	 * Retrieve the version number of the plugin.
 	 *
 	 * @since     8.0.0
-	 * @return    string    The version number of the plugin.
+	 * @return    non-empty-string    The version number of the plugin.
 	 */
 	public function get_version() {
 		return $this->version;

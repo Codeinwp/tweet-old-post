@@ -28,14 +28,14 @@ class Rop_I18n {
 	/**
 	 * Setup upsell link.
 	 *
-	 * @var string Upsell link.
+	 * @var non-empty-string Upsell link.
 	 */
 	const UPSELL_LINK = 'https://revive.social/plugins/revive-old-post/';
 
 	/**
 	 * Revive Social docs URL.
 	 *
-	 * @var string Docs URL.
+	 * @var non-empty-string Docs URL.
 	 */
 	const DOCS_URL = 'https://docs.revive.social/';
 

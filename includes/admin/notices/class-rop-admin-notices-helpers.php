@@ -77,8 +77,8 @@ class Rop_Admin_Notices_Helpers {
 	 /**
 	  * Check whether the user has dismissed an admin notice and add the option to the database if they did.
 	  *
-	  * @param int    $user_id The user ID.
-	  * @param string $notice_id  unique notice ID.
+	  * @param int              $user_id The user ID.
+	  * @param non-empty-string $notice_id  unique notice ID.
 	  * @since    8.7.0
 	  * @return bool
 	  */

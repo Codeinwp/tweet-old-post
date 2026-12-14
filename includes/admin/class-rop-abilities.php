@@ -571,7 +571,7 @@ class Rop_Abilities {
 	 * Same check as Rop_Admin::limit_tax_dropdown_list() and Rop_Admin::limit_exclude_list(),
 	 * which decide if the free limits apply to this site.
 	 *
-	 * @param string $version The version that introduced the limit.
+	 * @param non-empty-string $version The version that introduced the limit.
 	 *
 	 * @return bool
 	 */
@@ -584,7 +584,7 @@ class Rop_Abilities {
 	/**
 	 * Upgrade link for a gated feature, the same one the dashboard uses.
 	 *
-	 * @param string $area Key of the gated feature, used as the campaign.
+	 * @param non-empty-string $area Key of the gated feature, used as the campaign.
 	 *
 	 * @return string
 	 */
@@ -595,8 +595,8 @@ class Rop_Abilities {
 	/**
 	 * Error returned for the features that need a higher plan.
 	 *
-	 * @param string $message The error message.
-	 * @param string $area    Key of the gated feature.
+	 * @param string           $message The error message.
+	 * @param non-empty-string $area    Key of the gated feature.
 	 *
 	 * @return WP_Error
 	 */

@@ -33,7 +33,7 @@ class Rop_Logger {
 	 * Holds the log namespace.
 	 *
 	 * @access private
-	 * @var    string $log_namespace Defaults 'rop_logs'.
+	 * @var    non-empty-string $log_namespace Defaults 'rop_logs'.
 	 */
 	private $log_namespace = 'rop_logs';
 
