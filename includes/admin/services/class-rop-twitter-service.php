@@ -90,6 +90,7 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  public
+	 * @return false|void
 	 */
 	public function authorize() {
 		header( 'Content-Type: text/html' );

@@ -39,7 +39,7 @@ parameters:
 		-
 			message: '#^Call to function is_array\(\) with string will always evaluate to false\.$#'
 			identifier: function.impossibleType
-			count: 2
+			count: 1
 			path: includes/admin/abstract/class-rop-services-abstract.php
 
 		-
@@ -619,38 +619,8 @@ parameters:
 			path: includes/admin/services/class-rop-telegram-service.php
 
 		-
-			message: '#^Call to method get_profile_photo\(\) on an unknown class Telegram\\Bot\\Api\.$#'
-			identifier: class.notFound
-			count: 1
-			path: includes/admin/services/class-rop-telegram-service.php
-
-		-
-			message: '#^Call to method get_user_accounts\(\) on an unknown class Telegram\\Bot\\Api\.$#'
-			identifier: class.notFound
-			count: 1
-			path: includes/admin/services/class-rop-telegram-service.php
-
-		-
-			message: '#^Call to method send_message\(\) on an unknown class Telegram\\Bot\\Api\.$#'
-			identifier: class.notFound
-			count: 1
-			path: includes/admin/services/class-rop-telegram-service.php
-
-		-
 			message: '#^Caught class Telegram\\Bot\\Exceptions\\TelegramSDKException not found\.$#'
 			identifier: class.notFound
-			count: 1
-			path: includes/admin/services/class-rop-telegram-service.php
-
-		-
-			message: '#^Method Rop_Telegram_Service\:\:get_api\(\) has invalid return type Telegram\\Bot\\Api\.$#'
-			identifier: class.notFound
-			count: 1
-			path: includes/admin/services/class-rop-telegram-service.php
-
-		-
-			message: '#^PHPDoc tag @throws with type Telegram\\Bot\\Exceptions\\TelegramSDKException is not subtype of Throwable$#'
-			identifier: throws.notThrowable
 			count: 1
 			path: includes/admin/services/class-rop-telegram-service.php
 

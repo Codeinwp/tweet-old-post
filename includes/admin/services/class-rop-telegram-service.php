@@ -106,7 +106,7 @@ class Rop_Telegram_Service extends Rop_Services_Abstract {
 	 * @param string $token The Telegram Secret token. Default empty.
 	 * @param bool   $async Async request. Default false.
 	 *
-	 * @return Telegram\Bot\Api
+	 * @return Rop_Telegram_Api|null
 	 */
 	public function get_api( $token = '', $async = false ) {
 		if ( null === $this->api ) {
@@ -168,7 +168,7 @@ class Rop_Telegram_Service extends Rop_Services_Abstract {
 	 *
 	 * @param   array<string, mixed> $data Buffer accounts data.
 	 *
-	 * @throws \Telegram\Bot\Exceptions\TelegramSDKException Telegram API empry response error.
+	 * @throws Exception When the Telegram API response has no bot id.
 	 * @return  bool
 	 */
 	public function add_account_with_app( $data ) {

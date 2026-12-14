@@ -81,7 +81,7 @@ class Rop_Pinterest_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  public
-	 * @return mixed
+	 * @return false|void
 	 */
 	public function authorize() {
 		header( 'Content-Type: text/html' );
@@ -115,8 +115,8 @@ class Rop_Pinterest_Service extends Rop_Services_Abstract {
 	 * @since   8.0.0
 	 * @access  protected
 	 *
-	 * @return mixed|void
-	 * @throws Exception Capture all exceptions.
+	 * @return void
+	 * @throws Exception When the OAuth token response has no access token.
 	 */
 	public function request_api_token() {
 		if ( ! session_id() ) {

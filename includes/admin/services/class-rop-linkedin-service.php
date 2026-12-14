@@ -103,7 +103,7 @@ class Rop_Linkedin_Service extends Rop_Services_Abstract {
 	 *
 	 * @codeCoverageIgnore
 	 *
-	 * @return mixed
+	 * @return false|void
 	 * @since   8.0.0
 	 * @access  public
 	 */
@@ -935,6 +935,8 @@ class Rop_Linkedin_Service extends Rop_Services_Abstract {
 	 * @param mixed $account_data Decoded pages entry.
 	 *
 	 * @return bool
+	 *
+	 * @phpstan-assert-if-true array{id: int|non-empty-string, account: mixed, is_company: mixed, user: mixed, access_token: mixed, img: string|null, ...} $account_data
 	 */
 	private function is_valid_account_entry( $account_data ): bool {
 		if ( ! is_array( $account_data ) || ! isset( $account_data['id'], $account_data['account'], $account_data['is_company'], $account_data['user'], $account_data['access_token'] ) ) {

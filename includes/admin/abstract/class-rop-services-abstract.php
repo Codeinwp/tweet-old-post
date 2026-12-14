@@ -425,6 +425,8 @@ abstract class Rop_Services_Abstract {
 	 * @param list<string> $list List of keys to check.
 	 *
 	 * @return bool Valid or not.
+	 *
+	 * @phpstan-assert-if-true non-empty-array<mixed> $array
 	 */
 	protected function is_set_not_empty( $array = array(), $list = array() ) {
 		if ( empty( $array ) ) {
@@ -938,7 +940,7 @@ abstract class Rop_Services_Abstract {
 	/**
 	 * Check is valid serialize data.
 	 *
-	 * @param string $data serialize string.
+	 * @param string|array<mixed> $data serialize string, or a list of them.
 	 * @return bool
 	 */
 	protected function is_valid_serialize_data( $data ) {

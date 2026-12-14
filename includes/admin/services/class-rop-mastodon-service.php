@@ -85,6 +85,7 @@ class Rop_Mastodon_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   9.1.3
 	 * @access  public
+	 * @return false|void
 	 */
 	public function authorize() {
 		header( 'Content-Type: text/html' );
