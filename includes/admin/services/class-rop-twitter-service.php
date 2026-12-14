@@ -949,7 +949,7 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 	 * @return string
 	 */
 	public static function scrub_utf8( $text ) {
-		if ( ! is_string( $text ) || mb_check_encoding( $text, 'UTF-8' ) ) {
+		if ( mb_check_encoding( $text, 'UTF-8' ) ) {
 			return $text;
 		}
 
