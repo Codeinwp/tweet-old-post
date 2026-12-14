@@ -194,7 +194,7 @@ class Rop_Scheduler_Model extends Rop_Model_Abstract {
 	 * @param string                     $account_id The account ID.
 	 * @param array<string, mixed>|false $schedule_data The schedule data.
 	 *
-	 * @return mixed
+	 * @return void
 	 * @since   8.0.0
 	 * @access  public
 	 */
@@ -331,9 +331,9 @@ class Rop_Scheduler_Model extends Rop_Model_Abstract {
 	 * Method to compute and get upcoming schedules
 	 * using a basetime according to an account schedule.
 	 *
-	 * @param int    $base Timestamp to reffer to.
-	 * @param string $account_id Timestamp to reffer to.
-	 * @param int    $limit How many events to generate. Default 0, use EVENTS_PER_ACCOUNT.
+	 * @param int             $base Timestamp to reffer to.
+	 * @param string|int|null $account_id Timestamp to reffer to.
+	 * @param int             $limit How many events to generate. Default 0, use EVENTS_PER_ACCOUNT.
 	 *
 	 * @return array<int, int>
 	 * @since   8.0.0
@@ -450,9 +450,9 @@ class Rop_Scheduler_Model extends Rop_Model_Abstract {
 	/**
 	 * Method to retrieve a schedule for the account id from the DB.
 	 *
-	 * @param string $account_id The account ID.
+	 * @param string|int|null $account_id The account ID.
 	 *
-	 * @return array|mixed
+	 * @return ($account_id is null|0|''|'0' ? mixed : RopSchedule|array{}) All schedules when the account ID is empty.
 	 * @since   8.0.0
 	 * @access  public
 	 */

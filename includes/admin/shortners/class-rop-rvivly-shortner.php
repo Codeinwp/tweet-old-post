@@ -31,7 +31,7 @@ class Rop_Rvivly_Shortner extends Rop_Url_Shortner_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  public
-	 * @return mixed
+	 * @return void
 	 */
 	public function init() {
 		$this->service_name = 'rviv.ly';
@@ -44,7 +44,7 @@ class Rop_Rvivly_Shortner extends Rop_Url_Shortner_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  public
-	 * @param   bool|string $website Optional. Another value for website if required.
+	 * @param   string|false $website Optional. Another value for website if required.
 	 * @return void
 	 */
 	public function set_website( $website = false ) {

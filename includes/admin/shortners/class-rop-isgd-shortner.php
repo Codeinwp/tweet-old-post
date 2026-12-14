@@ -22,7 +22,7 @@ class Rop_Isgd_Shortner extends Rop_Url_Shortner_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  public
-	 * @return mixed
+	 * @return void
 	 */
 	public function init() {
 		$this->service_name = 'is.gd';

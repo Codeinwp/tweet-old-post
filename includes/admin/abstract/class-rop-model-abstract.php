@@ -33,7 +33,7 @@ abstract class Rop_Model_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  protected
-	 * @var     array<string, mixed> $data The data used by the model.
+	 * @var     mixed $data The data used by the model. The option value, so not always an array.
 	 */
 	protected $data;
 

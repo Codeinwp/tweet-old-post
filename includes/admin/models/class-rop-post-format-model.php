@@ -158,7 +158,7 @@ class Rop_Post_Format_Model extends Rop_Model_Abstract {
 	 *
 	 * @param   string $account_id The account ID for which to update post format.
 	 *
-	 * @return mixed
+	 * @return void
 	 */
 	public function remove_post_format( $account_id ) {
 		unset( $this->post_format[ $account_id ] );

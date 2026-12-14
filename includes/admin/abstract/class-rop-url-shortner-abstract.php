@@ -73,7 +73,7 @@ abstract class Rop_Url_Shortner_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  public
-	 * @return mixed
+	 * @return void
 	 */
 	public abstract function init();
 
@@ -107,7 +107,7 @@ abstract class Rop_Url_Shortner_Abstract {
 	 * @since   8.0.0
 	 * @access  public
 	 * @param   bool $use_filter Whether to pass the credentials through filter_credentials().
-	 * @return mixed
+	 * @return array<string, mixed>
 	 */
 	public function get_credentials( $use_filter = false ) {
 		if ( $use_filter ) {
@@ -124,7 +124,7 @@ abstract class Rop_Url_Shortner_Abstract {
 	 *
 	 * @param   array<string, mixed> $credentials An array of credentials to save.
 	 *
-	 * @return mixed
+	 * @return array<string, mixed>
 	 */
 	public function set_credentials( $credentials ) {
 		$this->save( $this->model->save( $credentials ) );

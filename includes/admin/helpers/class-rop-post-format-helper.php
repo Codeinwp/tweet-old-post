@@ -77,8 +77,8 @@ class Rop_Post_Format_Helper {
 	 * @since   8.0.0
 	 * @access  public
 	 *
-	 * @param   int        $post_id The post ID.
-	 * @param   string|int $account_id The post account id.
+	 * @param   int      $post_id The post ID.
+	 * @param   string|0 $account_id The post account id, or 0 to use the post format already set.
 	 *
 	 * @return RopPostDetails|array{} Empty when no account is given and no post format is set.
 	 */

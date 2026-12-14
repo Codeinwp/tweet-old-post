@@ -469,7 +469,7 @@ class Rop_Settings_Model extends Rop_Model_Abstract {
 	 *
 	 * @param   array<string, mixed> $data The array data to save.
 	 *
-	 * @return mixed
+	 * @return void
 	 */
 	public function save_settings( $data = array() ) {
 		$data = $this->validate_settings( $data );
@@ -495,7 +495,7 @@ class Rop_Settings_Model extends Rop_Model_Abstract {
 	 *
 	 * @param array<string, mixed> $data Data to validate.
 	 *
-	 * @return mixed Sanitized data.
+	 * @return array<string, mixed> Sanitized data.
 	 */
 	private function validate_settings( $data ) {
 		$global_settings = new Rop_Global_Settings();

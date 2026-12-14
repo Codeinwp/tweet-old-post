@@ -103,8 +103,8 @@ class Rop_Content_Helper {
 	 * @since   8.0.0
 	 * @access  public
 	 *
-	 * @param   string   $string The text to process.
-	 * @param   bool|int $new_length Optional. Param for specifying a new desired maximum length. Default false.
+	 * @param   string    $string The text to process.
+	 * @param   int|false $new_length Optional. Param for specifying a new desired maximum length. Default false.
 	 *
 	 * @return string
 	 */

@@ -433,6 +433,7 @@ class Rop_Cron_Helper {
 	 *
 	 * @param string       $hook The hook to check.
 	 * @param array<mixed> $args Optional. Arguments to pass to the hook.
+	 * @phpstan-param list<mixed> $args
 	 *
 	 * @return bool|int
 	 */
@@ -452,9 +453,9 @@ class Rop_Cron_Helper {
 	/**
 	 * Clear scheduled hook.
 	 *
-	 * @param string       $hook The name of the hook to clear.
-	 * @param array<mixed> $args Optional. Arguments that were to be passed to the hook's callback function. Default empty array.
-	 * @return mixed The scheduled action ID if a scheduled action was found, or null if no matching action found. If WP_Cron is used, on success an integer indicating number of events unscheduled, false or WP_Error if unscheduling one or more events fail.
+	 * @param string      $hook The name of the hook to clear.
+	 * @param list<mixed> $args Optional. Arguments that were to be passed to the hook's callback function. Default empty array.
+	 * @return int|false|WP_Error|null The scheduled action ID if a scheduled action was found, or null if no matching action found. If WP_Cron is used, on success an integer indicating number of events unscheduled, false or WP_Error if unscheduling one or more events fail.
 	 */
 	public static function clear_scheduled_hook( $hook, $args = array() ) {
 		if ( function_exists( 'as_unschedule_all_actions' ) ) {
@@ -482,10 +483,10 @@ class Rop_Cron_Helper {
 	/**
 	 * Schedule an event.
 	 *
-	 * @param int          $time       The first time that the event will occur.
-	 * @param string       $recurrence How often the event should recur. See wp_get_schedules() for accepted values.
-	 * @param string       $hook       The name of the hook that will be triggered by the event.
-	 * @param array<mixed> $args       Optional. Arguments to pass to the hook's callback function. Default empty array.
+	 * @param int         $time       The first time that the event will occur.
+	 * @param string      $recurrence How often the event should recur. See wp_get_schedules() for accepted values.
+	 * @param string      $hook       The name of the hook that will be triggered by the event.
+	 * @param list<mixed> $args       Optional. Arguments to pass to the hook's callback function. Default empty array.
 	 * @return integer|bool|WP_Error The action ID if Action Scheduler is used. True if event successfully scheduled, False or WP_Error on failure if WP Cron is used.
 	 */
 	public static function schedule_event( $time, $recurrence, $hook, $args = array() ) {

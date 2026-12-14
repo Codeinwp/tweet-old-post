@@ -64,7 +64,7 @@ class Rop_Shortners_Model extends Rop_Model_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  public
-	 * @return array|mixed
+	 * @return array<string, mixed>
 	 */
 	public function credentials() {
 		$this->credentials = ( $this->get( $this->shortner_name . '_credentials' ) != null ) ? $this->get( $this->shortner_name . '_credentials' ) : $this->credentials;

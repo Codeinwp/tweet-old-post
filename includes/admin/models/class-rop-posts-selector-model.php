@@ -339,9 +339,9 @@ class Rop_Posts_Selector_Model extends Rop_Model_Abstract {
 	/**
 	 * Method to retrieve the posts based on general settings and filtered by the buffer.
 	 *
-	 * @param bool|string $account_id The account ID to filter by. Default false, don't filter by account.
+	 * @param string|false $account_id The account ID to filter by. Default false, don't filter by account.
 	 *
-	 * @return mixed
+	 * @return array<int, int>|null Post IDs, or null when share-once sharing is already done for the account.
 	 * @since   8.0.0
 	 * @access  public
 	 *
@@ -407,7 +407,7 @@ class Rop_Posts_Selector_Model extends Rop_Model_Abstract {
 	/**
 	 * Select the posts to share, resetting the buffer when it runs out.
 	 *
-	 * @param bool|string                                  $account_id  The account ID, or false for every account.
+	 * @param string|false                                 $account_id  The account ID, or false for every account.
 	 * @param array<int, string>                           $post_types  The post types to query.
 	 * @param array<int|string, 'AND'|'OR'|TaxQueryClause> $tax_queries The taxonomies query array.
 	 *
@@ -475,7 +475,7 @@ class Rop_Posts_Selector_Model extends Rop_Model_Abstract {
 	/**
 	 * Utility method to query the DB for posts.
 	 *
-	 * @param string                                       $account_id The account ID.
+	 * @param string|false                                 $account_id The account ID, or false for every account.
 	 * @param array<int, string>                           $post_types The post types array.
 	 * @param array<int|string, 'AND'|'OR'|TaxQueryClause> $tax_queries The taxonomies query array.
 	 * @param array<int, int>                              $excluded_by_user Excluded post ID's by the user.
@@ -565,7 +565,7 @@ class Rop_Posts_Selector_Model extends Rop_Model_Abstract {
 	/**
 	 * Utility method to build an exclusion list.
 	 *
-	 * @param string          $account_id The account ID.
+	 * @param string|false    $account_id The account ID, or false for every account.
 	 * @param array<int, int> $excluded_by_user Excluded post ID's by the user.
 	 *
 	 * @return array|mixed
@@ -763,7 +763,7 @@ class Rop_Posts_Selector_Model extends Rop_Model_Abstract {
 	/**
 	 * Method to determine if the buffer is empty or not.
 	 *
-	 * @param string $account_id The account ID for which to check.
+	 * @param string|false $account_id The account ID for which to check.
 	 *
 	 * @return bool
 	 * @since   8.0.0
@@ -950,8 +950,8 @@ class Rop_Posts_Selector_Model extends Rop_Model_Abstract {
 	/**
 	 * Method to get WPML post id
 	 *
-	 * @param mixed  $post_id The post ID.
-	 * @param string $account_id The account ID.
+	 * @param mixed        $post_id The post ID.
+	 * @param string|false $account_id The account ID, or empty for the default language.
 	 *
 	 * @return  mixed
 	 * @since   8.1.7
@@ -1014,8 +1014,8 @@ class Rop_Posts_Selector_Model extends Rop_Model_Abstract {
 	/**
 	 * Method to get WPML modified URL for appropriate language
 	 *
-	 * @param string $url The post URL.
-	 * @param string $account_id The account ID.
+	 * @param string       $url The post URL.
+	 * @param string|false $account_id The account ID, or empty for the default language.
 	 *
 	 * @return  string
 	 * @since   8.1.7
@@ -1086,7 +1086,7 @@ class Rop_Posts_Selector_Model extends Rop_Model_Abstract {
 	/**
 	 * Language Switch.
 	 *
-	 * @param string $language_code Language code.
+	 * @param string|null $language_code Language code, or null to close a nested WPML switch.
 	 *
 	 * @return void
 	 */
