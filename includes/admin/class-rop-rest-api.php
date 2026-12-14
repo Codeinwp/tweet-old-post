@@ -1045,7 +1045,7 @@ class Rop_Rest_Api {
 						$latest_log_entry['message'] = $log->translate_messages( $message );
 						$logs_response['data'][]     = $latest_log_entry;
 						// Add the timestamp of the error into DB to now show this alert multiple times.
-						update_option( 'rop_toast', $time, 'no' );
+						update_option( 'rop_toast', $time, false );
 						$custom_response ++;
 					}
 				}
@@ -1119,7 +1119,7 @@ class Rop_Rest_Api {
 
 		$rop_facebook_via_rs_app_option = 'rop_facebook_via_rs_app';
 		if ( ! get_option( $rop_facebook_via_rs_app_option ) ) {
-			add_option( $rop_facebook_via_rs_app_option, 'true', ' ', 'no' );
+			add_option( $rop_facebook_via_rs_app_option, 'true', ' ', false );
 		} else {
 			update_option( $rop_facebook_via_rs_app_option, 'true' );
 		}
@@ -1176,7 +1176,7 @@ class Rop_Rest_Api {
 
 		$rop_twitter_via_rs_app_option = 'rop_twitter_via_rs_app';
 		if ( ! get_option( $rop_twitter_via_rs_app_option ) ) {
-			add_option( $rop_twitter_via_rs_app_option, 'true', ' ', 'no' );
+			add_option( $rop_twitter_via_rs_app_option, 'true', ' ', false );
 		} else {
 			update_option( $rop_twitter_via_rs_app_option, 'true' );
 		}
@@ -1237,7 +1237,7 @@ class Rop_Rest_Api {
 
 		$rop_linkedin_via_rs_app_option = 'rop_linkedin_via_rs_app';
 		if ( ! get_option( $rop_linkedin_via_rs_app_option ) ) {
-			add_option( $rop_linkedin_via_rs_app_option, 'true', ' ', 'no' );
+			add_option( $rop_linkedin_via_rs_app_option, 'true', ' ', false );
 		} else {
 			update_option( $rop_linkedin_via_rs_app_option, 'true' );
 		}
@@ -1289,7 +1289,7 @@ class Rop_Rest_Api {
 
 		$rop_tumblr_via_rs_app_option = 'rop_tumblr_via_rs_app';
 		if ( ! get_option( $rop_tumblr_via_rs_app_option ) ) {
-			add_option( $rop_tumblr_via_rs_app_option, 'true', ' ', 'no' );
+			add_option( $rop_tumblr_via_rs_app_option, 'true', ' ', false );
 		} else {
 			update_option( $rop_tumblr_via_rs_app_option, 'true' );
 		}

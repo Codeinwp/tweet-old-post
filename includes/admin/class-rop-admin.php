@@ -1616,7 +1616,7 @@ class Rop_Admin {
 
 				if ( true === $update_took_place ) {
 					// Create the option so that the migrate code will not run again.
-					add_option( 'rop_data_migrated_tax', 'yes', null, 'no' );
+					add_option( 'rop_data_migrated_tax', 'yes', '', false );
 					// Update the plugin data containing the changes.
 					update_option( 'rop_data', $option );
 				}

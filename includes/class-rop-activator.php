@@ -84,7 +84,7 @@ class Rop_Activator {
 
 		// If our option doesn't exist already, we'll create it with today's timestamp.
 		if ( empty( get_option( 'rop_first_install_date' ) ) ) {
-			add_option( 'rop_first_install_date', $install_date, '', 'yes' );
+			add_option( 'rop_first_install_date', $install_date, '', true );
 		}
 	}
 

@@ -86,7 +86,7 @@ class Rop_Db_Upgrade {
 	public function do_upgrade() {
 		$this->migrate_accounts();
 		$this->migrate_settings();
-		update_option( $this->db_namespace, $this->db_version, 'no' );
+		update_option( $this->db_namespace, $this->db_version, false );
 		wp_cache_delete( $this->db_namespace, 'rop' );
 	}
 

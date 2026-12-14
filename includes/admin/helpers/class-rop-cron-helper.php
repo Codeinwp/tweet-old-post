@@ -286,7 +286,7 @@ class Rop_Cron_Helper {
 		$key         = 'rop_is_sharing_cron_active';
 		$cron_status = ( true === $action ) ? 'yes' : 'no';
 
-		update_option( $key, $cron_status, 'no' );
+		update_option( $key, $cron_status, false );
 	}
 
 	/**

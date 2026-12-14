@@ -13,26 +13,8 @@ parameters:
 			path: cron-system/includes/class-rop-curl-methods.php
 
 		-
-			message: '#^Parameter \#3 \$autoload of function update_option expects bool\|null, string given\.$#'
-			identifier: argument.type
-			count: 1
-			path: cron-system/includes/class-rop-curl-methods.php
-
-		-
-			message: '#^Parameter \#3 \$value of function curl_setopt expects 0\|2, false given\.$#'
-			identifier: argument.type
-			count: 2
-			path: cron-system/includes/class-rop-curl-methods.php
-
-		-
 			message: '#^Call to function is_array\(\) with non\-empty\-array\<string, array\<int, int\>\> will always evaluate to true\.$#'
 			identifier: function.alreadyNarrowedType
-			count: 1
-			path: cron-system/includes/class-rop-helpers.php
-
-		-
-			message: '#^Parameter \#3 \$value of function curl_setopt expects 0\|2, false given\.$#'
-			identifier: argument.type
 			count: 1
 			path: cron-system/includes/class-rop-helpers.php
 
@@ -91,12 +73,6 @@ parameters:
 			path: includes/admin/abstract/class-rop-services-abstract.php
 
 		-
-			message: '#^Parameter \#3 \$value of function curl_setopt expects bool, int given\.$#'
-			identifier: argument.type
-			count: 4
-			path: includes/admin/abstract/class-rop-url-shortner-abstract.php
-
-		-
 			message: '#^Call to function is_array\(\) with array\<int\|string, string\> will always evaluate to true\.$#'
 			identifier: function.alreadyNarrowedType
 			count: 1
@@ -121,19 +97,7 @@ parameters:
 			path: includes/admin/class-rop-admin.php
 
 		-
-			message: '#^Parameter \#3 \$deprecated of function add_option expects string, null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: includes/admin/class-rop-admin.php
-
-		-
 			message: '#^Parameter \#3 \$deps of function wp_enqueue_style expects array\<string\>, string given\.$#'
-			identifier: argument.type
-			count: 1
-			path: includes/admin/class-rop-admin.php
-
-		-
-			message: '#^Parameter \#4 \$autoload of function add_option expects bool\|null, string given\.$#'
 			identifier: argument.type
 			count: 1
 			path: includes/admin/class-rop-admin.php
@@ -217,18 +181,6 @@ parameters:
 			path: includes/admin/class-rop-rest-api.php
 
 		-
-			message: '#^Parameter \#3 \$autoload of function update_option expects bool\|null, string given\.$#'
-			identifier: argument.type
-			count: 1
-			path: includes/admin/class-rop-rest-api.php
-
-		-
-			message: '#^Parameter \#4 \$autoload of function add_option expects bool\|null, string given\.$#'
-			identifier: argument.type
-			count: 4
-			path: includes/admin/class-rop-rest-api.php
-
-		-
 			message: '#^Variable \$services in empty\(\) always exists and is not falsy\.$#'
 			identifier: empty.variable
 			count: 10
@@ -253,12 +205,6 @@ parameters:
 			path: includes/admin/helpers/class-rop-cron-helper.php
 
 		-
-			message: '#^Parameter \#3 \$autoload of function update_option expects bool\|null, string given\.$#'
-			identifier: argument.type
-			count: 1
-			path: includes/admin/helpers/class-rop-cron-helper.php
-
-		-
 			message: '#^Call to function is_array\(\) with non\-empty\-list\<string\> will always evaluate to true\.$#'
 			identifier: function.alreadyNarrowedType
 			count: 1
@@ -279,12 +225,6 @@ parameters:
 		-
 			message: '#^Method Rop_Db_Upgrade\:\:migrate_settings\(\) has no return type specified\.$#'
 			identifier: missingType.return
-			count: 1
-			path: includes/admin/helpers/class-rop-db-upgrade.php
-
-		-
-			message: '#^Parameter \#3 \$autoload of function update_option expects bool\|null, string given\.$#'
-			identifier: argument.type
 			count: 1
 			path: includes/admin/helpers/class-rop-db-upgrade.php
 
@@ -323,12 +263,6 @@ parameters:
 			identifier: property.onlyWritten
 			count: 1
 			path: includes/admin/helpers/class-rop-exception-handler.php
-
-		-
-			message: '#^Parameter \#3 \$autoload of function update_option expects bool\|null, string given\.$#'
-			identifier: argument.type
-			count: 1
-			path: includes/admin/helpers/class-rop-log-handler.php
 
 		-
 			message: '#^Call to function is_string\(\) with non\-empty\-list\<string\> will always evaluate to false\.$#'
@@ -853,12 +787,6 @@ parameters:
 			path: includes/admin/services/class-rop-twitter-service.php
 
 		-
-			message: '#^Parameter \#3 \$value of function curl_setopt expects bool, int given\.$#'
-			identifier: argument.type
-			count: 6
-			path: includes/admin/services/class-rop-vk-service.php
-
-		-
 			message: '#^Right side of && is always true\.$#'
 			identifier: booleanAnd.rightAlwaysTrue
 			count: 1
@@ -905,12 +833,6 @@ parameters:
 			identifier: class.notFound
 			count: 3
 			path: includes/admin/views/custom_fields_view.php
-
-		-
-			message: '#^Parameter \#4 \$autoload of function add_option expects bool\|null, string given\.$#'
-			identifier: argument.type
-			count: 1
-			path: includes/class-rop-activator.php
 
 		-
 			message: '#^Array has 2 duplicate keys with value ''service_popup_title'' \(''service_popup_title'', ''service_popup_title''\)\.$#'

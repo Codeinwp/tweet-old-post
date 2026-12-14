@@ -275,10 +275,10 @@ class Rop_Vk_Service extends Rop_Services_Abstract {
 
 		$ch = '';
 		$ch = curl_init( $upload_url );
-		curl_setopt( $ch, CURLOPT_RETURNTRANSFER, 1 );
-		curl_setopt( $ch, CURLOPT_POST, 1 );
+		curl_setopt( $ch, CURLOPT_RETURNTRANSFER, true );
+		curl_setopt( $ch, CURLOPT_POST, true );
 		curl_setopt( $ch, CURLOPT_POSTFIELDS, $data );
-		curl_setopt( $ch, CURLOPT_HEADER, 0 );
+		curl_setopt( $ch, CURLOPT_HEADER, false );
 
 		$response = json_decode( curl_exec( $ch ), true );
 
@@ -359,10 +359,10 @@ class Rop_Vk_Service extends Rop_Services_Abstract {
 
 		$ch = '';
 		$ch = curl_init( $upload_url );
-		curl_setopt( $ch, CURLOPT_RETURNTRANSFER, 1 );
-		curl_setopt( $ch, CURLOPT_POST, 1 );
+		curl_setopt( $ch, CURLOPT_RETURNTRANSFER, true );
+		curl_setopt( $ch, CURLOPT_POST, true );
 		curl_setopt( $ch, CURLOPT_POSTFIELDS, $data );
-		curl_setopt( $ch, CURLOPT_HEADER, 0 );
+		curl_setopt( $ch, CURLOPT_HEADER, false );
 
 		$response = json_decode( curl_exec( $ch ), true );
 

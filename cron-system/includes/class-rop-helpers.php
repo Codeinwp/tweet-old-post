@@ -188,7 +188,7 @@ class Rop_Helpers {
 
 		$connection = curl_init( $url );
 		curl_setopt( $connection, CURLOPT_RETURNTRANSFER, true );
-		curl_setopt( $connection, CURLOPT_SSL_VERIFYHOST, false );
+		curl_setopt( $connection, CURLOPT_SSL_VERIFYHOST, 0 );
 		curl_setopt( $connection, CURLOPT_SSL_VERIFYPEER, false );
 		curl_setopt( $connection, CURLOPT_POST, true );
 

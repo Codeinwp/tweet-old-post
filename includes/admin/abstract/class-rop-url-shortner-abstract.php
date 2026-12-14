@@ -187,10 +187,10 @@ abstract class Rop_Url_Shortner_Abstract {
 		$conn = curl_init( $this->build_url( $url, $props, $params ) );
 		curl_setopt( $conn, CURLOPT_SSL_VERIFYPEER, false );
 		curl_setopt( $conn, CURLOPT_FRESH_CONNECT, true );
-		curl_setopt( $conn, CURLOPT_RETURNTRANSFER, 1 );
-		curl_setopt( $conn, CURLOPT_FOLLOWLOCATION, 1 );
-		curl_setopt( $conn, CURLOPT_HEADER, 0 );
-		curl_setopt( $conn, CURLOPT_NOSIGNAL, 1 );
+		curl_setopt( $conn, CURLOPT_RETURNTRANSFER, true );
+		curl_setopt( $conn, CURLOPT_FOLLOWLOCATION, true );
+		curl_setopt( $conn, CURLOPT_HEADER, false );
+		curl_setopt( $conn, CURLOPT_NOSIGNAL, true );
 
 		if ( $headers ) {
 			curl_setopt( $conn, CURLOPT_HTTPHEADER, $this->build_headers( $headers ) );

@@ -111,7 +111,7 @@ class Rop_Log_Handler {
 	 * @return void
 	 */
 	private function save_logs( $logs ) {
-		update_option( $this->namespace, $logs, 'no' );
+		update_option( $this->namespace, $logs, false );
 	}
 
 	/**

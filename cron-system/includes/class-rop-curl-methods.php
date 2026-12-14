@@ -171,7 +171,7 @@ class Rop_Curl_Methods {
 	private function request_type_post( $post_arguments = array(), $path_action = '' ) {
 
 		curl_setopt( $this->connection, CURLOPT_RETURNTRANSFER, true );
-		curl_setopt( $this->connection, CURLOPT_SSL_VERIFYHOST, false );
+		curl_setopt( $this->connection, CURLOPT_SSL_VERIFYHOST, 0 );
 		curl_setopt( $this->connection, CURLOPT_SSL_VERIFYPEER, false );
 		curl_setopt( $this->connection, CURLOPT_POST, true );
 		curl_setopt( $this->connection, CURLOPT_ENCODING, '' );
@@ -289,7 +289,7 @@ class Rop_Curl_Methods {
 	 */
 	private function register_to_top_server( $callback_param = array() ) {
 		curl_setopt( $this->connection, CURLOPT_RETURNTRANSFER, true );
-		curl_setopt( $this->connection, CURLOPT_SSL_VERIFYHOST, false );
+		curl_setopt( $this->connection, CURLOPT_SSL_VERIFYHOST, 0 );
 		curl_setopt( $this->connection, CURLOPT_SSL_VERIFYPEER, false );
 		curl_setopt( $this->connection, CURLOPT_POST, true );
 		curl_setopt( $this->connection, CURLOPT_FAILONERROR, true );
@@ -477,7 +477,7 @@ class Rop_Curl_Methods {
 		);
 
 		// Save the token to the database.
-		update_option( 'rop_access_token', $created_token, 'no' );
+		update_option( 'rop_access_token', $created_token, false );
 
 		$url_encode_data = http_build_query( $account_data );
 
