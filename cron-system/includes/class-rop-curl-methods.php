@@ -91,7 +91,7 @@ class Rop_Curl_Methods {
 	 *
 	 * @param array<string, string> $args cURL request type and which action to call on the server.
 	 *
-	 * @return bool
+	 * @return bool|string
 	 * @access public
 	 * @since 8.5.5
 	 */

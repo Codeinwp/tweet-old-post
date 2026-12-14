@@ -55,7 +55,7 @@ class Rop_Api_Response {
 	 *
 	 * @since   8.0.0
 	 * @access  private
-	 * @var     array<mixed> $data The data for the response. This is used on the frontend.
+	 * @var     array<mixed>|true $data The data for the response. This is used on the frontend.
 	 */
 	private $data;
 
@@ -168,7 +168,7 @@ class Rop_Api_Response {
 	 * @since   8.0.0
 	 * @access  public
 	 *
-	 * @param   array<mixed> $data The data to be set.
+	 * @param   array<mixed>|bool $data The data to be set. Empty values are ignored.
 	 *
 	 * @return Rop_Api_Response $this
 	 */
@@ -185,7 +185,7 @@ class Rop_Api_Response {
 	 *
 	 * @since   8.0.0
 	 * @access  public
-	 * @return array{code: string, status: 'info'|'success'|'warning'|'error', title: string, message: non-empty-string, silent: bool, show_to_user: bool, data: array<mixed>}
+	 * @return array{code: string, status: 'info'|'success'|'warning'|'error', title: string, message: non-empty-string, silent: bool, show_to_user: bool, data: array<mixed>|true}
 	 */
 	public function to_array() {
 		return array(

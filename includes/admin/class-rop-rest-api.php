@@ -25,7 +25,7 @@ class Rop_Rest_Api {
 	 *
 	 * @since   8.0.0
 	 * @access  private
-	 * @var     object $response The default response.
+	 * @var     Rop_Api_Response $response The default response.
 	 */
 	private $response;
 
@@ -330,7 +330,7 @@ class Rop_Rest_Api {
 	 *
 	 * @param   array<string, mixed> $data Data passed from the AJAX call.
 	 *
-	 * @return mixed
+	 * @return array<string, mixed>
 	 */
 	private function get_shortner_credentials( $data ) {
 		if ( empty( $data['short_url_service'] ) ) {
@@ -484,7 +484,7 @@ class Rop_Rest_Api {
 	 *
 	 * @since   8.0.0
 	 * @access  private
-	 * @return mixed
+	 * @return array<string, mixed>
 	 */
 	private function select_posts() {
 		$posts_selector = new Rop_Posts_Selector_Model();
@@ -561,7 +561,7 @@ class Rop_Rest_Api {
 		$this->response->set_code( '200' )
 					   ->set_data( $data );
 
-		return $this->response->to_array( $data );
+		return $this->response->to_array();
 	}
 
 	/**
@@ -586,7 +586,7 @@ class Rop_Rest_Api {
 		$this->response->set_code( '200' )
 					   ->set_data( $data );
 
-		return $this->response->to_array( $data );
+		return $this->response->to_array();
 	}
 
 	/**
@@ -862,7 +862,7 @@ class Rop_Rest_Api {
 	 *
 	 * @param   array<string, mixed> $data Data passed from the AJAX call.
 	 *
-	 * @return mixed|null
+	 * @return bool|null
 	 */
 	private function authenticate_service( $data ) {
 		$new_service = array();
@@ -898,7 +898,7 @@ class Rop_Rest_Api {
 	 *
 	 * @param   array<string, mixed> $data Data passed from the AJAX call.
 	 *
-	 * @return mixed|null
+	 * @return array<string, array<string, mixed>>
 	 */
 	private function remove_service( $data ) {
 		$model = new Rop_Services_Model();
@@ -986,7 +986,7 @@ class Rop_Rest_Api {
 	/**
 	 * This will disable facebook domain check toast message.
 	 *
-	 * @param mixed $data The data.
+	 * @param array<string, mixed> $data The data.
 	 *
 	 * @return array<string, mixed>
 	 */

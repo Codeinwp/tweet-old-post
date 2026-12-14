@@ -77,7 +77,7 @@ class Rop_Helpers {
 	/**
 	 * Extracts the date change from general settings.
 	 *
-	 * @return bool|mixed|void
+	 * @return mixed
 	 * @access public
 	 * @static
 	 * @since 8.5.5
