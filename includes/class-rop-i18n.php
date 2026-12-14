@@ -97,7 +97,8 @@ class Rop_I18n {
 	 *
 	 * @param string $key Access key.
 	 *
-	 * @return array|mixed|string String localized
+	 * @return mixed String localized
+	 * @phpstan-return ($key is '' ? array<string, array<string, mixed>> : mixed)
 	 */
 	public static function get_labels( $key = '' ) {
 		$tw_new_name = __( 'X (Twitter)', 'tweet-old-post' );

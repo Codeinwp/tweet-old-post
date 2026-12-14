@@ -171,7 +171,7 @@ class Rop_Logger {
 	 *
 	 * @param string $direct_message The log message to transform.
 	 *
-	 * @return mixed
+	 * @return string|void
 	 */
 	public function translate_messages( $direct_message ) {
 

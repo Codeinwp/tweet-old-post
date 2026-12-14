@@ -51,7 +51,7 @@ class Rop_System_Base extends WP_REST_Controller {
 	 *
 	 * @param string $token_data Encoded string containing the auth information.
 	 *
-	 * @return bool|string
+	 * @return false|string
 	 * @since 8.5.5
 	 * @access protected
 	 */

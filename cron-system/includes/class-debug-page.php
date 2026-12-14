@@ -42,7 +42,7 @@ class Debug_Page {
 	/**
 	 * Used to delete the remote user account.
 	 *
-	 * @return void
+	 * @return never
 	 */
 	public function cron_system_delete_account() {
 
@@ -92,7 +92,7 @@ class Debug_Page {
 	 *
 	 * @access public
 	 * @since 0.0.1
-	 * @return void
+	 * @return never
 	 */
 	public function reset_local_client() {
 

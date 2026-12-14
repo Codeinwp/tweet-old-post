@@ -95,7 +95,7 @@ class Rop_Registration_Check {
 	 * @param WP_REST_Request $request End-point data sent to the endpoint.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
 	 *
-	 * @return void
+	 * @return never
 	 * @since 8.5.5
 	 * @access public
 	 */

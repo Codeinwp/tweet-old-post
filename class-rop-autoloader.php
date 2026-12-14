@@ -97,7 +97,7 @@ class Rop_Autoloader {
 	 * @since   3.0.0
 	 * @access  public
 	 * @param   string $class_name The class name requested.
-	 * @return mixed
+	 * @return bool|void True when the class file was loaded, false when the namespace is not ours, nothing when no file matches.
 	 */
 	public static function loader( $class_name ) {
 

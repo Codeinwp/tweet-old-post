@@ -92,7 +92,7 @@ class Rop_Rest_Api {
 	 * @param   WP_REST_Request $request The request object.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
 	 *
-	 * @return array|mixed|null|string
+	 * @return mixed
 	 */
 	public function api( WP_REST_Request $request ) {
 		$response         = $this->response;
@@ -1669,7 +1669,7 @@ class Rop_Rest_Api {
 	 * @param   WP_REST_Request $request The request object.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
 	 *
-	 * @return array|mixed|null|string
+	 * @return WP_Error|WP_REST_Response
 	 */
 	public function share( WP_REST_Request $request ) {
 		$post_id = absint( $request->get_param( 'id' ) );
