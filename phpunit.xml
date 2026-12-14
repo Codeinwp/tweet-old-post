@@ -91,5 +91,8 @@
         <testsuite name="notice-dismissal">
             <directory>./tests/test-notice-dismissal.php</directory>
         </testsuite>
+        <testsuite name="serialized-payload">
+            <directory>./tests/test-serialized-payload.php</directory>
+        </testsuite>
     </testsuites>
 </phpunit>

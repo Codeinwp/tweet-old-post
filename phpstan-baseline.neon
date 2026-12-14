@@ -79,12 +79,6 @@ parameters:
 			path: includes/admin/abstract/class-rop-services-abstract.php
 
 		-
-			message: '#^Function maybe_unserialize invoked with 2 parameters, 1 required\.$#'
-			identifier: arguments.count
-			count: 2
-			path: includes/admin/abstract/class-rop-services-abstract.php
-
-		-
 			message: '#^Method Rop_Services_Abstract\:\:rop_download_external_image\(\) should return string but returns int\.$#'
 			identifier: return.type
 			count: 2

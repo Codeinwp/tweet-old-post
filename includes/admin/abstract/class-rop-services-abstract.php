@@ -912,7 +912,7 @@ abstract class Rop_Services_Abstract {
 			$data = array_map(
 				function( $d ) {
 					$d = base64_decode( $d, true );
-					$d = maybe_unserialize( $d, array( 'allowed_classes' => false ) );
+					$d = is_serialized( $d ) ? unserialize( $d, array( 'allowed_classes' => false ) ) : $d;
 					if ( $d instanceof \__PHP_Incomplete_Class ) {
 						return false;
 					}
@@ -924,7 +924,7 @@ abstract class Rop_Services_Abstract {
 			$valid = empty( $data ) ? false : true;
 		} else {
 			$data = base64_decode( $data, true );
-			$data = maybe_unserialize( $data, array( 'allowed_classes' => false ) );
+			$data = is_serialized( $data ) ? unserialize( $data, array( 'allowed_classes' => false ) ) : $data;
 			if ( $data instanceof \__PHP_Incomplete_Class ) {
 				$valid = false;
 			}
