@@ -649,6 +649,7 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 		}
 
 		$new_post['text'] = $new_post['text'] . $hashtags;
+		$new_post['text'] = self::scrub_utf8( $new_post['text'] );
 
 		$this->logger->info( sprintf( 'Before twitter share: %s', json_encode( $new_post ) ) );
 
@@ -939,6 +940,23 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 	}
 
 	/**
+	 * Replace invalid UTF-8 in a post text with "?".
+	 *
+	 * X needs the post as JSON, and JSON cannot hold invalid UTF-8: the share
+	 * would fail before anything is sent.
+	 *
+	 * @param string $text The post text.
+	 * @return string
+	 */
+	public static function scrub_utf8( $text ) {
+		if ( ! is_string( $text ) || mb_check_encoding( $text, 'UTF-8' ) ) {
+			return $text;
+		}
+
+		return mb_scrub( $text, 'UTF-8' );
+	}
+
+	/**
 	 * Send the post to RoP server for sharing
 	 *
 	 * @param string $sharing_type Post sharing type.
@@ -968,6 +986,7 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 							'site_url'     => get_site_url(),
 							'post_data'    => $post_data,
 							'rop_auth_token' => $rop_auth_token,
+							'plugin_version' => ROP_LITE_VERSION,
 						)
 					),
 				)
