@@ -22,7 +22,7 @@ class Rop_Telegram_Api {
 	/**
 	 * Holds the API url.
 	 *
-	 * @var string
+	 * @var non-empty-string
 	 */
 	private $api_url = 'https://api.telegram.org/bot';
 

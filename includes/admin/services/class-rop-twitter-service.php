@@ -30,7 +30,7 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  protected
-	 * @var     string $service_name The service name.
+	 * @var     'twitter' $service_name The service name.
 	 */
 	protected $service_name = 'twitter';
 

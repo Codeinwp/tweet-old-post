@@ -38,7 +38,7 @@ class Rop_Pinterest_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  protected
-	 * @var     string $service_name The service name.
+	 * @var     'pinterest' $service_name The service name.
 	 */
 	protected $service_name = 'pinterest';
 	/**
@@ -474,7 +474,7 @@ class Rop_Pinterest_Service extends Rop_Services_Abstract {
 	 * @param int    $image_id Media image ID.
 	 * @param string $requested_size Media image requested size.
 	 *
-	 * @return bool|string
+	 * @return string|false
 	 */
 	function this_image_realpath_to_uploads( $image_id = 0, $requested_size = 'large' ) {
 		if ( empty( $image_id ) ) {
@@ -526,7 +526,7 @@ class Rop_Pinterest_Service extends Rop_Services_Abstract {
 	 * @since 8.5.0
 	 * @param string $image_path Image http url for which to obtain the media ID.
 	 *
-	 * @return bool|int
+	 * @return int<0, max>|false
 	 */
 	public function retrieve_image_id_from_db( $image_path = '' ) {
 		global $wpdb;

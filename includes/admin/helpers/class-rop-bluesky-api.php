@@ -27,7 +27,7 @@ class Rop_Bluesky_Api {
 	/**
 	 * Holds the API url.
 	 *
-	 * @var string
+	 * @var 'https://bsky.social/xrpc'
 	 */
 	private $api_url = 'https://bsky.social/xrpc';
 
@@ -261,11 +261,11 @@ class Rop_Bluesky_Api {
 	/**
 	 * Create a post on Bluesky.
 	 *
-	 * @param string               $did The DID of the user.
-	 * @param array<string, mixed> $post The post.
-	 * @param string               $post_type Type of the post.
-	 * @param string               $hashtags Optional hashtags for the post, as a space-prefixed string.
-	 * @param string               $access_token The access token for authenticated requests.
+	 * @param string                $did The DID of the user.
+	 * @param array<string, mixed>  $post The post.
+	 * @param 'text'|'link'|'image' $post_type Type of the post.
+	 * @param string                $hashtags Optional hashtags for the post, as a space-prefixed string.
+	 * @param string                $access_token The access token for authenticated requests.
 	 *
 	 * @return mixed|false
 	 * @since 9.3.0
@@ -353,6 +353,8 @@ class Rop_Bluesky_Api {
 	 * @param array<string, mixed> $post         The post.
 	 * @param string               $post_type    Type of the post.
 	 * @param string               $access_token The access token for authenticated requests.
+	 * @phpstan-param 'text'|'link'|'image' $post_type
+	 * @phpstan-param non-empty-string $access_token
 	 *
 	 * @return array<string, mixed> The embed, or an empty array when there is nothing to embed.
 	 */

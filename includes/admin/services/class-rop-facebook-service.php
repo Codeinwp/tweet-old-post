@@ -45,7 +45,7 @@ class Rop_Facebook_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  protected
-	 * @var     string $service_name The service name.
+	 * @var     'facebook' $service_name The service name.
 	 */
 	protected $service_name = 'facebook';
 	/**
@@ -601,7 +601,7 @@ class Rop_Facebook_Service extends Rop_Services_Abstract {
 	 * @param   RopPostDetails $post_details The post details to be published by the service.
 	 * @param   string         $hashtags The hashtags to append to the post content.
 	 *
-	 * @return array{post_data: array<string, mixed>, type: string}
+	 * @return array{post_data: array<string, mixed>, type: 'post'}
 	 */
 	private function fb_article_post( $post_details, $hashtags ) {
 
@@ -628,7 +628,7 @@ class Rop_Facebook_Service extends Rop_Services_Abstract {
 	 * @param   RopPostDetails $post_details The post details to be published by the service.
 	 * @param   string         $hashtags The hashtags to append to the post content.
 	 *
-	 * @return array{post_data: array<string, mixed>, type: string}
+	 * @return array{post_data: array<string, mixed>, type: 'photo'|'post'}
 	 */
 	private function fb_image_post( $post_details, $hashtags ) {
 
@@ -664,7 +664,7 @@ class Rop_Facebook_Service extends Rop_Services_Abstract {
 	 * @param   RopPostDetails $post_details The post details to be published by the service.
 	 * @param   string         $hashtags The hashtags to append to the post content.
 	 *
-	 * @return array{post_data: array<string, mixed>, type: string}
+	 * @return array{post_data: array<string, mixed>, type: 'video'}
 	 */
 	private function fb_video_post( $post_details, $hashtags ) {
 
@@ -692,7 +692,7 @@ class Rop_Facebook_Service extends Rop_Services_Abstract {
 	 * @param   RopPostDetails $post_details The post details to be published by the service.
 	 * @param   string         $hashtags The hashtags to append to the post content.
 	 *
-	 * @return array{post_data: array<string, mixed>, type: string}
+	 * @return array{post_data: array<string, mixed>, type: 'post'}
 	 */
 	private function fb_text_post( $post_details, $hashtags ) {
 
@@ -714,11 +714,11 @@ class Rop_Facebook_Service extends Rop_Services_Abstract {
 	 * @since   8.0.0
 	 * @access  private
 	 *
-	 * @param   array<string, mixed> $new_post The Facebook post format array.
-	 * @param   int                  $page_id The Facebook page ID.
-	 * @param   string               $token The Facebook page token.
-	 * @param   int                  $post_id The post ID.
-	 * @param   string               $posting_type Type of posting.
+	 * @param   array<string, mixed>   $new_post The Facebook post format array.
+	 * @param   int                    $page_id The Facebook page ID.
+	 * @param   string                 $token The Facebook page token.
+	 * @param   int                    $post_id The post ID.
+	 * @param   'post'|'photo'|'video' $posting_type Type of posting.
 	 *
 	 * @return bool
 	 */

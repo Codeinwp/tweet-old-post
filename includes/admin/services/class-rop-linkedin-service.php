@@ -45,7 +45,7 @@ class Rop_Linkedin_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  protected
-	 * @var     string $service_name The service name.
+	 * @var     'linkedin' $service_name The service name.
 	 */
 	protected $service_name = 'linkedin';
 	/**
@@ -1053,7 +1053,7 @@ class Rop_Linkedin_Service extends Rop_Services_Abstract {
 	 * @param RopShareArgs|array{} $args Arguments needed by the method.
 	 * @param string               $token The user token.
 	 *
-	 * @return string|bool
+	 * @return array<mixed>|false
 	 */
 	private function linkedin_upload_assets( $image_url, $args, $token ) {
 		if ( empty( $image_url ) ) {

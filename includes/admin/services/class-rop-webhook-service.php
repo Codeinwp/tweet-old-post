@@ -29,7 +29,7 @@ class Rop_Webhook_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   9.1.0
 	 * @access  protected
-	 * @var     string $service_name The service name.
+	 * @var     'webhook' $service_name The service name.
 	 */
 	protected $service_name = 'webhook';
 

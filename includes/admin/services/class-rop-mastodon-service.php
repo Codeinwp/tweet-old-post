@@ -30,7 +30,7 @@ class Rop_Mastodon_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   9.1.3
 	 * @access  protected
-	 * @var     string $service_name The service name.
+	 * @var     'mastodon' $service_name The service name.
 	 */
 	protected $service_name = 'mastodon';
 
@@ -375,7 +375,7 @@ class Rop_Mastodon_Service extends Rop_Services_Abstract {
 	 *
 	 * @param string $domain Domain.
 	 * @param string $path Base path.
-	 * @return string
+	 * @return non-empty-string
 	 */
 	private function get_api_endpoint( $domain, $path ) {
 		if ( ! wp_parse_url( $domain, PHP_URL_HOST ) ) {

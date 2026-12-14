@@ -34,7 +34,7 @@ class Rop_Vk_Service extends Rop_Services_Abstract {
 	 *
 	 * @since  8.6.0
 	 * @access protected
-	 * @var    string $service_name The service name.
+	 * @var    'vk' $service_name The service name.
 	 */
 	protected $service_name = 'vk';
 

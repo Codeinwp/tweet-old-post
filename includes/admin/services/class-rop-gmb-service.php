@@ -33,7 +33,7 @@ class Rop_Gmb_Service extends Rop_Services_Abstract {
 	 *
 	 * @since  8.5.9
 	 * @access protected
-	 * @var    string $service_name The service name.
+	 * @var    'gmb' $service_name The service name.
 	 */
 	protected $service_name = 'gmb';
 

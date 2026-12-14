@@ -899,7 +899,7 @@ abstract class Rop_Services_Abstract {
 	 * @param string $given_id Social media ID.
 	 * @param bool   $reverse replace underscore or put it back.
 	 *
-	 * @return string|string[]
+	 * @return string
 	 * @since 8.5.3
 	 */
 	protected function treat_underscore_exception( $given_id, $reverse = false ) {
@@ -918,7 +918,7 @@ abstract class Rop_Services_Abstract {
 	 *
 	 * @param string $hashtags hashtags list string.
 	 *
-	 * @return string|string[] Randomized string of hashtags
+	 * @return string Randomized string of hashtags
 	 * @since 9.0.2
 	 */
 	protected function shuffle_hashtags( $hashtags ) {

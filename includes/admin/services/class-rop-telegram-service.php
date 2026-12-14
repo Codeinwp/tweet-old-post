@@ -35,7 +35,7 @@ class Rop_Telegram_Service extends Rop_Services_Abstract {
 	 *
 	 * @since  9.1.3
 	 * @access protected
-	 * @var    string $service_name The service name.
+	 * @var    'telegram' $service_name The service name.
 	 */
 	protected $service_name = 'telegram';
 

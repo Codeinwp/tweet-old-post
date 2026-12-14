@@ -30,7 +30,7 @@ class Rop_Bluesky_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   9.3.0
 	 * @access  protected
-	 * @var     string $service_name The service name.
+	 * @var     'bluesky' $service_name The service name.
 	 */
 	protected $service_name = 'bluesky';
 
