@@ -29,11 +29,19 @@ class Test_RopXPostText extends WP_UnitTestCase {
 	private $sent = array();
 
 	/**
+	 * Whether the Revive Social server answers with an error.
+	 *
+	 * @var bool
+	 */
+	private $x_fails = false;
+
+	/**
 	 * Capture outgoing requests instead of sending them.
 	 */
 	public function set_up() {
 		parent::set_up();
-		$this->sent = array();
+		$this->sent    = array();
+		$this->x_fails = false;
 		add_filter( 'rop_dont_work_on_staging', '__return_false' );
 		add_filter( 'pre_http_request', array( $this, 'capture' ), 10, 3 );
 	}
@@ -59,7 +67,9 @@ class Test_RopXPostText extends WP_UnitTestCase {
 		$body = array( 'status' => true ); // The share log.
 		if ( ROP_POST_ON_X_API === $url ) {
 			$this->sent[] = $args['body'];
-			$body         = array( 'api_headers' => array(), 'api_body' => array( 'data' => array( 'id' => '1' ) ) );
+			$body         = $this->x_fails
+				? array( 'server' => array( 'code' => 'internal_error', 'message' => 'There are some problems with connection to X API.' ) )
+				: array( 'api_headers' => array(), 'api_body' => array( 'data' => array( 'id' => '1' ) ) );
 		}
 
 		return array(
@@ -151,6 +161,24 @@ class Test_RopXPostText extends WP_UnitTestCase {
 
 		$logs = wp_json_encode( ( new Rop_Logger() )->get_logs() );
 		$this->assertStringContainsString( 'Invalid characters were removed', $logs );
+	}
+
+	/**
+	 * Repaired posts whose send keeps failing still raise the "Status: Error" alert:
+	 * the removal notice is only logged for a post that was shared.
+	 *
+	 * @covers Rop_Twitter_Service::share
+	 */
+	public function test_repaired_posts_that_fail_still_raise_the_error_alert() {
+		$this->remove_invalid_characters( true );
+		$this->x_fails = true;
+		( new Rop_Logger() )->clear_user_logs();
+
+		for ( $i = 0; $i < ROP_STATUS_ALERT; $i++ ) {
+			$this->assertFalse( $this->share( "日本語\xE6\x9C" ) );
+		}
+
+		$this->assertTrue( ( new Rop_Logger() )->is_status_error_necessary() );
 	}
 
 	/**

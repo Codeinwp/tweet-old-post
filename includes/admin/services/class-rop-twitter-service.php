@@ -650,12 +650,14 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 
 		$new_post['text'] = $new_post['text'] . $hashtags;
 		// The first comment (own API keys only) is checked too, so the post is never shared without it.
+		$original_text    = $new_post['text'] . $this->share_link_text;
 		$new_post['text'] = $this->text_for_x( $new_post['text'] );
 		$link_text        = $api && ! empty( $this->share_link_text ) ? $this->text_for_x( $this->share_link_text ) : $this->share_link_text;
 		if ( null === $new_post['text'] || null === $link_text ) {
 			return false;
 		}
-		$this->share_link_text = $link_text;
+		$this->share_link_text      = $link_text;
+		$removed_invalid_characters = $new_post['text'] . $link_text !== $original_text;
 
 		$this->logger->info( sprintf( 'Before twitter share: %s', json_encode( $new_post ) ) );
 
@@ -789,6 +791,12 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 					'link'    => $post_details['post_url'],
 				)
 			);
+
+			// Logged only once the post is shared: a success line before a failed send would
+			// break the run of errors that raises the "Status: Error" alert.
+			if ( $removed_invalid_characters ) {
+				$this->logger->alert_success( Rop_I18n::get_labels( 'misc.x_invalid_characters_removed' ) );
+			}
 
 			$this->logger->alert_success(
 				sprintf(
@@ -974,9 +982,6 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 
 			return null;
 		}
-
-		// Not info(): info lines are only kept with ROP_DEBUG, and the user should see this.
-		$this->logger->alert_success( Rop_I18n::get_labels( 'misc.x_invalid_characters_removed' ) );
 
 		return $text;
 	}
