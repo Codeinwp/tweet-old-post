@@ -31,18 +31,6 @@ parameters:
 			path: cron-system/rest-endpoints/class-rop-system-base.php
 
 		-
-			message: '#^Call to function is_array\(\) with string will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 1
-			path: includes/admin/abstract/class-rop-services-abstract.php
-
-		-
-			message: '#^Call to function is_object\(\) with string will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 1
-			path: includes/admin/abstract/class-rop-services-abstract.php
-
-		-
 			message: '#^Parameter \#1 \$args of function get_posts expects array\{numberposts\?\: int, category\?\: int\|string, include\?\: array\<int\>, exclude\?\: array\<int\>, suppress_filters\?\: bool, attachment_id\?\: int, author\?\: int\|string, author_name\?\: string, \.\.\.\}\|null, array\{post_type\: ''attachment'', fields\: ''ids'', posts_per_page\: ''20'', no_found_rows\: true, meta_query\: array\{array\{key\: ''_wp_attached_file'', value\: string, compare\: ''LIKE''\}\}\} given\.$#'
 			identifier: argument.type
 			count: 1
@@ -313,12 +301,6 @@ parameters:
 			path: includes/admin/models/class-rop-settings-model.php
 
 		-
-			message: '#^Negated boolean expression is always false\.$#'
-			identifier: booleanNot.alwaysFalse
-			count: 2
-			path: includes/admin/services/class-rop-bluesky-service.php
-
-		-
 			message: '#^Access to an undefined property Rop_Facebook_Service\:\:\$token\.$#'
 			identifier: property.notFound
 			count: 1
@@ -337,12 +319,6 @@ parameters:
 			path: includes/admin/services/class-rop-facebook-service.php
 
 		-
-			message: '#^Left side of && is always true\.$#'
-			identifier: booleanAnd.leftAlwaysTrue
-			count: 1
-			path: includes/admin/services/class-rop-facebook-service.php
-
-		-
 			message: '#^Loose comparison using \!\= between non\-empty\-string and null will always evaluate to true\.$#'
 			identifier: notEqual.alwaysTrue
 			count: 1
@@ -352,12 +328,6 @@ parameters:
 			message: '#^Offset ''source'' on non\-empty\-array\<string, mixed\> in isset\(\) always exists and is not nullable\.$#'
 			identifier: isset.offset
 			count: 2
-			path: includes/admin/services/class-rop-facebook-service.php
-
-		-
-			message: '#^Variable \$api in empty\(\) always exists and is not falsy\.$#'
-			identifier: empty.variable
-			count: 1
 			path: includes/admin/services/class-rop-facebook-service.php
 
 		-
@@ -451,12 +421,6 @@ parameters:
 			path: includes/admin/services/class-rop-gmb-service.php
 
 		-
-			message: '#^Call to function is_object\(\) with LinkedIn\\Client will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: includes/admin/services/class-rop-linkedin-service.php
-
-		-
 			message: '#^Call to method api\(\) on an unknown class LinkedIn\\Client\.$#'
 			identifier: class.notFound
 			count: 1
@@ -507,12 +471,6 @@ parameters:
 		-
 			message: '#^Undefined variable\: \$author_urn$#'
 			identifier: variable.undefined
-			count: 1
-			path: includes/admin/services/class-rop-linkedin-service.php
-
-		-
-			message: '#^Variable \$data in empty\(\) always exists and is not falsy\.$#'
-			identifier: empty.variable
 			count: 1
 			path: includes/admin/services/class-rop-linkedin-service.php
 

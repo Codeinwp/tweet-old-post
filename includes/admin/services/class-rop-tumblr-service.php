@@ -53,7 +53,7 @@ class Rop_Tumblr_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  public
-	 * @return mixed
+	 * @return void
 	 */
 	public function expose_endpoints() {
 		$this->register_endpoint( 'authorize', 'authorize' );
@@ -115,10 +115,10 @@ class Rop_Tumblr_Service extends Rop_Services_Abstract {
 	 * @since   8.0.0
 	 * @access  public
 	 *
-	 * @param   string $consumer_key The Consumer Key. Default empty.
-	 * @param   string $consumer_secret The Consumer Secret. Default empty.
-	 * @param   string $token The Consumer Key. Default NULL.
-	 * @param   string $token_secret The Consumer Secret. Default NULL.
+	 * @param   string      $consumer_key The Consumer Key. Default empty.
+	 * @param   string      $consumer_secret The Consumer Secret. Default empty.
+	 * @param   string|null $token The Consumer Key. Default NULL.
+	 * @param   string|null $token_secret The Consumer Secret. Default NULL.
 	 *
 	 * @return mixed
 	 */
@@ -140,12 +140,12 @@ class Rop_Tumblr_Service extends Rop_Services_Abstract {
 	 * @since   8.0.0
 	 * @access  public
 	 *
-	 * @param   string $consumer_key The Consumer Key. Default empty.
-	 * @param   string $consumer_secret The Consumer Secret. Default empty.
-	 * @param   string $token The Consumer Key. Default NULL.
-	 * @param   string $token_secret The Consumer Secret. Default NULL.
+	 * @param   string      $consumer_key The Consumer Key. Default empty.
+	 * @param   string      $consumer_secret The Consumer Secret. Default empty.
+	 * @param   string|null $token The Consumer Key. Default NULL.
+	 * @param   string|null $token_secret The Consumer Secret. Default NULL.
 	 *
-	 * @return mixed
+	 * @return false|void
 	 */
 	public function set_api( $consumer_key = '', $consumer_secret = '', $token = null, $token_secret = null ) {
 		if ( ! class_exists( 'Tumblr\API\Client' ) ) {
@@ -165,7 +165,7 @@ class Rop_Tumblr_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  public
-	 * @return mixed
+	 * @return bool
 	 */
 	public function maybe_authenticate() {
 		if ( ! session_id() ) {
@@ -263,7 +263,7 @@ class Rop_Tumblr_Service extends Rop_Services_Abstract {
 	 * @since   8.0.0
 	 * @access  public
 	 *
-	 * @param   object $data Response data from Tumblr.
+	 * @param   array<mixed>|null $data Blogs list from the Tumblr user info response.
 	 *
 	 * @return list<RopAccount>
 	 */
@@ -299,7 +299,7 @@ class Rop_Tumblr_Service extends Rop_Services_Abstract {
 	 * @since   8.5.7
 	 * @access  public
 	 *
-	 * @param   object $data Response data from Tumblr.
+	 * @param   array<array<string, mixed>>|null $data Accounts list decoded from the RS app pages data.
 	 *
 	 * @return list<RopAccount>
 	 */
@@ -355,7 +355,7 @@ class Rop_Tumblr_Service extends Rop_Services_Abstract {
 	 *
 	 * @param   array<string, mixed> $data The data from the user.
 	 *
-	 * @return mixed
+	 * @return string
 	 */
 	public function sign_in_url( $data ) {
 		$credentials = $data['credentials'];
@@ -384,7 +384,7 @@ class Rop_Tumblr_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  protected
-	 * @return mixed
+	 * @return ''|array<int|string, mixed>
 	 */
 	public function request_api_token() {
 		if ( ! session_id() ) {
@@ -471,7 +471,7 @@ class Rop_Tumblr_Service extends Rop_Services_Abstract {
 	 * @param   RopPostDetails       $post_details The post details to be published by the service.
 	 * @param   RopShareArgs|array{} $args Optional arguments needed by the method.
 	 *
-	 * @return mixed
+	 * @return bool
 	 */
 	public function share( $post_details, $args = array() ) {
 
@@ -717,7 +717,7 @@ class Rop_Tumblr_Service extends Rop_Services_Abstract {
 	 * @since   8.5.13
 	 * @access  public
 	 * @param RopAccount $account The account details.
-	 * @return mixed
+	 * @return RopAccount
 	 */
 	public function populate_additional_data( $account ) {
 		$account['link'] = sprintf( 'https://tumblr.com/blog/%s', $account['id'] );

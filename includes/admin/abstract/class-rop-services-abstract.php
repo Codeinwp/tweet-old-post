@@ -297,7 +297,7 @@ abstract class Rop_Services_Abstract {
 	 *
 	 * @param string $path The endpoint path.
 	 *
-	 * @return mixed
+	 * @return string
 	 * @since   8.0.0
 	 * @access  public
 	 */
@@ -512,7 +512,7 @@ abstract class Rop_Services_Abstract {
 	 *
 	 * @param string $string String to check.
 	 *
-	 * @return string Normalized string.
+	 * @return string|null Normalized string, or null when preg_replace() fails.
 	 */
 	protected function normalize_string( $string ) {
 		return preg_replace( '/[[:^print:]]/', '', $string );
@@ -523,7 +523,7 @@ abstract class Rop_Services_Abstract {
 	 *
 	 * @param string $name Original name.
 	 *
-	 * @return mixed Normalized name.
+	 * @return string Normalized name.
 	 */
 	protected function strip_underscore( $name ) {
 		return str_replace( '_', '---', $name );
@@ -534,7 +534,7 @@ abstract class Rop_Services_Abstract {
 	 *
 	 * @param string $name Safe name.
 	 *
-	 * @return mixed Unsafe name.
+	 * @return string Unsafe name.
 	 */
 	protected function unstrip_underscore( $name ) {
 		return str_replace( '---', '_', $name );
@@ -558,7 +558,7 @@ abstract class Rop_Services_Abstract {
 	 *
 	 * @param string $content the content to clean.
 	 *
-	 * @return string The cleaned content.
+	 * @return string|null The cleaned content, or null when preg_replace() fails.
 	 */
 	protected function strip_excess_blank_lines( $content ) {
 		$content = preg_replace( "/([\r\n]{4,}|[\n]{3,}|[\r]{3,})/", "\n\n", $content );
@@ -572,7 +572,7 @@ abstract class Rop_Services_Abstract {
 	 * @since   8.2.3
 	 * @access  public
 	 *
-	 * @param string $response the API error response.
+	 * @param string|array<mixed>|object $response the API error response.
 	 *
 	 * @return void
 	 */
@@ -728,7 +728,7 @@ abstract class Rop_Services_Abstract {
 	 * @param string                                              $image_url Image url.
 	 * @param array{ext: string|false, type: string|false}|string $mimetype Used to identify the mime type (wp_check_filetype() result).
 	 *
-	 * @return string Image path.
+	 * @return string|false Image path, or false when the attached file of a video is not found.
 	 */
 	protected function get_path_by_url( $image_url, $mimetype = '' ) {
 

@@ -21,6 +21,7 @@
  * @phpstan-import-type RopPostDetails from Rop_Post_Format_Helper
  * @phpstan-import-type RopService from Rop_Services_Abstract
  * @phpstan-import-type RopShareArgs from Rop_Services_Model
+ * @phpstan-import-type RopAccount from Rop_Services_Abstract
  */
 class Rop_Webhook_Service extends Rop_Services_Abstract {
 
@@ -78,7 +79,7 @@ class Rop_Webhook_Service extends Rop_Services_Abstract {
 	 * @param   RopPostDetails       $post_details The post details to be published by the service.
 	 * @param   RopShareArgs|array{} $args Optional arguments needed by the method.
 	 *
-	 * @return mixed
+	 * @return bool
 	 */
 	public function share( $post_details, $args = array() ) {
 		$log_account_used = '[' . ( isset( $this->credentials['user'] ) ? $this->credentials['user'] : ( isset( $this->credentials['display_name'] ) ? $this->credentials['display_name'] : '' ) ) . '] ';
@@ -233,7 +234,7 @@ class Rop_Webhook_Service extends Rop_Services_Abstract {
 	 *
 	 * @since 9.1.0
 	 * @access public
-	 * @return mixed The API object.
+	 * @return void The API object.
 	 */
 	public function get_api() {
 	}
@@ -253,8 +254,8 @@ class Rop_Webhook_Service extends Rop_Services_Abstract {
 	 *
 	 * @since 9.1.0
 	 * @access public
-	 * @param mixed $account The account data.
-	 * @return mixed The populated account data.
+	 * @param RopAccount $account The account data.
+	 * @return RopAccount The populated account data.
 	 */
 	public function populate_additional_data( $account ) {
 		return $account;
@@ -275,7 +276,7 @@ class Rop_Webhook_Service extends Rop_Services_Abstract {
 	 *
 	 * @since 9.1.0
 	 * @access public
-	 * @param mixed $args The arguments for authentication.
+	 * @param array<string, mixed> $args The arguments for authentication.
 	 * @return void
 	 */
 	public function authenticate( $args ) {
@@ -286,7 +287,7 @@ class Rop_Webhook_Service extends Rop_Services_Abstract {
 	 *
 	 * @since 9.1.0
 	 * @access public
-	 * @return mixed The API token.
+	 * @return void The API token.
 	 */
 	public function request_api_token() {
 	}

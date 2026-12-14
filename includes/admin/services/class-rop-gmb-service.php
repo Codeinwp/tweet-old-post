@@ -91,7 +91,7 @@ class Rop_Gmb_Service extends Rop_Services_Abstract {
 	 *
 	 * @since  8.5.9
 	 * @access protected
-	 * @return mixed
+	 * @return void
 	 */
 	public function request_api_token() {
 		return;
@@ -121,7 +121,7 @@ class Rop_Gmb_Service extends Rop_Services_Abstract {
 	 * @param string $app_id The APP ID. Default empty.
 	 * @param string $secret The APP Secret. Default empty.
 	 *
-	 * @return mixed
+	 * @return void
 	 */
 	public function set_api( $app_id = '', $secret = '' ) {
 		return;
@@ -134,7 +134,7 @@ class Rop_Gmb_Service extends Rop_Services_Abstract {
 	 *
 	 * @since  8.5.9
 	 * @access public
-	 * @return mixed
+	 * @return void
 	 */
 	public function maybe_authenticate() {
 		return;
@@ -571,7 +571,7 @@ class Rop_Gmb_Service extends Rop_Services_Abstract {
 	 * @param RopPostDetails       $post_details The post details to be published by the service.
 	 * @param RopShareArgs|array{} $args Optional arguments needed by the method.
 	 *
-	 * @return mixed
+	 * @return bool|void
 	 */
 	public function share( $post_details, $args = array() ) {
 
@@ -664,7 +664,7 @@ class Rop_Gmb_Service extends Rop_Services_Abstract {
 	 * @since   8.5.13
 	 * @access  public
 	 * @param RopAccount $account The account details.
-	 * @return mixed
+	 * @return RopAccount
 	 */
 	public function populate_additional_data( $account ) {
 		$account['link'] = 'https://business.google.com/';

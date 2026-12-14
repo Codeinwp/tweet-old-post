@@ -66,7 +66,7 @@ class Rop_Bluesky_Service extends Rop_Services_Abstract {
 	 * @param string $password   The Bluesky app password.
 	 * @param string $refresh_token The refresh token for the API.
 	 *
-	 * @return Rop_Bluesky_Api
+	 * @return Rop_Bluesky_Api|null
 	 */
 	public function get_api( $identifier = '', $password = '', $refresh_token = '' ) {
 		if ( null === $this->api ) {
@@ -86,7 +86,7 @@ class Rop_Bluesky_Service extends Rop_Services_Abstract {
 	 * @param string $password   The Bluesky app password.
 	 * @param string $refresh_token The refresh token for the API.
 	 *
-	 * @return mixed
+	 * @return false|void
 	 */
 	public function set_api( $identifier = '', $password = '', $refresh_token = '' ) {
 		try {
@@ -147,7 +147,7 @@ class Rop_Bluesky_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   9.3.0
 	 * @access  protected
-	 * @return mixed
+	 * @return void
 	 */
 	public function request_api_token() {}
 
@@ -160,7 +160,7 @@ class Rop_Bluesky_Service extends Rop_Services_Abstract {
 	 * @param   RopPostDetails       $post_details The post details to be published by the service.
 	 * @param   RopShareArgs|array{} $args Optional arguments needed by the method.
 	 *
-	 * @return mixed
+	 * @return bool
 	 * @throws Exception If there is an error during the sharing process.
 	 */
 	public function share( $post_details, $args = array() ) {
@@ -426,7 +426,7 @@ class Rop_Bluesky_Service extends Rop_Services_Abstract {
 	 * @since   8.5.13
 	 * @access  public
 	 * @param RopAccount $account The account details.
-	 * @return mixed
+	 * @return RopAccount
 	 */
 	public function populate_additional_data( $account ) {
 		return $account;

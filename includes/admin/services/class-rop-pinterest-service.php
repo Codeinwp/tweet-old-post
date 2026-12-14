@@ -165,7 +165,7 @@ class Rop_Pinterest_Service extends Rop_Services_Abstract {
 	 * @param   string $app_id The Pinterest APP ID. Default empty.
 	 * @param   string $secret The Pinterest APP Secret. Default empty.
 	 *
-	 * @return mixed
+	 * @return false|void
 	 */
 	public function set_api( $app_id = '', $secret = '' ) {
 		try {
@@ -186,7 +186,7 @@ class Rop_Pinterest_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  public
-	 * @return mixed
+	 * @return bool
 	 */
 	public function maybe_authenticate() {
 		if ( ! session_id() ) {
@@ -383,7 +383,7 @@ class Rop_Pinterest_Service extends Rop_Services_Abstract {
 	 * @param   RopPostDetails       $post_details The post details to be published by the service.
 	 * @param   RopShareArgs|array{} $args Optional arguments needed by the method.
 	 *
-	 * @return mixed
+	 * @return bool
 	 */
 	public function share( $post_details, $args = array() ) {
 
@@ -560,7 +560,7 @@ class Rop_Pinterest_Service extends Rop_Services_Abstract {
 	 * @since   8.5.13
 	 * @access  public
 	 * @param RopAccount $account The account details.
-	 * @return mixed
+	 * @return RopAccount
 	 */
 	public function populate_additional_data( $account ) {
 		$account['link'] = 'https://pinterest.com';

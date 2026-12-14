@@ -92,7 +92,7 @@ class Rop_Telegram_Service extends Rop_Services_Abstract {
 	 *
 	 * @since  9.1.3
 	 * @access protected
-	 * @return mixed
+	 * @return void
 	 */
 	public function request_api_token() {
 	}
@@ -125,7 +125,7 @@ class Rop_Telegram_Service extends Rop_Services_Abstract {
 	 * @param string $token The Telegram Secret token. Default empty.
 	 * @param bool   $async Async request. Default false.
 	 *
-	 * @return mixed
+	 * @return false|void
 	 */
 	public function set_api( $token = '', $async = false ) {
 		try {
@@ -145,7 +145,7 @@ class Rop_Telegram_Service extends Rop_Services_Abstract {
 	 *
 	 * @since  9.1.3
 	 * @access public
-	 * @return mixed
+	 * @return void
 	 */
 	public function maybe_authenticate() {
 	}
@@ -308,7 +308,7 @@ class Rop_Telegram_Service extends Rop_Services_Abstract {
 	 * @param RopPostDetails       $post_details The post details to be published by the service.
 	 * @param RopShareArgs|array{} $args Optional arguments needed by the method.
 	 *
-	 * @return mixed
+	 * @return bool|void
 	 */
 	public function share( $post_details, $args = array() ) {
 
@@ -391,7 +391,7 @@ class Rop_Telegram_Service extends Rop_Services_Abstract {
 	 * @since   9.1.3
 	 * @access  public
 	 * @param RopAccount $account The account details.
-	 * @return mixed
+	 * @return RopAccount
 	 */
 	public function populate_additional_data( $account ) {
 		return $account;

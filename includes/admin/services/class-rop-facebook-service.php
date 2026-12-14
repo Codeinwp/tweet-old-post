@@ -145,7 +145,7 @@ class Rop_Facebook_Service extends Rop_Services_Abstract {
 	 * @param   string $app_id The Facebook APP ID. Default empty.
 	 * @param   string $secret The Facebook APP Secret. Default empty.
 	 *
-	 * @return \Facebook\Facebook
+	 * @return \Facebook\Facebook|null
 	 */
 	public function get_api( $app_id = '', $secret = '' ) {
 		if ( $this->api == null ) {
@@ -164,7 +164,7 @@ class Rop_Facebook_Service extends Rop_Services_Abstract {
 	 * @param   string $app_id The Facebook APP ID. Default empty.
 	 * @param   string $secret The Facebook APP Secret. Default empty.
 	 *
-	 * @return mixed
+	 * @return false|void
 	 */
 	public function set_api( $app_id = '', $secret = '' ) {
 		try {
@@ -191,7 +191,7 @@ class Rop_Facebook_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  public
-	 * @return mixed
+	 * @return bool
 	 */
 	public function maybe_authenticate() {
 		if ( ! session_id() ) {
@@ -340,7 +340,7 @@ class Rop_Facebook_Service extends Rop_Services_Abstract {
 	 * @since   8.0.0
 	 * @access  public
 	 *
-	 * @param   object $user The Facebook user.
+	 * @param   \Facebook\GraphNodes\GraphUser $user The Facebook user.
 	 *
 	 * @return list<RopAccount>
 	 */
@@ -437,7 +437,7 @@ class Rop_Facebook_Service extends Rop_Services_Abstract {
 	 *
 	 * @param   array<string, mixed> $data The data from the user.
 	 *
-	 * @return mixed
+	 * @return string
 	 */
 	public function sign_in_url( $data ) {
 		$credentials = $data['credentials'];
@@ -1002,7 +1002,7 @@ class Rop_Facebook_Service extends Rop_Services_Abstract {
 	 *
 	 * @since 8.5.0
 	 *
-	 * @return array|mixed|object
+	 * @return mixed Decoded JSON response.
 	 */
 	public function remote_post_curl( $url = '', $post_data = array() ) {
 
@@ -1025,7 +1025,7 @@ class Rop_Facebook_Service extends Rop_Services_Abstract {
 	 *
 	 * @since 8.5.0
 	 *
-	 * @return array|mixed|object
+	 * @return array{response: ''|array<string, mixed>, body: mixed}
 	 */
 	public function remote_post_http( $url = '', $post_data = array() ) {
 		$response = wp_remote_post(
@@ -1178,7 +1178,7 @@ class Rop_Facebook_Service extends Rop_Services_Abstract {
 	 * @since   8.5.13
 	 * @access  public
 	 * @param RopAccount $account The account details.
-	 * @return mixed
+	 * @return RopAccount
 	 */
 	public function populate_additional_data( $account ) {
 

@@ -172,7 +172,7 @@ class Rop_Bluesky_Api {
 	/**
 	 * Refresh session with Bluesky.
 	 *
-	 * @return mixed|false
+	 * @return mixed|false Decoded JSON response, or false on failure.
 	 */
 	public function refresh_session() {
 		if ( empty( $this->refresh_token ) ) {
@@ -402,7 +402,7 @@ class Rop_Bluesky_Api {
 	 *
 	 * @param string $text The text to parse.
 	 *
-	 * @return mixed|array
+	 * @return list<array{index: array{byteStart: int, byteEnd: int}, features: list<array{'$type': 'app.bsky.richtext.facet#tag', tag: string}>}>
 	 */
 	private function generate_facets( $text ) {
 		$facets = array();
@@ -537,7 +537,7 @@ class Rop_Bluesky_Api {
 	 * Construct the embed object for an external post URL.
 	 *
 	 * @param array<string, string> $post The post data.
-	 * @return array<string, mixed> The embed object for the external post URL.
+	 * @return array{}|array{'$type': 'app.bsky.embed.external', external: array{uri: string, title: string, description: ''}} The embed object for the external post URL, or an empty array when the post has no URL.
 	 */
 	private function get_external_post_url( $post ) {
 		if ( empty( $post ) || ! isset( $post['post_url'] ) || empty( $post['post_url'] ) ) {

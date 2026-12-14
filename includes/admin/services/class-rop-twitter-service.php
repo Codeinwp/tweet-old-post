@@ -357,7 +357,7 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 	 *
 	 * @param   array<string, mixed> $data The data from the user.
 	 *
-	 * @return mixed
+	 * @return string
 	 */
 	public function sign_in_url( $data ) {
 		$credentials = $data['credentials'];
@@ -404,7 +404,7 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  protected
-	 * @return mixed
+	 * @return ''|array<mixed>
 	 */
 	public function request_api_token() {
 		if ( ! session_id() ) {
@@ -589,7 +589,7 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 	 * @param   RopPostDetails       $post_details The post details to be published by the service.
 	 * @param   RopShareArgs|array{} $args Optional arguments needed by the method.
 	 *
-	 * @return mixed
+	 * @return bool
 	 */
 	public function share( $post_details, $args = array() ) {
 
@@ -943,7 +943,7 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 	 * @since   8.5.13
 	 * @access  public
 	 * @param RopAccount $account The account details.
-	 * @return mixed
+	 * @return RopAccount
 	 */
 	public function populate_additional_data( $account ) {
 		$account['link'] = sprintf( 'https://twitter.com/%s', $account['user'] );

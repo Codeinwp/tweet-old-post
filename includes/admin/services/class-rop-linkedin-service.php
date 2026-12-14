@@ -89,7 +89,7 @@ class Rop_Linkedin_Service extends Rop_Services_Abstract {
 	 * This should be invoked by the Factory class
 	 * to register all endpoints at once.
 	 *
-	 * @return mixed
+	 * @return void
 	 * @since   8.0.0
 	 * @access  public
 	 */
@@ -163,7 +163,7 @@ class Rop_Linkedin_Service extends Rop_Services_Abstract {
 	 * @param string $client_id The Client ID. Default empty.
 	 * @param string $client_secret The Client Secret. Default empty.
 	 *
-	 * @return \LinkedIn\Client Client Linkedin.
+	 * @return \LinkedIn\Client|null Client Linkedin.
 	 * @since   8.0.0
 	 * @access  public
 	 */
@@ -181,7 +181,7 @@ class Rop_Linkedin_Service extends Rop_Services_Abstract {
 	 * @param string $client_id The Client ID. Default empty.
 	 * @param string $client_secret The Client Secret. Default empty.
 	 *
-	 * @return mixed
+	 * @return false|void
 	 * @since   8.0.0
 	 * @access  public
 	 */
@@ -201,7 +201,7 @@ class Rop_Linkedin_Service extends Rop_Services_Abstract {
 	 *
 	 * @codeCoverageIgnore
 	 *
-	 * @return mixed
+	 * @return bool
 	 * @since   8.0.0
 	 * @access  public
 	 */
@@ -245,7 +245,7 @@ class Rop_Linkedin_Service extends Rop_Services_Abstract {
 	 *
 	 * @param array<string, mixed> $args The credentials used for auth.
 	 *
-	 * @return mixed
+	 * @return bool
 	 * @since   8.0.0
 	 * @access  public
 	 */
@@ -317,8 +317,8 @@ class Rop_Linkedin_Service extends Rop_Services_Abstract {
 	 *
 	 * @codeCoverageIgnore
 	 *
-	 * @param object $data Response data from LinkedIn.
-	 * @param object $api The LinkedIn API client.
+	 * @param array<string, mixed> $data Response data from LinkedIn.
+	 * @param object               $api The LinkedIn API client.
 	 *
 	 * @return list<RopAccount>
 	 * @since   8.0.0
@@ -513,7 +513,7 @@ class Rop_Linkedin_Service extends Rop_Services_Abstract {
 	 * @param RopPostDetails       $post_details The post details to be published by the service.
 	 * @param RopShareArgs|array{} $args Optional arguments needed by the method.
 	 *
-	 * @return mixed
+	 * @return bool|void
 	 * @since   8.0.0
 	 * @access  public
 	 */
@@ -1037,7 +1037,7 @@ class Rop_Linkedin_Service extends Rop_Services_Abstract {
 	 * @since   8.5.13
 	 * @access  public
 	 * @param RopAccount $account The account details.
-	 * @return mixed
+	 * @return RopAccount
 	 */
 	public function populate_additional_data( $account ) {
 		if ( $account['is_company'] ) {

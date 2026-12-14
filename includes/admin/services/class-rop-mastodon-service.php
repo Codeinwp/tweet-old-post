@@ -138,7 +138,7 @@ class Rop_Mastodon_Service extends Rop_Services_Abstract {
 	 * @param string $app_id The APP ID. Default empty.
 	 * @param string $secret The APP Secret. Default empty.
 	 *
-	 * @return mixed
+	 * @return void
 	 */
 	public function set_api( $app_id = '', $secret = '' ) {
 		return;
@@ -348,7 +348,7 @@ class Rop_Mastodon_Service extends Rop_Services_Abstract {
 	 *
 	 * @param   array<string, mixed> $data The data from the user.
 	 *
-	 * @return mixed
+	 * @return string
 	 */
 	public function sign_in_url( $data ) {
 		$credentials = $data['credentials'];
@@ -394,7 +394,7 @@ class Rop_Mastodon_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   9.1.3
 	 * @access  protected
-	 * @return mixed
+	 * @return string|false
 	 */
 	public function request_api_token() {
 		if ( ! session_id() ) {
@@ -445,7 +445,7 @@ class Rop_Mastodon_Service extends Rop_Services_Abstract {
 	 * an Initialization Vector (IV) based on a SHA-256 hash of the salt.
 	 *
 	 * @param string $str The string to encrypt.
-	 * @return string The encrypted string in base64 format, or an empty string if input is empty.
+	 * @return string|false The encrypted string in base64 format, or an empty string if input is empty.
 	 */
 	private function str_encrypt( $str = '' ) {
 		if ( empty( $str ) ) {
@@ -463,7 +463,7 @@ class Rop_Mastodon_Service extends Rop_Services_Abstract {
 	 * from a SHA-256 hash of the salt.
 	 *
 	 * @param string $str The encrypted string in base64 format.
-	 * @return string The decrypted plain text string, or an empty string if input is empty or decryption fails.
+	 * @return string|false The decrypted plain text string, or an empty string if input is empty or decryption fails.
 	 */
 	private function str_decrypt( $str = '' ) {
 		if ( empty( $str ) ) {
@@ -755,7 +755,7 @@ class Rop_Mastodon_Service extends Rop_Services_Abstract {
 	 * @param   RopPostDetails       $post_details The post details to be published by the service.
 	 * @param   RopShareArgs|array{} $args Optional arguments needed by the method.
 	 *
-	 * @return mixed
+	 * @return bool
 	 */
 	public function share( $post_details, $args = array() ) {
 
@@ -924,7 +924,7 @@ class Rop_Mastodon_Service extends Rop_Services_Abstract {
 	 * @since   8.5.13
 	 * @access  public
 	 * @param RopAccount $account The account details.
-	 * @return mixed
+	 * @return RopAccount
 	 */
 	public function populate_additional_data( $account ) {
 		return $account;
