@@ -835,12 +835,6 @@ parameters:
 			path: includes/admin/services/class-rop-telegram-service.php
 
 		-
-			message: '#^Undefined variable\: \$owner_id$#'
-			identifier: variable.undefined
-			count: 1
-			path: includes/admin/services/class-rop-telegram-service.php
-
-		-
 			message: '#^Parameter \#2 \$user_id of function get_the_author_meta expects int\|false, string given\.$#'
 			identifier: argument.type
 			count: 1

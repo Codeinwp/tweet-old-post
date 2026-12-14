@@ -217,7 +217,7 @@ class Rop_Telegram_Service extends Rop_Services_Abstract {
 	 * @param array<string, mixed> $post_details The post details to be published by the service.
 	 * @param string               $hashtags Hashtags.
 	 * @param array<string, mixed> $args Optional arguments needed by the method.
-	 * @param int                  $chat_id The chat id.
+	 * @param string               $chat_id The chat id.
 	 *
 	 * @return array<string, mixed> $new_post The post contents
 	 */
@@ -228,7 +228,7 @@ class Rop_Telegram_Service extends Rop_Services_Abstract {
 		// share as an article post.
 		if ( empty( $attachment_url ) ) {
 			$this->logger->info( 'No image set for post, but "Share as Image Post" is checked. Falling back to article post' );
-			return $this->tlg_article_post( $post_details, $hashtags, $args, $owner_id );
+			return $this->tlg_article_post( $post_details, $hashtags, $args, $chat_id );
 		}
 
 		$new_post = array(

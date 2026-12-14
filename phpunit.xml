@@ -94,5 +94,8 @@
         <testsuite name="serialized-payload">
             <directory>./tests/test-serialized-payload.php</directory>
         </testsuite>
+        <testsuite name="telegram-share">
+            <directory>./tests/test-telegram-share.php</directory>
+        </testsuite>
     </testsuites>
 </phpunit>
