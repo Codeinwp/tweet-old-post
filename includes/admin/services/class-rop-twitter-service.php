@@ -975,7 +975,8 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 			return null;
 		}
 
-		$this->logger->info( Rop_I18n::get_labels( 'misc.x_invalid_characters_removed' ) );
+		// Not info(): info lines are only kept with ROP_DEBUG, and the user should see this.
+		$this->logger->alert_success( Rop_I18n::get_labels( 'misc.x_invalid_characters_removed' ) );
 
 		return $text;
 	}

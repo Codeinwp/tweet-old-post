@@ -148,6 +148,24 @@ class Test_RopXPostText extends WP_UnitTestCase {
 
 		$this->assertTrue( $this->share( "日本語のテキスト\xE6\x9C" ) );
 		$this->assertSame( '日本語のテキスト', $this->sent[0]['post_data']['text'] );
+
+		$logs = wp_json_encode( ( new Rop_Logger() )->get_logs() );
+		$this->assertStringContainsString( 'Invalid characters were removed', $logs );
+	}
+
+	/**
+	 * With the setting on, a post made only of invalid characters is not shared.
+	 *
+	 * @covers Rop_Twitter_Service::share
+	 */
+	public function test_a_post_that_is_empty_after_removal_is_not_shared() {
+		$this->remove_invalid_characters( true );
+
+		$this->assertFalse( $this->share( "\xE6\x9C" ) );
+		$this->assertSame( array(), $this->sent );
+
+		$logs = wp_json_encode( ( new Rop_Logger() )->get_logs() );
+		$this->assertStringContainsString( 'Post data for share empty', $logs );
 	}
 
 	/**
