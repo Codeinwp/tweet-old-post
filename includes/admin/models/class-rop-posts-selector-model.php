@@ -35,15 +35,6 @@ class Rop_Posts_Selector_Model extends Rop_Model_Abstract {
 	private $blocked = array();
 
 	/**
-	 * Stores the active selection.
-	 *
-	 * @since   8.0.0
-	 * @access  private
-	 * @var     array<int, int> $selection The active selection.
-	 */
-	private $selection = array();
-
-	/**
 	 * Stores the Rop_Settings_Model instance.
 	 *
 	 * @since   8.0.0
@@ -477,8 +468,6 @@ class Rop_Posts_Selector_Model extends Rop_Model_Abstract {
 			$results = $this->query_results( $account_id, $post_types, $tax_queries, $excluded_by_user );
 
 		}
-
-		$this->selection = $results;
 
 		return $results;
 	}

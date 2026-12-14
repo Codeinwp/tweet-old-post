@@ -127,7 +127,7 @@ class Rop_Telegram_Service extends Rop_Services_Abstract {
 			if ( empty( $token ) ) {
 				return false;
 			}
-			$this->api = new Rop_Telegram_Api( $token, $this->logger );
+			$this->api = new Rop_Telegram_Api( $token );
 		} catch ( \Exception $e ) {
 			$this->logger->alert_error( 'Can not load Telegram api. Error: ' . $e->getMessage() );
 		}

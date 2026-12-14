@@ -199,21 +199,9 @@ parameters:
 			path: includes/admin/helpers/class-rop-db-upgrade.php
 
 		-
-			message: '#^Inner named functions are not supported by PHPStan\. Consider refactoring to an anonymous function, class method, or a top\-level\-defined function\. See issue \#165 \(https\://github\.com/phpstan/phpstan/issues/165\) for more details\.$#'
-			identifier: function.inner
-			count: 1
-			path: includes/admin/helpers/class-rop-db-upgrade.php
-
-		-
 			message: '#^Left side of && is always true\.$#'
 			identifier: booleanAnd.leftAlwaysTrue
 			count: 2
-			path: includes/admin/helpers/class-rop-db-upgrade.php
-
-		-
-			message: '#^Method Rop_Db_Upgrade\:\:migrate_settings\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
 			path: includes/admin/helpers/class-rop-db-upgrade.php
 
 		-
@@ -226,12 +214,6 @@ parameters:
 			message: '#^Strict comparison using \!\=\= between array\<mixed\> and null will always evaluate to true\.$#'
 			identifier: notIdentical.alwaysTrue
 			count: 1
-			path: includes/admin/helpers/class-rop-db-upgrade.php
-
-		-
-			message: '#^Strict comparison using \!\=\= between null and null will always evaluate to false\.$#'
-			identifier: notIdentical.alwaysFalse
-			count: 2
 			path: includes/admin/helpers/class-rop-db-upgrade.php
 
 		-
@@ -315,12 +297,6 @@ parameters:
 		-
 			message: '#^Parameter \#1 \$post_id of function update_post_meta expects int, WP_Post\|null given\.$#'
 			identifier: argument.type
-			count: 1
-			path: includes/admin/models/class-rop-posts-selector-model.php
-
-		-
-			message: '#^Property Rop_Posts_Selector_Model\:\:\$selection is never read, only written\.$#'
-			identifier: property.onlyWritten
 			count: 1
 			path: includes/admin/models/class-rop-posts-selector-model.php
 
@@ -577,18 +553,6 @@ parameters:
 			path: includes/admin/services/class-rop-mastodon-service.php
 
 		-
-			message: '#^Property Rop_Mastodon_Service\:\:\$consumer_key is never read, only written\.$#'
-			identifier: property.onlyWritten
-			count: 1
-			path: includes/admin/services/class-rop-mastodon-service.php
-
-		-
-			message: '#^Property Rop_Mastodon_Service\:\:\$consumer_secret is never read, only written\.$#'
-			identifier: property.onlyWritten
-			count: 1
-			path: includes/admin/services/class-rop-mastodon-service.php
-
-		-
 			message: '#^Strict comparison using \!\=\= between int\<0, max\>\|false and true will always evaluate to true\.$#'
 			identifier: notIdentical.alwaysTrue
 			count: 1
@@ -675,12 +639,6 @@ parameters:
 		-
 			message: '#^Caught class Telegram\\Bot\\Exceptions\\TelegramSDKException not found\.$#'
 			identifier: class.notFound
-			count: 1
-			path: includes/admin/services/class-rop-telegram-service.php
-
-		-
-			message: '#^Class Rop_Telegram_Api constructor invoked with 2 parameters, 0\-1 required\.$#'
-			identifier: arguments.count
 			count: 1
 			path: includes/admin/services/class-rop-telegram-service.php
 

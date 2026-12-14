@@ -47,24 +47,6 @@ class Rop_Mastodon_Service extends Rop_Services_Abstract {
 	 */
 	private $scopes = '';
 
-	/**
-	 * Holds the Mastodon APP Consumer Key.
-	 *
-	 * @since   9.1.3
-	 * @access  private
-	 * @var     string $consumer_key The Mastodon APP Consumer Key.
-	 */
-	private $consumer_key = '';
-
-	/**
-	 * Holds the Mastodon APP Consumer Secret.
-	 *
-	 * @since   9.1.3
-	 * @access  private
-	 * @var     string $consumer_secret The Mastodon APP Consumer Secret.
-	 */
-	private $consumer_secret = '';
-
 
 	/**
 	 * Method to inject functionality into constructor.
@@ -214,10 +196,8 @@ class Rop_Mastodon_Service extends Rop_Services_Abstract {
 		) ) {
 			return false;
 		}
-		$this->consumer_secret = $args['consumer_secret'];
-		$this->consumer_key    = $args['consumer_key'];
-		$this->domain          = $args['domain'];
-		$oauth_token           = $args['oauth_token'];
+		$this->domain = $args['domain'];
+		$oauth_token  = $args['oauth_token'];
 
 		$this->set_credentials(
 			array_intersect_key(
