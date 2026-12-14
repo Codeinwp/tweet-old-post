@@ -339,7 +339,7 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 	/**
 	 * Generate the sign in URL.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedFormalParameter)
+	 * @SuppressWarnings("PHPMD.UnusedFormalParameter")
 	 *
 	 * @since   8.0.0
 	 * @access  public

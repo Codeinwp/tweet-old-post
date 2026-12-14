@@ -86,7 +86,7 @@ class Rop_Scheduler_Model extends Rop_Model_Abstract {
 	/**
 	 * Method to retrieve all the schedules from the DB.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedLocalVariable)
+	 * @SuppressWarnings("PHPMD.UnusedLocalVariable")
 	 *
 	 * @return array
 	 * @since   8.0.0

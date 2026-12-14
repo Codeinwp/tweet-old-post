@@ -353,7 +353,7 @@ class Rop_Mastodon_Service extends Rop_Services_Abstract {
 	/**
 	 * Generate the sign in URL.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedFormalParameter)
+	 * @SuppressWarnings("PHPMD.UnusedFormalParameter")
 	 *
 	 * @since   9.1.3
 	 * @access  public

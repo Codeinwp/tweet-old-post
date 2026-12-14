@@ -25,16 +25,9 @@ class Rop_Bluesky_Api {
 	const MAX_THUMB_BYTES = 1000000;
 
 	/**
-	 * Holds response
-	 *
-	 * @var mixed.
-	 */
-	private static $response = array();
-
-	/**
 	 * Holds the API url.
 	 *
-	 * @var string.
+	 * @var string
 	 */
 	private $api_url = 'https://bsky.social/xrpc';
 

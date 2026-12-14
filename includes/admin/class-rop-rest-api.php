@@ -106,7 +106,7 @@ class Rop_Rest_Api {
 	/**
 	 * API method called to toggle the cron job.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) As it is called dynamically.
+	 * @SuppressWarnings("PHPMD.UnusedPrivateMethod") As it is called dynamically.
 	 *
 	 * @since   8.0.0rc
 	 * @access  private
@@ -170,7 +170,7 @@ class Rop_Rest_Api {
 	/**
 	 * API method called to skip a queue event and return active queue.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) As it is called dynamically.
+	 * @SuppressWarnings("PHPMD.UnusedPrivateMethod") As it is called dynamically.
 	 *
 	 * @since   8.0.0
 	 * @access  private
@@ -188,7 +188,7 @@ class Rop_Rest_Api {
 	/**
 	 * API method called to block a queue event and return active queue.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) As it is called dynamically.
+	 * @SuppressWarnings("PHPMD.UnusedPrivateMethod") As it is called dynamically.
 	 *
 	 * @since   8.0.0
 	 * @access  private
@@ -206,7 +206,7 @@ class Rop_Rest_Api {
 	/**
 	 * API method called to update a queue event and return active queue.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) As it is called dynamically.
+	 * @SuppressWarnings("PHPMD.UnusedPrivateMethod") As it is called dynamically.
 	 *
 	 * @since   8.0.0
 	 * @access  private
@@ -224,7 +224,7 @@ class Rop_Rest_Api {
 	/**
 	 * API method called to get the active queue.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) As it is called dynamically.
+	 * @SuppressWarnings("PHPMD.UnusedPrivateMethod") As it is called dynamically.
 	 *
 	 * @since   8.0.0
 	 * @access  private
@@ -245,7 +245,7 @@ class Rop_Rest_Api {
 	/**
 	 * API method called to save a schedule.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) As it is called dynamically.
+	 * @SuppressWarnings("PHPMD.UnusedPrivateMethod") As it is called dynamically.
 	 *
 	 * @since   8.0.0
 	 * @access  private
@@ -275,7 +275,7 @@ class Rop_Rest_Api {
 	/**
 	 * API method called to reset a schedule to defaults.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) As it is called dynamically.
+	 * @SuppressWarnings("PHPMD.UnusedPrivateMethod") As it is called dynamically.
 	 *
 	 * @since   8.0.0
 	 * @access  private
@@ -296,7 +296,7 @@ class Rop_Rest_Api {
 	/**
 	 * API method called to retrieve a schedule.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) As it is called dynamically.
+	 * @SuppressWarnings("PHPMD.UnusedPrivateMethod") As it is called dynamically.
 	 *
 	 * @since   8.0.0
 	 * @access  private
@@ -316,7 +316,7 @@ class Rop_Rest_Api {
 	/**
 	 * API method called to get shortner service credentials.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) As it is called dynamically.
+	 * @SuppressWarnings("PHPMD.UnusedPrivateMethod") As it is called dynamically.
 	 * @Throws  Exception Throws an exception if a short url service can't be built.
 	 *
 	 * @since   8.0.0
@@ -358,7 +358,7 @@ class Rop_Rest_Api {
 	/**
 	 * API method called to save a post format.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) As it is called dynamically.
+	 * @SuppressWarnings("PHPMD.UnusedPrivateMethod") As it is called dynamically.
 	 * @Throws  Exception Throws an exception if a short url service can't be built.
 	 *
 	 * @since   8.0.0
@@ -434,7 +434,7 @@ class Rop_Rest_Api {
 	/**
 	 * API method called to reset a post format to defaults.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) As it is called dynamically.
+	 * @SuppressWarnings("PHPMD.UnusedPrivateMethod") As it is called dynamically.
 	 *
 	 * @since   8.0.0
 	 * @access  private
@@ -456,7 +456,7 @@ class Rop_Rest_Api {
 	/**
 	 * API method called to retrieve a post format.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) As it is called dynamically.
+	 * @SuppressWarnings("PHPMD.UnusedPrivateMethod") As it is called dynamically.
 	 *
 	 * @since   8.0.0
 	 * @access  private
@@ -476,7 +476,7 @@ class Rop_Rest_Api {
 	/**
 	 * API method called to select posts for publishing.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) As it is called dynamically.
+	 * @SuppressWarnings("PHPMD.UnusedPrivateMethod") As it is called dynamically.
 	 *
 	 * @since   8.0.0
 	 * @access  private
@@ -493,7 +493,7 @@ class Rop_Rest_Api {
 	/**
 	 * API method called to retrieve the general settings.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) As it is called dynamically.
+	 * @SuppressWarnings("PHPMD.UnusedPrivateMethod") As it is called dynamically.
 	 *
 	 * @since   8.0.0
 	 * @access  private
@@ -511,7 +511,7 @@ class Rop_Rest_Api {
 	 * API method called to retrieve the taxonomies
 	 * for the selected post types.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) As it is called dynamically.
+	 * @SuppressWarnings("PHPMD.UnusedPrivateMethod") As it is called dynamically.
 	 *
 	 * @since   8.0.0
 	 * @access  private
@@ -535,7 +535,7 @@ class Rop_Rest_Api {
 	/**
 	 * API method to exclude single post
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) As it is called dynamically.
+	 * @SuppressWarnings("PHPMD.UnusedPrivateMethod") As it is called dynamically.
 	 *
 	 * @since   8.0.4
 	 * @access  private
@@ -589,7 +589,7 @@ class Rop_Rest_Api {
 	 * API method called to retrieve the posts
 	 * for the selected post types and taxonomies.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) As it is called dynamically.
+	 * @SuppressWarnings("PHPMD.UnusedPrivateMethod") As it is called dynamically.
 	 *
 	 * @since   8.0.0
 	 * @access  private
@@ -616,7 +616,7 @@ class Rop_Rest_Api {
 	/**
 	 * API method called to save general settings.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) As it is called dynamically.
+	 * @SuppressWarnings("PHPMD.UnusedPrivateMethod") As it is called dynamically.
 	 *
 	 * @since   8.0.0
 	 * @access  private
@@ -664,7 +664,7 @@ class Rop_Rest_Api {
 	/**
 	 * API method called to save general settings for toggles.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) As it is called dynamically.
+	 * @SuppressWarnings("PHPMD.UnusedPrivateMethod") As it is called dynamically.
 	 *
 	 * @since   8.0.0
 	 * @access  private
@@ -689,7 +689,7 @@ class Rop_Rest_Api {
 	/**
 	 * API method called to retrieve available services.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) As it is called dynamically.
+	 * @SuppressWarnings("PHPMD.UnusedPrivateMethod") As it is called dynamically.
 	 *
 	 * @since   8.0.0
 	 * @access  private
@@ -706,7 +706,7 @@ class Rop_Rest_Api {
 	/**
 	 * API method called to retrieve authenticated services.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) As it is called dynamically.
+	 * @SuppressWarnings("PHPMD.UnusedPrivateMethod") As it is called dynamically.
 	 *
 	 * @since   8.0.0
 	 * @access  private
@@ -723,7 +723,7 @@ class Rop_Rest_Api {
 	/**
 	 * API method called to retrieve active accounts.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) As it is called dynamically.
+	 * @SuppressWarnings("PHPMD.UnusedPrivateMethod") As it is called dynamically.
 	 *
 	 * @since   8.0.0
 	 * @access  private
@@ -765,7 +765,7 @@ class Rop_Rest_Api {
 	/**
 	 * API method called to reset services.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) As it is called dynamically.
+	 * @SuppressWarnings("PHPMD.UnusedPrivateMethod") As it is called dynamically.
 	 *
 	 * @since   8.0.0
 	 * @access  private
@@ -783,7 +783,7 @@ class Rop_Rest_Api {
 	/**
 	 * API method called to update active accounts.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) As it is called dynamically.
+	 * @SuppressWarnings("PHPMD.UnusedPrivateMethod") As it is called dynamically.
 	 *
 	 * @since   8.0.0
 	 * @access  private
@@ -808,7 +808,7 @@ class Rop_Rest_Api {
 	/**
 	 * API method called to toggle account state.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) As it is called dynamically.
+	 * @SuppressWarnings("PHPMD.UnusedPrivateMethod") As it is called dynamically.
 	 *
 	 * @since   8.0.0
 	 * @access  private
@@ -850,7 +850,7 @@ class Rop_Rest_Api {
 	/**
 	 * API method called to try and authenticate a service.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) As it is called dynamically.
+	 * @SuppressWarnings("PHPMD.UnusedPrivateMethod") As it is called dynamically.
 	 * @Throws  Exception Throws an exception if a service can't be built.
 	 *
 	 * @since   8.0.0
@@ -887,7 +887,7 @@ class Rop_Rest_Api {
 	/**
 	 * API method called to try and remove a service.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) As it is called dynamically.
+	 * @SuppressWarnings("PHPMD.UnusedPrivateMethod") As it is called dynamically.
 	 *
 	 * @since   8.0.0
 	 * @access  private
@@ -907,7 +907,7 @@ class Rop_Rest_Api {
 	 *
 	 * Used to create an authentication url for users who want to use their own app via personal auth keys/tokens.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) As it is called dynamically.
+	 * @SuppressWarnings("PHPMD.UnusedPrivateMethod") As it is called dynamically.
 	 * @Throws  Exception Throws an exception if the service can't be built.
 	 *
 	 * @since   8.0.0
@@ -959,7 +959,7 @@ class Rop_Rest_Api {
 	/**
 	 * API method called to retrieve the logs.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) As it is called dynamically.
+	 * @SuppressWarnings("PHPMD.UnusedPrivateMethod") As it is called dynamically.
 	 *
 	 * @since   8.0.0
 	 * @access  private
@@ -995,7 +995,7 @@ class Rop_Rest_Api {
 	/**
 	 * API method called to retrieve the logs for toast.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) As it is called dynamically.
+	 * @SuppressWarnings("PHPMD.UnusedPrivateMethod") As it is called dynamically.
 	 *
 	 * @since   8.4.2
 	 * @access  private
@@ -1067,7 +1067,7 @@ class Rop_Rest_Api {
 	/**
 	 * API method called to add Facebook pages via app.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) As it is called dynamically.
+	 * @SuppressWarnings("PHPMD.UnusedPrivateMethod") As it is called dynamically.
 	 *
 	 * @since   ...
 	 * @access  private
@@ -1121,7 +1121,7 @@ class Rop_Rest_Api {
 	/**
 	 * API method called to add Twitter pages via app.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) As it is called dynamically.
+	 * @SuppressWarnings("PHPMD.UnusedPrivateMethod") As it is called dynamically.
 	 *
 	 * @since   8.4.0
 	 * @access  private
@@ -1177,7 +1177,7 @@ class Rop_Rest_Api {
 	/**
 	 * API method called to add Linkedin pages via app.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) As it is called dynamically.
+	 * @SuppressWarnings("PHPMD.UnusedPrivateMethod") As it is called dynamically.
 	 *
 	 * @since   8.5.0
 	 * @access  private
@@ -1238,7 +1238,7 @@ class Rop_Rest_Api {
 	/**
 	 * API method called to add Tumblr Blogs via app.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) As it is called dynamically.
+	 * @SuppressWarnings("PHPMD.UnusedPrivateMethod") As it is called dynamically.
 	 *
 	 * @since   8.5.7
 	 * @access  private
@@ -1290,7 +1290,7 @@ class Rop_Rest_Api {
 	/**
 	 * API method called to add Google My Business locations via app.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) As it is called dynamically.
+	 * @SuppressWarnings("PHPMD.UnusedPrivateMethod") As it is called dynamically.
 	 *
 	 * @since   8.5.9
 	 * @access  private
@@ -1334,7 +1334,7 @@ class Rop_Rest_Api {
 	/**
 	 * API method called to add VK via app.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) As it is called dynamically.
+	 * @SuppressWarnings("PHPMD.UnusedPrivateMethod") As it is called dynamically.
 	 *
 	 * @since   8.6.1
 	 * @access  private
@@ -1379,7 +1379,7 @@ class Rop_Rest_Api {
 	/**
 	 * API method to call the license processor.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) As it is called dynamically.
+	 * @SuppressWarnings("PHPMD.UnusedPrivateMethod") As it is called dynamically.
 	 *
 	 * @since 9.1.0
 	 *
@@ -1424,7 +1424,7 @@ class Rop_Rest_Api {
 	/**
 	 * API method called to add Webhook account.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) As it is called dynamically.
+	 * @SuppressWarnings("PHPMD.UnusedPrivateMethod") As it is called dynamically.
 	 *
 	 * @since   9.1.0
 	 * @access  private
@@ -1473,7 +1473,7 @@ class Rop_Rest_Api {
 	/**
 	 * API method called to edit Webhook account.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) As it is called dynamically.
+	 * @SuppressWarnings("PHPMD.UnusedPrivateMethod") As it is called dynamically.
 	 *
 	 * @since   9.1.0
 	 * @access  private
@@ -1521,7 +1521,7 @@ class Rop_Rest_Api {
 	/**
 	 * API method called to add Telegram via app.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) As it is called dynamically.
+	 * @SuppressWarnings("PHPMD.UnusedPrivateMethod") As it is called dynamically.
 	 *
 	 * @since   9.1.3
 	 * @access  private
@@ -1570,7 +1570,7 @@ class Rop_Rest_Api {
 	/**
 	 * API method called to add mastodon via app.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) As it is called dynamically.
+	 * @SuppressWarnings("PHPMD.UnusedPrivateMethod") As it is called dynamically.
 	 *
 	 * @since   8.6.1
 	 * @access  private
@@ -1615,7 +1615,7 @@ class Rop_Rest_Api {
 	/**
 	 * API method called to add Bluesky via app.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) As it is called dynamically.
+	 * @SuppressWarnings("PHPMD.UnusedPrivateMethod") As it is called dynamically.
 	 *
 	 * @since   9.3.0
 	 * @access  private

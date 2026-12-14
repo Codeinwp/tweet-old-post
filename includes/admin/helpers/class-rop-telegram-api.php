@@ -20,16 +20,9 @@
 class Rop_Telegram_Api {
 
 	/**
-	 * Holds response
-	 *
-	 * @var mixed.
-	 */
-	private static $response = array();
-
-	/**
 	 * Holds the API url.
 	 *
-	 * @var string.
+	 * @var string
 	 */
 	private $api_url = 'https://api.telegram.org/bot';
 

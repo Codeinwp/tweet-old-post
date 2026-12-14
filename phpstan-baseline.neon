@@ -1711,162 +1711,6 @@ parameters:
 			path: includes/admin/class-rop-rest-api.php
 
 		-
-			message: '#^PHPDoc tag @SuppressWarnings has invalid value \(\(PHPMD\.UnusedPrivateMethod\) As it is called dynamically\.\)\: Unexpected token "\.UnusedPrivateMethod\)", expected ''\)'' at offset 102 on line 4$#'
-			identifier: phpDoc.parseError
-			count: 1
-			path: includes/admin/class-rop-rest-api.php
-
-		-
-			message: '#^PHPDoc tag @SuppressWarnings has invalid value \(\(PHPMD\.UnusedPrivateMethod\) As it is called dynamically\.\)\: Unexpected token "\.UnusedPrivateMethod\)", expected ''\)'' at offset 104 on line 4$#'
-			identifier: phpDoc.parseError
-			count: 1
-			path: includes/admin/class-rop-rest-api.php
-
-		-
-			message: '#^PHPDoc tag @SuppressWarnings has invalid value \(\(PHPMD\.UnusedPrivateMethod\) As it is called dynamically\.\)\: Unexpected token "\.UnusedPrivateMethod\)", expected ''\)'' at offset 105 on line 4$#'
-			identifier: phpDoc.parseError
-			count: 1
-			path: includes/admin/class-rop-rest-api.php
-
-		-
-			message: '#^PHPDoc tag @SuppressWarnings has invalid value \(\(PHPMD\.UnusedPrivateMethod\) As it is called dynamically\.\)\: Unexpected token "\.UnusedPrivateMethod\)", expected ''\)'' at offset 106 on line 4$#'
-			identifier: phpDoc.parseError
-			count: 1
-			path: includes/admin/class-rop-rest-api.php
-
-		-
-			message: '#^PHPDoc tag @SuppressWarnings has invalid value \(\(PHPMD\.UnusedPrivateMethod\) As it is called dynamically\.\)\: Unexpected token "\.UnusedPrivateMethod\)", expected ''\)'' at offset 117 on line 5$#'
-			identifier: phpDoc.parseError
-			count: 1
-			path: includes/admin/class-rop-rest-api.php
-
-		-
-			message: '#^PHPDoc tag @SuppressWarnings has invalid value \(\(PHPMD\.UnusedPrivateMethod\) As it is called dynamically\.\)\: Unexpected token "\.UnusedPrivateMethod\)", expected ''\)'' at offset 127 on line 5$#'
-			identifier: phpDoc.parseError
-			count: 1
-			path: includes/admin/class-rop-rest-api.php
-
-		-
-			message: '#^PHPDoc tag @SuppressWarnings has invalid value \(\(PHPMD\.UnusedPrivateMethod\) As it is called dynamically\.\)\: Unexpected token "\.UnusedPrivateMethod\)", expected ''\)'' at offset 208 on line 6$#'
-			identifier: phpDoc.parseError
-			count: 1
-			path: includes/admin/class-rop-rest-api.php
-
-		-
-			message: '#^PHPDoc tag @SuppressWarnings has invalid value \(\(PHPMD\.UnusedPrivateMethod\) As it is called dynamically\.\)\: Unexpected token "\.UnusedPrivateMethod\)", expected ''\)'' at offset 73 on line 4$#'
-			identifier: phpDoc.parseError
-			count: 1
-			path: includes/admin/class-rop-rest-api.php
-
-		-
-			message: '#^PHPDoc tag @SuppressWarnings has invalid value \(\(PHPMD\.UnusedPrivateMethod\) As it is called dynamically\.\)\: Unexpected token "\.UnusedPrivateMethod\)", expected ''\)'' at offset 76 on line 4$#'
-			identifier: phpDoc.parseError
-			count: 2
-			path: includes/admin/class-rop-rest-api.php
-
-		-
-			message: '#^PHPDoc tag @SuppressWarnings has invalid value \(\(PHPMD\.UnusedPrivateMethod\) As it is called dynamically\.\)\: Unexpected token "\.UnusedPrivateMethod\)", expected ''\)'' at offset 77 on line 4$#'
-			identifier: phpDoc.parseError
-			count: 1
-			path: includes/admin/class-rop-rest-api.php
-
-		-
-			message: '#^PHPDoc tag @SuppressWarnings has invalid value \(\(PHPMD\.UnusedPrivateMethod\) As it is called dynamically\.\)\: Unexpected token "\.UnusedPrivateMethod\)", expected ''\)'' at offset 79 on line 4$#'
-			identifier: phpDoc.parseError
-			count: 1
-			path: includes/admin/class-rop-rest-api.php
-
-		-
-			message: '#^PHPDoc tag @SuppressWarnings has invalid value \(\(PHPMD\.UnusedPrivateMethod\) As it is called dynamically\.\)\: Unexpected token "\.UnusedPrivateMethod\)", expected ''\)'' at offset 80 on line 4$#'
-			identifier: phpDoc.parseError
-			count: 1
-			path: includes/admin/class-rop-rest-api.php
-
-		-
-			message: '#^PHPDoc tag @SuppressWarnings has invalid value \(\(PHPMD\.UnusedPrivateMethod\) As it is called dynamically\.\)\: Unexpected token "\.UnusedPrivateMethod\)", expected ''\)'' at offset 81 on line 4$#'
-			identifier: phpDoc.parseError
-			count: 5
-			path: includes/admin/class-rop-rest-api.php
-
-		-
-			message: '#^PHPDoc tag @SuppressWarnings has invalid value \(\(PHPMD\.UnusedPrivateMethod\) As it is called dynamically\.\)\: Unexpected token "\.UnusedPrivateMethod\)", expected ''\)'' at offset 82 on line 4$#'
-			identifier: phpDoc.parseError
-			count: 5
-			path: includes/admin/class-rop-rest-api.php
-
-		-
-			message: '#^PHPDoc tag @SuppressWarnings has invalid value \(\(PHPMD\.UnusedPrivateMethod\) As it is called dynamically\.\)\: Unexpected token "\.UnusedPrivateMethod\)", expected ''\)'' at offset 83 on line 4$#'
-			identifier: phpDoc.parseError
-			count: 1
-			path: includes/admin/class-rop-rest-api.php
-
-		-
-			message: '#^PHPDoc tag @SuppressWarnings has invalid value \(\(PHPMD\.UnusedPrivateMethod\) As it is called dynamically\.\)\: Unexpected token "\.UnusedPrivateMethod\)", expected ''\)'' at offset 84 on line 4$#'
-			identifier: phpDoc.parseError
-			count: 2
-			path: includes/admin/class-rop-rest-api.php
-
-		-
-			message: '#^PHPDoc tag @SuppressWarnings has invalid value \(\(PHPMD\.UnusedPrivateMethod\) As it is called dynamically\.\)\: Unexpected token "\.UnusedPrivateMethod\)", expected ''\)'' at offset 86 on line 4$#'
-			identifier: phpDoc.parseError
-			count: 3
-			path: includes/admin/class-rop-rest-api.php
-
-		-
-			message: '#^PHPDoc tag @SuppressWarnings has invalid value \(\(PHPMD\.UnusedPrivateMethod\) As it is called dynamically\.\)\: Unexpected token "\.UnusedPrivateMethod\)", expected ''\)'' at offset 87 on line 4$#'
-			identifier: phpDoc.parseError
-			count: 1
-			path: includes/admin/class-rop-rest-api.php
-
-		-
-			message: '#^PHPDoc tag @SuppressWarnings has invalid value \(\(PHPMD\.UnusedPrivateMethod\) As it is called dynamically\.\)\: Unexpected token "\.UnusedPrivateMethod\)", expected ''\)'' at offset 88 on line 4$#'
-			identifier: phpDoc.parseError
-			count: 2
-			path: includes/admin/class-rop-rest-api.php
-
-		-
-			message: '#^PHPDoc tag @SuppressWarnings has invalid value \(\(PHPMD\.UnusedPrivateMethod\) As it is called dynamically\.\)\: Unexpected token "\.UnusedPrivateMethod\)", expected ''\)'' at offset 89 on line 4$#'
-			identifier: phpDoc.parseError
-			count: 3
-			path: includes/admin/class-rop-rest-api.php
-
-		-
-			message: '#^PHPDoc tag @SuppressWarnings has invalid value \(\(PHPMD\.UnusedPrivateMethod\) As it is called dynamically\.\)\: Unexpected token "\.UnusedPrivateMethod\)", expected ''\)'' at offset 90 on line 4$#'
-			identifier: phpDoc.parseError
-			count: 1
-			path: includes/admin/class-rop-rest-api.php
-
-		-
-			message: '#^PHPDoc tag @SuppressWarnings has invalid value \(\(PHPMD\.UnusedPrivateMethod\) As it is called dynamically\.\)\: Unexpected token "\.UnusedPrivateMethod\)", expected ''\)'' at offset 91 on line 4$#'
-			identifier: phpDoc.parseError
-			count: 1
-			path: includes/admin/class-rop-rest-api.php
-
-		-
-			message: '#^PHPDoc tag @SuppressWarnings has invalid value \(\(PHPMD\.UnusedPrivateMethod\) As it is called dynamically\.\)\: Unexpected token "\.UnusedPrivateMethod\)", expected ''\)'' at offset 92 on line 4$#'
-			identifier: phpDoc.parseError
-			count: 1
-			path: includes/admin/class-rop-rest-api.php
-
-		-
-			message: '#^PHPDoc tag @SuppressWarnings has invalid value \(\(PHPMD\.UnusedPrivateMethod\) As it is called dynamically\.\)\: Unexpected token "\.UnusedPrivateMethod\)", expected ''\)'' at offset 93 on line 4$#'
-			identifier: phpDoc.parseError
-			count: 2
-			path: includes/admin/class-rop-rest-api.php
-
-		-
-			message: '#^PHPDoc tag @SuppressWarnings has invalid value \(\(PHPMD\.UnusedPrivateMethod\) As it is called dynamically\.\)\: Unexpected token "\.UnusedPrivateMethod\)", expected ''\)'' at offset 94 on line 4$#'
-			identifier: phpDoc.parseError
-			count: 1
-			path: includes/admin/class-rop-rest-api.php
-
-		-
-			message: '#^PHPDoc tag @SuppressWarnings has invalid value \(\(PHPMD\.UnusedPrivateMethod\) As it is called dynamically\.\)\: Unexpected token "\.UnusedPrivateMethod\)", expected ''\)'' at offset 95 on line 4$#'
-			identifier: phpDoc.parseError
-			count: 1
-			path: includes/admin/class-rop-rest-api.php
-
-		-
 			message: '#^Parameter \#2 \$context of method Rop_Logger\:\:alert_error\(\) expects array, Exception given\.$#'
 			identifier: argument.type
 			count: 1
@@ -1917,36 +1761,6 @@ parameters:
 		-
 			message: '#^Method Rop_Bluesky_Api\:\:upload_blob\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
-			count: 1
-			path: includes/admin/helpers/class-rop-bluesky-api.php
-
-		-
-			message: '#^PHPDoc tag @var has invalid value \(mixed\.\)\: Unexpected token "\.", expected TOKEN_HORIZONTAL_WS at offset 41 on line 4$#'
-			identifier: phpDoc.parseError
-			count: 1
-			path: includes/admin/helpers/class-rop-bluesky-api.php
-
-		-
-			message: '#^PHPDoc tag @var has invalid value \(string\.\)\: Unexpected token "\.", expected TOKEN_HORIZONTAL_WS at offset 46 on line 4$#'
-			identifier: phpDoc.parseError
-			count: 1
-			path: includes/admin/helpers/class-rop-bluesky-api.php
-
-		-
-			message: '#^Property Rop_Bluesky_Api\:\:\$api_url has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: includes/admin/helpers/class-rop-bluesky-api.php
-
-		-
-			message: '#^Property Rop_Bluesky_Api\:\:\$response has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: includes/admin/helpers/class-rop-bluesky-api.php
-
-		-
-			message: '#^Static property Rop_Bluesky_Api\:\:\$response is never read, only written\.$#'
-			identifier: property.onlyWritten
 			count: 1
 			path: includes/admin/helpers/class-rop-bluesky-api.php
 
@@ -2515,36 +2329,6 @@ parameters:
 			path: includes/admin/helpers/class-rop-telegram-api.php
 
 		-
-			message: '#^PHPDoc tag @var has invalid value \(mixed\.\)\: Unexpected token "\.", expected TOKEN_HORIZONTAL_WS at offset 41 on line 4$#'
-			identifier: phpDoc.parseError
-			count: 1
-			path: includes/admin/helpers/class-rop-telegram-api.php
-
-		-
-			message: '#^PHPDoc tag @var has invalid value \(string\.\)\: Unexpected token "\.", expected TOKEN_HORIZONTAL_WS at offset 46 on line 4$#'
-			identifier: phpDoc.parseError
-			count: 1
-			path: includes/admin/helpers/class-rop-telegram-api.php
-
-		-
-			message: '#^Property Rop_Telegram_Api\:\:\$api_url has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: includes/admin/helpers/class-rop-telegram-api.php
-
-		-
-			message: '#^Property Rop_Telegram_Api\:\:\$response has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: includes/admin/helpers/class-rop-telegram-api.php
-
-		-
-			message: '#^Static property Rop_Telegram_Api\:\:\$response is never read, only written\.$#'
-			identifier: property.onlyWritten
-			count: 1
-			path: includes/admin/helpers/class-rop-telegram-api.php
-
-		-
 			message: '#^Method Rop_Api_Response\:\:set_data\(\) has parameter \$data with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -3025,12 +2809,6 @@ parameters:
 			path: includes/admin/models/class-rop-scheduler-model.php
 
 		-
-			message: '#^PHPDoc tag @SuppressWarnings has invalid value \(\(PHPMD\.UnusedLocalVariable\)\)\: Unexpected token "\.UnusedLocalVariable\)", expected ''\)'' at offset 89 on line 4$#'
-			identifier: phpDoc.parseError
-			count: 1
-			path: includes/admin/models/class-rop-scheduler-model.php
-
-		-
 			message: '#^Parameter \#2 \$now of function strtotime expects int, string given\.$#'
 			identifier: argument.type
 			count: 1
@@ -3153,12 +2931,6 @@ parameters:
 		-
 			message: '#^Method Rop_Services_Model\:\:update_authenticated_services\(\) has parameter \$new_auth_services with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
-			count: 1
-			path: includes/admin/models/class-rop-services-model.php
-
-		-
-			message: '#^PHPDoc tag @SuppressWarnings has invalid value \(\(PHPMD\.UnusedLocalVariable\)\)\: Unexpected token "\.UnusedLocalVariable\)", expected ''\)'' at offset 64 on line 4$#'
-			identifier: phpDoc.parseError
 			count: 1
 			path: includes/admin/models/class-rop-services-model.php
 
@@ -4219,12 +3991,6 @@ parameters:
 			path: includes/admin/services/class-rop-mastodon-service.php
 
 		-
-			message: '#^PHPDoc tag @SuppressWarnings has invalid value \(\(PHPMD\.UnusedFormalParameter\)\)\: Unexpected token "\.UnusedFormalParameter\)", expected ''\)'' at offset 65 on line 4$#'
-			identifier: phpDoc.parseError
-			count: 1
-			path: includes/admin/services/class-rop-mastodon-service.php
-
-		-
 			message: '#^Parameter \#1 \$str of function md5 expects string, int\<1, max\> given\.$#'
 			identifier: argument.type
 			count: 1
@@ -4761,12 +4527,6 @@ parameters:
 		-
 			message: '#^Method Rop_Twitter_Service\:\:twitter_text_post\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
-			count: 1
-			path: includes/admin/services/class-rop-twitter-service.php
-
-		-
-			message: '#^PHPDoc tag @SuppressWarnings has invalid value \(\(PHPMD\.UnusedFormalParameter\)\)\: Unexpected token "\.UnusedFormalParameter\)", expected ''\)'' at offset 65 on line 4$#'
-			identifier: phpDoc.parseError
 			count: 1
 			path: includes/admin/services/class-rop-twitter-service.php
 

@@ -298,7 +298,7 @@ class Rop_Services_Model extends Rop_Model_Abstract {
 	/**
 	 * Add a new account to DB.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedLocalVariable)
+	 * @SuppressWarnings("PHPMD.UnusedLocalVariable")
 	 *
 	 * @param array|string $new_active_accounts The new account array.
 	 *
