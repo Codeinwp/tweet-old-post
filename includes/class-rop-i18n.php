@@ -228,6 +228,8 @@ class Rop_I18n {
 				'cron_type_label_desc'           => sprintf( __( 'Select the between your local built-in WordPress task scheduler, or Revive Social\'s, %1$sLearn More%2$s.', 'tweet-old-post' ), '<a href="' . esc_url( self::docs_url( 'general-guides/fix-revive-old-post-not-posting', 'cron-type', 'general-settings' ) ) . '" target="_blank">', '</a>' ),
 				'cron_type_label_desc_terms'           => sprintf( __( 'I understand that some site data is stored on the Revive Social\'s Remote Cron System to provide this service %1$sRead More Here%2$s.', 'tweet-old-post' ), '<a href="' . esc_url( self::docs_url( 'faqs/info-we-collect-for-remote-cron-service', 'remote-cron', 'general-settings' ) ) . '" target="_blank">', '</a>' ),
 				'cron_type_notice'           => sprintf( __( '%1$sNOTE:%2$s This is a BETA Remote Cron feature to be used mainly if your %1$sposts aren\'t sharing%2$s. If the Remote Cron feature is used, and you notice that your posts are still not sharing, then please %1$sturn the setting back to "Local Cron"%2$s and read the following guide for alternative solutions that are sure to work: %1$s%3$sLearn More%4$s%2$s.', 'tweet-old-post' ), '<strong>', '</strong>', '<a href="' . esc_url( self::docs_url( 'general-guides/fix-revive-old-post-not-posting', 'remote-cron', 'general-settings' ) ) . '" target="_blank">', '</a>' ),
+				'remove_invalid_characters_title' => __( 'Remove invalid characters before sharing', 'tweet-old-post' ),
+				'remove_invalid_characters_desc'  => __( 'Some social networks cannot process posts that contain invalid characters, so such a post is not shared. Turn this on to remove those characters from the text you share. Your original post stays unchanged.', 'tweet-old-post' ),
 				'housekeeping'                => __( 'Housekeeping', 'tweet-old-post' ),
 				'housekeeping_desc'           => __( 'Should we delete all saved settings on deletion of the Revive Social plugin?', 'tweet-old-post' ),
 				'save'                        => __( 'Save', 'tweet-old-post' ),
@@ -547,6 +549,10 @@ Reload the page and try again. If the problem continues, contact support with th
 			'misc' => array(
 				'curl_not_detected' => __( 'cURL was not detected on your website. Please contact your Web Host and ask that they enable cURL for your website.', 'tweet-old-post' ),
 				'no_post_data' => __( 'Post data for share empty.', 'tweet-old-post' ),
+				/* translators: 1: social network name, e.g. LinkedIn, 2: setting title, 3: settings tab title. */
+				'invalid_characters' => __( '[%1$s] This post could not be shared because some characters could not be read. Edit the post or turn on "%2$s" under "%3$s".', 'tweet-old-post' ),
+				/* translators: %s: social network name, e.g. LinkedIn. */
+				'invalid_characters_removed' => __( '[%s] Invalid characters were removed before sharing this post.', 'tweet-old-post' ),
 				'revive_network_desc' => __( 'Revive Network allows you to share content from multiple RSS or Atom feeds from any website on the web to your connected social media accounts. An active Revive Social Pro subscription is required to download and use Revive Network.', 'tweet-old-post' ),
 				'revive_network_learn_more_btn' => __( 'Learn More', 'tweet-old-post' ),
 				'learn_more' => __( 'Learn More!', 'tweet-old-post' ),
