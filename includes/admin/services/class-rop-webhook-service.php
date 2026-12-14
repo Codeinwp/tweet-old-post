@@ -17,6 +17,10 @@
  *
  * @since   9.1.0
  * @link    https://themeisle.com/
+ *
+ * @phpstan-import-type RopPostDetails from Rop_Post_Format_Helper
+ * @phpstan-import-type RopService from Rop_Services_Abstract
+ * @phpstan-import-type RopShareArgs from Rop_Services_Model
  */
 class Rop_Webhook_Service extends Rop_Services_Abstract {
 
@@ -59,7 +63,7 @@ class Rop_Webhook_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   9.1.0
 	 * @access  public
-	 * @return mixed
+	 * @return RopService|null
 	 */
 	public function get_service() {
 		return $this->service;
@@ -71,8 +75,8 @@ class Rop_Webhook_Service extends Rop_Services_Abstract {
 	 * @since   9.1.0
 	 * @access  public
 	 *
-	 * @param   array<string, mixed> $post_details The post details to be published by the service.
-	 * @param   array<string, mixed> $args Optional arguments needed by the method.
+	 * @param   RopPostDetails       $post_details The post details to be published by the service.
+	 * @param   RopShareArgs|array{} $args Optional arguments needed by the method.
 	 *
 	 * @return mixed
 	 */

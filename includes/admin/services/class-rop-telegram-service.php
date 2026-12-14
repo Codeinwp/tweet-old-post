@@ -22,6 +22,11 @@ use Telegram\Bot\Api;
  *
  * @since   9.1.3
  * @link    https://themeisle.com/
+ *
+ * @phpstan-import-type RopPostDetails from Rop_Post_Format_Helper
+ * @phpstan-import-type RopService from Rop_Services_Abstract
+ * @phpstan-import-type RopShareArgs from Rop_Services_Model
+ * @phpstan-import-type RopAccount from Rop_Services_Abstract
  */
 class Rop_Telegram_Service extends Rop_Services_Abstract {
 
@@ -50,7 +55,7 @@ class Rop_Telegram_Service extends Rop_Services_Abstract {
 	 *
 	 * @since  9.1.3
 	 * @access public
-	 * @return mixed
+	 * @return RopService|null
 	 */
 	public function get_service() {
 		return $this->service;
@@ -214,9 +219,9 @@ class Rop_Telegram_Service extends Rop_Services_Abstract {
 	 * @since  9.1.3
 	 * @access private
 	 *
-	 * @param array<string, mixed> $post_details The post details to be published by the service.
+	 * @param RopPostDetails       $post_details The post details to be published by the service.
 	 * @param string               $hashtags Hashtags.
-	 * @param array<string, mixed> $args Optional arguments needed by the method.
+	 * @param RopShareArgs|array{} $args Optional arguments needed by the method.
 	 * @param string               $chat_id The chat id.
 	 *
 	 * @return array<string, mixed> $new_post The post contents
@@ -251,9 +256,9 @@ class Rop_Telegram_Service extends Rop_Services_Abstract {
 	 * @since  9.1.3
 	 * @access private
 	 *
-	 * @param array<string, mixed> $post_details The post details to be published by the service.
+	 * @param RopPostDetails       $post_details The post details to be published by the service.
 	 * @param string               $hashtags Hashtags.
-	 * @param array<string, mixed> $args Optional arguments needed by the method.
+	 * @param RopShareArgs|array{} $args Optional arguments needed by the method.
 	 * @param string               $chat_id arguments needed by the method.
 	 *
 	 * @return array<string, mixed> $new_post The post contents
@@ -275,9 +280,9 @@ class Rop_Telegram_Service extends Rop_Services_Abstract {
 	 * @since  9.1.3
 	 * @access private
 	 *
-	 * @param array<string, mixed> $post_details The post details to be published by the service.
+	 * @param RopPostDetails       $post_details The post details to be published by the service.
 	 * @param string               $hashtags Hashtags.
-	 * @param array<string, mixed> $args arguments needed by the method.
+	 * @param RopShareArgs|array{} $args arguments needed by the method.
 	 * @param string               $chat_id arguments needed by the method.
 	 *
 	 * @return array<string, mixed>
@@ -300,8 +305,8 @@ class Rop_Telegram_Service extends Rop_Services_Abstract {
 	 * @since  9.1.3
 	 * @access public
 	 *
-	 * @param array<string, mixed> $post_details The post details to be published by the service.
-	 * @param array<string, mixed> $args Optional arguments needed by the method.
+	 * @param RopPostDetails       $post_details The post details to be published by the service.
+	 * @param RopShareArgs|array{} $args Optional arguments needed by the method.
 	 *
 	 * @return mixed
 	 */
@@ -385,7 +390,7 @@ class Rop_Telegram_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   9.1.3
 	 * @access  public
-	 * @param array<string, mixed> $account The account details.
+	 * @param RopAccount $account The account details.
 	 * @return mixed
 	 */
 	public function populate_additional_data( $account ) {

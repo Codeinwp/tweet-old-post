@@ -17,6 +17,11 @@
  *
  * @since   8.0.0
  * @link    https://themeisle.com/
+ *
+ * @phpstan-import-type RopPostDetails from Rop_Post_Format_Helper
+ * @phpstan-import-type RopService from Rop_Services_Abstract
+ * @phpstan-import-type RopShareArgs from Rop_Services_Model
+ * @phpstan-import-type RopAccount from Rop_Services_Abstract
  */
 class Rop_Pinterest_Service extends Rop_Services_Abstract {
 
@@ -298,7 +303,7 @@ class Rop_Pinterest_Service extends Rop_Services_Abstract {
 	 * @param object $api The api object.
 	 * @param object $user The user object.
 	 *
-	 * @return list<array<string, mixed>>
+	 * @return list<RopAccount>
 	 */
 	private function get_boards( $api, $user ) {
 		$user_boards = array();
@@ -339,7 +344,7 @@ class Rop_Pinterest_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  public
-	 * @return mixed
+	 * @return RopService|null
 	 */
 	public function get_service() {
 		return $this->service;
@@ -375,8 +380,8 @@ class Rop_Pinterest_Service extends Rop_Services_Abstract {
 	 * @since   8.0.0
 	 * @access  public
 	 *
-	 * @param   array<string, mixed> $post_details The post details to be published by the service.
-	 * @param   array<string, mixed> $args Optional arguments needed by the method.
+	 * @param   RopPostDetails       $post_details The post details to be published by the service.
+	 * @param   RopShareArgs|array{} $args Optional arguments needed by the method.
 	 *
 	 * @return mixed
 	 */
@@ -554,7 +559,7 @@ class Rop_Pinterest_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   8.5.13
 	 * @access  public
-	 * @param array<string, mixed> $account The account details.
+	 * @param RopAccount $account The account details.
 	 * @return mixed
 	 */
 	public function populate_additional_data( $account ) {

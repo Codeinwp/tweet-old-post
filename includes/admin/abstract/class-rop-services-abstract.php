@@ -16,6 +16,41 @@
  *
  * @since   8.0.0
  * @link    https://themeisle.com/
+ *
+ * @phpstan-import-type RopPostDetails from Rop_Post_Format_Helper
+ * @phpstan-import-type RopShareArgs from Rop_Services_Model
+ *
+ * One account of an authenticated service, as stored in its available_accounts list.
+ * The keys come from $user_default; each service adds its own keys, and the stored
+ * values come from the social network APIs, so the shape stays open and the values mixed.
+ *
+ * @phpstan-type RopAccount array{
+ *     id: mixed,
+ *     account?: mixed,
+ *     user?: mixed,
+ *     created?: mixed,
+ *     active?: mixed,
+ *     is_company?: mixed,
+ *     img?: mixed,
+ *     service?: mixed,
+ *     link?: mixed,
+ *     access_token?: mixed,
+ *     account_type?: mixed,
+ *     ...
+ * }
+ *
+ * An authenticated service, as stored in the services option. Each service builds
+ * available_accounts as a list of RopAccount entries, but the stored list is read back
+ * from the database and checked before use, so it stays mixed.
+ *
+ * @phpstan-type RopService array{
+ *     id: mixed,
+ *     service: mixed,
+ *     credentials: mixed,
+ *     available_accounts: mixed,
+ *     public_credentials?: mixed,
+ *     ...
+ * }
  */
 abstract class Rop_Services_Abstract {
 	/**
@@ -31,7 +66,7 @@ abstract class Rop_Services_Abstract {
 	 *
 	 * @access  protected
 	 * @since   8.0.0
-	 * @var array<string, mixed> Default account values.
+	 * @var RopAccount Default account values.
 	 */
 	public $user_default = array(
 		'account'    => '',
@@ -49,7 +84,7 @@ abstract class Rop_Services_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  public
-	 * @var     array<string, mixed> $service The service details.
+	 * @var     RopService|null $service The service details, null until the service is authenticated.
 	 */
 	protected $service;
 	/**
@@ -160,7 +195,7 @@ abstract class Rop_Services_Abstract {
 	 * @since   8.5.13
 	 * @access  public
 	 * @return mixed
-	 * @param array<string, mixed> $account The account details. See $user_default in Services Abstract.
+	 * @param RopAccount $account The account details. See $user_default in Services Abstract.
 	 */
 	public abstract function populate_additional_data( $account );
 
@@ -218,7 +253,7 @@ abstract class Rop_Services_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  public
-	 * @return mixed
+	 * @return RopService|null
 	 */
 	public abstract function get_service();
 
@@ -248,8 +283,8 @@ abstract class Rop_Services_Abstract {
 	/**
 	 * Method for publishing with the service.
 	 *
-	 * @param array<string, mixed> $post_details The post details to be published by the service.
-	 * @param array<string, mixed> $args Optional arguments needed by the method.
+	 * @param RopPostDetails       $post_details The post details to be published by the service.
+	 * @param RopShareArgs|array{} $args Optional arguments needed by the method: the account to share to.
 	 *
 	 * @return mixed
 	 * @since   8.0.0
@@ -276,7 +311,7 @@ abstract class Rop_Services_Abstract {
 	 * @since   8.0.0
 	 * @access  public
 	 *
-	 * @return array<string, array<string, mixed>>
+	 * @return array<string, RopAccount>
 	 */
 	public function get_service_active_accounts() {
 		$service_details = $this->service;
@@ -358,7 +393,7 @@ abstract class Rop_Services_Abstract {
 	 *
 	 * Apply short url if available.
 	 *
-	 * @param array<string, mixed> $post_details The post details to be published by the service.
+	 * @param RopPostDetails $post_details The post details to be published by the service.
 	 *
 	 * @return string
 	 * @since   8.0.0rc

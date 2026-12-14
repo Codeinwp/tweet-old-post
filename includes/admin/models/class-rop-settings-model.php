@@ -11,6 +11,41 @@
 
 /**
  * Class Rop_Settings_Model
+ *
+ * The general settings. The keys come from the defaults in Rop_Global_Settings, which the
+ * saved option is merged with; the values come from the database, so they stay mixed.
+ *
+ * @phpstan-type RopGeneralSettings array{
+ *     default_interval: mixed,
+ *     min_interval: mixed,
+ *     step_interval: mixed,
+ *     minimum_post_age: mixed,
+ *     maximum_post_age: mixed,
+ *     number_of_posts: mixed,
+ *     more_than_once: mixed,
+ *     available_post_types: mixed,
+ *     selected_post_types: mixed,
+ *     available_taxonomies: mixed,
+ *     selected_taxonomies: mixed,
+ *     exclude_taxonomies: mixed,
+ *     keyword_filter: mixed,
+ *     exclude_keywords: mixed,
+ *     available_posts: mixed,
+ *     selected_posts: mixed,
+ *     exclude_posts: mixed,
+ *     ga_tracking: mixed,
+ *     beta_user: mixed,
+ *     remote_check: mixed,
+ *     custom_messages: mixed,
+ *     custom_messages_share_order: mixed,
+ *     instant_share: mixed,
+ *     instant_share_default: mixed,
+ *     start_time: mixed,
+ *     minute_interval: mixed,
+ *     available_shorteners?: mixed,
+ *     update_post_published_date?: mixed,
+ *     ...
+ * }
  */
 class Rop_Settings_Model extends Rop_Model_Abstract {
 
@@ -28,7 +63,7 @@ class Rop_Settings_Model extends Rop_Model_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  private
-	 * @var     array<string, mixed> $settings The settings array.
+	 * @var     RopGeneralSettings|array{} $settings The settings array, empty until the constructor runs.
 	 */
 	private $settings = array();
 	/**
@@ -36,7 +71,7 @@ class Rop_Settings_Model extends Rop_Model_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  private
-	 * @var     array<string, mixed> $defaults The defaults settings array.
+	 * @var     RopGeneralSettings|array{} $defaults The defaults settings array, empty until the constructor runs.
 	 */
 	private $defaults = array();
 
@@ -124,9 +159,9 @@ class Rop_Settings_Model extends Rop_Model_Abstract {
 	/**
 	 * Normalize settings.
 	 *
-	 * @param array<string, mixed> $settings The settings to normalize.
+	 * @param RopGeneralSettings $settings The settings to normalize.
 	 *
-	 * @return array<string, mixed>
+	 * @return RopGeneralSettings
 	 */
 	private function normalize_settings( $settings ) {
 
@@ -163,7 +198,7 @@ class Rop_Settings_Model extends Rop_Model_Abstract {
 	 *
 	 * @param bool $include_dynamic Either we include the dinamyc settings or not.
 	 *
-	 * @return array<string, mixed>
+	 * @return RopGeneralSettings|array{}
 	 */
 	public function get_settings( $include_dynamic = false ) {
 		/**

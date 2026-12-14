@@ -17,6 +17,28 @@
  *
  * @since   8.0.0
  * @link    https://themeisle.com/
+ *
+ * @phpstan-import-type RopPostFormat from Rop_Post_Format_Model
+ *
+ * The post details that every service receives in share(). Built by get_formated_object(),
+ * then passed through the rop_formatted_post_object filter, so the shape stays open.
+ *
+ * @phpstan-type RopPostDetails array{
+ *     post_id: mixed,
+ *     title: string,
+ *     account_id: string|false,
+ *     service: string,
+ *     content: mixed,
+ *     hashtags: mixed,
+ *     post_url: mixed,
+ *     post_image?: string,
+ *     mimetype: array{ext: string|false, type: string|false}|'',
+ *     short_url: mixed,
+ *     short_url_service: mixed,
+ *     post_with_image: mixed,
+ *     shortner_credentials: mixed,
+ *     ...
+ * }
  */
 class Rop_Post_Format_Helper {
 
@@ -25,7 +47,7 @@ class Rop_Post_Format_Helper {
 	 *
 	 * @since   8.0.0
 	 * @access  private
-	 * @var array<string, mixed>|false $post_format The post format options or false.
+	 * @var RopPostFormat|array{}|false $post_format The post format options or false.
 	 */
 	private $post_format = false;
 	/**
@@ -58,7 +80,7 @@ class Rop_Post_Format_Helper {
 	 * @param   int        $post_id The post ID.
 	 * @param   string|int $account_id The post account id.
 	 *
-	 * @return array<string, mixed>
+	 * @return RopPostDetails|array{} Empty when no account is given and no post format is set.
 	 */
 	public function get_formated_object( $post_id, $account_id = 0 ) {
 		if ( ! empty( $account_id ) ) {
@@ -118,7 +140,7 @@ class Rop_Post_Format_Helper {
 	 *
 	 * @access  public
 	 *
-	 * @return array<string, mixed>|false
+	 * @return RopPostFormat|array{}|false
 	 */
 	public function get_post_format() {
 		return $this->post_format;

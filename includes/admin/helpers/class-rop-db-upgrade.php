@@ -16,6 +16,8 @@
  *
  * @since   8.0.0
  * @link    https://themeisle.com/
+ *
+ * @phpstan-import-type RopAccount from Rop_Services_Abstract
  */
 class Rop_Db_Upgrade {
 	/**
@@ -188,7 +190,7 @@ class Rop_Db_Upgrade {
 	 * @since   8.0.0
 	 * @access  public
 	 *
-	 * @param   array<string, array<string, mixed>> $active_accounts The array of accounts to use.
+	 * @param   array<string, RopAccount> $active_accounts The array of accounts to use.
 	 *
 	 * @return void
 	 */
@@ -227,7 +229,7 @@ class Rop_Db_Upgrade {
 	 * @since   8.0.0
 	 * @access  public
 	 *
-	 * @param   array<string, array<string, mixed>> $active_accounts The array of accounts to use.
+	 * @param   array<string, RopAccount> $active_accounts The array of accounts to use.
 	 *
 	 * @return void
 	 */

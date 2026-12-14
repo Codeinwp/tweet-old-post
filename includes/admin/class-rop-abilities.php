@@ -17,6 +17,8 @@
  * @package    Rop
  * @subpackage Rop/admin
  * @author     Themeisle <friends@themeisle.com>
+ *
+ * @phpstan-import-type RopSchedule from Rop_Scheduler_Model
  */
 class Rop_Abilities {
 
@@ -704,8 +706,8 @@ class Rop_Abilities {
 	/**
 	 * Format a stored schedule for output.
 	 *
-	 * @param string               $account_id The account ID.
-	 * @param array<string, mixed> $schedule   The stored schedule.
+	 * @param string              $account_id The account ID.
+	 * @param RopSchedule|array{} $schedule   The stored schedule.
 	 *
 	 * @return array<string, mixed>
 	 */

@@ -11,6 +11,17 @@
 
 /**
  * Class Rop_Scheduler_Model
+ *
+ * The share schedule of one account. The keys come from the defaults in Rop_Global_Settings;
+ * the values come from the database and the REST API, so they stay mixed.
+ *
+ * @phpstan-type RopSchedule array{
+ *     type: mixed,
+ *     interval_r: mixed,
+ *     interval_f: mixed,
+ *     timestamp?: mixed,
+ *     ...
+ * }
  */
 class Rop_Scheduler_Model extends Rop_Model_Abstract {
 	/**
@@ -30,7 +41,7 @@ class Rop_Scheduler_Model extends Rop_Model_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  private
-	 * @var     array<string, array<string, mixed>> $schedules The current schedules.
+	 * @var     array<string, RopSchedule|array{}> $schedules The current schedules; a stored entry can be empty.
 	 */
 	private $schedules;
 	/**
@@ -61,7 +72,7 @@ class Rop_Scheduler_Model extends Rop_Model_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  private
-	 * @var     array<string, mixed> $schedule_defaults %he default from global settings.
+	 * @var     RopSchedule $schedule_defaults %he default from global settings.
 	 */
 	private $schedule_defaults;
 
@@ -88,7 +99,7 @@ class Rop_Scheduler_Model extends Rop_Model_Abstract {
 	 *
 	 * @SuppressWarnings("PHPMD.UnusedLocalVariable")
 	 *
-	 * @return array<string, array<string, mixed>>
+	 * @return array<string, RopSchedule|array{}> A stored entry can be empty.
 	 * @since   8.0.0
 	 * @access  private
 	 */
@@ -114,7 +125,7 @@ class Rop_Scheduler_Model extends Rop_Model_Abstract {
 	 *
 	 * @param array<string, mixed> $schedule_data The schedule data.
 	 *
-	 * @return mixed
+	 * @return RopSchedule
 	 * @since   8.0.0
 	 * @access  public
 	 */

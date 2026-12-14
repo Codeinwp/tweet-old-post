@@ -17,6 +17,11 @@
  *
  * @since   8.0.0
  * @link    https://themeisle.com/
+ *
+ * @phpstan-import-type RopPostDetails from Rop_Post_Format_Helper
+ * @phpstan-import-type RopService from Rop_Services_Abstract
+ * @phpstan-import-type RopShareArgs from Rop_Services_Model
+ * @phpstan-import-type RopAccount from Rop_Services_Abstract
  */
 class Rop_Linkedin_Service extends Rop_Services_Abstract {
 
@@ -315,7 +320,7 @@ class Rop_Linkedin_Service extends Rop_Services_Abstract {
 	 * @param object $data Response data from LinkedIn.
 	 * @param object $api The LinkedIn API client.
 	 *
-	 * @return list<array<string, mixed>>
+	 * @return list<RopAccount>
 	 * @since   8.0.0
 	 * @access  public
 	 */
@@ -462,7 +467,7 @@ class Rop_Linkedin_Service extends Rop_Services_Abstract {
 	/**
 	 * Returns information for the current service.
 	 *
-	 * @return mixed
+	 * @return RopService|null
 	 * @since   8.0.0
 	 * @access  public
 	 */
@@ -505,8 +510,8 @@ class Rop_Linkedin_Service extends Rop_Services_Abstract {
 	/**
 	 * Method for publishing with Linkedin service.
 	 *
-	 * @param array<string, mixed> $post_details The post details to be published by the service.
-	 * @param array<string, mixed> $args Optional arguments needed by the method.
+	 * @param RopPostDetails       $post_details The post details to be published by the service.
+	 * @param RopShareArgs|array{} $args Optional arguments needed by the method.
 	 *
 	 * @return mixed
 	 * @since   8.0.0
@@ -662,9 +667,9 @@ class Rop_Linkedin_Service extends Rop_Services_Abstract {
 	/**
 	 * Linkedin article post.
 	 *
-	 * @param array<string, mixed> $post_details The post details to be published by the service.
+	 * @param RopPostDetails       $post_details The post details to be published by the service.
 	 * @param string               $hashtags hashtags list string.
-	 * @param array<string, mixed> $args Arguments needed by the method.
+	 * @param RopShareArgs|array{} $args Arguments needed by the method.
 	 * @param string               $token The user token.
 	 *
 	 * @return array<string, mixed>
@@ -721,9 +726,9 @@ class Rop_Linkedin_Service extends Rop_Services_Abstract {
 	/**
 	 * Linkedin Text post.
 	 *
-	 * @param array<string, mixed> $post_details The post details to be published by the service.
+	 * @param RopPostDetails       $post_details The post details to be published by the service.
 	 * @param string               $hashtags hashtags list string.
-	 * @param array<string, mixed> $args Arguments needed by the method.
+	 * @param RopShareArgs|array{} $args Arguments needed by the method.
 	 *
 	 * @return array<string, mixed>
 	 * @since   8.6.0
@@ -770,9 +775,9 @@ class Rop_Linkedin_Service extends Rop_Services_Abstract {
 	/**
 	 * Linkedin image post format.
 	 *
-	 * @param array<string, mixed> $post_details The post details to be published by the service.
+	 * @param RopPostDetails       $post_details The post details to be published by the service.
 	 * @param string               $hashtags hashtags list string.
-	 * @param array<string, mixed> $args Arguments needed by the method.
+	 * @param RopShareArgs|array{} $args Arguments needed by the method.
 	 * @param string               $token The user token.
 	 *
 	 * @return array<string, mixed>
@@ -1029,7 +1034,7 @@ class Rop_Linkedin_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   8.5.13
 	 * @access  public
-	 * @param array<string, mixed> $account The account details.
+	 * @param RopAccount $account The account details.
 	 * @return mixed
 	 */
 	public function populate_additional_data( $account ) {
@@ -1045,7 +1050,7 @@ class Rop_Linkedin_Service extends Rop_Services_Abstract {
 	 * Linkedin upload media assets.
 	 *
 	 * @param string               $image_url Post image URL.
-	 * @param array<string, mixed> $args Arguments needed by the method.
+	 * @param RopShareArgs|array{} $args Arguments needed by the method.
 	 * @param string               $token The user token.
 	 *
 	 * @return string|bool

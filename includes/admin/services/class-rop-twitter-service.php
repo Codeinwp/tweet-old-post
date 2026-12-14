@@ -17,6 +17,11 @@
  *
  * @since   8.0.0
  * @link    https://themeisle.com/
+ *
+ * @phpstan-import-type RopPostDetails from Rop_Post_Format_Helper
+ * @phpstan-import-type RopService from Rop_Services_Abstract
+ * @phpstan-import-type RopShareArgs from Rop_Services_Model
+ * @phpstan-import-type RopAccount from Rop_Services_Abstract
  */
 class Rop_Twitter_Service extends Rop_Services_Abstract {
 
@@ -335,7 +340,7 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  public
-	 * @return mixed
+	 * @return RopService|null
 	 */
 	public function get_service() {
 		return $this->service;
@@ -424,7 +429,7 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 	 * @since  8.7.0
 	 * @access private
 	 *
-	 * @param array<string, mixed> $post_details The post details to be published by the service.
+	 * @param RopPostDetails $post_details The post details to be published by the service.
 	 *
 	 * @return array<string, mixed>
 	 */
@@ -442,7 +447,7 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 	 * @since  8.7.0
 	 * @access private
 	 *
-	 * @param array<string, mixed> $post_details The post details to be published by the service.
+	 * @param RopPostDetails $post_details The post details to be published by the service.
 	 *
 	 * @return array<string, mixed>
 	 */
@@ -459,8 +464,8 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 	 * @since  8.7.0
 	 * @access private
 	 *
-	 * @param array<string, mixed> $post_details The post details to be published by the service.
-	 * @param object               $api Instance of twitter api wrapper.
+	 * @param RopPostDetails $post_details The post details to be published by the service.
+	 * @param object         $api Instance of twitter api wrapper.
 	 *
 	 * @return array<string, mixed>
 	 */
@@ -580,8 +585,8 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 	 * @since   8.0.0
 	 * @access  public
 	 *
-	 * @param   array<string, mixed> $post_details The post details to be published by the service.
-	 * @param   array<string, mixed> $args Optional arguments needed by the method.
+	 * @param   RopPostDetails       $post_details The post details to be published by the service.
+	 * @param   RopShareArgs|array{} $args Optional arguments needed by the method.
 	 *
 	 * @return mixed
 	 */
@@ -936,7 +941,7 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   8.5.13
 	 * @access  public
-	 * @param array<string, mixed> $account The account details.
+	 * @param RopAccount $account The account details.
 	 * @return mixed
 	 */
 	public function populate_additional_data( $account ) {

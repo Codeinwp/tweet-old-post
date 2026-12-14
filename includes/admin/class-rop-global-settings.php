@@ -17,6 +17,10 @@
  * @package    Rop
  * @subpackage Rop/admin
  * @author     Themeisle <friends@themeisle.com>
+ *
+ * @phpstan-import-type RopGeneralSettings from Rop_Settings_Model
+ * @phpstan-import-type RopPostFormat from Rop_Post_Format_Model
+ * @phpstan-import-type RopSchedule from Rop_Scheduler_Model
  */
 class Rop_Global_Settings {
 
@@ -34,7 +38,7 @@ class Rop_Global_Settings {
 	 *
 	 * @since   8.0.0
 	 * @access  public
-	 * @var     array<string, mixed> $settings Default settings values.
+	 * @var     RopGeneralSettings|array{} $settings Default settings values, empty until instance() runs.
 	 */
 	public $settings = array();
 
@@ -61,7 +65,7 @@ class Rop_Global_Settings {
 	 *
 	 * @since   8.0.0
 	 * @access  public
-	 * @var     array<string, mixed> $schedule Default schedule options.
+	 * @var     RopSchedule|array{} $schedule Default schedule options, empty until instance() runs.
 	 */
 	public $schedule = array();
 
@@ -164,7 +168,7 @@ class Rop_Global_Settings {
 	 *
 	 * @since   8.0.0
 	 * @access  private
-	 * @var     array<string, mixed> $settings_defaults The class defaults for settings.
+	 * @var     RopGeneralSettings $settings_defaults The class defaults for settings.
 	 */
 	private $settings_defaults = array(
 		'default_interval'      => 12,
@@ -200,7 +204,7 @@ class Rop_Global_Settings {
 	 *
 	 * @since   8.0.0
 	 * @access  private
-	 * @var     array<string, array<string, mixed>> $post_format_defaults The class defaults for post format.
+	 * @var     array<string, RopPostFormat> $post_format_defaults The class defaults for post format.
 	 */
 	private $post_format_defaults = array(
 		'facebook'  => array(
@@ -454,7 +458,7 @@ class Rop_Global_Settings {
 	 *
 	 * @since   8.0.0
 	 * @access  private
-	 * @var     array<string, mixed> $schedule_defaults The class schedule defaults.
+	 * @var     RopSchedule $schedule_defaults The class schedule defaults.
 	 */
 	private $schedule_defaults = array(
 		'type'       => 'recurring',
@@ -481,7 +485,7 @@ class Rop_Global_Settings {
 	 *
 	 * @since   8.0.0
 	 * @access  public
-	 * @return array<string, mixed>
+	 * @return RopSchedule
 	 */
 	public function get_default_schedule() {
 		$schedule               = self::instance()->schedule;
@@ -666,7 +670,7 @@ class Rop_Global_Settings {
 	 *
 	 * @param   bool|string $service_name The name of the service. Default false. Returns all.
 	 *
-	 * @return array|mixed
+	 * @return array<string, mixed> The format of one service, or the formats of all services.
 	 */
 	public function get_default_post_format( $service_name = false ) {
 		// Per-account keyword filter defaults, added to every service post format.
@@ -694,7 +698,7 @@ class Rop_Global_Settings {
 	 *
 	 * @since   8.0.0
 	 * @access  public
-	 * @return array<string, mixed>
+	 * @return RopGeneralSettings|array{}
 	 */
 	public function get_default_settings() {
 		return self::instance()->settings;

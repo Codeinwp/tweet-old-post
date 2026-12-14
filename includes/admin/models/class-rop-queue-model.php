@@ -11,6 +11,8 @@
 
 /**
  * Class Rop_Queue_Model
+ *
+ * @phpstan-import-type RopPostDetails from Rop_Post_Format_Helper
  */
 class Rop_Queue_Model extends Rop_Model_Abstract {
 
@@ -291,7 +293,7 @@ class Rop_Queue_Model extends Rop_Model_Abstract {
 	/**
 	 * Method to retrieve the queue formatted for display.
 	 *
-	 * @return list<array{time: int, post_data: array{time: int, account_id: string, date: string, post_id: int, content: array<string, mixed>}, post_id: int}>
+	 * @return list<array{time: int, post_data: array{time: int, account_id: string, date: string, post_id: int, content: RopPostDetails|array{}}, post_id: int}>
 	 * @since   8.0.0
 	 * @access  public
 	 */
@@ -503,7 +505,7 @@ class Rop_Queue_Model extends Rop_Model_Abstract {
 	 * @param integer $post_id A WordPress Post Object.
 	 * @param string  $account_id The account ID.
 	 *
-	 * @return array<string, mixed>
+	 * @return RopPostDetails|array{}
 	 * @since   8.0.0
 	 * @access  private
 	 */

@@ -17,6 +17,11 @@
  *
  * @since   8.0.0
  * @link    https://themeisle.com/
+ *
+ * @phpstan-import-type RopPostDetails from Rop_Post_Format_Helper
+ * @phpstan-import-type RopService from Rop_Services_Abstract
+ * @phpstan-import-type RopShareArgs from Rop_Services_Model
+ * @phpstan-import-type RopAccount from Rop_Services_Abstract
  */
 class Rop_Facebook_Service extends Rop_Services_Abstract {
 
@@ -337,7 +342,7 @@ class Rop_Facebook_Service extends Rop_Services_Abstract {
 	 *
 	 * @param   object $user The Facebook user.
 	 *
-	 * @return list<array<string, mixed>>
+	 * @return list<RopAccount>
 	 */
 	public function get_pages( $user ) {
 		$pages_array = array();
@@ -418,7 +423,7 @@ class Rop_Facebook_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  public
-	 * @return mixed
+	 * @return RopService|null
 	 */
 	public function get_service() {
 		return $this->service;
@@ -458,8 +463,8 @@ class Rop_Facebook_Service extends Rop_Services_Abstract {
 	 * @since   8.0.0
 	 * @access  public
 	 *
-	 * @param   array<string, mixed> $post_details The post details to be published by the service.
-	 * @param   array<string, mixed> $args Optional arguments needed by the method (the account data).
+	 * @param   RopPostDetails       $post_details The post details to be published by the service.
+	 * @param   RopShareArgs|array{} $args Optional arguments needed by the method (the account data).
 	 *
 	 * @return mixed
 	 * @throws \Facebook\Exceptions\FacebookSDKException Facebook library exception.
@@ -593,8 +598,8 @@ class Rop_Facebook_Service extends Rop_Services_Abstract {
 	 * @since   8.6.4
 	 * @access  private
 	 *
-	 * @param   array<string, mixed> $post_details The post details to be published by the service.
-	 * @param   string               $hashtags The hashtags to append to the post content.
+	 * @param   RopPostDetails $post_details The post details to be published by the service.
+	 * @param   string         $hashtags The hashtags to append to the post content.
 	 *
 	 * @return array{post_data: array<string, mixed>, type: string}
 	 */
@@ -620,8 +625,8 @@ class Rop_Facebook_Service extends Rop_Services_Abstract {
 	 * @since   8.6.4
 	 * @access  private
 	 *
-	 * @param   array<string, mixed> $post_details The post details to be published by the service.
-	 * @param   string               $hashtags The hashtags to append to the post content.
+	 * @param   RopPostDetails $post_details The post details to be published by the service.
+	 * @param   string         $hashtags The hashtags to append to the post content.
 	 *
 	 * @return array{post_data: array<string, mixed>, type: string}
 	 */
@@ -656,8 +661,8 @@ class Rop_Facebook_Service extends Rop_Services_Abstract {
 	 * @since   8.6.4
 	 * @access  private
 	 *
-	 * @param   array<string, mixed> $post_details The post details to be published by the service.
-	 * @param   string               $hashtags The hashtags to append to the post content.
+	 * @param   RopPostDetails $post_details The post details to be published by the service.
+	 * @param   string         $hashtags The hashtags to append to the post content.
 	 *
 	 * @return array{post_data: array<string, mixed>, type: string}
 	 */
@@ -684,8 +689,8 @@ class Rop_Facebook_Service extends Rop_Services_Abstract {
 	 * @since   8.6.4
 	 * @access  private
 	 *
-	 * @param   array<string, mixed> $post_details The post details to be published by the service.
-	 * @param   string               $hashtags The hashtags to append to the post content.
+	 * @param   RopPostDetails $post_details The post details to be published by the service.
+	 * @param   string         $hashtags The hashtags to append to the post content.
 	 *
 	 * @return array{post_data: array<string, mixed>, type: string}
 	 */
@@ -1172,7 +1177,7 @@ class Rop_Facebook_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   8.5.13
 	 * @access  public
-	 * @param array<string, mixed> $account The account details.
+	 * @param RopAccount $account The account details.
 	 * @return mixed
 	 */
 	public function populate_additional_data( $account ) {
