@@ -19,7 +19,7 @@ class Rop_Shortners_Model extends Rop_Model_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  public
-	 * @var     array $credentials The credentials.
+	 * @var     array<string, mixed> $credentials The credentials.
 	 */
 	private $credentials;
 
@@ -37,8 +37,8 @@ class Rop_Shortners_Model extends Rop_Model_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  public
-	 * @param   string $shortner The name of the shortner.
-	 * @param   array  $default_credentials The default credentials for shortner.
+	 * @param   string               $shortner The name of the shortner.
+	 * @param   array<string, mixed> $default_credentials The default credentials for shortner.
 	 */
 	public function __construct( $shortner, $default_credentials ) {
 		$this->shortner_name = str_replace( '.', '', $shortner );
@@ -52,7 +52,7 @@ class Rop_Shortners_Model extends Rop_Model_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  public
-	 * @param   array $credentials The credentials to store.
+	 * @param   array<string, mixed> $credentials The credentials to store.
 	 * @return mixed
 	 */
 	public function save( $credentials ) {

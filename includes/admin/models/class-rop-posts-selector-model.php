@@ -21,7 +21,7 @@ class Rop_Posts_Selector_Model extends Rop_Model_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  private
-	 * @var     array $buffer The buffer to filter the results by.
+	 * @var     array<string, array<int, int>> $buffer The buffer to filter the results by.
 	 */
 	private $buffer = array();
 
@@ -30,7 +30,7 @@ class Rop_Posts_Selector_Model extends Rop_Model_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  private
-	 * @var     array $blocked The blocked post ID's to filter the results by.
+	 * @var     array<string, array<int, int>> $blocked The blocked post ID's to filter the results by.
 	 */
 	private $blocked = array();
 
@@ -39,7 +39,7 @@ class Rop_Posts_Selector_Model extends Rop_Model_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  private
-	 * @var     array $selection The active selection.
+	 * @var     array<int, int> $selection The active selection.
 	 */
 	private $selection = array();
 
@@ -48,7 +48,7 @@ class Rop_Posts_Selector_Model extends Rop_Model_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  private
-	 * @var     array|Rop_Settings_Model $settings The model instance.
+	 * @var     array{}|Rop_Settings_Model $settings The model instance.
 	 */
 	private $settings = array();
 
@@ -80,9 +80,9 @@ class Rop_Posts_Selector_Model extends Rop_Model_Abstract {
 	/**
 	 * Method to retrieve taxonomies.
 	 *
-	 * @param array $data Contains an array of post types to get the taxonomies for. Can also contain a language code passed by the langauge selector option on the Post Format settings for an account.
+	 * @param array<mixed> $data Contains an array of post types to get the taxonomies for. Can also contain a language code passed by the langauge selector option on the Post Format settings for an account.
 	 *
-	 * @return array|bool
+	 * @return list<array{name: string, value: int, tax: string, selected: bool}>
 	 * @since   8.0.0
 	 * @access  public
 	 */
@@ -183,9 +183,9 @@ class Rop_Posts_Selector_Model extends Rop_Model_Abstract {
 	/**
 	 * Utility method to ignore certain taxonomies.
 	 *
-	 * @param array $taxes Taxonomies to filter.
+	 * @param array<string, mixed> $taxes Taxonomies to filter.
 	 *
-	 * @return array Filtered taxonomy list.
+	 * @return array<string, mixed> Filtered taxonomy list.
 	 */
 	public function ignore_taxonomies( $taxes ) {
 		if ( isset( $taxes['post_format'] ) ) {
@@ -198,12 +198,14 @@ class Rop_Posts_Selector_Model extends Rop_Model_Abstract {
 	/**
 	 * Utility method to retrieve posts.
 	 *
-	 * @param array  $selected_post_types The selected post types.
-	 * @param array  $taxonomies The selected taxonomies.
-	 * @param bool   $exclude The exclude taxonomies flag.
-	 * @param string $search A search query.
+	 * @param array<int, array<string, mixed>> $selected_post_types The selected post types.
+	 * @param array<int, array<string, mixed>> $taxonomies The selected taxonomies.
+	 * @param bool                             $exclude The exclude taxonomies flag.
+	 * @param string                           $search A search query.
+	 * @param bool                             $show_excluded_posts Whether to list only the excluded posts.
+	 * @param int|false                        $page The results page, or false to get up to 500 posts.
 	 *
-	 * @return array
+	 * @return list<array{name: string, value: int, selected: bool}>
 	 * @since   8.0.0
 	 * @access  public
 	 */
@@ -259,7 +261,7 @@ class Rop_Posts_Selector_Model extends Rop_Model_Abstract {
 	/**
 	 * Get excluded posts ids.
 	 *
-	 * @return array Excluded posts ids.
+	 * @return array<int, int> Excluded posts ids.
 	 */
 	private function get_excluded_posts() {
 		$excluded_posts = $this->settings->get_selected_posts();
@@ -276,9 +278,9 @@ class Rop_Posts_Selector_Model extends Rop_Model_Abstract {
 	/**
 	 * Utility method to build the post types from settings.
 	 *
-	 * @param array $selected_post_types [optional] Pass post_type data to use instead of settings.
+	 * @param array<int, array<string, mixed>> $selected_post_types [optional] Pass post_type data to use instead of settings.
 	 *
-	 * @return array
+	 * @return array<int, string>
 	 * @since   8.0.0
 	 * @access  private
 	 */
@@ -300,9 +302,9 @@ class Rop_Posts_Selector_Model extends Rop_Model_Abstract {
 	/**
 	 * Utility method to build the taxonomies query.
 	 *
-	 * @param array $custom_data [optional] Pass an associative array with taxonomies and exclude options to use.
+	 * @param array<string, mixed> $custom_data [optional] Pass an associative array with taxonomies and exclude options to use.
 	 *
-	 * @return array
+	 * @return array<int|string, 'AND'|'OR'|TaxQueryClause>
 	 * @since   8.0.0
 	 * @access  private
 	 */
@@ -484,12 +486,12 @@ class Rop_Posts_Selector_Model extends Rop_Model_Abstract {
 	/**
 	 * Utility method to query the DB for posts.
 	 *
-	 * @param string $account_id The account ID.
-	 * @param array  $post_types The post types array.
-	 * @param array  $tax_queries The taxonomies query array.
-	 * @param array  $excluded_by_user Excluded post ID's by the user.
+	 * @param string                                       $account_id The account ID.
+	 * @param array<int, string>                           $post_types The post types array.
+	 * @param array<int|string, 'AND'|'OR'|TaxQueryClause> $tax_queries The taxonomies query array.
+	 * @param array<int, int>                              $excluded_by_user Excluded post ID's by the user.
 	 *
-	 * @return array
+	 * @return array<int, int>
 	 * @since   8.0.0
 	 * @since   9.0.6 Added code to prevent posts from being scheduled if they are already in the queue when there's more than enough unique posts available to schedule.
 	 * @access  private
@@ -574,8 +576,8 @@ class Rop_Posts_Selector_Model extends Rop_Model_Abstract {
 	/**
 	 * Utility method to build an exclusion list.
 	 *
-	 * @param string $account_id The account ID.
-	 * @param array  $excluded_by_user Excluded post ID's by the user.
+	 * @param string          $account_id The account ID.
+	 * @param array<int, int> $excluded_by_user Excluded post ID's by the user.
 	 *
 	 * @return array|mixed
 	 * @uses $blocked buffer ( banned posts ).
@@ -600,11 +602,11 @@ class Rop_Posts_Selector_Model extends Rop_Model_Abstract {
 	/**
 	 * Utility method to build the args array for the get post method.
 	 *
-	 * @param array $post_types The post types array.
-	 * @param array $tax_queries The taxonomies query array.
-	 * @param array $exclude The excluded posts array.
+	 * @param array<int, string>                           $post_types The post types array.
+	 * @param array<int|string, 'AND'|'OR'|TaxQueryClause> $tax_queries The taxonomies query array.
+	 * @param array<int, int>                              $exclude The excluded posts array.
 	 *
-	 * @return array
+	 * @return array<string, mixed>
 	 * @since   8.0.0
 	 * @access  private
 	 */
@@ -787,7 +789,7 @@ class Rop_Posts_Selector_Model extends Rop_Model_Abstract {
 	 * Get the current buffer in the Database.
 	 *
 	 * @since 9.0.6
-	 * @return array An array of Accounts and the post IDs that have been shared.
+	 * @return array<string, array<int, int>>|null An array of Accounts and the post IDs that have been shared.
 	 */
 	public function get_buffer() {
 		return $this->get( 'posts_buffer' );
@@ -823,6 +825,7 @@ class Rop_Posts_Selector_Model extends Rop_Model_Abstract {
 	 *
 	 * @param bool|string $account_id The account ID to clear buffer filter. Default false, clear all.
 	 *
+	 * @return void
 	 * @since   8.0.0
 	 * @access  public
 	 */
@@ -844,6 +847,7 @@ class Rop_Posts_Selector_Model extends Rop_Model_Abstract {
 	 * @param string $account_id The account ID.
 	 * @param int    $post_id The post ID.
 	 *
+	 * @return void
 	 * @since   8.0.0
 	 * @access  public
 	 */
@@ -861,6 +865,7 @@ class Rop_Posts_Selector_Model extends Rop_Model_Abstract {
 	/**
 	 * Utility method to clear blocked posts.
 	 *
+	 * @return void
 	 * @since   9.0.0
 	 * @access  public
 	 */
@@ -876,6 +881,7 @@ class Rop_Posts_Selector_Model extends Rop_Model_Abstract {
 	 * @param int    $post_id The post ID.
 	 * @param   bool   $refresh Whether to refresh the rop_data property in parent abstract class with new rop_data option value.
 	 *
+	 * @return bool Whether the buffer option was updated.
 	 * @since   8.0.0
 	 * @acess   public
 	 */
@@ -911,7 +917,7 @@ class Rop_Posts_Selector_Model extends Rop_Model_Abstract {
 	 * Get posts to be published now.
 	 *
 	 * @access public
-	 * @return array
+	 * @return array<mixed>
 	 */
 	public function get_publish_now_posts() {
 		$settings_model = new Rop_Settings_Model();
@@ -955,7 +961,8 @@ class Rop_Posts_Selector_Model extends Rop_Model_Abstract {
 	/**
 	 * Method to get WPML post id
 	 *
-	 * @param mixed $post_id The post ID.
+	 * @param mixed  $post_id The post ID.
+	 * @param string $account_id The account ID.
 	 *
 	 * @return  mixed
 	 * @since   8.1.7
@@ -1019,6 +1026,7 @@ class Rop_Posts_Selector_Model extends Rop_Model_Abstract {
 	 * Method to get WPML modified URL for appropriate language
 	 *
 	 * @param string $url The post URL.
+	 * @param string $account_id The account ID.
 	 *
 	 * @return  string
 	 * @since   8.1.7

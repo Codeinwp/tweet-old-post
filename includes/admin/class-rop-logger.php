@@ -56,8 +56,10 @@ class Rop_Logger {
 	 * @since   8.0.0
 	 * @access  public
 	 *
-	 * @param   string $message The message to log.
-	 * @param   array  $context [optional] A context for the message, if needed.
+	 * @param   string       $message The message to log.
+	 * @param   array<mixed> $context [optional] A context for the message, if needed.
+	 *
+	 * @return void
 	 */
 	public function alert_success( $message = '', $context = array() ) {
 
@@ -82,8 +84,10 @@ class Rop_Logger {
 	 * @since   8.0.0
 	 * @access  public
 	 *
-	 * @param   string $message The message to log.
-	 * @param   array  $context [optional] A context for the message, if needed.
+	 * @param   string       $message The message to log.
+	 * @param   array<mixed> $context [optional] A context for the message, if needed.
+	 *
+	 * @return void
 	 */
 	public function alert_error( $message = '', $context = array() ) {
 
@@ -109,8 +113,10 @@ class Rop_Logger {
 	 * @since   8.0.0
 	 * @access  public
 	 *
-	 * @param   string $message The message to log.
-	 * @param   array  $context [optional] A context for the message, if needed.
+	 * @param   string       $message The message to log.
+	 * @param   array<mixed> $context [optional] A context for the message, if needed.
+	 *
+	 * @return void
 	 */
 	public function info( $message = '', $context = array() ) {
 
@@ -134,6 +140,7 @@ class Rop_Logger {
 	 *
 	 * @since   8.0.0
 	 * @access  public
+	 * @return array<int, array<string, mixed>>
 	 */
 	public function get_logs() {
 		$logs = $this->stream->get_logs();
@@ -146,6 +153,7 @@ class Rop_Logger {
 	 *
 	 * @since   8.0.0
 	 * @access  public
+	 * @return void
 	 */
 	public function clear_user_logs() {
 		$this->stream->clear_logs();
@@ -200,7 +208,7 @@ class Rop_Logger {
 	 * @since 8.4.4
 	 * @access public
 	 *
-	 * @param array $logs Contains all the plugin logs, if any.
+	 * @param array<string, mixed> $logs Contains all the plugin logs, if any.
 	 *
 	 * @return bool
 	 */
@@ -244,7 +252,7 @@ class Rop_Logger {
 	 * @access  public
 	 *
 	 * @param  int $cleanup_log_count Cleanup the log count.
-	 * @return array<string, mixed>
+	 * @return array<int, array<string, mixed>>
 	 */
 	public function cleanup_logs( $cleanup_log_count = 1000 ) {
 		$logs = $this->stream->get_logs();

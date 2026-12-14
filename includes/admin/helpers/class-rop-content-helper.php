@@ -89,6 +89,8 @@ class Rop_Content_Helper {
 	 *
 	 * @param   bool   $use Flag to specify if ellipse should be used. Default true.
 	 * @param   string $ellipse A string to use as ellipse. Default '...'.
+	 *
+	 * @return void
 	 */
 	public function use_ellipse( $use = true, $ellipse = '...' ) {
 		$this->end_ellipse = $use;

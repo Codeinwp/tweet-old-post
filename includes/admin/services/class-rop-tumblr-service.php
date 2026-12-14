@@ -201,6 +201,7 @@ class Rop_Tumblr_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  private
+	 * @param array<string, mixed> $args The arguments for service auth.
 	 * @return bool
 	 */
 	public function authenticate( $args ) {
@@ -259,7 +260,7 @@ class Rop_Tumblr_Service extends Rop_Services_Abstract {
 	 *
 	 * @param   object $data Response data from Tumblr.
 	 *
-	 * @return array
+	 * @return list<array<string, mixed>>
 	 */
 	private function get_users( $data = null ) {
 		$users = array();
@@ -295,7 +296,7 @@ class Rop_Tumblr_Service extends Rop_Services_Abstract {
 	 *
 	 * @param   object $data Response data from Tumblr.
 	 *
-	 * @return array
+	 * @return list<array<string, mixed>>
 	 */
 	private function get_users_rs_app( $data = null ) {
 		$users = array();
@@ -323,7 +324,8 @@ class Rop_Tumblr_Service extends Rop_Services_Abstract {
 	 * @since   8.0.0
 	 * @access  public
 	 *
-	 * @param   array $args The credentials array.
+	 * @param   array<string, mixed> $args The credentials array.
+	 * @return void
 	 */
 	public function set_credentials( $args ) {
 		$this->credentials = $args;
@@ -346,7 +348,7 @@ class Rop_Tumblr_Service extends Rop_Services_Abstract {
 	 * @since   8.0.0
 	 * @access  public
 	 *
-	 * @param   array $data The data from the user.
+	 * @param   array<string, mixed> $data The data from the user.
 	 *
 	 * @return mixed
 	 */
@@ -434,7 +436,7 @@ class Rop_Tumblr_Service extends Rop_Services_Abstract {
 	 *
 	 * Also remove the hashtags from the content since they are not clickable.
 	 *
-	 * @param array $post_details The post details array for the post that is being shared.
+	 * @param array<string, mixed> $post_details The post details array for the post that is being shared.
 	 * @return string
 	 */
 	private function get_custom_share_variation_hashtags( $post_details ) {
@@ -461,8 +463,8 @@ class Rop_Tumblr_Service extends Rop_Services_Abstract {
 	 * @since   8.0.0
 	 * @access  public
 	 *
-	 * @param   array $post_details The post details to be published by the service.
-	 * @param   array $args Optional arguments needed by the method.
+	 * @param   array<string, mixed> $post_details The post details to be published by the service.
+	 * @param   array<string, mixed> $args Optional arguments needed by the method.
 	 *
 	 * @return mixed
 	 */
@@ -650,7 +652,7 @@ class Rop_Tumblr_Service extends Rop_Services_Abstract {
 	 * @since   8.5.7
 	 * @access  public
 	 *
-	 * @param   array $account_data Tumblr pages data.
+	 * @param   array<string, mixed> $account_data Tumblr pages data.
 	 *
 	 * @return  bool
 	 */
@@ -709,6 +711,7 @@ class Rop_Tumblr_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   8.5.13
 	 * @access  public
+	 * @param array<string, mixed> $account The account details.
 	 * @return mixed
 	 */
 	public function populate_additional_data( $account ) {

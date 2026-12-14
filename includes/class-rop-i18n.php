@@ -62,6 +62,7 @@ class Rop_I18n {
 	 * Load the plugin text domain for translation.
 	 *
 	 * @since    8.0.0
+	 * @return void
 	 */
 	public function load_plugin_textdomain() {
 
@@ -77,9 +78,9 @@ class Rop_I18n {
 	/**
 	 * Localize service labels.
 	 *
-	 * @param array $services Services available.
+	 * @param array<string, mixed> $services Services available.
 	 *
-	 * @return mixed Services localized.
+	 * @return array<string, mixed> Services localized.
 	 */
 	public function load_service_locals( $services ) {
 		$services['facebook']['credentials']['secret']['description'] = Rop_I18n::get_labels( 'accounts.fb_app_secret_title' );
@@ -582,7 +583,7 @@ Reload the page and try again. If the problem continues, contact support with th
 	/**
 	 * Get the labels for the frontend (e.g. dashboard).
 	 *
-	 * @return array Localized labels.
+	 * @return array<string, mixed> Localized labels.
 	 */
 	public static function get_labels_frontend() {
 		$labels = self::get_labels();

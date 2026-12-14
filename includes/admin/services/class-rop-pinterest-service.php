@@ -25,7 +25,7 @@ class Rop_Pinterest_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  private
-	 * @var     array $user An instance of the current user.
+	 * @var     array<string, mixed> $user An instance of the current user.
 	 */
 	public $user;
 	/**
@@ -41,7 +41,7 @@ class Rop_Pinterest_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  private
-	 * @var     array $permissions The Pinterest required permissions.
+	 * @var     list<string> $permissions The Pinterest required permissions.
 	 */
 	private $permissions = array( 'read_public', 'write_public' );
 
@@ -220,7 +220,7 @@ class Rop_Pinterest_Service extends Rop_Services_Abstract {
 	 * Method to authenticate an user based on provided credentials.
 	 * Used in DB upgrade.
 	 *
-	 * @param array $args The arguments for Pinterest service auth.
+	 * @param array<string, mixed> $args The arguments for Pinterest service auth.
 	 *
 	 * @return bool
 	 */
@@ -285,7 +285,8 @@ class Rop_Pinterest_Service extends Rop_Services_Abstract {
 	 * @since   8.0.0
 	 * @access  public
 	 *
-	 * @param   array $args The credentials array.
+	 * @param   array<string, mixed> $args The credentials array.
+	 * @return void
 	 */
 	public function set_credentials( $args ) {
 		$this->credentials = $args;
@@ -297,7 +298,7 @@ class Rop_Pinterest_Service extends Rop_Services_Abstract {
 	 * @param object $api The api object.
 	 * @param object $user The user object.
 	 *
-	 * @return array
+	 * @return list<array<string, mixed>>
 	 */
 	private function get_boards( $api, $user ) {
 		$user_boards = array();
@@ -350,7 +351,7 @@ class Rop_Pinterest_Service extends Rop_Services_Abstract {
 	 * @since   8.0.0
 	 * @access  public
 	 *
-	 * @param   array $data The data from the user.
+	 * @param   array<string, mixed> $data The data from the user.
 	 *
 	 * @return mixed
 	 */
@@ -374,8 +375,8 @@ class Rop_Pinterest_Service extends Rop_Services_Abstract {
 	 * @since   8.0.0
 	 * @access  public
 	 *
-	 * @param   array $post_details The post details to be published by the service.
-	 * @param   array $args Optional arguments needed by the method.
+	 * @param   array<string, mixed> $post_details The post details to be published by the service.
+	 * @param   array<string, mixed> $args Optional arguments needed by the method.
 	 *
 	 * @return mixed
 	 */
@@ -553,6 +554,7 @@ class Rop_Pinterest_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   8.5.13
 	 * @access  public
+	 * @param array<string, mixed> $account The account details.
 	 * @return mixed
 	 */
 	public function populate_additional_data( $account ) {

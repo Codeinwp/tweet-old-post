@@ -81,6 +81,7 @@ class Rop_Db_Upgrade {
 	 *
 	 * @since   8.0.0
 	 * @access  public
+	 * @return void
 	 */
 	public function do_upgrade() {
 		$this->migrate_accounts();
@@ -94,6 +95,7 @@ class Rop_Db_Upgrade {
 	 *
 	 * @since   8.0.0
 	 * @access  public
+	 * @return void
 	 */
 	public function migrate_accounts() {
 
@@ -186,7 +188,9 @@ class Rop_Db_Upgrade {
 	 * @since   8.0.0
 	 * @access  public
 	 *
-	 * @param   array $active_accounts The array of accounts to use.
+	 * @param   array<string, array<string, mixed>> $active_accounts The array of accounts to use.
+	 *
+	 * @return void
 	 */
 	public function migrate_schedule( $active_accounts ) {
 		$old_schedule = get_option( 'cwp_top_global_schedule' );
@@ -223,7 +227,9 @@ class Rop_Db_Upgrade {
 	 * @since   8.0.0
 	 * @access  public
 	 *
-	 * @param   array $active_accounts The array of accounts to use.
+	 * @param   array<string, array<string, mixed>> $active_accounts The array of accounts to use.
+	 *
+	 * @return void
 	 */
 	public function migrate_post_formats( $active_accounts ) {
 		foreach ( $active_accounts as $account_id => $account ) {
@@ -308,11 +314,11 @@ class Rop_Db_Upgrade {
 			/**
 			 * Unimplemented method for PHP < 5.5
 			 *
-			 * @param array  $input The input array.
-			 * @param string $column_key A key to select.
-			 * @param null   $index_key Index key.
+			 * @param array<mixed> $input The input array.
+			 * @param string       $column_key A key to select.
+			 * @param null         $index_key Index key.
 			 *
-			 * @return array
+			 * @return array<mixed>
 			 */
 			function array_column( $input, $column_key, $index_key = null ) {
 				$arr = array_map(

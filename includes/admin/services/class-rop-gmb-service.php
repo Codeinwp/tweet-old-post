@@ -72,7 +72,8 @@ class Rop_Gmb_Service extends Rop_Services_Abstract {
 	 * @since  8.0.0
 	 * @access public
 	 *
-	 * @param array $args The credentials array.
+	 * @param array<string, mixed> $args The credentials array.
+	 * @return void
 	 */
 	public function set_credentials( $args ) {
 		return;
@@ -138,7 +139,7 @@ class Rop_Gmb_Service extends Rop_Services_Abstract {
 	 * Abstract function, not in Use. Method to authenticate an user based on provided credentials.
 	 * Used in DB upgrade.
 	 *
-	 * @param array $args The arguments for service auth.
+	 * @param array<string, mixed> $args The arguments for service auth.
 	 *
 	 * @return bool
 	 */
@@ -153,7 +154,7 @@ class Rop_Gmb_Service extends Rop_Services_Abstract {
 	 * @since   8.5.9
 	 * @access  public
 	 *
-	 * @param   array $accounts_data Buffer accounts data.
+	 * @param   array<string, mixed> $accounts_data Buffer accounts data.
 	 *
 	 * @return  bool
 	 */
@@ -212,7 +213,7 @@ class Rop_Gmb_Service extends Rop_Services_Abstract {
 	 * @access private
 	 * @param array<string, mixed> $arguments Arguments needed by the method.
 	 *
-	 * @return array
+	 * @return array<string, mixed>|false|null
 	 */
 	private function gmb_refresh_access_token( $arguments ) {
 
@@ -319,9 +320,9 @@ class Rop_Gmb_Service extends Rop_Services_Abstract {
 	 * @since  8.5.9
 	 * @access private
 	 *
-	 * @param array  $post_details The post details to be published by the service.
-	 * @param array  $args Optional arguments needed by the method.
-	 * @param object $new_post Google My Business Local Posts object.
+	 * @param array<string, mixed> $post_details The post details to be published by the service.
+	 * @param array<string, mixed> $args Optional arguments needed by the method.
+	 * @param object               $new_post Google My Business Local Posts object.
 	 *
 	 * @return object
 	 */
@@ -376,9 +377,9 @@ class Rop_Gmb_Service extends Rop_Services_Abstract {
 	 * @since  8.5.9
 	 * @access private
 	 *
-	 * @param array  $post_details The post details to be published by the service.
-	 * @param array  $args Optional arguments needed by the method.
-	 * @param object $new_post Google My Business Local Posts object.
+	 * @param array<string, mixed> $post_details The post details to be published by the service.
+	 * @param array<string, mixed> $args Optional arguments needed by the method.
+	 * @param object               $new_post Google My Business Local Posts object.
 	 *
 	 * @return object
 	 */
@@ -400,9 +401,9 @@ class Rop_Gmb_Service extends Rop_Services_Abstract {
 	 * @since  8.5.9
 	 * @access private
 	 *
-	 * @param array  $post_details The post details to be published by the service.
-	 * @param array  $args Optional arguments needed by the method.
-	 * @param object $new_post Google My Business Local Posts object.
+	 * @param array<string, mixed> $post_details The post details to be published by the service.
+	 * @param array<string, mixed> $args Optional arguments needed by the method.
+	 * @param object               $new_post Google My Business Local Posts object.
 	 *
 	 * @return object
 	 */
@@ -453,9 +454,9 @@ class Rop_Gmb_Service extends Rop_Services_Abstract {
 	 * @since  8.5.9
 	 * @access private
 	 *
-	 * @param array  $post_details The post details to be published by the service.
-	 * @param array  $args Optional arguments needed by the method.
-	 * @param object $new_post Google My Business Local Posts object.
+	 * @param array<string, mixed> $post_details The post details to be published by the service.
+	 * @param array<string, mixed> $args Optional arguments needed by the method.
+	 * @param object               $new_post Google My Business Local Posts object.
 	 *
 	 * @return object
 	 */
@@ -562,8 +563,8 @@ class Rop_Gmb_Service extends Rop_Services_Abstract {
 	 * @since  8.5.9
 	 * @access public
 	 *
-	 * @param array $post_details The post details to be published by the service.
-	 * @param array $args Optional arguments needed by the method.
+	 * @param array<string, mixed> $post_details The post details to be published by the service.
+	 * @param array<string, mixed> $args Optional arguments needed by the method.
 	 *
 	 * @return mixed
 	 */
@@ -657,6 +658,7 @@ class Rop_Gmb_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   8.5.13
 	 * @access  public
+	 * @param array<string, mixed> $account The account details.
 	 * @return mixed
 	 */
 	public function populate_additional_data( $account ) {

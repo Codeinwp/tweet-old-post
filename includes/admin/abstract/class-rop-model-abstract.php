@@ -33,7 +33,7 @@ abstract class Rop_Model_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  protected
-	 * @var     array $data The data used by the model.
+	 * @var     array<string, mixed> $data The data used by the model.
 	 */
 	protected $data;
 
@@ -102,7 +102,7 @@ abstract class Rop_Model_Abstract {
 	 * @param string $index The long concatenated string.
 	 * @param bool   $is_treat_any Treat any exception, not just for Linkedin.
 	 *
-	 * @return array
+	 * @return array{0: string, 1: string, 2: string}
 	 * @since 8.5.3
 	 */
 	protected function handle_underscore_exception( $index, $is_treat_any = false ) {

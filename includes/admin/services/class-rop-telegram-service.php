@@ -73,7 +73,8 @@ class Rop_Telegram_Service extends Rop_Services_Abstract {
 	 * @since  8.0.0
 	 * @access public
 	 *
-	 * @param array $args The credentials array.
+	 * @param array<string, mixed> $args The credentials array.
+	 * @return void
 	 */
 	public function set_credentials( $args ) {
 		$this->credentials = $args;
@@ -148,7 +149,7 @@ class Rop_Telegram_Service extends Rop_Services_Abstract {
 	 * Abstract function, not in Use. Method to authenticate an user based on provided credentials.
 	 * Used in DB upgrade.
 	 *
-	 * @param array $args The arguments for service auth.
+	 * @param array<string, mixed> $args The arguments for service auth.
 	 */
 	public function authenticate( $args = array() ) {
 	}
@@ -160,7 +161,7 @@ class Rop_Telegram_Service extends Rop_Services_Abstract {
 	 * @since   9.1.3
 	 * @access  public
 	 *
-	 * @param   array $data Buffer accounts data.
+	 * @param   array<string, mixed> $data Buffer accounts data.
 	 *
 	 * @throws \Telegram\Bot\Exceptions\TelegramSDKException Telegram API empry response error.
 	 * @return  bool
@@ -213,12 +214,12 @@ class Rop_Telegram_Service extends Rop_Services_Abstract {
 	 * @since  9.1.3
 	 * @access private
 	 *
-	 * @param array $post_details The post details to be published by the service.
-	 * @param array $hashtags Hashtags.
-	 * @param array $args Optional arguments needed by the method.
-	 * @param int   $chat_id The chat id.
+	 * @param array<string, mixed> $post_details The post details to be published by the service.
+	 * @param string               $hashtags Hashtags.
+	 * @param array<string, mixed> $args Optional arguments needed by the method.
+	 * @param int                  $chat_id The chat id.
 	 *
-	 * @return array $new_post The post contents
+	 * @return array<string, mixed> $new_post The post contents
 	 */
 	private function tlg_media_post( $post_details, $hashtags, $args, $chat_id ) {
 
@@ -250,12 +251,12 @@ class Rop_Telegram_Service extends Rop_Services_Abstract {
 	 * @since  9.1.3
 	 * @access private
 	 *
-	 * @param array  $post_details The post details to be published by the service.
-	 * @param array  $hashtags Hashtags.
-	 * @param array  $args Optional arguments needed by the method.
-	 * @param string $chat_id arguments needed by the method.
+	 * @param array<string, mixed> $post_details The post details to be published by the service.
+	 * @param string               $hashtags Hashtags.
+	 * @param array<string, mixed> $args Optional arguments needed by the method.
+	 * @param string               $chat_id arguments needed by the method.
 	 *
-	 * @return array $new_post The post contents
+	 * @return array<string, mixed> $new_post The post contents
 	 */
 	private function tlg_text_post( $post_details, $hashtags, $args, $chat_id ) {
 
@@ -274,10 +275,10 @@ class Rop_Telegram_Service extends Rop_Services_Abstract {
 	 * @since  9.1.3
 	 * @access private
 	 *
-	 * @param array  $post_details The post details to be published by the service.
-	 * @param array  $hashtags Hashtags.
-	 * @param array  $args arguments needed by the method.
-	 * @param string $chat_id arguments needed by the method.
+	 * @param array<string, mixed> $post_details The post details to be published by the service.
+	 * @param string               $hashtags Hashtags.
+	 * @param array<string, mixed> $args arguments needed by the method.
+	 * @param string               $chat_id arguments needed by the method.
 	 *
 	 * @return object
 	 */
@@ -299,8 +300,8 @@ class Rop_Telegram_Service extends Rop_Services_Abstract {
 	 * @since  9.1.3
 	 * @access public
 	 *
-	 * @param array $post_details The post details to be published by the service.
-	 * @param array $args Optional arguments needed by the method.
+	 * @param array<string, mixed> $post_details The post details to be published by the service.
+	 * @param array<string, mixed> $args Optional arguments needed by the method.
 	 *
 	 * @return mixed
 	 */
@@ -384,6 +385,7 @@ class Rop_Telegram_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   9.1.3
 	 * @access  public
+	 * @param array<string, mixed> $account The account details.
 	 * @return mixed
 	 */
 	public function populate_additional_data( $account ) {

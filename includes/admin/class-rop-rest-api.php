@@ -44,6 +44,8 @@ class Rop_Rest_Api {
 	 *
 	 * @since   8.0.0
 	 * @access  public
+	 *
+	 * @return void
 	 */
 	public function register() {
 		add_action(
@@ -88,6 +90,7 @@ class Rop_Rest_Api {
 	 * @access  public
 	 *
 	 * @param   WP_REST_Request $request The request object.
+	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
 	 *
 	 * @return array|mixed|null|string
 	 */
@@ -111,9 +114,9 @@ class Rop_Rest_Api {
 	 * @since   8.0.0rc
 	 * @access  private
 	 *
-	 * @param   array $data Data passed from the AJAX call.
+	 * @param   array<string, mixed> $data Data passed from the AJAX call.
 	 *
-	 * @return array
+	 * @return array<string, mixed>
 	 */
 	private function manage_cron( $data ) {
 		$cron_helper = new Rop_Cron_Helper();
@@ -127,9 +130,9 @@ class Rop_Rest_Api {
 	 * Rest Api called, will update the variable which informs the system
 	 * to use local or remote Cron Job System.
 	 *
-	 * @param array $data Data passed from the AJAX call.
+	 * @param array<string, mixed> $data Data passed from the AJAX call.
 	 *
-	 * @return array
+	 * @return array<string, mixed>
 	 * @since   8.6.0
 	 * @access  private
 	 * @category New Cron System
@@ -146,9 +149,9 @@ class Rop_Rest_Api {
 	/**
 	 * Saves user agreeing with the Terms and Conditions for the remote CronJob system.
 	 *
-	 * @param array $data Data passed from the AJAX call.
+	 * @param array<string, mixed> $data Data passed from the AJAX call.
 	 *
-	 * @return array
+	 * @return array<string, mixed>
 	 * @since   8.6.0
 	 * @access  private
 	 * @category New Cron System
@@ -175,9 +178,9 @@ class Rop_Rest_Api {
 	 * @since   8.0.0
 	 * @access  private
 	 *
-	 * @param   array $data Data passed from the AJAX call.
+	 * @param   array<string, mixed> $data Data passed from the AJAX call.
 	 *
-	 * @return array
+	 * @return array<string, mixed>
 	 */
 	private function skip_queue_event( $data ) {
 		$pro_api = new Rop_Pro_Api();
@@ -193,9 +196,9 @@ class Rop_Rest_Api {
 	 * @since   8.0.0
 	 * @access  private
 	 *
-	 * @param   array $data Data passed from the AJAX call.
+	 * @param   array<string, mixed> $data Data passed from the AJAX call.
 	 *
-	 * @return array
+	 * @return array<string, mixed>
 	 */
 	private function block_queue_event( $data ) {
 		$pro_api = new Rop_Pro_Api();
@@ -211,9 +214,9 @@ class Rop_Rest_Api {
 	 * @since   8.0.0
 	 * @access  private
 	 *
-	 * @param   array $data Data passed from the AJAX call.
+	 * @param   array<string, mixed> $data Data passed from the AJAX call.
 	 *
-	 * @return array
+	 * @return array<string, mixed>
 	 */
 	private function update_queue_event( $data ) {
 		$pro_api = new Rop_Pro_Api();
@@ -228,7 +231,10 @@ class Rop_Rest_Api {
 	 *
 	 * @since   8.0.0
 	 * @access  private
-	 * @return array
+	 *
+	 * @param   array<string, mixed> $data Data passed from the AJAX call.
+	 *
+	 * @return array<string, mixed>
 	 */
 	private function get_queue( $data ) {
 		$queue = new Rop_Queue_Model();
@@ -250,9 +256,9 @@ class Rop_Rest_Api {
 	 * @since   8.0.0
 	 * @access  private
 	 *
-	 * @param   array $data Data passed from the AJAX call.
+	 * @param   array<string, mixed> $data Data passed from the AJAX call.
 	 *
-	 * @return array
+	 * @return array<string, mixed>
 	 */
 	private function save_schedule( $data ) {
 		$pro_api = new Rop_Pro_Api();
@@ -280,9 +286,9 @@ class Rop_Rest_Api {
 	 * @since   8.0.0
 	 * @access  private
 	 *
-	 * @param   array $data Data passed from the AJAX call.
+	 * @param   array<string, mixed> $data Data passed from the AJAX call.
 	 *
-	 * @return array
+	 * @return array<string, mixed>
 	 */
 	private function reset_schedule( $data ) {
 		$schedules = new Rop_Scheduler_Model();
@@ -301,9 +307,9 @@ class Rop_Rest_Api {
 	 * @since   8.0.0
 	 * @access  private
 	 *
-	 * @param   array $data Data passed from the AJAX call.
+	 * @param   array<string, mixed> $data Data passed from the AJAX call.
 	 *
-	 * @return array
+	 * @return array<string, mixed>
 	 */
 	private function get_schedule( $data ) {
 		$schedules = new Rop_Scheduler_Model();
@@ -322,7 +328,7 @@ class Rop_Rest_Api {
 	 * @since   8.0.0
 	 * @access  private
 	 *
-	 * @param   array $data Data passed from the AJAX call.
+	 * @param   array<string, mixed> $data Data passed from the AJAX call.
 	 *
 	 * @return mixed
 	 */
@@ -364,9 +370,9 @@ class Rop_Rest_Api {
 	 * @since   8.0.0
 	 * @access  private
 	 *
-	 * @param   array $data Data passed from the AJAX call.
+	 * @param   array<string, mixed> $data Data passed from the AJAX call.
 	 *
-	 * @return array
+	 * @return array<string, mixed>
 	 */
 	private function save_post_format( $data ) {
 		$post_format = new Rop_Post_Format_Model( $data['service'] );
@@ -439,9 +445,9 @@ class Rop_Rest_Api {
 	 * @since   8.0.0
 	 * @access  private
 	 *
-	 * @param   array $data Data passed from the AJAX call.
+	 * @param   array<string, mixed> $data Data passed from the AJAX call.
 	 *
-	 * @return array
+	 * @return array<string, mixed>
 	 */
 	private function reset_post_format( $data ) {
 		$post_format = new Rop_Post_Format_Model();
@@ -461,9 +467,9 @@ class Rop_Rest_Api {
 	 * @since   8.0.0
 	 * @access  private
 	 *
-	 * @param   array $data Data passed from the AJAX call.
+	 * @param   array<string, mixed> $data Data passed from the AJAX call.
 	 *
-	 * @return array
+	 * @return array<string, mixed>
 	 */
 	private function get_post_format( $data ) {
 		$post_format = new Rop_Post_Format_Model();
@@ -497,7 +503,7 @@ class Rop_Rest_Api {
 	 *
 	 * @since   8.0.0
 	 * @access  private
-	 * @return array
+	 * @return array<string, mixed>
 	 */
 	private function get_general_settings() {
 		$settings_model = new Rop_Settings_Model();
@@ -516,9 +522,9 @@ class Rop_Rest_Api {
 	 * @since   8.0.0
 	 * @access  private
 	 *
-	 * @param   array $data Data passed from the AJAX call.
+	 * @param   array<string, mixed> $data Data passed from the AJAX call.
 	 *
-	 * @return array
+	 * @return array<string, mixed>
 	 */
 	private function get_taxonomies( $data ) {
 		$settings_model = new Rop_Settings_Model();
@@ -540,9 +546,9 @@ class Rop_Rest_Api {
 	 * @since   8.0.4
 	 * @access  private
 	 *
-	 * @param   array $data Data passed from the AJAX call.
+	 * @param   array<string, mixed> $data Data passed from the AJAX call.
 	 *
-	 * @return array
+	 * @return array<string, mixed>
 	 */
 	private function exclude_post( $data ) {
 
@@ -566,9 +572,9 @@ class Rop_Rest_Api {
 	 * @since   8.0.4
 	 * @access  private
 	 *
-	 * @param   array $data Data passed from the AJAX call.
+	 * @param   array<string, mixed> $data Data passed from the AJAX call.
 	 *
-	 * @return array
+	 * @return array<string, mixed>
 	 */
 	private function exclude_post_batch( $data ) {
 		$search          = sanitize_text_field( $data['search'] );
@@ -594,9 +600,9 @@ class Rop_Rest_Api {
 	 * @since   8.0.0
 	 * @access  private
 	 *
-	 * @param   array $data Data passed from the AJAX call.
+	 * @param   array<string, mixed> $data Data passed from the AJAX call.
 	 *
-	 * @return array
+	 * @return array<string, mixed>
 	 */
 	private function get_posts( $data ) {
 		$post_selector   = new Rop_Posts_Selector_Model();
@@ -621,9 +627,9 @@ class Rop_Rest_Api {
 	 * @since   8.0.0
 	 * @access  private
 	 *
-	 * @param   array $data The settings data to save.
+	 * @param   array<string, mixed> $data The settings data to save.
 	 *
-	 * @return array
+	 * @return array<string, mixed>
 	 */
 	private function save_general_settings( $data ) {
 
@@ -669,9 +675,9 @@ class Rop_Rest_Api {
 	 * @since   8.0.0
 	 * @access  private
 	 *
-	 * @param   array $data The settings data to save.
+	 * @param   array<string, mixed> $data The settings data to save.
 	 *
-	 * @return array
+	 * @return array<string, mixed>
 	 */
 	private function update_settings_toggle( $data ) {
 		$settings_model                      = new Rop_Settings_Model();
@@ -693,7 +699,7 @@ class Rop_Rest_Api {
 	 *
 	 * @since   8.0.0
 	 * @access  private
-	 * @return array
+	 * @return array<string, mixed>
 	 */
 	private function get_available_services() {
 		$global_settings = new Rop_Global_Settings();
@@ -710,7 +716,7 @@ class Rop_Rest_Api {
 	 *
 	 * @since   8.0.0
 	 * @access  private
-	 * @return array
+	 * @return array<string, mixed>
 	 */
 	private function get_authenticated_services() {
 		$model = new Rop_Services_Model();
@@ -727,7 +733,7 @@ class Rop_Rest_Api {
 	 *
 	 * @since   8.0.0
 	 * @access  private
-	 * @return array
+	 * @return array<string, mixed>
 	 */
 	private function get_active_accounts() {
 		$model                 = new Rop_Services_Model();
@@ -769,7 +775,7 @@ class Rop_Rest_Api {
 	 *
 	 * @since   8.0.0
 	 * @access  private
-	 * @return array
+	 * @return array<string, mixed>
 	 */
 	private function reset_accounts() {
 		$model = new Rop_Services_Model();
@@ -788,9 +794,9 @@ class Rop_Rest_Api {
 	 * @since   8.0.0
 	 * @access  private
 	 *
-	 * @param   array $data Data passed from the AJAX call.
+	 * @param   array<string, mixed> $data Data passed from the AJAX call.
 	 *
-	 * @return array
+	 * @return array<string, mixed>
 	 */
 	private function update_active_accounts( $data ) {
 		$new_active = array();
@@ -813,9 +819,9 @@ class Rop_Rest_Api {
 	 * @since   8.0.0
 	 * @access  private
 	 *
-	 * @param   array $data Data passed from the AJAX call.
+	 * @param   array<string, mixed> $data Data passed from the AJAX call.
 	 *
-	 * @return array
+	 * @return array<string, mixed>
 	 */
 	private function toggle_account( $data ) {
 		$model = new Rop_Services_Model();
@@ -833,9 +839,9 @@ class Rop_Rest_Api {
 	/**
 	 * Remove account from the available list.
 	 *
-	 * @param array $data Data from the request.
+	 * @param array<string, mixed> $data Data from the request.
 	 *
-	 * @return array Data received.
+	 * @return array<string, mixed> Data received.
 	 */
 	private function remove_account( $data ) {
 		$this->response->set_code( '200' )
@@ -856,7 +862,7 @@ class Rop_Rest_Api {
 	 * @since   8.0.0
 	 * @access  private
 	 *
-	 * @param   array $data Data passed from the AJAX call.
+	 * @param   array<string, mixed> $data Data passed from the AJAX call.
 	 *
 	 * @return mixed|null
 	 */
@@ -892,7 +898,7 @@ class Rop_Rest_Api {
 	 * @since   8.0.0
 	 * @access  private
 	 *
-	 * @param   array $data Data passed from the AJAX call.
+	 * @param   array<string, mixed> $data Data passed from the AJAX call.
 	 *
 	 * @return mixed|null
 	 */
@@ -913,9 +919,9 @@ class Rop_Rest_Api {
 	 * @since   8.0.0
 	 * @access  private
 	 *
-	 * @param   array $data Data passed from the AJAX call.
+	 * @param   array<string, mixed> $data Data passed from the AJAX call.
 	 *
-	 * @return array
+	 * @return array{url: mixed}
 	 */
 	private function get_service_sign_in_url( $data ) {
 		$url     = '';
@@ -963,7 +969,10 @@ class Rop_Rest_Api {
 	 *
 	 * @since   8.0.0
 	 * @access  private
-	 * @return string
+	 *
+	 * @param   array<string, mixed> $data Data passed from the AJAX call.
+	 *
+	 * @return array<string, mixed>
 	 */
 	private function get_log( $data ) {
 		$log = new Rop_Logger();
@@ -981,7 +990,7 @@ class Rop_Rest_Api {
 	 *
 	 * @param mixed $data The data.
 	 *
-	 * @return array
+	 * @return array<string, mixed>
 	 */
 	private function fb_exception_toast( $data ) {
 		update_option( 'rop_facebook_domain_toast', 'no' );
@@ -999,7 +1008,10 @@ class Rop_Rest_Api {
 	 *
 	 * @since   8.4.2
 	 * @access  private
-	 * @return string
+	 *
+	 * @param   array<string, mixed> $data Data passed from the AJAX call.
+	 *
+	 * @return array<string, mixed>
 	 */
 	private function get_toast( $data ) {
 		$log = new Rop_Logger();
@@ -1072,9 +1084,9 @@ class Rop_Rest_Api {
 	 * @since   ...
 	 * @access  private
 	 *
-	 * @param   array $data Facebook page data.
+	 * @param   array<string, mixed> $data Facebook page data.
 	 *
-	 * @return  array
+	 * @return  array<string, mixed>
 	 */
 	private function add_account_fb( $data ) {
 
@@ -1126,9 +1138,9 @@ class Rop_Rest_Api {
 	 * @since   8.4.0
 	 * @access  private
 	 *
-	 * @param   array $data Twitter account data.
+	 * @param   array<string, mixed> $data Twitter account data.
 	 *
-	 * @return  array
+	 * @return  array<string, mixed>
 	 */
 	private function add_account_tw( $data ) {
 		$services        = array();
@@ -1182,9 +1194,9 @@ class Rop_Rest_Api {
 	 * @since   8.5.0
 	 * @access  private
 	 *
-	 * @param   array $data LinkedIn accounts data.
+	 * @param   array<string, mixed> $data LinkedIn accounts data.
 	 *
-	 * @return  array
+	 * @return  array<string, mixed>
 	 */
 	private function add_account_li( $data ) {
 
@@ -1243,9 +1255,9 @@ class Rop_Rest_Api {
 	 * @since   8.5.7
 	 * @access  private
 	 *
-	 * @param   array $data Tumblr accounts data.
+	 * @param   array<string, mixed> $data Tumblr accounts data.
 	 *
-	 * @return  array
+	 * @return  array<string, mixed>
 	 */
 	private function add_account_tumblr( $data ) {
 		$services        = array();
@@ -1295,9 +1307,9 @@ class Rop_Rest_Api {
 	 * @since   8.5.9
 	 * @access  private
 	 *
-	 * @param   array $data Google My Business accounts data.
+	 * @param   array<string, mixed> $data Google My Business accounts data.
 	 *
-	 * @return  array
+	 * @return  array<string, mixed>
 	 */
 	private function add_account_gmb( $data ) {
 		$services        = array();
@@ -1339,9 +1351,9 @@ class Rop_Rest_Api {
 	 * @since   8.6.1
 	 * @access  private
 	 *
-	 * @param   array $data Vk accounts data.
+	 * @param   array<string, mixed> $data Vk accounts data.
 	 *
-	 * @return  array
+	 * @return  array<string, mixed>
 	 */
 	private function add_account_vk( $data ) {
 		$services        = array();
@@ -1383,9 +1395,9 @@ class Rop_Rest_Api {
 	 *
 	 * @since 9.1.0
 	 *
-	 * @param array $data Data passed from the AJAX call.
+	 * @param array<string, mixed> $data Data passed from the AJAX call.
 	 *
-	 * @return array
+	 * @return array<string, mixed>
 	 */
 	private function set_license( $data ) {
 
@@ -1429,9 +1441,9 @@ class Rop_Rest_Api {
 	 * @since   9.1.0
 	 * @access  private
 	 *
-	 * @param  array $data Webhook account data.
+	 * @param  array<string, mixed> $data Webhook account data.
 	 *
-	 * @return array
+	 * @return array<string, mixed>
 	 */
 	private function add_account_webhook( $data ) {
 		$services        = array();
@@ -1478,9 +1490,9 @@ class Rop_Rest_Api {
 	 * @since   9.1.0
 	 * @access  private
 	 *
-	 * @param  array $data Webhook account data.
+	 * @param  array<string, mixed> $data Webhook account data.
 	 *
-	 * @return array
+	 * @return array<string, mixed>
 	 */
 	private function edit_account_webhook( $data ) {
 		$webhook_service = new Rop_Webhook_Service();
@@ -1526,9 +1538,9 @@ class Rop_Rest_Api {
 	 * @since   9.1.3
 	 * @access  private
 	 *
-	 * @param   array $data Telegram accounts data.
+	 * @param   array<string, mixed> $data Telegram accounts data.
 	 *
-	 * @return  array
+	 * @return  array<string, mixed>
 	 */
 	private function add_account_telegram( $data ) {
 		$services        = array();
@@ -1575,9 +1587,9 @@ class Rop_Rest_Api {
 	 * @since   8.6.1
 	 * @access  private
 	 *
-	 * @param   array $data Mastodon accounts data.
+	 * @param   array<string, mixed> $data Mastodon accounts data.
 	 *
-	 * @return  array
+	 * @return  array<string, mixed>
 	 */
 	private function add_account_mastodon( $data ) {
 		$services        = array();
@@ -1620,9 +1632,9 @@ class Rop_Rest_Api {
 	 * @since   9.3.0
 	 * @access  private
 	 *
-	 * @param   array $data Bluesky accounts data.
+	 * @param   array<string, mixed> $data Bluesky accounts data.
 	 *
-	 * @return  array
+	 * @return  array<string, mixed>
 	 */
 	private function add_account_bluesky( $data ) {
 		$services        = array();
@@ -1677,6 +1689,7 @@ class Rop_Rest_Api {
 	 * @access  public
 	 *
 	 * @param   WP_REST_Request $request The request object.
+	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
 	 *
 	 * @return array|mixed|null|string
 	 */

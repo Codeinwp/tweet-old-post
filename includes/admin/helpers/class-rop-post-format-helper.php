@@ -25,7 +25,7 @@ class Rop_Post_Format_Helper {
 	 *
 	 * @since   8.0.0
 	 * @access  private
-	 * @var bool|array $post_format The post format options or false.
+	 * @var array<string, mixed>|false $post_format The post format options or false.
 	 */
 	private $post_format = false;
 	/**
@@ -58,7 +58,7 @@ class Rop_Post_Format_Helper {
 	 * @param   int        $post_id The post ID.
 	 * @param   string|int $account_id The post account id.
 	 *
-	 * @return array
+	 * @return array<string, mixed>
 	 */
 	public function get_formated_object( $post_id, $account_id = 0 ) {
 		if ( ! empty( $account_id ) ) {
@@ -102,6 +102,8 @@ class Rop_Post_Format_Helper {
 	 * @access  public
 	 *
 	 * @param   string $account_id The account ID.
+	 *
+	 * @return void
 	 */
 	public function set_post_format( $account_id ) {
 		$parts             = explode( '_', $account_id );
@@ -116,7 +118,7 @@ class Rop_Post_Format_Helper {
 	 *
 	 * @access  public
 	 *
-	 * @return array|bool
+	 * @return array<string, mixed>|false
 	 */
 	public function get_post_format() {
 		return $this->post_format;
@@ -142,7 +144,7 @@ class Rop_Post_Format_Helper {
 	 *
 	 * @param   int $post_id The post object.
 	 *
-	 * @return array
+	 * @return array{display_content: string, hashtags: string}
 	 */
 	public function build_content( $post_id ) {
 		$default_content = array(
@@ -445,7 +447,7 @@ class Rop_Post_Format_Helper {
 	 * @param   Rop_Content_Helper $content_helper The content helper class. Used for processing.
 	 * @param   int                $post The post object.
 	 *
-	 * @return array
+	 * @return array{hashtags_length: int, hashtags: string, content: string}
 	 */
 	private function make_hashtags( $content, Rop_Content_Helper $content_helper, $post ) {
 		$hashtags_length = intval( $this->post_format['hashtags_length'] );
@@ -516,7 +518,7 @@ class Rop_Post_Format_Helper {
 	 * @since   8.0.0
 	 * @access  private
 	 *
-	 * @return array
+	 * @return array<string>
 	 */
 	private function get_common_hashtags() {
 		$hashtags_list = explode( ',', str_replace( ' ', ',', $this->post_format['hashtags_common'] ) );
@@ -535,7 +537,7 @@ class Rop_Post_Format_Helper {
 	 *
 	 * @param   int $post_id The post object.
 	 *
-	 * @return array
+	 * @return array<string>
 	 */
 	private function get_categories_hashtags( $post_id ) {
 
@@ -564,7 +566,7 @@ class Rop_Post_Format_Helper {
 	 *
 	 * @param   int $post_id The post object.
 	 *
-	 * @return array
+	 * @return array<string>
 	 */
 	private function get_tags_hashtags( $post_id ) {
 
@@ -593,7 +595,7 @@ class Rop_Post_Format_Helper {
 	 *
 	 * @param   int $post_id The post object.
 	 *
-	 * @return array
+	 * @return array<string>
 	 */
 	private function get_custom_hashtags( $post_id ) {
 
@@ -622,9 +624,9 @@ class Rop_Post_Format_Helper {
 	 * @since   8.1.0
 	 * @access  private
 	 *
-	 * @param   array $hashtags The hashtags to clean.
+	 * @param   array<string>|string $hashtags The hashtags to clean.
 	 *
-	 * @return array
+	 * @return array<string>
 	 */
 	private function clean_hashtags( $hashtags ) {
 		// WP terms with > and < are stored as entities
@@ -786,6 +788,7 @@ class Rop_Post_Format_Helper {
 	 * @access  private
 	 *
 	 * @param   string $content The content to use.
+	 * @param   int    $post_id The post ID.
 	 *
 	 * @return string
 	 */
@@ -950,7 +953,7 @@ class Rop_Post_Format_Helper {
 	 * @since   8.1.0
 	 * @access  public
 	 *
-	 * @param   array $tag The UTM tag to pull.
+	 * @param   string $tag The UTM tag to pull.
 	 *
 	 * @return string
 	 */
@@ -964,7 +967,7 @@ class Rop_Post_Format_Helper {
 	 * @since   8.1.0
 	 * @access  public
 	 *
-	 * @param   array $tag The UTM tag to set from get_utm_tags().
+	 * @param   string $tag The UTM tag to set from get_utm_tags().
 	 *
 	 * @return string
 	 */
@@ -1049,9 +1052,9 @@ class Rop_Post_Format_Helper {
 	 * @since   8.0.0
 	 * @access  public
 	 *
-	 * @param   string $url The URL to shorten.
-	 * @param   string $short_url_service The shorten service. Used by the factory to build the service.
-	 * @param   array  $credentials Optional. If needed the service credentials.
+	 * @param   string               $url The URL to shorten.
+	 * @param   string               $short_url_service The shorten service. Used by the factory to build the service.
+	 * @param   array<string, mixed> $credentials Optional. If needed the service credentials.
 	 *
 	 * @return string
 	 */

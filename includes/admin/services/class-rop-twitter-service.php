@@ -201,6 +201,9 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  public
+	 *
+	 * @param array<string, mixed> $args The credentials used for auth.
+	 *
 	 * @return bool
 	 */
 	public function authenticate( $args = array() ) {
@@ -267,7 +270,9 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 	 * @since   8.0.0
 	 * @access  public
 	 *
-	 * @param   array $args The credentials array.
+	 * @param   array<string, mixed> $args The credentials array.
+	 *
+	 * @return void
 	 */
 	public function set_credentials( $args ) {
 		$this->credentials = $args;
@@ -283,7 +288,7 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 	 *
 	 * @param   object $data Response data from Twitter.
 	 *
-	 * @return array
+	 * @return array<string, mixed> The default account, or the user account keyed by its service id.
 	 */
 	private function get_users( $data = null ) {
 		// assign default values to variable
@@ -344,7 +349,7 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 	 * @since   8.0.0
 	 * @access  public
 	 *
-	 * @param   array $data The data from the user.
+	 * @param   array<string, mixed> $data The data from the user.
 	 *
 	 * @return mixed
 	 */
@@ -419,9 +424,9 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 	 * @since  8.7.0
 	 * @access private
 	 *
-	 * @param array $post_details The post details to be published by the service.
+	 * @param array<string, mixed> $post_details The post details to be published by the service.
 	 *
-	 * @return array
+	 * @return array<string, mixed>
 	 */
 	private function twitter_article_post( $post_details ) {
 
@@ -437,9 +442,9 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 	 * @since  8.7.0
 	 * @access private
 	 *
-	 * @param array $post_details The post details to be published by the service.
+	 * @param array<string, mixed> $post_details The post details to be published by the service.
 	 *
-	 * @return array
+	 * @return array<string, mixed>
 	 */
 	private function twitter_text_post( $post_details ) {
 
@@ -454,10 +459,10 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 	 * @since  8.7.0
 	 * @access private
 	 *
-	 * @param array  $post_details The post details to be published by the service.
-	 * @param object $api Instance of twitter api wrapper.
+	 * @param array<string, mixed> $post_details The post details to be published by the service.
+	 * @param object               $api Instance of twitter api wrapper.
 	 *
-	 * @return array
+	 * @return array<string, mixed>
 	 */
 	private function twitter_media_post( $post_details, $api ) {
 
@@ -575,8 +580,8 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 	 * @since   8.0.0
 	 * @access  public
 	 *
-	 * @param   array $post_details The post details to be published by the service.
-	 * @param   array $args Optional arguments needed by the method.
+	 * @param   array<string, mixed> $post_details The post details to be published by the service.
+	 * @param   array<string, mixed> $args Optional arguments needed by the method.
 	 *
 	 * @return mixed
 	 */
@@ -827,7 +832,7 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 	 * @since   8.4.0
 	 * @access  public
 	 *
-	 * @param   array $account_data Twitter pages data.
+	 * @param   array<string, mixed> $account_data Twitter pages data.
 	 *
 	 * @return  bool
 	 */
@@ -893,7 +898,7 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   8.4.0
 	 *
-	 * @param   array $account_data Twitter pages data.
+	 * @param   array<string, mixed> $account_data Twitter pages data.
 	 *
 	 * @return  bool
 	 */
@@ -931,6 +936,7 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   8.5.13
 	 * @access  public
+	 * @param array<string, mixed> $account The account details.
 	 * @return mixed
 	 */
 	public function populate_additional_data( $account ) {
@@ -941,10 +947,10 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 	/**
 	 * Send the post to RoP server for sharing
 	 *
-	 * @param string $sharing_type Post sharing type.
-	 * @param array  $post_data Post data.
-	 * @param string $rop_auth_token RoP auth token.
-	 * @return array|WP_Error
+	 * @param string               $sharing_type Post sharing type.
+	 * @param array<string, mixed> $post_data Post data.
+	 * @param string               $rop_auth_token RoP auth token.
+	 * @return array<string, mixed>|WP_Error
 	 */
 	public static function rop_share_post_via_server( $sharing_type = 'tw', $post_data = array(), $rop_auth_token = '' ) {
 		$license_key = 'free';

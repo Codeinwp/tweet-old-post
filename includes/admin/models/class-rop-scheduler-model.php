@@ -30,7 +30,7 @@ class Rop_Scheduler_Model extends Rop_Model_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  private
-	 * @var     array $schedules The current schedules.
+	 * @var     array<string, array<string, mixed>> $schedules The current schedules.
 	 */
 	private $schedules;
 	/**
@@ -44,7 +44,7 @@ class Rop_Scheduler_Model extends Rop_Model_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  private
-	 * @var     int $current_time The current time.
+	 * @var     int $start_time The current time.
 	 */
 	private $start_time;
 	/**
@@ -61,7 +61,7 @@ class Rop_Scheduler_Model extends Rop_Model_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  private
-	 * @var     array $schedule_defaults %he default from global settings.
+	 * @var     array<string, mixed> $schedule_defaults %he default from global settings.
 	 */
 	private $schedule_defaults;
 
@@ -88,7 +88,7 @@ class Rop_Scheduler_Model extends Rop_Model_Abstract {
 	 *
 	 * @SuppressWarnings("PHPMD.UnusedLocalVariable")
 	 *
-	 * @return array
+	 * @return array<string, array<string, mixed>>
 	 * @since   8.0.0
 	 * @access  private
 	 */
@@ -112,7 +112,7 @@ class Rop_Scheduler_Model extends Rop_Model_Abstract {
 	/**
 	 * Method to create a schedule array.
 	 *
-	 * @param array $schedule_data The schedule data.
+	 * @param array<string, mixed> $schedule_data The schedule data.
 	 *
 	 * @return mixed
 	 * @since   8.0.0
@@ -149,7 +149,7 @@ class Rop_Scheduler_Model extends Rop_Model_Abstract {
 	 *
 	 * @param int $timestamp Timestamp to format.
 	 *
-	 * @return int
+	 * @return string
 	 */
 	public static function get_date( $timestamp = 0 ) {
 		if ( empty( $timestamp ) ) {
@@ -180,8 +180,8 @@ class Rop_Scheduler_Model extends Rop_Model_Abstract {
 	/**
 	 * Method to add or update a schedule in DB.
 	 *
-	 * @param string $account_id The account ID.
-	 * @param bool   $schedule_data The schedule data.
+	 * @param string                     $account_id The account ID.
+	 * @param array<string, mixed>|false $schedule_data The schedule data.
 	 *
 	 * @return mixed
 	 * @since   8.0.0
@@ -231,7 +231,7 @@ class Rop_Scheduler_Model extends Rop_Model_Abstract {
 	/**
 	 * Get all upcoming events.
 	 *
-	 * @return array Events array.
+	 * @return array<string, array<int, int>> Events array.
 	 */
 	public function get_all_upcoming_events() {
 		$events    = array();
@@ -251,7 +251,7 @@ class Rop_Scheduler_Model extends Rop_Model_Abstract {
 	 * @param string $account_id Account to update.
 	 * @param int    $retry How many times the function was called.
 	 *
-	 * @return array List of upcoming events.
+	 * @return array<int, int> List of upcoming events.
 	 */
 	public function get_upcoming_events( $account_id = 0, $retry = 0 ) {
 		if ( empty( $account_id ) ) {
@@ -322,8 +322,9 @@ class Rop_Scheduler_Model extends Rop_Model_Abstract {
 	 *
 	 * @param int    $base Timestamp to reffer to.
 	 * @param string $account_id Timestamp to reffer to.
+	 * @param int    $limit How many events to generate. Default 0, use EVENTS_PER_ACCOUNT.
 	 *
-	 * @return array
+	 * @return array<int, int>
 	 * @since   8.0.0
 	 * @access  public
 	 */
@@ -463,7 +464,7 @@ class Rop_Scheduler_Model extends Rop_Model_Abstract {
 	 * @param float $value The value to be converted.
 	 * @param bool  $as_array Flag to change return type to array.
 	 *
-	 * @return array|string
+	 * @return ($as_array is true ? array{hours: float, minutes: int} : string)
 	 * @since   8.0.0
 	 * @access  private
 	 */
@@ -484,9 +485,9 @@ class Rop_Scheduler_Model extends Rop_Model_Abstract {
 	/**
 	 * Utility method to add to specified time.
 	 *
-	 * @param string $time The time to append to.
-	 * @param int    $hours The hours to be added.
-	 * @param int    $minutes The minutes to be added.
+	 * @param string    $time The time to append to.
+	 * @param float|int $hours The hours to be added.
+	 * @param int       $minutes The minutes to be added.
 	 *
 	 * @return false|string
 	 * @since   8.0.0
@@ -519,6 +520,8 @@ class Rop_Scheduler_Model extends Rop_Model_Abstract {
 	/**
 	 *
 	 * Return current timestamp for the current week.
+	 *
+	 * @param int $start The timestamp to get the week start for. Default 0, use the current time.
 	 *
 	 * @return false|string
 	 */

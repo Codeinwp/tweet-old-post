@@ -34,7 +34,7 @@ abstract class Rop_Url_Shortner_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  protected
-	 * @var     array $credentials The credentials array used for auth.
+	 * @var     array<string, mixed> $credentials The credentials array used for auth.
 	 */
 	protected $credentials;
 
@@ -82,6 +82,7 @@ abstract class Rop_Url_Shortner_Abstract {
 	 *
 	 * @since   ?
 	 * @access  public
+	 * @param   mixed $credentials The saved credentials.
 	 * @return mixed
 	 */
 	public function save( $credentials ) {
@@ -93,7 +94,8 @@ abstract class Rop_Url_Shortner_Abstract {
 	 *
 	 * @since   ?
 	 * @access  public
-	 * @return mixed
+	 * @param   array<string, mixed> $credentials The credentials to filter.
+	 * @return array<string, mixed>
 	 */
 	public function filter_credentials( $credentials ) {
 		return $credentials;
@@ -104,6 +106,7 @@ abstract class Rop_Url_Shortner_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  public
+	 * @param   bool $use_filter Whether to pass the credentials through filter_credentials().
 	 * @return mixed
 	 */
 	public function get_credentials( $use_filter = false ) {
@@ -119,7 +122,7 @@ abstract class Rop_Url_Shortner_Abstract {
 	 * @since   8.0.0
 	 * @access  public
 	 *
-	 * @param   array $credentials An array of credentials to save.
+	 * @param   array<string, mixed> $credentials An array of credentials to save.
 	 *
 	 * @return mixed
 	 */
@@ -170,12 +173,12 @@ abstract class Rop_Url_Shortner_Abstract {
 	 * @since   8.0.0
 	 * @access  public
 	 *
-	 * @param   string $url     The URL to shorten.
-	 * @param   array  $props   cURL props.
-	 * @param   array  $params  Params to be passed to API.
-	 * @param   array  $headers Additional headers if needed.
+	 * @param   string                     $url     The URL to shorten.
+	 * @param   array<string, mixed>       $props   cURL props.
+	 * @param   array<string, mixed>       $params  Params to be passed to API.
+	 * @param   array<string, string>|null $headers Additional headers if needed.
 	 *
-	 * @return array
+	 * @return array{response: mixed, error: mixed}
 	 */
 	final public function callAPI( $url, $props = array(), $params = array(), $headers = array() ) {
 		$body  = null;
@@ -228,9 +231,9 @@ abstract class Rop_Url_Shortner_Abstract {
 	 * @since   8.0.0
 	 * @access  private
 	 *
-	 * @param   string $url    The URL to shorten.
-	 * @param   array  $props  cURL props.
-	 * @param   array  $params Params to be appended to URL.
+	 * @param   string               $url    The URL to shorten.
+	 * @param   array<string, mixed> $props  cURL props.
+	 * @param   array<string, mixed> $params Params to be appended to URL.
 	 *
 	 * @return string
 	 */
@@ -254,9 +257,9 @@ abstract class Rop_Url_Shortner_Abstract {
 	 * @since   8.0.0
 	 * @access  private
 	 *
-	 * @param array $headers The headers to be added to cURL.
+	 * @param array<string, string> $headers The headers to be added to cURL.
 	 *
-	 * @return array
+	 * @return list<string>
 	 */
 	private function build_headers( $headers ) {
 		$header = array();

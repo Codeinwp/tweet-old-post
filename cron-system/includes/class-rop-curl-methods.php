@@ -40,7 +40,7 @@ class Rop_Curl_Methods {
 	/**
 	 * Possible requests to the cron server.
 	 *
-	 * @var array Fixed server paths that can be called.
+	 * @var array<string, string> Fixed server paths that can be called.
 	 * @since 8.5.5
 	 */
 	private $server_paths = array(
@@ -89,7 +89,7 @@ class Rop_Curl_Methods {
 	/**
 	 * Handles the cURL init action.
 	 *
-	 * @param array $args cURL request type and which action to call on the server.
+	 * @param array<string, string> $args cURL request type and which action to call on the server.
 	 *
 	 * @return bool
 	 * @access public
@@ -161,8 +161,8 @@ class Rop_Curl_Methods {
 	/**
 	 * Handles the API calls of type POST.
 	 *
-	 * @param array  $post_arguments Post arguments array.
-	 * @param string $path_action Action type.
+	 * @param array<string, string> $post_arguments Post arguments array.
+	 * @param string                $path_action Action type.
 	 *
 	 * @return bool|string
 	 * @access private
@@ -281,7 +281,7 @@ class Rop_Curl_Methods {
 	 * Handles the registration to ROP server.
 	 * If callback exists, it will try to use it.
 	 *
-	 * @param array $callback_param Original request type parameters..
+	 * @param array<string, string> $callback_param Original request type parameters..
 	 *
 	 * @return mixed
 	 * @access private

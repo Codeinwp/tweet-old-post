@@ -261,11 +261,11 @@ class Rop_Bluesky_Api {
 	/**
 	 * Create a post on Bluesky.
 	 *
-	 * @param string $did The DID of the user.
-	 * @param array  $post The post.
-	 * @param string $post_type Type of the post.
-	 * @param array  $hashtags Optional hashtags for the post.
-	 * @param string $access_token The access token for authenticated requests.
+	 * @param string               $did The DID of the user.
+	 * @param array<string, mixed> $post The post.
+	 * @param string               $post_type Type of the post.
+	 * @param string               $hashtags Optional hashtags for the post, as a space-prefixed string.
+	 * @param string               $access_token The access token for authenticated requests.
 	 *
 	 * @return mixed|false
 	 * @since 9.3.0
@@ -443,7 +443,7 @@ class Rop_Bluesky_Api {
 	 * @param string $access_token The access token for authenticated requests.
 	 * @param string $image        The image URL.
 	 * @param string $mime         The MIME type of the image.
-	 * @return array|false
+	 * @return array<string, mixed>|false
 	 */
 	public function upload_blob( $access_token, $image, $mime ) {
 		if ( empty( $access_token ) || empty( $image ) || empty( $mime ) ) {

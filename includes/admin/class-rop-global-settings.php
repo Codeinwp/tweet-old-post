@@ -34,7 +34,7 @@ class Rop_Global_Settings {
 	 *
 	 * @since   8.0.0
 	 * @access  public
-	 * @var     array $settings Default settings values.
+	 * @var     array<string, mixed> $settings Default settings values.
 	 */
 	public $settings = array();
 
@@ -43,7 +43,7 @@ class Rop_Global_Settings {
 	 *
 	 * @since   8.0.0
 	 * @access  public
-	 * @var     array $post_format Default post format options.
+	 * @var     array<string, mixed> $post_format Default post format options; a filter can replace any entry.
 	 */
 	public $post_format = array();
 
@@ -52,7 +52,7 @@ class Rop_Global_Settings {
 	 *
 	 * @since   8.0.0
 	 * @access  public
-	 * @var     array $services Available Services List.
+	 * @var     array<string, array<string, mixed>> $services Available Services List.
 	 */
 	public $services = array();
 
@@ -61,7 +61,7 @@ class Rop_Global_Settings {
 	 *
 	 * @since   8.0.0
 	 * @access  public
-	 * @var     array $schedule Default schedule options.
+	 * @var     array<string, mixed> $schedule Default schedule options.
 	 */
 	public $schedule = array();
 
@@ -70,7 +70,7 @@ class Rop_Global_Settings {
 	 *
 	 * @since   8.0.0
 	 * @access  private
-	 * @var     array $services_defaults The class defaults for services.
+	 * @var     array<string, array<string, mixed>> $services_defaults The class defaults for services.
 	 */
 	private $services_defaults = array(
 		'facebook'  => array(
@@ -164,7 +164,7 @@ class Rop_Global_Settings {
 	 *
 	 * @since   8.0.0
 	 * @access  private
-	 * @var     array $settings_defaults The class defaults for settings.
+	 * @var     array<string, mixed> $settings_defaults The class defaults for settings.
 	 */
 	private $settings_defaults = array(
 		'default_interval'      => 12,
@@ -200,7 +200,7 @@ class Rop_Global_Settings {
 	 *
 	 * @since   8.0.0
 	 * @access  private
-	 * @var     array $post_format_defaults The class defaults for post format.
+	 * @var     array<string, array<string, mixed>> $post_format_defaults The class defaults for post format.
 	 */
 	private $post_format_defaults = array(
 		'facebook'  => array(
@@ -454,7 +454,7 @@ class Rop_Global_Settings {
 	 *
 	 * @since   8.0.0
 	 * @access  private
-	 * @var     array $schedule_defaults The class schedule defaults.
+	 * @var     array<string, mixed> $schedule_defaults The class schedule defaults.
 	 */
 	private $schedule_defaults = array(
 		'type'       => 'recurring',
@@ -470,6 +470,7 @@ class Rop_Global_Settings {
 	 *
 	 * @since   8.0.0
 	 * @access  public
+	 * @return void
 	 */
 	public static function destroy_instance() {
 		static::$instance = null;
@@ -480,7 +481,7 @@ class Rop_Global_Settings {
 	 *
 	 * @since   8.0.0
 	 * @access  public
-	 * @return array
+	 * @return array<string, mixed>
 	 */
 	public function get_default_schedule() {
 		$schedule               = self::instance()->schedule;
@@ -693,7 +694,7 @@ class Rop_Global_Settings {
 	 *
 	 * @since   8.0.0
 	 * @access  public
-	 * @return array
+	 * @return array<string, mixed>
 	 */
 	public function get_default_settings() {
 		return self::instance()->settings;
@@ -704,7 +705,7 @@ class Rop_Global_Settings {
 	 *
 	 * @since   8.0.0
 	 * @access  public
-	 * @return array
+	 * @return list<string>
 	 */
 	public function get_active_services_handle() {
 		$active = array();
@@ -722,7 +723,7 @@ class Rop_Global_Settings {
 	 *
 	 * @since   8.0.0
 	 * @access  public
-	 * @return array
+	 * @return array<string, array<string, mixed>>
 	 */
 	public function get_available_services() {
 		$available_services = apply_filters(
@@ -814,7 +815,7 @@ class Rop_Global_Settings {
 	 *
 	 * @since   8.0.0rc
 	 * @access  public
-	 * @return array
+	 * @return list<string>
 	 */
 	public function get_all_services_handle() {
 		$all = array();

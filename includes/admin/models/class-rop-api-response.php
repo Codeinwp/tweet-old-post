@@ -55,7 +55,7 @@ class Rop_Api_Response {
 	 *
 	 * @since   8.0.0
 	 * @access  private
-	 * @var     array $data The data for the response. This is used on the frontend.
+	 * @var     array<mixed> $data The data for the response. This is used on the frontend.
 	 */
 	private $data;
 
@@ -73,7 +73,7 @@ class Rop_Api_Response {
 	 *
 	 * @since   8.0.0
 	 * @access  private
-	 * @var     array $allowed_status_codes The allowed status codes for the response.
+	 * @var     list<string> $allowed_status_codes The allowed status codes for the response.
 	 */
 	private $allowed_status_codes = array( '200', '201', '400', '401', '403', '500' );
 
@@ -168,7 +168,7 @@ class Rop_Api_Response {
 	 * @since   8.0.0
 	 * @access  public
 	 *
-	 * @param   array $data The data to be set.
+	 * @param   array<mixed> $data The data to be set.
 	 *
 	 * @return Rop_Api_Response $this
 	 */
@@ -185,7 +185,7 @@ class Rop_Api_Response {
 	 *
 	 * @since   8.0.0
 	 * @access  public
-	 * @return array
+	 * @return array{code: string, status: string, title: string, message: string, silent: bool, show_to_user: bool, data: array<mixed>}
 	 */
 	public function to_array() {
 		return array(

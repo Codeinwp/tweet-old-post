@@ -61,6 +61,7 @@ class Rop_Ping_System extends Rop_System_Base {
 	 *
 	 * @since 8.5.5
 	 * @access public
+	 * @return void
 	 */
 	public function register_routes() {
 
@@ -82,6 +83,7 @@ class Rop_Ping_System extends Rop_System_Base {
 	 * Retrieves end-point data and responds with json element.
 	 *
 	 * @param WP_REST_Request $request End-point data sent to the endpoint.
+	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
 	 *
 	 * @return bool
 	 * @since 8.5.5
@@ -153,6 +155,7 @@ class Rop_Ping_System extends Rop_System_Base {
 	 *
 	 * @since 8.5.5
 	 * @access public
+	 * @return void
 	 */
 	public function init_rest_api_route() {
 		add_action( 'rest_api_init', array( &$this, 'register_routes' ) );

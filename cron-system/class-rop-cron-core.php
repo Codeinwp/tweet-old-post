@@ -61,6 +61,7 @@ class Rop_Cron_Core {
 	 *
 	 * @access public
 	 * @since 8.5.5
+	 * @return void
 	 */
 	public function init_endpoint_items() {
 
@@ -82,6 +83,7 @@ class Rop_Cron_Core {
 	 *
 	 * @access public
 	 * @since 8.5.5
+	 * @return void
 	 */
 	public function server_start_share() {
 
@@ -104,6 +106,7 @@ class Rop_Cron_Core {
 	 *
 	 * @access public
 	 * @since 8.5.5
+	 * @return void
 	 */
 	public function server_stop_share() {
 		$request_call = new Rop_Curl_Methods();
@@ -122,6 +125,7 @@ class Rop_Cron_Core {
 	 *
 	 * @access public
 	 * @since 8.5.5
+	 * @return void
 	 */
 	public function server_update_time_to_share() {
 		$time_to_share = Rop_Helpers::extract_time_to_share();// This will be in UNIX time from the database queue.
@@ -144,6 +148,7 @@ class Rop_Cron_Core {
 	 *
 	 * @access public
 	 * @since 8.5.5
+	 * @return void
 	 */
 	public function server_register_client() {
 		$request_call = new Rop_Curl_Methods();

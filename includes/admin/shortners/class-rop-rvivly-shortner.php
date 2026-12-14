@@ -45,6 +45,7 @@ class Rop_Rvivly_Shortner extends Rop_Url_Shortner_Abstract {
 	 * @since   8.0.0
 	 * @access  public
 	 * @param   bool|string $website Optional. Another value for website if required.
+	 * @return void
 	 */
 	public function set_website( $website = false ) {
 		$this->website = get_bloginfo( 'url' );

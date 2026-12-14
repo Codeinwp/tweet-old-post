@@ -19,7 +19,7 @@ class Rop_Post_Format_Model extends Rop_Model_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  private
-	 * @var     array $post_format The post format options array.
+	 * @var     array<string, array<string, mixed>> $post_format The post format options array.
 	 */
 	private $post_format = array();
 
@@ -28,7 +28,7 @@ class Rop_Post_Format_Model extends Rop_Model_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  private
-	 * @var     array $defaults The post format default options.
+	 * @var     array<string, mixed> $defaults The post format default options.
 	 */
 	private $defaults;
 
@@ -66,7 +66,7 @@ class Rop_Post_Format_Model extends Rop_Model_Abstract {
 	 *
 	 * @param   string $account_id The account ID for which to retrieve options.
 	 *
-	 * @return array
+	 * @return array<string, mixed>
 	 */
 	public function get_post_format( $account_id = false ) {
 		$post_format_from_db = $this->get_post_formats();
@@ -84,7 +84,7 @@ class Rop_Post_Format_Model extends Rop_Model_Abstract {
 	/**
 	 * Return post formats array.
 	 *
-	 * @return array Array of formats.
+	 * @return array<string, array<string, mixed>> Array of formats.
 	 */
 	public function get_post_formats() {
 		$services        = new Rop_Services_Model();
@@ -106,8 +106,8 @@ class Rop_Post_Format_Model extends Rop_Model_Abstract {
 	 * @since   8.0.0
 	 * @access  public
 	 *
-	 * @param   string $account_id The account ID for which to add post format.
-	 * @param   array  $data The post format data.
+	 * @param   string               $account_id The account ID for which to add post format.
+	 * @param   array<string, mixed> $data The post format data.
 	 *
 	 * @return void
 	 */

@@ -29,6 +29,7 @@ class Rop_Activator {
 	 *
 	 * @since   8.0.0
 	 * @access  public
+	 * @return void
 	 */
 	public static function activate() {
 
@@ -58,6 +59,7 @@ class Rop_Activator {
 	 * @package    Rop
 	 * @subpackage Rop/includes
 	 * @author     Revive Social <friends@revive.social>
+	 * @return void
 	 */
 	private static function rop_create_install_token() {
 
@@ -73,6 +75,7 @@ class Rop_Activator {
 	 * Set Install Date.
 	 *
 	 * @since  1.0.0
+	 * @return void
 	 */
 	private static function rop_set_first_install_date() {
 

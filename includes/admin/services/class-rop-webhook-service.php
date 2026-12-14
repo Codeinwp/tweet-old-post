@@ -47,7 +47,8 @@ class Rop_Webhook_Service extends Rop_Services_Abstract {
 	 * @since   9.1.0
 	 * @access  public
 	 *
-	 * @param   array $args The credentials array.
+	 * @param   array<string, mixed> $args The credentials array.
+	 * @return void
 	 */
 	public function set_credentials( $args ) {
 		$this->credentials = $args;
@@ -70,8 +71,8 @@ class Rop_Webhook_Service extends Rop_Services_Abstract {
 	 * @since   9.1.0
 	 * @access  public
 	 *
-	 * @param   array $post_details The post details to be published by the service.
-	 * @param   array $args Optional arguments needed by the method.
+	 * @param   array<string, mixed> $post_details The post details to be published by the service.
+	 * @param   array<string, mixed> $args Optional arguments needed by the method.
 	 *
 	 * @return mixed
 	 */
@@ -176,7 +177,7 @@ class Rop_Webhook_Service extends Rop_Services_Abstract {
 	 * @since   9.1.0
 	 * @access  public
 	 *
-	 * @param   array $data The webhook data.
+	 * @param   array<string, mixed> $data The webhook data.
 	 *
 	 * @return  bool
 	 */

@@ -107,6 +107,7 @@ class Rop_Bluesky_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   9.3.0
 	 * @access  public
+	 * @param array<string, mixed> $args The arguments for service auth.
 	 */
 	public function authenticate( $args = array() ) {}
 
@@ -116,7 +117,8 @@ class Rop_Bluesky_Service extends Rop_Services_Abstract {
 	 * @since   9.3.0
 	 * @access  public
 	 *
-	 * @param   array $args The credentials array.
+	 * @param   array<string, mixed> $args The credentials array.
+	 * @return void
 	 */
 	public function set_credentials( $args ) {
 		$this->credentials = $args;
@@ -150,8 +152,8 @@ class Rop_Bluesky_Service extends Rop_Services_Abstract {
 	 * @since   9.3.0
 	 * @access  public
 	 *
-	 * @param   array $post_details The post details to be published by the service.
-	 * @param   array $args Optional arguments needed by the method.
+	 * @param   array<string, mixed> $post_details The post details to be published by the service.
+	 * @param   array<string, mixed> $args Optional arguments needed by the method.
 	 *
 	 * @return mixed
 	 * @throws Exception If there is an error during the sharing process.
@@ -356,7 +358,7 @@ class Rop_Bluesky_Service extends Rop_Services_Abstract {
 	 * @since   8.4.0
 	 * @access  public
 	 *
-	 * @param   array $data Account data.
+	 * @param   array<string, mixed> $data Account data.
 	 *
 	 * @return  bool
 	 * @throws Exception If there is an error during the account creation process.
@@ -417,6 +419,7 @@ class Rop_Bluesky_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   8.5.13
 	 * @access  public
+	 * @param array<string, mixed> $account The account details.
 	 * @return mixed
 	 */
 	public function populate_additional_data( $account ) {

@@ -91,6 +91,7 @@ class Rop {
 	 *
 	 * @since    8.0.0
 	 * @access   private
+	 * @return void
 	 */
 	private function load_dependencies() {
 		$this->loader = new Rop_Loader();
@@ -105,6 +106,7 @@ class Rop {
 	 *
 	 * @since    8.0.0
 	 * @access   private
+	 * @return void
 	 */
 	private function set_locale() {
 
@@ -120,6 +122,7 @@ class Rop {
 	 *
 	 * @since    8.0.0
 	 * @access   private
+	 * @return void
 	 */
 	private function define_admin_hooks() {
 
@@ -208,7 +211,7 @@ class Rop {
 	/**
 	 * Change disclosure policy labels from uninstall feedback.
 	 *
-	 * @return array New labels.
+	 * @return array{title: string} New labels.
 	 */
 	public function change_labels_uf() {
 
@@ -274,6 +277,7 @@ class Rop {
 	 * @since   8.0.0rc
 	 * @access  public
 	 * @throws Exception An exception is thrown if a service can not be built.
+	 * @return void
 	 */
 	public function register_service_api_endpoints() {
 		$plugin_rest_api = new Rop_Rest_Api();
@@ -307,6 +311,7 @@ class Rop {
 	 *
 	 * @since   8.0.0
 	 * @access  public
+	 * @return void
 	 */
 	public function upgrade() {
 		$upgrade_helper = new Rop_Db_Upgrade();
@@ -319,6 +324,7 @@ class Rop {
 	 * Run the loader to execute all of the hooks with WordPress.
 	 *
 	 * @since    8.0.0
+	 * @return void
 	 */
 	public function run() {
 		$this->loader->run();

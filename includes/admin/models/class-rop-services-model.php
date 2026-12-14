@@ -40,6 +40,7 @@ class Rop_Services_Model extends Rop_Model_Abstract {
 	/**
 	 * Utility method to clear authenticated services.
 	 *
+	 * @return void
 	 * @since   8.0.0
 	 * @access  public
 	 */
@@ -51,6 +52,7 @@ class Rop_Services_Model extends Rop_Model_Abstract {
 	/**
 	 * Utility method to clear active accounts.
 	 *
+	 * @return void
 	 * @since   8.0.0
 	 * @access  public
 	 */
@@ -61,7 +63,7 @@ class Rop_Services_Model extends Rop_Model_Abstract {
 	/**
 	 * Add a new service to DB.
 	 *
-	 * @param array $new_service The new service array.
+	 * @param array<string, array<string, mixed>> $new_service The new service array.
 	 *
 	 * @return mixed|null
 	 * @since   8.0.0
@@ -83,7 +85,7 @@ class Rop_Services_Model extends Rop_Model_Abstract {
 	 * to be verified in the facebook account.
 	 * This function will help us create a toast message to do that.
 	 *
-	 * @param array $new_service The new service array.
+	 * @param array<string, array<string, mixed>> $new_service The new service array.
 	 *
 	 * @return bool
 	 * @since 8.4.3
@@ -104,7 +106,7 @@ class Rop_Services_Model extends Rop_Model_Abstract {
 	 * If there are no facebook account available
 	 * We will update the facebook toast message option to now display
 	 *
-	 * @param array $accounts_list An array of the connected accounts.
+	 * @param array<string, array<string, mixed>> $accounts_list An array of the connected accounts.
 	 *
 	 * @return bool
 	 * @since 8.4.3
@@ -145,7 +147,7 @@ class Rop_Services_Model extends Rop_Model_Abstract {
 	/**
 	 * Method to update authenticated services.
 	 *
-	 * @param array $new_auth_services The new services array.
+	 * @param array<string, array<string, mixed>> $new_auth_services The new services array.
 	 *
 	 * @return boolean
 	 * @since   8.0.0
@@ -182,6 +184,8 @@ class Rop_Services_Model extends Rop_Model_Abstract {
 
 	/**
 	 * Sync active accounts after a service change.
+	 *
+	 * @return void
 	 */
 	private function sync_active_accounts() {
 		$services = $this->get_authenticated_services();
@@ -214,7 +218,7 @@ class Rop_Services_Model extends Rop_Model_Abstract {
 	 *
 	 * @param string $service Service type.
 	 *
-	 * @return array
+	 * @return array<string, array<string, mixed>>
 	 * @since   8.0.0
 	 * @access  public
 	 */
@@ -282,9 +286,9 @@ class Rop_Services_Model extends Rop_Model_Abstract {
 	/**
 	 * Normalize account component by removing null values.
 	 *
-	 * @param array $account Account data.
+	 * @param array<string, mixed> $account Account data.
 	 *
-	 * @return array Normalized array.
+	 * @return array<string, mixed> Normalized array.
 	 */
 	private function normalize_account( $account ) {
 		return array_map(
@@ -300,7 +304,7 @@ class Rop_Services_Model extends Rop_Model_Abstract {
 	 *
 	 * @SuppressWarnings("PHPMD.UnusedLocalVariable")
 	 *
-	 * @param array|string $new_active_accounts The new account array.
+	 * @param array<int, string>|string $new_active_accounts The new account array.
 	 *
 	 * @return mixed|null
 	 * @since   8.0.0
@@ -367,7 +371,7 @@ class Rop_Services_Model extends Rop_Model_Abstract {
 	/**
 	 * Method to update active accounts.
 	 *
-	 * @param array $new_active_accounts The new active accounts array.
+	 * @param array<string, array<string, mixed>> $new_active_accounts The new active accounts array.
 	 *
 	 * @return mixed|null
 	 * @since   8.0.0
@@ -476,6 +480,8 @@ class Rop_Services_Model extends Rop_Model_Abstract {
 
 	/**
 	 * Utility method to find a service.
+	 *
+	 * @return void
 	 */
 	public function find_service() {
 
@@ -486,7 +492,7 @@ class Rop_Services_Model extends Rop_Model_Abstract {
 	 *
 	 * @param string $account_id The account ID to look for.
 	 *
-	 * @return bool|array
+	 * @return array{id: mixed, service: mixed, credentials: mixed, access_token?: mixed, user: mixed, is_company: mixed, account_type: mixed}|false
 	 * @since   8.0.0
 	 * @access  public
 	 */

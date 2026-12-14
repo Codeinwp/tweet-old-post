@@ -28,7 +28,7 @@ class Rop_Settings_Model extends Rop_Model_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  private
-	 * @var     array $settings The settings array.
+	 * @var     array<string, mixed> $settings The settings array.
 	 */
 	private $settings = array();
 	/**
@@ -36,7 +36,7 @@ class Rop_Settings_Model extends Rop_Model_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  private
-	 * @var     array $settings The settings array.
+	 * @var     array<string, mixed> $defaults The defaults settings array.
 	 */
 	private $defaults = array();
 
@@ -49,7 +49,7 @@ class Rop_Settings_Model extends Rop_Model_Abstract {
 	 *
 	 * @since   ?
 	 * @access  private
-	 * @var     array $shorteners The class defaults for shorteners.
+	 * @var     array<string, array{id: string, name: string, active: bool, is_free: bool}> $shorteners The class defaults for shorteners.
 	 */
 	private static $shorteners = array(
 		'rviv.ly' => array(
@@ -109,6 +109,8 @@ class Rop_Settings_Model extends Rop_Model_Abstract {
 
 	/**
 	 * Setup settings var.
+	 *
+	 * @return void
 	 */
 	private function setup_settings() {
 		$global_settings = new Rop_Global_Settings();
@@ -121,6 +123,10 @@ class Rop_Settings_Model extends Rop_Model_Abstract {
 
 	/**
 	 * Normalize settings.
+	 *
+	 * @param array<string, mixed> $settings The settings to normalize.
+	 *
+	 * @return array<string, mixed>
 	 */
 	private function normalize_settings( $settings ) {
 
@@ -157,7 +163,7 @@ class Rop_Settings_Model extends Rop_Model_Abstract {
 	 *
 	 * @param bool $include_dynamic Either we include the dinamyc settings or not.
 	 *
-	 * @return array
+	 * @return array<string, mixed>
 	 */
 	public function get_settings( $include_dynamic = false ) {
 		/**
@@ -178,9 +184,11 @@ class Rop_Settings_Model extends Rop_Model_Abstract {
 	/**
 	 * Defines the available taxonomies.
 	 *
+	 * @param array<mixed> $selected_post_types The selected post types.
+	 *
 	 * @since   8.0.0
 	 * @access  public
-	 * @return array
+	 * @return list<array{name: string, value: int, tax: string, selected: bool}>
 	 */
 	public function get_available_taxonomies( $selected_post_types ) {
 		$post_selector = new Rop_Posts_Selector_Model();
@@ -205,7 +213,7 @@ class Rop_Settings_Model extends Rop_Model_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  public
-	 * @return array
+	 * @return list<array{name: string, value: string, selected: bool}>
 	 */
 	public function get_available_post_types() {
 
@@ -368,7 +376,7 @@ class Rop_Settings_Model extends Rop_Model_Abstract {
 	 * @since   8.0.4
 	 * @access  public
 	 *
-	 * @param int|array $post_id Post id.
+	 * @param int|string|array<int, int|string> $post_id Post id.
 	 *
 	 * @return bool
 	 */
@@ -422,7 +430,7 @@ class Rop_Settings_Model extends Rop_Model_Abstract {
 	 * @since   8.0.0
 	 * @access  public
 	 *
-	 * @param   array $data The array data to save.
+	 * @param   array<string, mixed> $data The array data to save.
 	 *
 	 * @return mixed
 	 */
@@ -448,7 +456,7 @@ class Rop_Settings_Model extends Rop_Model_Abstract {
 	/**
 	 * Sanitize settings data.
 	 *
-	 * @param array $data Data to validate.
+	 * @param array<string, mixed> $data Data to validate.
 	 *
 	 * @return mixed Sanitized data.
 	 */
@@ -549,6 +557,8 @@ class Rop_Settings_Model extends Rop_Model_Abstract {
 
 	/**
 	 * Remove post id from excluded list.
+	 *
+	 * @param int|string $post_id The post ID.
 	 *
 	 * @since   8.0.0
 	 * @access  public

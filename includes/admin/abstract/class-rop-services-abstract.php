@@ -31,7 +31,7 @@ abstract class Rop_Services_Abstract {
 	 *
 	 * @access  protected
 	 * @since   8.0.0
-	 * @var array Default account values.
+	 * @var array<string, mixed> Default account values.
 	 */
 	public $user_default = array(
 		'account'    => '',
@@ -49,7 +49,7 @@ abstract class Rop_Services_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  public
-	 * @var     array $service The service details.
+	 * @var     array<string, mixed> $service The service details.
 	 */
 	protected $service;
 	/**
@@ -73,7 +73,7 @@ abstract class Rop_Services_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  protected
-	 * @var     array $credentials The credentials array used for auth.
+	 * @var     array<string, mixed> $credentials The credentials array used for auth.
 	 */
 	protected $credentials;
 	/**
@@ -160,7 +160,7 @@ abstract class Rop_Services_Abstract {
 	 * @since   8.5.13
 	 * @access  public
 	 * @return mixed
-	 * @param array $account The account details. See $user_default in Services Abstract.
+	 * @param array<string, mixed> $account The account details. See $user_default in Services Abstract.
 	 */
 	public abstract function populate_additional_data( $account );
 
@@ -227,6 +227,8 @@ abstract class Rop_Services_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  public
+	 * @param array<string, mixed> $args The credentials used for auth.
+	 *
 	 * @return mixed
 	 */
 	public abstract function authenticate( $args );
@@ -237,15 +239,17 @@ abstract class Rop_Services_Abstract {
 	 * @since   8.0.0
 	 * @access  public
 	 *
-	 * @param   array $args The credentials array.
+	 * @param   array<string, mixed> $args The credentials array.
+	 *
+	 * @return void
 	 */
 	public abstract function set_credentials( $args );
 
 	/**
 	 * Method for publishing with the service.
 	 *
-	 * @param array $post_details The post details to be published by the service.
-	 * @param array $args Optional arguments needed by the method.
+	 * @param array<string, mixed> $post_details The post details to be published by the service.
+	 * @param array<string, mixed> $args Optional arguments needed by the method.
 	 *
 	 * @return mixed
 	 * @since   8.0.0
@@ -272,7 +276,7 @@ abstract class Rop_Services_Abstract {
 	 * @since   8.0.0
 	 * @access  public
 	 *
-	 * @return array
+	 * @return array<string, array<string, mixed>>
 	 */
 	public function get_service_active_accounts() {
 		$service_details = $this->service;
@@ -333,8 +337,10 @@ abstract class Rop_Services_Abstract {
 	 *
 	 * @access  public
 	 *
-	 * @param string $url API endpoint.
-	 * @param array  $data API data.
+	 * @param string               $url API endpoint.
+	 * @param array<string, mixed> $data API data.
+	 *
+	 * @return void
 	 */
 	public function share_as_first_comment( $url, $data = array() ) {}
 
@@ -352,7 +358,7 @@ abstract class Rop_Services_Abstract {
 	 *
 	 * Apply short url if available.
 	 *
-	 * @param array $post_details The post details to be published by the service.
+	 * @param array<string, mixed> $post_details The post details to be published by the service.
 	 *
 	 * @return string
 	 * @since   8.0.0rc
@@ -380,8 +386,8 @@ abstract class Rop_Services_Abstract {
 	/**
 	 * Utility method to check array if has certain keys set and not empty.
 	 *
-	 * @param array $array Array to check.
-	 * @param array $list List of keys to check.
+	 * @param array<mixed> $array Array to check.
+	 * @param list<string> $list List of keys to check.
 	 *
 	 * @return bool Valid or not.
 	 */
@@ -421,6 +427,8 @@ abstract class Rop_Services_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  protected
+	 *
+	 * @return void
 	 */
 	protected function register_endpoint( $path, $callback, $method = 'GET' ) {
 
@@ -448,6 +456,8 @@ abstract class Rop_Services_Abstract {
 
 	/**
 	 * Facebook legacy redirect url.
+	 *
+	 * @param string $network The network slug to add to the url.
 	 *
 	 * @return string Old legacy url.
 	 */
@@ -527,7 +537,7 @@ abstract class Rop_Services_Abstract {
 	 *
 	 * @param string $response the API error response.
 	 *
-	 * @return string The document link.
+	 * @return void
 	 */
 	protected function rop_get_error_docs( $response ) {
 		if ( is_array( $response ) || is_object( $response ) ) {
@@ -625,7 +635,7 @@ abstract class Rop_Services_Abstract {
 		$known_error  = __( 'This error is a known one: ', 'tweet-old-post' );
 		$instructions = __( ' Please copy and paste the following link in your browser to see the solution: ', 'tweet-old-post' );
 
-		return $this->logger->alert_error( $known_error . $message . $instructions . $link );
+		$this->logger->alert_error( $known_error . $message . $instructions . $link );
 
 	}
 
@@ -678,8 +688,8 @@ abstract class Rop_Services_Abstract {
 	 *
 	 * Used where file_get_contents might not work with urls, we provide the file path.
 	 *
-	 * @param string $image_url Image url.
-	 * @param array  $mimetype Used to identify the mime type.
+	 * @param string                                              $image_url Image url.
+	 * @param array{ext: string|false, type: string|false}|string $mimetype Used to identify the mime type (wp_check_filetype() result).
 	 *
 	 * @return string Image path.
 	 */
@@ -928,7 +938,7 @@ abstract class Rop_Services_Abstract {
 	 * @since   9.1.3
 	 * @access  public
 	 *
-	 * @param array $data API payload data.
+	 * @param array<string, mixed> $data API payload data.
 	 * @return bool
 	 */
 	public function save_logs_on_rop( $data = array() ) {

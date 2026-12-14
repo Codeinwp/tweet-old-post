@@ -60,6 +60,7 @@ class Rop_Debug_Ping {
 	 *
 	 * @since 8.5.5
 	 * @access public
+	 * @return void
 	 */
 	public function register_routes() {
 
@@ -91,7 +92,9 @@ class Rop_Debug_Ping {
 	 * Retrieves end-point data and responds with json element.
 	 *
 	 * @param WP_REST_Request $request End-point data sent to the endpoint.
+	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
 	 *
+	 * @return array{success: bool}
 	 * @since 8.5.5
 	 * @access public
 	 */
@@ -124,6 +127,7 @@ class Rop_Debug_Ping {
 	 *
 	 * @since 8.5.5
 	 * @access public
+	 * @return void
 	 */
 	public function init_rest_api_route() {
 		add_action( 'rest_api_init', array( &$this, 'register_routes' ) );

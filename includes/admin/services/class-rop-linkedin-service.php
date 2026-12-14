@@ -32,7 +32,7 @@ class Rop_Linkedin_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  private
-	 * @var     array $user An instance of the current user.
+	 * @var     array<string, mixed> $user An instance of the current user.
 	 */
 	public $user;
 	/**
@@ -48,7 +48,7 @@ class Rop_Linkedin_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  protected
-	 * @var     array $scopes The scopes to authorize with LinkedIn.
+	 * @var     list<string> $scopes The scopes to authorize with LinkedIn.
 	 */
 	protected $scopes = array( 'r_liteprofile', 'r_emailaddress', 'w_member_social', 'r_organization_social', 'w_organization_social', 'rw_organization_admin', 'w_share', 'r_basicprofile' );
 
@@ -61,7 +61,7 @@ class Rop_Linkedin_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   8.5.0
 	 * @access  protected
-	 * @var     array $scopes_old The scopes to authorize with LinkedIn.
+	 * @var     list<string> $scopes_old The scopes to authorize with LinkedIn.
 	 */
 	protected $scopes_old = array( 'r_liteprofile', 'r_emailaddress', 'w_member_social' );
 	// Company(organization) sharing scope cannot be used unless app approved for this scope.
@@ -238,6 +238,8 @@ class Rop_Linkedin_Service extends Rop_Services_Abstract {
 	 *
 	 * @codeCoverageIgnore
 	 *
+	 * @param array<string, mixed> $args The credentials used for auth.
+	 *
 	 * @return mixed
 	 * @since   8.0.0
 	 * @access  public
@@ -311,8 +313,9 @@ class Rop_Linkedin_Service extends Rop_Services_Abstract {
 	 * @codeCoverageIgnore
 	 *
 	 * @param object $data Response data from LinkedIn.
+	 * @param object $api The LinkedIn API client.
 	 *
-	 * @return array
+	 * @return list<array<string, mixed>>
 	 * @since   8.0.0
 	 * @access  public
 	 */
@@ -424,8 +427,9 @@ class Rop_Linkedin_Service extends Rop_Services_Abstract {
 	/**
 	 * Method to register credentials for the service.
 	 *
-	 * @param array $args The credentials array.
+	 * @param array<string, mixed> $args The credentials array.
 	 *
+	 * @return void
 	 * @since   8.0.0
 	 * @access  public
 	 */
@@ -469,7 +473,7 @@ class Rop_Linkedin_Service extends Rop_Services_Abstract {
 	/**
 	 * Generate the sign in URL.
 	 *
-	 * @param array $data The data from the user.
+	 * @param array<string, mixed> $data The data from the user.
 	 *
 	 * @return mixed
 	 * @since   8.0.0
@@ -501,8 +505,8 @@ class Rop_Linkedin_Service extends Rop_Services_Abstract {
 	/**
 	 * Method for publishing with Linkedin service.
 	 *
-	 * @param array $post_details The post details to be published by the service.
-	 * @param array $args Optional arguments needed by the method.
+	 * @param array<string, mixed> $post_details The post details to be published by the service.
+	 * @param array<string, mixed> $args Optional arguments needed by the method.
 	 *
 	 * @return mixed
 	 * @since   8.0.0
@@ -658,11 +662,12 @@ class Rop_Linkedin_Service extends Rop_Services_Abstract {
 	/**
 	 * Linkedin article post.
 	 *
-	 * @param array  $post_details The post details to be published by the service.
-	 * @param string $hashtags hashtags list string.
-	 * @param array  $args Arguments needed by the method.
+	 * @param array<string, mixed> $post_details The post details to be published by the service.
+	 * @param string               $hashtags hashtags list string.
+	 * @param array<string, mixed> $args Arguments needed by the method.
+	 * @param string               $token The user token.
 	 *
-	 * @return array
+	 * @return array<string, mixed>
 	 * @since   8.2.3
 	 * @access  private
 	 */
@@ -716,11 +721,11 @@ class Rop_Linkedin_Service extends Rop_Services_Abstract {
 	/**
 	 * Linkedin Text post.
 	 *
-	 * @param array  $post_details The post details to be published by the service.
-	 * @param string $hashtags hashtags list string.
-	 * @param array  $args Arguments needed by the method.
+	 * @param array<string, mixed> $post_details The post details to be published by the service.
+	 * @param string               $hashtags hashtags list string.
+	 * @param array<string, mixed> $args Arguments needed by the method.
 	 *
-	 * @return array
+	 * @return array<string, mixed>
 	 * @since   8.6.0
 	 * @access  private
 	 */
@@ -765,12 +770,12 @@ class Rop_Linkedin_Service extends Rop_Services_Abstract {
 	/**
 	 * Linkedin image post format.
 	 *
-	 * @param array  $post_details The post details to be published by the service.
-	 * @param string $hashtags hashtags list string.
-	 * @param array  $args Arguments needed by the method.
-	 * @param string $token The user token.
+	 * @param array<string, mixed> $post_details The post details to be published by the service.
+	 * @param string               $hashtags hashtags list string.
+	 * @param array<string, mixed> $args Arguments needed by the method.
+	 * @param string               $token The user token.
 	 *
-	 * @return array
+	 * @return array<string, mixed>
 	 * @since   8.2.3
 	 * @access  private
 	 */
@@ -832,7 +837,7 @@ class Rop_Linkedin_Service extends Rop_Services_Abstract {
 	 * This method will load and prepare the account data for LinkedIn user.
 	 * Used in Rest Api.
 	 *
-	 * @param array $accounts_data Linked accounts data.
+	 * @param array<string, mixed> $accounts_data Linked accounts data.
 	 *
 	 * @return  bool
 	 * @since   8.5.0
@@ -964,6 +969,8 @@ class Rop_Linkedin_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   8.5.0
 	 * @access  public
+	 *
+	 * @return void
 	 */
 	public function rop_refresh_linkedin_token_notice() {
 
@@ -1022,6 +1029,7 @@ class Rop_Linkedin_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   8.5.13
 	 * @access  public
+	 * @param array<string, mixed> $account The account details.
 	 * @return mixed
 	 */
 	public function populate_additional_data( $account ) {
@@ -1036,9 +1044,9 @@ class Rop_Linkedin_Service extends Rop_Services_Abstract {
 	/**
 	 * Linkedin upload media assets.
 	 *
-	 * @param string $image_url Post image URL.
-	 * @param array  $args Arguments needed by the method.
-	 * @param string $token The user token.
+	 * @param string               $image_url Post image URL.
+	 * @param array<string, mixed> $args Arguments needed by the method.
+	 * @param string               $token The user token.
 	 *
 	 * @return string|bool
 	 */

@@ -17,7 +17,7 @@ class Rop_Log_Handler {
 	/**
 	 * List of logs.
 	 *
-	 * @var array $current_logs List  of logs.
+	 * @var array<int, array<string, mixed>> $current_logs List  of logs.
 	 */
 	static private $current_logs;
 	/**
@@ -51,7 +51,7 @@ class Rop_Log_Handler {
 	/**
 	 * Get all the logs available.
 	 *
-	 * @return array Logs array.
+	 * @return array<int, array<string, mixed>> Logs array.
 	 */
 	public function get_logs() {
 		if ( ! $this->initialized ) {
@@ -63,6 +63,8 @@ class Rop_Log_Handler {
 
 	/**
 	 * Initilize logger.
+	 *
+	 * @return void
 	 */
 	private function initialize() {
 		$current_logs = get_option( $this->namespace, array() );
@@ -104,7 +106,9 @@ class Rop_Log_Handler {
 	 * Save logs utility.
 	 * Check the logs limit is reached, truncate the logs.
 	 *
-	 * @param array $logs Logs to save.
+	 * @param array<int, array<string, mixed>> $logs Logs to save.
+	 *
+	 * @return void
 	 */
 	private function save_logs( $logs ) {
 		update_option( $this->namespace, $logs, 'no' );
@@ -113,7 +117,9 @@ class Rop_Log_Handler {
 	/**
 	 * Write log handler.
 	 *
-	 * @param array $record Record written.
+	 * @param array{channel: string, context: array{type?: string}, formatted: string} $record Record written.
+	 *
+	 * @return void
 	 */
 	public function write( array $record ) {
 		if ( ! $this->initialized ) {

@@ -24,7 +24,7 @@ class Rop_Exception_Handler {
 	 *
 	 * @since   8.0.0
 	 * @access  private
-	 * @var     array $exception The exceptions array.
+	 * @var     list<string> $exception The exceptions array.
 	 */
 	private $exception = array();
 	/**
@@ -32,7 +32,7 @@ class Rop_Exception_Handler {
 	 *
 	 * @since   8.0.0
 	 * @access  private
-	 * @var     array $logger The Monolog instance.
+	 * @var     Rop_Logger $logger The Monolog instance.
 	 */
 	private $logger;
 
@@ -69,6 +69,8 @@ class Rop_Exception_Handler {
 	 * @access  public
 	 *
 	 * @param   string $message An exception message.
+	 *
+	 * @return void
 	 */
 	public function register_exception( $message ) {
 		$this->exception[] = $message;
@@ -82,6 +84,8 @@ class Rop_Exception_Handler {
 	 *
 	 * @param   string $header The header as rfc2616 HTTP compliant code.
 	 * @param   string $message The message.
+	 *
+	 * @return void
 	 */
 	public function throw_exception( $header, $message ) {
 

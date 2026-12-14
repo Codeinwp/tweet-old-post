@@ -102,7 +102,7 @@ class Rop_Helpers {
 	/**
 	 * Returns array with the request headers.
 	 *
-	 * @return array|false
+	 * @return array<string, mixed>
 	 * @since 8.5.5
 	 * @access public
 	 * @static
@@ -164,8 +164,8 @@ class Rop_Helpers {
 	/**
 	 * Function used to create custom requests to the Cron Server.
 	 *
-	 * @param string $url Server endpoint.
-	 * @param array  $post_arguments Parameters sent over to server end-point.
+	 * @param string                    $url Server endpoint.
+	 * @param array<string, int|string> $post_arguments Parameters sent over to server end-point.
 	 *
 	 * @return bool|string
 	 */

@@ -36,9 +36,9 @@ class Rop_Cron_Helper {
 	/**
 	 * Defines new schedules for cron use.
 	 *
-	 * @param array $schedules The schedules array.
+	 * @param array<string, array{interval: int, display: string}> $schedules The schedules array.
 	 *
-	 * @return mixed
+	 * @return array<string, array{interval: int, display: string}>
 	 * @since   8.0.0
 	 * @access  public
 	 */
@@ -54,7 +54,9 @@ class Rop_Cron_Helper {
 	/**
 	 * Utility method to manage cron.
 	 *
-	 * @return  array Current status.
+	 * @param   array<string, mixed> $request Data passed from the REST call.
+	 *
+	 * @return  array{current_status: bool, next_event_on: int, logs_number: int, date_format: string, current_php_date: int|string, current_time: int} Current status.
 	 * @since   8.0.0rc
 	 * @access  public
 	 */
@@ -82,7 +84,7 @@ class Rop_Cron_Helper {
 	/**
 	 * Update database to which Cron System to use.
 	 *
-	 * @param array $request Cron type.
+	 * @param array<string, mixed> $request Cron type.
 	 *
 	 * @return bool
 	 * @since 8.6.0
@@ -187,7 +189,7 @@ class Rop_Cron_Helper {
 	/**
 	 * Utility method to stop a cron.
 	 *
-	 * @param array $request data transmitted via ajax.
+	 * @param array<string, mixed> $request data transmitted via ajax.
 	 *
 	 * @return bool
 	 * @since   8.0.0rc
@@ -212,6 +214,8 @@ class Rop_Cron_Helper {
 
 	/**
 	 * Clear cron jobs.
+	 *
+	 * @return void
 	 */
 	public function clear_jobs() {
 		// Check action scheduler is exists or not.
@@ -225,9 +229,9 @@ class Rop_Cron_Helper {
 	/**
 	 * Will return the cron MD5 key used to unschedule cron event
 	 *
-	 * @param string|array $namespace array for multiple cron data.
+	 * @param string|array<string> $namespace array for multiple cron data.
 	 *
-	 * @return array|bool
+	 * @return list<array{time: int, key: int|string|null, namespace: int|string|null}>|false
 	 * @since 8.5.0
 	 *
 	 * @see wp_unschedule_event()
@@ -275,6 +279,7 @@ class Rop_Cron_Helper {
 	 *
 	 * @param bool $action true/false if crons should work or stop.
 	 *
+	 * @return void
 	 * @since 8.5.0
 	 */
 	function cron_status_global_change( $action = false ) {
@@ -390,6 +395,8 @@ class Rop_Cron_Helper {
 
 	/**
 	 * Clear all queue related data.
+	 *
+	 * @return void
 	 */
 	private function fresh_start() {
 		/**
@@ -422,8 +429,8 @@ class Rop_Cron_Helper {
 	/**
 	 * Check if an action hook is scheduled.
 	 *
-	 * @param string $hook The hook to check.
-	 * @param array  $args Optional. Arguments to pass to the hook.
+	 * @param string       $hook The hook to check.
+	 * @param array<mixed> $args Optional. Arguments to pass to the hook.
 	 *
 	 * @return bool|int
 	 */
@@ -443,8 +450,8 @@ class Rop_Cron_Helper {
 	/**
 	 * Clear scheduled hook.
 	 *
-	 * @param string $hook The name of the hook to clear.
-	 * @param array  $args Optional. Arguments that were to be passed to the hook's callback function. Default empty array.
+	 * @param string       $hook The name of the hook to clear.
+	 * @param array<mixed> $args Optional. Arguments that were to be passed to the hook's callback function. Default empty array.
 	 * @return mixed The scheduled action ID if a scheduled action was found, or null if no matching action found. If WP_Cron is used, on success an integer indicating number of events unscheduled, false or WP_Error if unscheduling one or more events fail.
 	 */
 	public static function clear_scheduled_hook( $hook, $args = array() ) {
@@ -460,6 +467,7 @@ class Rop_Cron_Helper {
 	 *
 	 * @param int    $timestamp The Unix timestamp representing the date you want the action to run.
 	 * @param string $hook Name of the action hook.
+	 * @return int|bool|WP_Error The action ID if Action Scheduler is used. True on success, false or WP_Error on failure if WP Cron is used.
 	 */
 	public static function schedule_single_event( $timestamp, $hook ) {
 		if ( function_exists( 'as_schedule_single_action' ) ) {
@@ -472,10 +480,10 @@ class Rop_Cron_Helper {
 	/**
 	 * Schedule an event.
 	 *
-	 * @param int    $time       The first time that the event will occur.
-	 * @param string $recurrence How often the event should recur. See wp_get_schedules() for accepted values.
-	 * @param string $hook       The name of the hook that will be triggered by the event.
-	 * @param array  $args       Optional. Arguments to pass to the hook's callback function. Default empty array.
+	 * @param int          $time       The first time that the event will occur.
+	 * @param string       $recurrence How often the event should recur. See wp_get_schedules() for accepted values.
+	 * @param string       $hook       The name of the hook that will be triggered by the event.
+	 * @param array<mixed> $args       Optional. Arguments to pass to the hook's callback function. Default empty array.
 	 * @return integer|bool|WP_Error The action ID if Action Scheduler is used. True if event successfully scheduled, False or WP_Error on failure if WP Cron is used.
 	 */
 	public static function schedule_event( $time, $recurrence, $hook, $args = array() ) {
