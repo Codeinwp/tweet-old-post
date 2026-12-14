@@ -563,11 +563,11 @@ abstract class Rop_Services_Abstract {
 			$data,
 			function ( &$value ) {
 				if ( is_string( $value ) && ! self::is_valid_utf8( $value ) ) {
-					$value = trim( self::remove_invalid_utf8( $value ) );
+					$value = self::remove_invalid_utf8( $value );
 				}
 			}
 		);
-		if ( isset( $data['post'] ) && '' === $data['post'] ) {
+		if ( isset( $data['post'] ) && '' === trim( $data['post'] ) ) {
 			$this->logger->alert_error( Rop_I18n::get_labels( 'misc.no_post_data' ) );
 
 			return false;

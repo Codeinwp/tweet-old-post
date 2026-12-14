@@ -160,6 +160,20 @@ class Test_RopNetworkPostText extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Cleaning a hashtag string keeps the space before the first hashtag.
+	 *
+	 * @covers Rop_Bluesky_Service::share
+	 */
+	public function test_bluesky_keeps_the_space_before_cleaned_hashtags() {
+		$this->remove_invalid_characters( true );
+		$post             = $this->post( '日本語', 'bluesky' );
+		$post['hashtags'] = " #news\xE6\x9C";
+
+		$this->assertTrue( ( new Rop_Bluesky_Service() )->share( $post, array( 'credentials' => array( 'identifier' => 'test.bsky.social', 'password' => 'p' ), 'user' => 'user' ) ) );
+		$this->assertSame( '日本語 #news', json_decode( $this->sent[0], true )['record']['text'] );
+	}
+
+	/**
 	 * By default Bluesky gets nothing: the text would be sent as false or with "?".
 	 *
 	 * @covers Rop_Bluesky_Service::share
