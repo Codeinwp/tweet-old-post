@@ -533,6 +533,10 @@ class Rop_Settings_Model extends Rop_Model_Abstract {
 			$data['exclude_keywords'] = (bool) $data['exclude_keywords'];
 		}
 
+		if ( isset( $data['x_remove_invalid_characters'] ) ) {
+			$data['x_remove_invalid_characters'] = filter_var( $data['x_remove_invalid_characters'], FILTER_VALIDATE_BOOLEAN );
+		}
+
 		return $data;
 	}
 
@@ -669,6 +673,16 @@ class Rop_Settings_Model extends Rop_Model_Abstract {
 	 */
 	public function get_update_post_published_date() {
 		return isset( $this->settings['update_post_published_date'] ) ? $this->settings['update_post_published_date'] : false;
+	}
+
+	/**
+	 * Getter for removing invalid characters from posts shared on X.
+	 *
+	 * @access public
+	 * @return bool
+	 */
+	public function get_x_remove_invalid_characters() {
+		return ! empty( $this->settings['x_remove_invalid_characters'] );
 	}
 
 }

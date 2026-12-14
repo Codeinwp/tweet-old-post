@@ -228,6 +228,8 @@ class Rop_I18n {
 				'cron_type_label_desc'           => sprintf( __( 'Select the between your local built-in WordPress task scheduler, or Revive Social\'s, %1$sLearn More%2$s.', 'tweet-old-post' ), '<a href="' . esc_url( self::docs_url( 'general-guides/fix-revive-old-post-not-posting', 'cron-type', 'general-settings' ) ) . '" target="_blank">', '</a>' ),
 				'cron_type_label_desc_terms'           => sprintf( __( 'I understand that some site data is stored on the Revive Social\'s Remote Cron System to provide this service %1$sRead More Here%2$s.', 'tweet-old-post' ), '<a href="' . esc_url( self::docs_url( 'faqs/info-we-collect-for-remote-cron-service', 'remote-cron', 'general-settings' ) ) . '" target="_blank">', '</a>' ),
 				'cron_type_notice'           => sprintf( __( '%1$sNOTE:%2$s This is a BETA Remote Cron feature to be used mainly if your %1$sposts aren\'t sharing%2$s. If the Remote Cron feature is used, and you notice that your posts are still not sharing, then please %1$sturn the setting back to "Local Cron"%2$s and read the following guide for alternative solutions that are sure to work: %1$s%3$sLearn More%4$s%2$s.', 'tweet-old-post' ), '<strong>', '</strong>', '<a href="' . esc_url( self::docs_url( 'general-guides/fix-revive-old-post-not-posting', 'remote-cron', 'general-settings' ) ) . '" target="_blank">', '</a>' ),
+				'x_remove_invalid_characters_title' => __( 'Remove invalid characters before sharing to X', 'tweet-old-post' ),
+				'x_remove_invalid_characters_desc'  => __( 'X does not accept a post with invalid characters, so such a post is not shared. Turn this on to remove them and share the post anyway.', 'tweet-old-post' ),
 				'housekeeping'                => __( 'Housekeeping', 'tweet-old-post' ),
 				'housekeeping_desc'           => __( 'Should we delete all saved settings on deletion of the Revive Social plugin?', 'tweet-old-post' ),
 				'save'                        => __( 'Save', 'tweet-old-post' ),
@@ -547,6 +549,8 @@ Reload the page and try again. If the problem continues, contact support with th
 			'misc' => array(
 				'curl_not_detected' => __( 'cURL was not detected on your website. Please contact your Web Host and ask that they enable cURL for your website.', 'tweet-old-post' ),
 				'no_post_data' => __( 'Post data for share empty.', 'tweet-old-post' ),
+				'x_invalid_characters' => __( 'This post contains invalid characters and was not shared on X, because X does not accept them. Edit the post, or enable "Remove invalid characters before sharing to X" in General Settings.', 'tweet-old-post' ),
+				'x_invalid_characters_removed' => __( 'Invalid characters were removed from this post before sharing it on X.', 'tweet-old-post' ),
 				'revive_network_desc' => __( 'Revive Network allows you to share content from multiple RSS or Atom feeds from any website on the web to your connected social media accounts. An active Revive Social Pro subscription is required to download and use Revive Network.', 'tweet-old-post' ),
 				'revive_network_learn_more_btn' => __( 'Learn More', 'tweet-old-post' ),
 				'learn_more' => __( 'Learn More!', 'tweet-old-post' ),
