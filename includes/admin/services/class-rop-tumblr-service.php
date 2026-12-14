@@ -437,13 +437,13 @@ class Rop_Tumblr_Service extends Rop_Services_Abstract {
 	 * Also remove the hashtags from the content since they are not clickable.
 	 *
 	 * @param array<string, mixed> $post_details The post details array for the post that is being shared.
-	 * @return string
+	 * @return string|null
 	 */
 	private function get_custom_share_variation_hashtags( $post_details ) {
 
 		// If there's no variations in the DB for this post bail.
 		if ( empty( $this->has_custom_share_variations( $post_details['post_id'] ) ) ) {
-			return;
+			return null;
 		}
 
 		$content = $post_details['content'];

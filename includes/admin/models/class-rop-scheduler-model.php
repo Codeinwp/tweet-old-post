@@ -208,7 +208,7 @@ class Rop_Scheduler_Model extends Rop_Model_Abstract {
 	 * Used when we change a schedule for a particular account.
 	 * Used when we toggle an account state.
 	 *
-	 * @param string $account_id Account id to update.
+	 * @param string|int $account_id Account id to update.
 	 *
 	 * @return bool
 	 */
@@ -248,8 +248,8 @@ class Rop_Scheduler_Model extends Rop_Model_Abstract {
 	 *
 	 * If the events are missing or are less than the limit, regenerate them.
 	 *
-	 * @param string $account_id Account to update.
-	 * @param int    $retry How many times the function was called.
+	 * @param string|int $account_id Account to update.
+	 * @param int        $retry How many times the function was called.
 	 *
 	 * @return array<int, int> List of upcoming events.
 	 */
@@ -485,11 +485,11 @@ class Rop_Scheduler_Model extends Rop_Model_Abstract {
 	/**
 	 * Utility method to add to specified time.
 	 *
-	 * @param string    $time The time to append to.
+	 * @param int       $time The timestamp to append to.
 	 * @param float|int $hours The hours to be added.
 	 * @param int       $minutes The minutes to be added.
 	 *
-	 * @return false|string
+	 * @return int|false
 	 * @since   8.0.0
 	 * @access  private
 	 */
@@ -523,7 +523,7 @@ class Rop_Scheduler_Model extends Rop_Model_Abstract {
 	 *
 	 * @param int $start The timestamp to get the week start for. Default 0, use the current time.
 	 *
-	 * @return false|string
+	 * @return int
 	 */
 	private function get_week_start( $start = 0 ) {
 		if ( empty( $start ) ) {

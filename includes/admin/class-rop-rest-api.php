@@ -429,9 +429,7 @@ class Rop_Rest_Api {
 			$log->alert_error( $error_message . $exception->getMessage() );
 			$this->response->set_code( '500' );
 		}
-		if ( $post_format->add_update_post_format( $data['account_id'], $data['data'] ) ) {
-			$this->response->set_code( '201' );
-		}
+		$post_format->add_update_post_format( $data['account_id'], $data['data'] );
 		$this->response->set_data( $post_format->get_post_format() )->is_not_silent();
 
 		return $this->response->to_array();

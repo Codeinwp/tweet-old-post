@@ -280,7 +280,7 @@ class Rop_Telegram_Service extends Rop_Services_Abstract {
 	 * @param array<string, mixed> $args arguments needed by the method.
 	 * @param string               $chat_id arguments needed by the method.
 	 *
-	 * @return object
+	 * @return array<string, mixed>
 	 */
 	private function tlg_article_post( $post_details, $hashtags, $args, $chat_id ) {
 

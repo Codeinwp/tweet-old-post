@@ -64,7 +64,7 @@ class Rop_Post_Format_Model extends Rop_Model_Abstract {
 	 * @since   8.0.0
 	 * @access  public
 	 *
-	 * @param   string $account_id The account ID for which to retrieve options.
+	 * @param   string|false $account_id The account ID for which to retrieve options.
 	 *
 	 * @return array<string, mixed>
 	 */

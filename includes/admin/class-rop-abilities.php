@@ -915,7 +915,7 @@ class Rop_Abilities {
 			return;
 		}
 
-		if ( true !== ROP_CRON_ALTERNATIVE ) { // @phpstan-ignore notIdentical.alwaysFalse
+		if ( true !== ROP_CRON_ALTERNATIVE ) {
 			return;
 		}
 

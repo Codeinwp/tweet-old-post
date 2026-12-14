@@ -30,7 +30,7 @@ class Rop_Admin_Notices_Helpers {
 		if ( ! empty( $installed_date ) ) {
 			$installed_date = '@' . $installed_date;
 		} else {
-			$installed_date  = '@' . mktime( 0, 0, 0, date( 'm' ), date( 'd' ) - 2, date( 'Y' ) );
+			$installed_date  = '@' . strtotime( 'midnight -2 days' );
 		}
 
 		$installed_date = new DateTime( $installed_date );

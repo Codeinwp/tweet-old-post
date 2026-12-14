@@ -253,7 +253,7 @@ class Rop_Admin {
 	/**
 	 * Method used to decide whether or not to limit taxonomy select
 	 *
-	 * @return  bool
+	 * @return  0|1
 	 * @since   8.5.0
 	 * @access  public
 	 */
@@ -272,7 +272,7 @@ class Rop_Admin {
 	/**
 	 * Method used to decide whether or not to limit taxonomy select
 	 *
-	 * @return  bool
+	 * @return  0|1
 	 * @since   8.6.0
 	 * @access  public
 	 */
@@ -291,7 +291,7 @@ class Rop_Admin {
 	/**
 	 * Method used to decide whether or not to limit exclude posts.
 	 *
-	 * @return  bool
+	 * @return  0|1
 	 * @since   8.5.4
 	 * @access  public
 	 */
@@ -1778,7 +1778,7 @@ class Rop_Admin {
 	public function rop_get_wpml_languages() {
 
 		if ( $this->rop_get_wpml_active_status() === false ) {
-			return;
+			return null;
 		}
 
 		$languages       = $this->get_languages();

@@ -138,7 +138,7 @@ class Rop_Mastodon_Service extends Rop_Services_Abstract {
 	 * @return null abstract method not used for this service specifically.
 	 */
 	public function get_api( $app_id = '', $secret = '' ) {
-		return;
+		return null;
 	}
 
 	/**
@@ -545,7 +545,7 @@ class Rop_Mastodon_Service extends Rop_Services_Abstract {
 	/**
 	 * Create oauth url.
 	 *
-	 * @return string
+	 * @return string|false
 	 */
 	private function get_oauth_url() {
 		if ( ! session_id() ) {

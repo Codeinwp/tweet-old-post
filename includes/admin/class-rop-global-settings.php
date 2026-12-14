@@ -25,7 +25,7 @@ class Rop_Global_Settings {
 	 *
 	 * @since   8.0.0
 	 * @access  public
-	 * @var     Rop_Global_Settings $instance The instance of this class.
+	 * @var     Rop_Global_Settings|null $instance The instance of this class.
 	 */
 	public static $instance;
 
@@ -501,7 +501,7 @@ class Rop_Global_Settings {
 	 * @return Rop_Global_Settings
 	 */
 	public static function instance() {
-		if ( ! isset( self::$instance ) && ! ( self::$instance instanceof Rop_Global_Settings ) ) {
+		if ( null === self::$instance ) {
 			self::$instance           = new Rop_Global_Settings;
 			self::$instance->services = apply_filters(
 				'rop_available_services',

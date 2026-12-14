@@ -43,18 +43,6 @@ parameters:
 			path: cron-system/includes/class-rop-helpers.php
 
 		-
-			message: '#^Method RopCronSystem\\Endpoint_Ping_Server\\Rop_Ping_System\:\:fetch_next_time_to_share\(\) should return int but returns false\.$#'
-			identifier: return.type
-			count: 1
-			path: cron-system/rest-endpoints/class-rop-ping-system.php
-
-		-
-			message: '#^Strict comparison using \!\=\= between false and int will always evaluate to true\.$#'
-			identifier: notIdentical.alwaysTrue
-			count: 1
-			path: cron-system/rest-endpoints/class-rop-ping-system.php
-
-		-
 			message: '#^Call to function is_array\(\) with array\<int\|string, array\<mixed\>\|string\> will always evaluate to true\.$#'
 			identifier: function.alreadyNarrowedType
 			count: 1
@@ -79,12 +67,6 @@ parameters:
 			path: includes/admin/abstract/class-rop-services-abstract.php
 
 		-
-			message: '#^Method Rop_Services_Abstract\:\:rop_download_external_image\(\) should return string but returns int\.$#'
-			identifier: return.type
-			count: 2
-			path: includes/admin/abstract/class-rop-services-abstract.php
-
-		-
 			message: '#^Parameter \#1 \$args of function get_posts expects array\{numberposts\?\: int, category\?\: int\|string, include\?\: array\<int\>, exclude\?\: array\<int\>, suppress_filters\?\: bool, attachment_id\?\: int, author\?\: int\|string, author_name\?\: string, \.\.\.\}\|null, array\{post_type\: ''attachment'', fields\: ''ids'', posts_per_page\: ''20'', no_found_rows\: true, meta_query\: array\{array\{key\: ''_wp_attached_file'', value\: string, compare\: ''LIKE''\}\}\} given\.$#'
 			identifier: argument.type
 			count: 1
@@ -97,19 +79,7 @@ parameters:
 			path: includes/admin/abstract/class-rop-services-abstract.php
 
 		-
-			message: '#^Parameter \#1 \$filename of function file_get_contents expects string, int given\.$#'
-			identifier: argument.type
-			count: 1
-			path: includes/admin/abstract/class-rop-services-abstract.php
-
-		-
 			message: '#^Parameter \#1 \$string of function substr expects string, int\<1, max\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: includes/admin/abstract/class-rop-services-abstract.php
-
-		-
-			message: '#^Parameter \#1 \$url of function get_headers expects string, int given\.$#'
 			identifier: argument.type
 			count: 1
 			path: includes/admin/abstract/class-rop-services-abstract.php
@@ -151,30 +121,6 @@ parameters:
 			path: includes/admin/class-rop-admin.php
 
 		-
-			message: '#^Method Rop_Admin\:\:limit_exclude_list\(\) should return bool but returns int\.$#'
-			identifier: return.type
-			count: 3
-			path: includes/admin/class-rop-admin.php
-
-		-
-			message: '#^Method Rop_Admin\:\:limit_remote_cron_system\(\) should return bool but returns int\.$#'
-			identifier: return.type
-			count: 3
-			path: includes/admin/class-rop-admin.php
-
-		-
-			message: '#^Method Rop_Admin\:\:limit_tax_dropdown_list\(\) should return bool but returns int\.$#'
-			identifier: return.type
-			count: 3
-			path: includes/admin/class-rop-admin.php
-
-		-
-			message: '#^Method Rop_Admin\:\:rop_get_wpml_languages\(\) should return list\<array\{code\: string, label\: mixed\}\>\|null but empty return statement found\.$#'
-			identifier: return.empty
-			count: 1
-			path: includes/admin/class-rop-admin.php
-
-		-
 			message: '#^Parameter \#3 \$deprecated of function add_option expects string, null given\.$#'
 			identifier: argument.type
 			count: 1
@@ -193,12 +139,6 @@ parameters:
 			path: includes/admin/class-rop-admin.php
 
 		-
-			message: '#^Parameter \#4 \$ver of function wp_register_script expects bool\|string\|null, int\<1, max\> given\.$#'
-			identifier: argument.type
-			count: 3
-			path: includes/admin/class-rop-admin.php
-
-		-
 			message: '#^Path in include\(\) "/assets/js/react/build/index\.asset\.php" is not a file or it does not exist\.$#'
 			identifier: include.fileNotFound
 			count: 1
@@ -208,24 +148,6 @@ parameters:
 			message: '#^Path in include_once\(\) "/includes/admin/views/publish_now\.php" is not a file or it does not exist\.$#'
 			identifier: includeOnce.fileNotFound
 			count: 1
-			path: includes/admin/class-rop-admin.php
-
-		-
-			message: '#^Result of && is always false\.$#'
-			identifier: booleanAnd.alwaysFalse
-			count: 1
-			path: includes/admin/class-rop-admin.php
-
-		-
-			message: '#^Strict comparison using \!\=\= between true and true will always evaluate to false\.$#'
-			identifier: notIdentical.alwaysFalse
-			count: 1
-			path: includes/admin/class-rop-admin.php
-
-		-
-			message: '#^Ternary operator condition is always true\.$#'
-			identifier: ternary.alwaysTrue
-			count: 4
 			path: includes/admin/class-rop-admin.php
 
 		-
@@ -243,36 +165,6 @@ parameters:
 		-
 			message: '#^Cannot access property \$license on int\<min, \-2\>\|int\<0, max\>\|object\.$#'
 			identifier: property.nonObject
-			count: 1
-			path: includes/admin/class-rop-global-settings.php
-
-		-
-			message: '#^Instanceof between Rop_Global_Settings and Rop_Global_Settings will always evaluate to true\.$#'
-			identifier: instanceof.alwaysTrue
-			count: 1
-			path: includes/admin/class-rop-global-settings.php
-
-		-
-			message: '#^Result of && is always false\.$#'
-			identifier: booleanAnd.alwaysFalse
-			count: 1
-			path: includes/admin/class-rop-global-settings.php
-
-		-
-			message: '#^Static property Rop_Global_Settings\:\:\$instance \(Rop_Global_Settings\) does not accept null\.$#'
-			identifier: assign.propertyType
-			count: 1
-			path: includes/admin/class-rop-global-settings.php
-
-		-
-			message: '#^Static property Rop_Global_Settings\:\:\$instance \(Rop_Global_Settings\) in isset\(\) is not nullable\.$#'
-			identifier: isset.property
-			count: 1
-			path: includes/admin/class-rop-global-settings.php
-
-		-
-			message: '#^Ternary operator condition is always true\.$#'
-			identifier: ternary.alwaysTrue
 			count: 1
 			path: includes/admin/class-rop-global-settings.php
 
@@ -313,12 +205,6 @@ parameters:
 			path: includes/admin/class-rop-rest-api.php
 
 		-
-			message: '#^If condition is always false\.$#'
-			identifier: if.alwaysFalse
-			count: 1
-			path: includes/admin/class-rop-rest-api.php
-
-		-
 			message: '#^Instantiated class Rop_Pro_Api not found\.$#'
 			identifier: class.notFound
 			count: 4
@@ -340,18 +226,6 @@ parameters:
 			message: '#^Parameter \#4 \$autoload of function add_option expects bool\|null, string given\.$#'
 			identifier: argument.type
 			count: 4
-			path: includes/admin/class-rop-rest-api.php
-
-		-
-			message: '#^Result of method Rop_Post_Format_Model\:\:add_update_post_format\(\) \(void\) is used\.$#'
-			identifier: method.void
-			count: 1
-			path: includes/admin/class-rop-rest-api.php
-
-		-
-			message: '#^Strict comparison using \=\=\= between true and true will always evaluate to true\.$#'
-			identifier: identical.alwaysTrue
-			count: 2
 			path: includes/admin/class-rop-rest-api.php
 
 		-
@@ -382,24 +256,6 @@ parameters:
 			message: '#^Parameter \#3 \$autoload of function update_option expects bool\|null, string given\.$#'
 			identifier: argument.type
 			count: 1
-			path: includes/admin/helpers/class-rop-cron-helper.php
-
-		-
-			message: '#^Result of && is always false\.$#'
-			identifier: booleanAnd.alwaysFalse
-			count: 2
-			path: includes/admin/helpers/class-rop-cron-helper.php
-
-		-
-			message: '#^Strict comparison using \=\=\= between false and true will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
-			count: 1
-			path: includes/admin/helpers/class-rop-cron-helper.php
-
-		-
-			message: '#^Strict comparison using \=\=\= between true and true will always evaluate to true\.$#'
-			identifier: identical.alwaysTrue
-			count: 2
 			path: includes/admin/helpers/class-rop-cron-helper.php
 
 		-
@@ -463,12 +319,6 @@ parameters:
 			path: includes/admin/helpers/class-rop-db-upgrade.php
 
 		-
-			message: '#^Negated boolean expression is always false\.$#'
-			identifier: booleanNot.alwaysFalse
-			count: 1
-			path: includes/admin/helpers/class-rop-exception-handler.php
-
-		-
 			message: '#^Property Rop_Exception_Handler\:\:\$exception is never read, only written\.$#'
 			identifier: property.onlyWritten
 			count: 1
@@ -479,18 +329,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: includes/admin/helpers/class-rop-log-handler.php
-
-		-
-			message: '#^Strict comparison using \!\=\= between true and true will always evaluate to false\.$#'
-			identifier: notIdentical.alwaysFalse
-			count: 1
-			path: includes/admin/helpers/class-rop-log-handler.php
-
-		-
-			message: '#^Call to function is_null\(\) with null will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: includes/admin/helpers/class-rop-post-format-helper.php
 
 		-
 			message: '#^Call to function is_string\(\) with non\-empty\-list\<string\> will always evaluate to false\.$#'
@@ -535,30 +373,6 @@ parameters:
 			path: includes/admin/helpers/class-rop-post-format-helper.php
 
 		-
-			message: '#^Property Rop_Post_Format_Helper\:\:\$account_id \(string\) does not accept default value of type false\.$#'
-			identifier: property.defaultValue
-			count: 1
-			path: includes/admin/helpers/class-rop-post-format-helper.php
-
-		-
-			message: '#^Property Rop_Post_Format_Helper\:\:\$sequential_index \(null\) does not accept int\.$#'
-			identifier: assign.propertyType
-			count: 1
-			path: includes/admin/helpers/class-rop-post-format-helper.php
-
-		-
-			message: '#^Property Rop_Post_Format_Helper\:\:\$sequential_index \(null\) does not accept int\<0, max\>\.$#'
-			identifier: assign.propertyType
-			count: 1
-			path: includes/admin/helpers/class-rop-post-format-helper.php
-
-		-
-			message: '#^Result of && is always false\.$#'
-			identifier: booleanAnd.alwaysFalse
-			count: 1
-			path: includes/admin/helpers/class-rop-post-format-helper.php
-
-		-
 			message: '#^Strict comparison using \=\=\= between 0 and mixed will always evaluate to false\.$#'
 			identifier: identical.alwaysFalse
 			count: 1
@@ -571,22 +385,10 @@ parameters:
 			path: includes/admin/helpers/class-rop-post-format-helper.php
 
 		-
-			message: '#^Variable \$image in empty\(\) always exists and is always falsy\.$#'
-			identifier: empty.variable
-			count: 1
-			path: includes/admin/helpers/class-rop-post-format-helper.php
-
-		-
 			message: '#^Variable \$message in isset\(\) always exists and is not nullable\.$#'
 			identifier: isset.variable
 			count: 1
 			path: includes/admin/models/class-rop-api-response.php
-
-		-
-			message: '#^Default value of the parameter \#1 \$account_id \(false\) of method Rop_Post_Format_Model\:\:get_post_format\(\) is incompatible with type string\.$#'
-			identifier: parameter.defaultValue
-			count: 1
-			path: includes/admin/models/class-rop-post-format-model.php
 
 		-
 			message: '#^Function trp_switch_language not found\.$#'
@@ -631,54 +433,6 @@ parameters:
 			path: includes/admin/models/class-rop-scheduler-model.php
 
 		-
-			message: '#^Default value of the parameter \#1 \$account_id \(int\) of method Rop_Scheduler_Model\:\:get_upcoming_events\(\) is incompatible with type string\.$#'
-			identifier: parameter.defaultValue
-			count: 1
-			path: includes/admin/models/class-rop-scheduler-model.php
-
-		-
-			message: '#^Default value of the parameter \#1 \$account_id \(int\) of method Rop_Scheduler_Model\:\:refresh_events\(\) is incompatible with type string\.$#'
-			identifier: parameter.defaultValue
-			count: 1
-			path: includes/admin/models/class-rop-scheduler-model.php
-
-		-
-			message: '#^Method Rop_Scheduler_Model\:\:add_to_time\(\) never returns string so it can be removed from the return type\.$#'
-			identifier: return.unusedType
-			count: 1
-			path: includes/admin/models/class-rop-scheduler-model.php
-
-		-
-			message: '#^Method Rop_Scheduler_Model\:\:get_week_start\(\) never returns false so it can be removed from the return type\.$#'
-			identifier: return.unusedType
-			count: 1
-			path: includes/admin/models/class-rop-scheduler-model.php
-
-		-
-			message: '#^Method Rop_Scheduler_Model\:\:get_week_start\(\) never returns string so it can be removed from the return type\.$#'
-			identifier: return.unusedType
-			count: 1
-			path: includes/admin/models/class-rop-scheduler-model.php
-
-		-
-			message: '#^Method Rop_Scheduler_Model\:\:get_week_start\(\) should return string\|false but returns int\.$#'
-			identifier: return.type
-			count: 1
-			path: includes/admin/models/class-rop-scheduler-model.php
-
-		-
-			message: '#^Parameter \#2 \$now of function strtotime expects int, string given\.$#'
-			identifier: argument.type
-			count: 1
-			path: includes/admin/models/class-rop-scheduler-model.php
-
-		-
-			message: '#^Ternary operator condition is always true\.$#'
-			identifier: ternary.alwaysTrue
-			count: 1
-			path: includes/admin/models/class-rop-scheduler-model.php
-
-		-
 			message: '#^Variable \$schedule_data in empty\(\) always exists and is not falsy\.$#'
 			identifier: empty.variable
 			count: 1
@@ -691,28 +445,10 @@ parameters:
 			path: includes/admin/models/class-rop-settings-model.php
 
 		-
-			message: '#^Ternary operator condition is always true\.$#'
-			identifier: ternary.alwaysTrue
-			count: 2
-			path: includes/admin/models/class-rop-settings-model.php
-
-		-
 			message: '#^Variable \$global_settings might not be defined\.$#'
 			identifier: variable.undefined
 			count: 1
 			path: includes/admin/models/class-rop-settings-model.php
-
-		-
-			message: '#^Parameter \#4 \$mon of function mktime expects int, string given\.$#'
-			identifier: argument.type
-			count: 1
-			path: includes/admin/notices/class-rop-admin-notices-helpers.php
-
-		-
-			message: '#^Parameter \#6 \$year of function mktime expects int, string given\.$#'
-			identifier: argument.type
-			count: 1
-			path: includes/admin/notices/class-rop-admin-notices-helpers.php
 
 		-
 			message: '#^Negated boolean expression is always false\.$#'
@@ -847,24 +583,6 @@ parameters:
 			path: includes/admin/services/class-rop-gmb-service.php
 
 		-
-			message: '#^Method Rop_Gmb_Service\:\:authenticate\(\) should return bool but empty return statement found\.$#'
-			identifier: return.empty
-			count: 1
-			path: includes/admin/services/class-rop-gmb-service.php
-
-		-
-			message: '#^Method Rop_Gmb_Service\:\:get_api\(\) should return null but empty return statement found\.$#'
-			identifier: return.empty
-			count: 1
-			path: includes/admin/services/class-rop-gmb-service.php
-
-		-
-			message: '#^Method Rop_Gmb_Service\:\:gmb_refresh_access_token\(\) should return array\<string, mixed\>\|false\|null but empty return statement found\.$#'
-			identifier: return.empty
-			count: 1
-			path: includes/admin/services/class-rop-gmb-service.php
-
-		-
 			message: '#^Path in include_once\(\) "\./wp\-admin/includes/plugin\.php" is not a file or it does not exist\.$#'
 			identifier: includeOnce.fileNotFound
 			count: 1
@@ -964,18 +682,6 @@ parameters:
 			message: '#^Constant SECURE_AUTH_SALT not found\.$#'
 			identifier: constant.notFound
 			count: 4
-			path: includes/admin/services/class-rop-mastodon-service.php
-
-		-
-			message: '#^Method Rop_Mastodon_Service\:\:get_api\(\) should return null but empty return statement found\.$#'
-			identifier: return.empty
-			count: 1
-			path: includes/admin/services/class-rop-mastodon-service.php
-
-		-
-			message: '#^Method Rop_Mastodon_Service\:\:get_oauth_url\(\) should return string but returns false\.$#'
-			identifier: return.type
-			count: 1
 			path: includes/admin/services/class-rop-mastodon-service.php
 
 		-
@@ -1117,18 +823,6 @@ parameters:
 			path: includes/admin/services/class-rop-telegram-service.php
 
 		-
-			message: '#^Method Rop_Telegram_Service\:\:tlg_article_post\(\) should return object but returns array\<string, string\>\.$#'
-			identifier: return.type
-			count: 1
-			path: includes/admin/services/class-rop-telegram-service.php
-
-		-
-			message: '#^Method Rop_Telegram_Service\:\:tlg_media_post\(\) should return array\<string, mixed\> but returns object\.$#'
-			identifier: return.type
-			count: 1
-			path: includes/admin/services/class-rop-telegram-service.php
-
-		-
 			message: '#^PHPDoc tag @throws with type Telegram\\Bot\\Exceptions\\TelegramSDKException is not subtype of Throwable$#'
 			identifier: throws.notThrowable
 			count: 1
@@ -1145,12 +839,6 @@ parameters:
 			identifier: variable.undefined
 			count: 1
 			path: includes/admin/services/class-rop-telegram-service.php
-
-		-
-			message: '#^Method Rop_Tumblr_Service\:\:get_custom_share_variation_hashtags\(\) should return string but empty return statement found\.$#'
-			identifier: return.empty
-			count: 1
-			path: includes/admin/services/class-rop-tumblr-service.php
 
 		-
 			message: '#^Parameter \#2 \$user_id of function get_the_author_meta expects int\|false, string given\.$#'
@@ -1175,18 +863,6 @@ parameters:
 			identifier: booleanAnd.rightAlwaysTrue
 			count: 1
 			path: includes/admin/services/class-rop-twitter-service.php
-
-		-
-			message: '#^Method Rop_Vk_Service\:\:authenticate\(\) should return bool but empty return statement found\.$#'
-			identifier: return.empty
-			count: 1
-			path: includes/admin/services/class-rop-vk-service.php
-
-		-
-			message: '#^Method Rop_Vk_Service\:\:get_api\(\) should return null but empty return statement found\.$#'
-			identifier: return.empty
-			count: 1
-			path: includes/admin/services/class-rop-vk-service.php
 
 		-
 			message: '#^Parameter \#3 \$value of function curl_setopt expects bool, int given\.$#'

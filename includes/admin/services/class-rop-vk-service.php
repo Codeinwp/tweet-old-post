@@ -106,7 +106,7 @@ class Rop_Vk_Service extends Rop_Services_Abstract {
 	 * @return null abstract method not used for this service specifically.
 	 */
 	public function get_api( $app_id = '', $secret = '' ) {
-		return;
+		return null;
 	}
 
 	/**
@@ -143,10 +143,10 @@ class Rop_Vk_Service extends Rop_Services_Abstract {
 	 *
 	 * @param array<string, mixed> $args The arguments for service auth.
 	 *
-	 * @return bool
+	 * @return null
 	 */
 	public function authenticate( $args = array() ) {
-		return;
+		return null;
 	}
 
 	/**

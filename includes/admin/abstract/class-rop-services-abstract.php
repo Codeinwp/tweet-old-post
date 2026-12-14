@@ -645,7 +645,7 @@ abstract class Rop_Services_Abstract {
 	 * This method is only needed for Twitter Service since the other Libraries
 	 * That we use work fine with external image URLS
 	 *
-	 * @param int $image_url The image URL.
+	 * @param string $image_url The image URL.
 	 *
 	 * @return string Path of downloaded external image.
 	 */

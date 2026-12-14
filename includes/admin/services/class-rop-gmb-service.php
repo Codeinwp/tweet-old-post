@@ -104,7 +104,7 @@ class Rop_Gmb_Service extends Rop_Services_Abstract {
 	 * @return null abstract method not used for this service specifically.
 	 */
 	public function get_api( $app_id = '', $secret = '' ) {
-		return;
+		return null;
 	}
 
 	/**
@@ -141,10 +141,10 @@ class Rop_Gmb_Service extends Rop_Services_Abstract {
 	 *
 	 * @param array<string, mixed> $args The arguments for service auth.
 	 *
-	 * @return bool
+	 * @return null
 	 */
 	public function authenticate( $args = array() ) {
-		return;
+		return null;
 	}
 
 	/**
@@ -288,7 +288,7 @@ class Rop_Gmb_Service extends Rop_Services_Abstract {
 
 		if ( $response['code'] !== 200 ) {
 			$this->logger->alert_error( Rop_I18n::get_labels( 'errors.gmb_failed_access_token_refresh' ) . print_r( $response, true ) );
-			return;
+			return null;
 		}
 
 		$update_token = array(

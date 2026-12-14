@@ -165,7 +165,7 @@ class Rop_Ping_System extends Rop_System_Base {
 	/**
 	 * Reads from the database the next time to share.
 	 *
-	 * @return int Unix Timestamp with next time to share.
+	 * @return int|false Unix Timestamp with next time to share, false if none is queued.
 	 * @since 8.5.5
 	 * @access private
 	 */
