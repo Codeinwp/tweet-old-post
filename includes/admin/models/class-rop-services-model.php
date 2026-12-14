@@ -82,6 +82,7 @@ class Rop_Services_Model extends Rop_Model_Abstract {
 	 * @param array<string, RopService> $new_service The new service array.
 	 *
 	 * @return bool
+	 * @phpstan-assert-if-true non-empty-array<string, RopService> $new_service
 	 * @since   8.0.0
 	 * @access  public
 	 */
@@ -322,7 +323,7 @@ class Rop_Services_Model extends Rop_Model_Abstract {
 	 *
 	 * @param array<int, string>|string $new_active_accounts The new account array.
 	 *
-	 * @return array<string, RopAccount|array{}>|false
+	 * @return ($new_active_accounts is non-empty-array|non-falsy-string ? array<string, RopAccount|array{}> : false)
 	 * @since   8.0.0
 	 * @access  public
 	 */
@@ -473,7 +474,7 @@ class Rop_Services_Model extends Rop_Model_Abstract {
 	 *
 	 * @param string $account_id Account id to remove.
 	 *
-	 * @return bool Update status.
+	 * @return ($account_id is ''|'0' ? false : true) Update status.
 	 */
 	public function remove_service_account( $account_id = '' ) {
 		if ( empty( $account_id ) ) {

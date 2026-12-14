@@ -87,6 +87,7 @@ class Rop_Cron_Helper {
 	 * @param array<string, mixed> $request Cron type.
 	 *
 	 * @return bool
+	 * @phpstan-assert-if-true non-empty-array<string, mixed> $request
 	 * @since 8.6.0
 	 * @access public
 	 * @category New Cron System
@@ -347,6 +348,7 @@ class Rop_Cron_Helper {
 	 * @param string $format Php format.
 	 *
 	 * @return string
+	 * @phpstan-pure
 	 */
 	private function convert_phpformat_to_js( $format ) {
 		$replacements  = array(

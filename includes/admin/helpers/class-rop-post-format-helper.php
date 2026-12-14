@@ -680,6 +680,7 @@ class Rop_Post_Format_Helper {
 	 * Based on https://github.com/ngnpope/twitter-text-php
 	 *
 	 * @return non-falsy-string Regex pattern.
+	 * @phpstan-pure
 	 */
 	public static function valid_hashtag_regex() {
 		// Expression to match latin accented characters.

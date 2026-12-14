@@ -375,6 +375,7 @@ class Rop_Settings_Model extends Rop_Model_Abstract {
 	 *
 	 * @param  mixed $raw The raw comma separated keywords.
 	 * @return list<non-empty-string>
+	 * @phpstan-pure
 	 */
 	public static function parse_keyword_string( $raw ) {
 		if ( ! is_string( $raw ) || '' === trim( $raw ) ) {
@@ -414,6 +415,7 @@ class Rop_Settings_Model extends Rop_Model_Abstract {
 	 * @param int|string|array<int, int|string> $post_id Post id.
 	 *
 	 * @return bool
+	 * @phpstan-assert-if-true int|numeric-string|array<int, int|string> $post_id
 	 */
 	public function add_excluded_posts( $post_id ) {
 		if ( ! is_numeric( $post_id ) && ! is_array( $post_id ) ) {

@@ -476,6 +476,7 @@ class Rop_Scheduler_Model extends Rop_Model_Abstract {
 	 * @param bool  $as_array Flag to change return type to array.
 	 *
 	 * @return ($as_array is true ? array{hours: float, minutes: int<-59, 59>} : non-falsy-string)
+	 * @phpstan-pure
 	 * @since   8.0.0
 	 * @access  private
 	 */
@@ -516,6 +517,7 @@ class Rop_Scheduler_Model extends Rop_Model_Abstract {
 	 * @param string $value The value to be converted.
 	 *
 	 * @return integer
+	 * @phpstan-pure
 	 * @since   8.0.0
 	 * @access  private
 	 */
