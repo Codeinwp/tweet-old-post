@@ -115,22 +115,22 @@ class Test_RopXPostText extends WP_UnitTestCase {
 	private function remove_invalid_characters( $remove ) {
 		$settings = new Rop_Settings_Model();
 		$data     = $settings->get_settings();
-		$data['x_remove_invalid_characters'] = $remove;
+		$data['remove_invalid_characters'] = $remove;
 		$settings->save_settings( $data );
 	}
 
 	/**
 	 * Only the invalid bytes are removed, without mbstring.
 	 *
-	 * @covers Rop_Twitter_Service::remove_invalid_utf8
+	 * @covers Rop_Services_Abstract::remove_invalid_utf8
 	 */
 	public function test_invalid_bytes_are_removed() {
 		// "日本" cut in the middle of its last character, a stray byte, an overlong "/".
-		$this->assertSame( '日', Rop_Twitter_Service::remove_invalid_utf8( "日\xE6\x9C" ) );
-		$this->assertSame( 'ab/', Rop_Twitter_Service::remove_invalid_utf8( "a\xFFb/\xC0\xAF" ) );
-		$this->assertSame( "日本 🎉\nok", Rop_Twitter_Service::remove_invalid_utf8( "日本 🎉\nok" ) );
-		$this->assertFalse( Rop_Twitter_Service::is_valid_utf8( "日\xE6\x9C" ) );
-		$this->assertTrue( Rop_Twitter_Service::is_valid_utf8( '日本 🎉' ) );
+		$this->assertSame( '日', Rop_Services_Abstract::remove_invalid_utf8( "日\xE6\x9C" ) );
+		$this->assertSame( 'ab/', Rop_Services_Abstract::remove_invalid_utf8( "a\xFFb/\xC0\xAF" ) );
+		$this->assertSame( "日本 🎉\nok", Rop_Services_Abstract::remove_invalid_utf8( "日本 🎉\nok" ) );
+		$this->assertFalse( Rop_Services_Abstract::is_valid_utf8( "日\xE6\x9C" ) );
+		$this->assertTrue( Rop_Services_Abstract::is_valid_utf8( '日本 🎉' ) );
 	}
 
 	/**

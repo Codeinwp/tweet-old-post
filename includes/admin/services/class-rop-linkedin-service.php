@@ -570,6 +570,21 @@ class Rop_Linkedin_Service extends Rop_Services_Abstract {
 			return;
 		}
 
+		// The first comment is checked too, so the post is never shared without it.
+		$payload = array(
+			'fields'  => $new_post,
+			'comment' => $this->share_link_text,
+		);
+		if ( ! empty( $new_post['commentary'] ) ) {
+			$payload['post'] = $new_post['commentary'];
+		}
+		$removed_invalid_characters = false;
+		if ( ! $this->prepare_utf8( $payload, 'LinkedIn', $removed_invalid_characters ) ) {
+			return false;
+		}
+		$new_post              = $payload['fields'];
+		$this->share_link_text = $payload['comment'];
+
 		if ( isset( $new_post['author'] ) ) {
 			$author_urn         = $args['is_company'] ? 'urn:li:organization:' : 'urn:li:person:';
 			$new_post['author'] = $author_urn . $args['id'];
@@ -621,6 +636,10 @@ class Rop_Linkedin_Service extends Rop_Services_Abstract {
 			}
 
 			$title = isset( $new_post['content']['media']['title'] ) ? $new_post['content']['media']['title'] : $new_post['content']['article']['title'];
+
+			if ( $removed_invalid_characters ) {
+				$this->logger->alert_success( sprintf( Rop_I18n::get_labels( 'misc.invalid_characters_removed' ), 'LinkedIn' ) );
+			}
 
 			// Save log.
 			$this->save_logs_on_rop(

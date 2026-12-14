@@ -67,6 +67,9 @@
         <testsuite name="x-post-text">
             <directory>./tests/test-x-post-text.php</directory>
         </testsuite>
+        <testsuite name="network-post-text">
+            <directory>./tests/test-network-post-text.php</directory>
+        </testsuite>
         <testsuite name="post-format-max-length">
             <directory>./tests/test-post-format-max-length.php</directory>
         </testsuite>

@@ -506,16 +506,16 @@
         <!-- Remove invalid characters before sharing to X -->
         <div class="columns py-2">
           <div class="column col-6 col-sm-12 vertical-align rop-control">
-            <b>{{ labels.x_remove_invalid_characters_title }}</b>
+            <b>{{ labels.remove_invalid_characters_title }}</b>
             <p class="text-gray">
-              {{ labels.x_remove_invalid_characters_desc }}
+              {{ labels.remove_invalid_characters_desc }}
             </p>
           </div>
           <div class="column col-6 col-sm-12 vertical-align text-left rop-control">
             <div class="form-group">
               <label class="form-checkbox">
                 <input
-                  v-model="generalSettings.x_remove_invalid_characters"
+                  v-model="generalSettings.remove_invalid_characters"
                   type="checkbox"
                 >
                 <i class="form-icon" />{{ labels.yes_text }}
@@ -817,7 +817,7 @@
           instant_share: this.generalSettings.instant_share,
           instant_share_default: this.generalSettings.instant_share_default,
           housekeeping: this.generalSettings.housekeeping,
-          x_remove_invalid_characters: this.generalSettings.x_remove_invalid_characters,
+          remove_invalid_characters: this.generalSettings.remove_invalid_characters,
           tracking: this.generalSettings.tracking
         };
 

@@ -650,14 +650,16 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 
 		$new_post['text'] = $new_post['text'] . $hashtags;
 		// The first comment (own API keys only) is checked too, so the post is never shared without it.
-		$original_text    = $new_post['text'] . $this->share_link_text;
-		$new_post['text'] = $this->text_for_x( $new_post['text'] );
-		$link_text        = $api && ! empty( $this->share_link_text ) ? $this->text_for_x( $this->share_link_text ) : $this->share_link_text;
-		if ( null === $new_post['text'] || null === $link_text ) {
+		$texts = array( 'post' => $new_post['text'] );
+		if ( $api && ! empty( $this->share_link_text ) ) {
+			$texts['comment'] = $this->share_link_text;
+		}
+		$removed_invalid_characters = false;
+		if ( ! $this->prepare_utf8( $texts, 'X', $removed_invalid_characters ) ) {
 			return false;
 		}
-		$this->share_link_text      = $link_text;
-		$removed_invalid_characters = $new_post['text'] . $link_text !== $original_text;
+		$new_post['text']      = $texts['post'];
+		$this->share_link_text = isset( $texts['comment'] ) ? $texts['comment'] : $this->share_link_text;
 
 		$this->logger->info( sprintf( 'Before twitter share: %s', json_encode( $new_post ) ) );
 
@@ -795,7 +797,7 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 			// Logged only once the post is shared: a success line before a failed send would
 			// break the run of errors that raises the "Status: Error" alert.
 			if ( $removed_invalid_characters ) {
-				$this->logger->alert_success( Rop_I18n::get_labels( 'misc.x_invalid_characters_removed' ) );
+				$this->logger->alert_success( sprintf( Rop_I18n::get_labels( 'misc.invalid_characters_removed' ), 'X' ) );
 			}
 
 			$this->logger->alert_success(
@@ -951,74 +953,6 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 	public function populate_additional_data( $account ) {
 		$account['link'] = sprintf( 'https://twitter.com/%s', $account['user'] );
 		return $account;
-	}
-
-	/**
-	 * The text as X can accept it.
-	 *
-	 * X needs the post as JSON, and JSON cannot hold invalid UTF-8. By default
-	 * such a post is not shared, so nothing broken shows on the account. With
-	 * the "Remove invalid characters" setting on, the invalid characters are
-	 * removed and the post is shared.
-	 *
-	 * @param string $text The post text.
-	 * @return string|null Null when the post must not be shared.
-	 */
-	private function text_for_x( $text ) {
-		if ( self::is_valid_utf8( $text ) ) {
-			return $text;
-		}
-
-		$settings = new Rop_Settings_Model();
-		if ( ! $settings->get_x_remove_invalid_characters() ) {
-			$this->logger->alert_error( Rop_I18n::get_labels( 'misc.x_invalid_characters' ) );
-
-			return null;
-		}
-
-		$text = trim( self::remove_invalid_utf8( $text ) );
-		if ( '' === $text ) {
-			$this->logger->alert_error( Rop_I18n::get_labels( 'misc.no_post_data' ) );
-
-			return null;
-		}
-
-		return $text;
-	}
-
-	/**
-	 * Whether a text is valid UTF-8. PCRE is always there; mbstring is not.
-	 *
-	 * @param string $text The text.
-	 * @return bool
-	 */
-	public static function is_valid_utf8( $text ) {
-		return 1 === preg_match( '//u', $text );
-	}
-
-	/**
-	 * Remove the bytes that are not valid UTF-8. Valid text is not changed.
-	 *
-	 * Keeps each valid UTF-8 sequence (W3C pattern) and drops any other byte.
-	 *
-	 * @param string $text The text.
-	 * @return string
-	 */
-	public static function remove_invalid_utf8( $text ) {
-		return (string) preg_replace(
-			'/(
-				[\x00-\x7F]
-				| [\xC2-\xDF][\x80-\xBF]
-				| \xE0[\xA0-\xBF][\x80-\xBF]
-				| [\xE1-\xEC\xEE\xEF][\x80-\xBF]{2}
-				| \xED[\x80-\x9F][\x80-\xBF]
-				| \xF0[\x90-\xBF][\x80-\xBF]{2}
-				| [\xF1-\xF3][\x80-\xBF]{3}
-				| \xF4[\x80-\x8F][\x80-\xBF]{2}
-			)|./sx',
-			'$1',
-			$text
-		);
 	}
 
 	/**

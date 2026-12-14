@@ -533,8 +533,8 @@ class Rop_Settings_Model extends Rop_Model_Abstract {
 			$data['exclude_keywords'] = (bool) $data['exclude_keywords'];
 		}
 
-		if ( isset( $data['x_remove_invalid_characters'] ) ) {
-			$data['x_remove_invalid_characters'] = filter_var( $data['x_remove_invalid_characters'], FILTER_VALIDATE_BOOLEAN );
+		if ( isset( $data['remove_invalid_characters'] ) ) {
+			$data['remove_invalid_characters'] = filter_var( $data['remove_invalid_characters'], FILTER_VALIDATE_BOOLEAN );
 		}
 
 		return $data;
@@ -676,13 +676,13 @@ class Rop_Settings_Model extends Rop_Model_Abstract {
 	}
 
 	/**
-	 * Getter for removing invalid characters from posts shared on X.
+	 * Getter for removing invalid characters from shared posts (X, LinkedIn, Bluesky).
 	 *
 	 * @access public
 	 * @return bool
 	 */
-	public function get_x_remove_invalid_characters() {
-		return ! empty( $this->settings['x_remove_invalid_characters'] );
+	public function get_remove_invalid_characters() {
+		return ! empty( $this->settings['remove_invalid_characters'] );
 	}
 
 }
