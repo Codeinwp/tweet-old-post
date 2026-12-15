@@ -484,7 +484,7 @@ class Rop_Admin {
 	/**
 	 * Set our supported mime types.
 	 *
-	 * @return array{image: array<int, string>, video: array<int, string>, all: array<int, string>}
+	 * @return array{image: array<int, string>, video: array<int, string>, all: non-empty-array<int, string>}
 	 * @since   8.1.0
 	 * @access  public
 	 */
@@ -920,7 +920,7 @@ class Rop_Admin {
 	 *
 	 * @param array<string, mixed> $default The default attributes.
 	 *
-	 * @return array<string, mixed>
+	 * @return array{action: bool, page_active_accounts: mixed, ...<string, mixed>}
 	 */
 	public function publish_now_attributes( $default ) {
 		global $post;
@@ -1934,7 +1934,7 @@ class Rop_Admin {
 	/**
 	 * Get the data used for the survey.
 	 *
-	 * @return array{environmentId: string, attributes: array<string, mixed>} The survey metadata.
+	 * @return array{environmentId: non-empty-string, attributes: array{license_status: mixed, free_version: string, install_days_number: int, plan?: string, license_key?: mixed, pro_version?: mixed}} The survey metadata.
 	 */
 	public function get_survey_metadata() {
 		$license_status = apply_filters( 'product_rop_license_status', 'invalid' );

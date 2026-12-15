@@ -91,12 +91,6 @@ parameters:
 			path: includes/admin/class-rop-admin.php
 
 		-
-			message: '#^Cannot access property \$license on int\<min, \-2\>\|int\<0, max\>\|object\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: includes/admin/class-rop-global-settings.php
-
-		-
 			message: '#^Call to function is_string\(\) with string will always evaluate to true\.$#'
 			identifier: function.alreadyNarrowedType
 			count: 1

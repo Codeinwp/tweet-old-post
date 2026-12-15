@@ -21,6 +21,7 @@
  * @phpstan-import-type RopGeneralSettings from Rop_Settings_Model
  * @phpstan-import-type RopPostFormat from Rop_Post_Format_Model
  * @phpstan-import-type RopSchedule from Rop_Scheduler_Model
+ * @phpstan-type RopLicenseData object{license: mixed, key?: mixed, expires?: mixed, price_id?: mixed}
  */
 class Rop_Global_Settings {
 
@@ -552,7 +553,7 @@ class Rop_Global_Settings {
 	 * @since   9.1.0
 	 * @access  public
 	 *
-	 * @return  object|int
+	 * @return -1|RopLicenseData
 	 */
 	public function get_license_data() {
 		if ( ! defined( 'ROP_PRO_VERSION' ) ) {
@@ -565,11 +566,22 @@ class Rop_Global_Settings {
 			return -1;
 		}
 
-		if ( ! isset( $license_data->license ) ) {
+		if ( ! self::has_license_data( $license_data ) ) {
 			return -1;
 		}
 
 		return $license_data;
+	}
+
+	/**
+	 * Check the license record returned by the option filter.
+	 *
+	 * @param mixed $data Stored license data.
+	 * @return bool
+	 * @phpstan-assert-if-true RopLicenseData $data
+	 */
+	private static function has_license_data( $data ) {
+		return isset( $data->license );
 	}
 
 	/**

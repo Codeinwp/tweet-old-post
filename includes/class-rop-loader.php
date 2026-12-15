@@ -97,7 +97,7 @@ class Rop_Loader {
 	 * @param    non-empty-string    $callback         The name of the function definition on the $component.
 	 * @param    int                 $priority         The priority at which the function should be fired.
 	 * @param    positive-int        $accepted_args    The number of arguments that should be passed to the $callback.
-	 * @return   list<RopLoaderHook>                                  The collection of actions and filters registered with WordPress.
+	 * @return   non-empty-list<RopLoaderHook>                                  The collection of actions and filters registered with WordPress.
 	 */
 	private function add( $hooks, $hook, $component, $callback, $priority, $accepted_args ) {
 
