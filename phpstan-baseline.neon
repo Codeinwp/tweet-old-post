@@ -217,12 +217,6 @@ parameters:
 			path: includes/admin/models/class-rop-posts-selector-model.php
 
 		-
-			message: '#^Variable \$excluded in empty\(\) always exists and is not falsy\.$#'
-			identifier: empty.variable
-			count: 1
-			path: includes/admin/models/class-rop-posts-selector-model.php
-
-		-
 			message: '#^Variable \$wpml_current_lang might not be defined\.$#'
 			identifier: variable.undefined
 			count: 1

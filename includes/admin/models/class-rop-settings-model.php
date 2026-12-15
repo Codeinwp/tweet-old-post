@@ -15,6 +15,7 @@
  * The general settings. The keys come from the defaults in Rop_Global_Settings, which the
  * saved option is merged with; the values come from the database, so they stay mixed.
  *
+ * @phpstan-type RopSelectedPostType array{value: string, name?: string, selected?: bool, ...}
  * @phpstan-type RopGeneralSettings array{
  *     default_interval: mixed,
  *     min_interval: mixed,
@@ -24,7 +25,7 @@
  *     number_of_posts: mixed,
  *     more_than_once: mixed,
  *     available_post_types: mixed,
- *     selected_post_types: mixed,
+ *     selected_post_types: array<int, RopSelectedPostType>,
  *     available_taxonomies: mixed,
  *     selected_taxonomies: mixed,
  *     exclude_taxonomies: mixed,
@@ -84,7 +85,7 @@ class Rop_Settings_Model extends Rop_Model_Abstract {
 	 *
 	 * @since   ?
 	 * @access  private
-	 * @var     array<string, array{id: string, name: string, active: bool, is_free: bool}> $shorteners The class defaults for shorteners.
+	 * @var     non-empty-array<non-falsy-string, array{id: non-falsy-string, name: non-falsy-string, active: true, is_free: bool}> $shorteners The class defaults for shorteners.
 	 */
 	private static $shorteners = array(
 		'rviv.ly' => array(
@@ -237,7 +238,7 @@ class Rop_Settings_Model extends Rop_Model_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  public
-	 * @return mixed
+	 * @return array<int, RopSelectedPostType>
 	 */
 	public function get_selected_post_types() {
 		return $this->settings['selected_post_types'];

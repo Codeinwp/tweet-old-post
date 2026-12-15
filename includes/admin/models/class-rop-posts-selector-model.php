@@ -13,6 +13,8 @@
  * Class Rop_Posts_Selector_Model
  *
  * @phpstan-type TaxQueryClause array{relation: 'AND'|'OR', taxonomy: mixed, terms: mixed, include_children: true, operator: 'IN'|'NOT IN'}
+ *
+ * @phpstan-import-type RopSelectedPostType from Rop_Settings_Model
  */
 class Rop_Posts_Selector_Model extends Rop_Model_Abstract {
 
@@ -39,9 +41,9 @@ class Rop_Posts_Selector_Model extends Rop_Model_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  private
-	 * @var     array{}|Rop_Settings_Model $settings The model instance.
+	 * @var     Rop_Settings_Model $settings The model instance.
 	 */
-	private $settings = array();
+	private $settings;
 
 	/**
 	 * Per-account keyword filter override taken from the account post format.
@@ -51,7 +53,7 @@ class Rop_Posts_Selector_Model extends Rop_Model_Abstract {
 	 *
 	 * @since   9.3.7
 	 * @access  private
-	 * @var     array<string, mixed>|null
+	 * @var     array{keywords: non-empty-list<non-empty-string>, exclude: bool}|null
 	 */
 	private $post_format_keyword_override = null;
 
@@ -189,7 +191,7 @@ class Rop_Posts_Selector_Model extends Rop_Model_Abstract {
 	/**
 	 * Utility method to retrieve posts.
 	 *
-	 * @param array<int, array<string, mixed>> $selected_post_types The selected post types.
+	 * @param array<int, RopSelectedPostType>  $selected_post_types The selected post types.
 	 * @param array<int, array<string, mixed>> $taxonomies The selected taxonomies.
 	 * @param bool                             $exclude The exclude taxonomies flag.
 	 * @param string                           $search A search query.
@@ -223,7 +225,7 @@ class Rop_Posts_Selector_Model extends Rop_Model_Abstract {
 		if ( empty( $excluded ) && $show_excluded_posts ) {
 			return array();
 		}
-		if ( $show_excluded_posts && ! empty( $excluded ) ) {
+		if ( $show_excluded_posts ) {
 			$args['post__in'] = $excluded;
 		} else {
 			$post_types        = $this->build_post_types( $selected_post_types );
@@ -269,9 +271,9 @@ class Rop_Posts_Selector_Model extends Rop_Model_Abstract {
 	/**
 	 * Utility method to build the post types from settings.
 	 *
-	 * @param array<int, array<string, mixed>> $selected_post_types [optional] Pass post_type data to use instead of settings.
+	 * @param array<int, RopSelectedPostType> $selected_post_types [optional] Pass post_type data to use instead of settings.
 	 *
-	 * @return array<int, string>
+	 * @return list<string>
 	 * @since   8.0.0
 	 * @access  private
 	 */
@@ -489,10 +491,6 @@ class Rop_Posts_Selector_Model extends Rop_Model_Abstract {
 
 		$exclude = $this->build_exclude( $account_id, $excluded_by_user );
 
-		if ( ! is_array( $exclude ) ) {
-			$exclude = array();
-		}
-
 		$args = $this->build_query_args( $post_types, $tax_queries, $exclude );
 
 		/**
@@ -568,7 +566,7 @@ class Rop_Posts_Selector_Model extends Rop_Model_Abstract {
 	 * @param string|false    $account_id The account ID, or false for every account.
 	 * @param array<int, int> $excluded_by_user Excluded post ID's by the user.
 	 *
-	 * @return array|mixed
+	 * @return array<non-negative-int, int>
 	 * @uses $blocked buffer ( banned posts ).
 	 * @uses $buffer ( skipped or already shared posts ).
 	 *
@@ -595,7 +593,19 @@ class Rop_Posts_Selector_Model extends Rop_Model_Abstract {
 	 * @param array<int|string, 'AND'|'OR'|TaxQueryClause> $tax_queries The taxonomies query array.
 	 * @param array<int, int>                              $exclude The excluded posts array.
 	 *
-	 * @return array<string, mixed>
+	 * @return array{
+	 *     no_found_rows: true,
+	 *     posts_per_page: int|float,
+	 *     update_post_meta_cache: false,
+	 *     update_post_term_cache: false,
+	 *     post_status: array{'publish', 1?: 'inherit'},
+	 *     fields: 'ids',
+	 *     post_type: array<int, string>,
+	 *     tax_query?: array<int|string, 'AND'|'OR'|TaxQueryClause>,
+	 *     post_mime_type?: array<int, string>,
+	 *     meta_query?: array{relation: 'OR', 0: array{relation: 'AND', 0: array{key: '_rop_media_share', value: 'on'}, 1: array{key: '_wp_attached_file', compare: 'EXISTS'}}, 1: array{key: '_wp_attached_file', compare: 'NOT EXISTS'}},
+	 *     date_query?: array{relation: 'AND', 0: array{before: string}|array{after: non-falsy-string}, 1?: array{after: non-falsy-string}}
+	 * }
 	 * @since   8.0.0
 	 * @access  private
 	 */
