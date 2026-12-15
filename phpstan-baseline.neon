@@ -337,12 +337,6 @@ parameters:
 			path: includes/admin/class-rop-rest-api.php
 
 		-
-			message: '#^Offset ''default_interval'' might not exist on array\{\}\|array\{default_interval\: mixed, min_interval\: mixed, step_interval\: mixed, minimum_post_age\: mixed, maximum_post_age\: mixed, number_of_posts\: mixed, more_than_once\: mixed, available_post_types\: mixed, \.\.\., \.\.\.\}\.$#'
-			identifier: offsetAccess.notFound
-			count: 1
-			path: includes/admin/class-rop-rest-api.php
-
-		-
 			message: '#^Parameter \#1 \$array of function reset expects array\|object, array\<mixed\>\|true given\.$#'
 			identifier: argument.type
 			count: 1
@@ -715,12 +709,6 @@ parameters:
 			path: includes/admin/models/class-rop-posts-selector-model.php
 
 		-
-			message: '#^Method Rop_Scheduler_Model\:\:create_schedule\(\) should return array\{type\: mixed, interval_r\: mixed, interval_f\: mixed, timestamp\?\: mixed, \.\.\.\} but returns array\.$#'
-			identifier: return.type
-			count: 1
-			path: includes/admin/models/class-rop-scheduler-model.php
-
-		-
 			message: '#^Method Rop_Scheduler_Model\:\:generate_upcoming_events\(\) should return array\<int, int\> but returns list\<int\|false\>\.$#'
 			identifier: return.type
 			count: 1
@@ -763,86 +751,14 @@ parameters:
 			path: includes/admin/models/class-rop-settings-model.php
 
 		-
-			message: '#^Offset ''beta_user'' might not exist on array\{\}\|array\{default_interval\: mixed, min_interval\: mixed, step_interval\: mixed, minimum_post_age\: mixed, maximum_post_age\: mixed, number_of_posts\: mixed, more_than_once\: mixed, available_post_types\: mixed, \.\.\., \.\.\.\}\.$#'
-			identifier: offsetAccess.notFound
-			count: 1
-			path: includes/admin/models/class-rop-settings-model.php
-
-		-
-			message: '#^Offset ''default_interval'' might not exist on array\{\}\|array\{default_interval\: mixed, min_interval\: mixed, step_interval\: mixed, minimum_post_age\: mixed, maximum_post_age\: mixed, number_of_posts\: mixed, more_than_once\: mixed, available_post_types\: mixed, \.\.\., \.\.\.\}\.$#'
-			identifier: offsetAccess.notFound
-			count: 1
-			path: includes/admin/models/class-rop-settings-model.php
-
-		-
-			message: '#^Offset ''exclude_taxonomies'' might not exist on array\{\}\|array\{default_interval\: mixed, min_interval\: mixed, step_interval\: mixed, minimum_post_age\: mixed, maximum_post_age\: mixed, number_of_posts\: mixed, more_than_once\: mixed, available_post_types\: mixed, \.\.\., \.\.\.\}\.$#'
-			identifier: offsetAccess.notFound
-			count: 1
-			path: includes/admin/models/class-rop-settings-model.php
-
-		-
-			message: '#^Offset ''maximum_post_age'' might not exist on array\{\}\|array\{default_interval\: mixed, min_interval\: mixed, step_interval\: mixed, minimum_post_age\: mixed, maximum_post_age\: mixed, number_of_posts\: mixed, more_than_once\: mixed, available_post_types\: mixed, \.\.\., \.\.\.\}\.$#'
-			identifier: offsetAccess.notFound
-			count: 1
-			path: includes/admin/models/class-rop-settings-model.php
-
-		-
-			message: '#^Offset ''minimum_post_age'' might not exist on array\{\}\|array\{default_interval\: mixed, min_interval\: mixed, step_interval\: mixed, minimum_post_age\: mixed, maximum_post_age\: mixed, number_of_posts\: mixed, more_than_once\: mixed, available_post_types\: mixed, \.\.\., \.\.\.\}\.$#'
-			identifier: offsetAccess.notFound
-			count: 1
-			path: includes/admin/models/class-rop-settings-model.php
-
-		-
-			message: '#^Offset ''more_than_once'' might not exist on array\{\}\|array\{default_interval\: mixed, min_interval\: mixed, step_interval\: mixed, minimum_post_age\: mixed, maximum_post_age\: mixed, number_of_posts\: mixed, more_than_once\: mixed, available_post_types\: mixed, \.\.\., \.\.\.\}\.$#'
-			identifier: offsetAccess.notFound
-			count: 1
-			path: includes/admin/models/class-rop-settings-model.php
-
-		-
-			message: '#^Offset ''number_of_posts'' might not exist on array\{\}\|array\{default_interval\: mixed, min_interval\: mixed, step_interval\: mixed, minimum_post_age\: mixed, maximum_post_age\: mixed, number_of_posts\: mixed, more_than_once\: mixed, available_post_types\: mixed, \.\.\., \.\.\.\}\.$#'
-			identifier: offsetAccess.notFound
-			count: 1
-			path: includes/admin/models/class-rop-settings-model.php
-
-		-
-			message: '#^Offset ''remote_check'' might not exist on array\{\}\|array\{default_interval\: mixed, min_interval\: mixed, step_interval\: mixed, minimum_post_age\: mixed, maximum_post_age\: mixed, number_of_posts\: mixed, more_than_once\: mixed, available_post_types\: mixed, \.\.\., \.\.\.\}\.$#'
-			identifier: offsetAccess.notFound
-			count: 1
-			path: includes/admin/models/class-rop-settings-model.php
-
-		-
 			message: '#^Offset ''selected_post_types'' might not exist on array\{\}\|array\{default_interval\: mixed, min_interval\: mixed, step_interval\: mixed, minimum_post_age\: mixed, maximum_post_age\: mixed, number_of_posts\: mixed, more_than_once\: mixed, available_post_types\: mixed, \.\.\., \.\.\.\}\.$#'
 			identifier: offsetAccess.notFound
-			count: 3
-			path: includes/admin/models/class-rop-settings-model.php
-
-		-
-			message: '#^Offset ''selected_posts'' might not exist on array\{\}\|array\{default_interval\: mixed, min_interval\: mixed, step_interval\: mixed, minimum_post_age\: mixed, maximum_post_age\: mixed, number_of_posts\: mixed, more_than_once\: mixed, available_post_types\: mixed, \.\.\., \.\.\.\}\.$#'
-			identifier: offsetAccess.notFound
-			count: 1
-			path: includes/admin/models/class-rop-settings-model.php
-
-		-
-			message: '#^Offset ''selected_taxonomies'' might not exist on array\{\}\|array\{default_interval\: mixed, min_interval\: mixed, step_interval\: mixed, minimum_post_age\: mixed, maximum_post_age\: mixed, number_of_posts\: mixed, more_than_once\: mixed, available_post_types\: mixed, \.\.\., \.\.\.\}\.$#'
-			identifier: offsetAccess.notFound
-			count: 1
-			path: includes/admin/models/class-rop-settings-model.php
-
-		-
-			message: '#^Offset ''start_time'' might not exist on array\{\}\|array\{default_interval\: mixed, min_interval\: mixed, step_interval\: mixed, minimum_post_age\: mixed, maximum_post_age\: mixed, number_of_posts\: mixed, more_than_once\: mixed, available_post_types\: mixed, \.\.\., \.\.\.\}\.$#'
-			identifier: offsetAccess.notFound
-			count: 1
+			count: 2
 			path: includes/admin/models/class-rop-settings-model.php
 
 		-
 			message: '#^Parameter \#1 \$settings of method Rop_Settings_Model\:\:normalize_settings\(\) expects array\{default_interval\: mixed, min_interval\: mixed, step_interval\: mixed, minimum_post_age\: mixed, maximum_post_age\: mixed, number_of_posts\: mixed, more_than_once\: mixed, available_post_types\: mixed, \.\.\., \.\.\.\}, array given\.$#'
 			identifier: argument.type
-			count: 1
-			path: includes/admin/models/class-rop-settings-model.php
-
-		-
-			message: '#^Property Rop_Settings_Model\:\:\$settings \(array\{\}\|array\{default_interval\: mixed, min_interval\: mixed, step_interval\: mixed, minimum_post_age\: mixed, maximum_post_age\: mixed, number_of_posts\: mixed, more_than_once\: mixed, available_post_types\: mixed, \.\.\., \.\.\.\}\) does not accept array\{available_taxonomies\: list\<array\{name\: string, value\: int, tax\: string, selected\: bool\}\>\}\|array\{default_interval\: mixed, min_interval\: mixed, step_interval\: mixed, minimum_post_age\: mixed, maximum_post_age\: mixed, number_of_posts\: mixed, more_than_once\: mixed, available_post_types\: mixed, \.\.\., \.\.\.\}\.$#'
-			identifier: assign.propertyType
 			count: 1
 			path: includes/admin/models/class-rop-settings-model.php
 

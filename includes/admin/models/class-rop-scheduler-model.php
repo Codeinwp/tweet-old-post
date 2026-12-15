@@ -152,7 +152,7 @@ class Rop_Scheduler_Model extends Rop_Model_Abstract {
 			$schedule['interval_f'] = $schedule_data['interval_f'];
 		}
 
-		return wp_parse_args( $schedule, $this->schedule_defaults );
+		return array_merge( $this->schedule_defaults, $schedule );
 	}
 
 	/**

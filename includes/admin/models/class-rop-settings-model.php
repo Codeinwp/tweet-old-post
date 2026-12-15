@@ -64,9 +64,9 @@ class Rop_Settings_Model extends Rop_Model_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  private
-	 * @var     RopGeneralSettings|array{} $settings The settings array, empty until the constructor runs.
+	 * @var     RopGeneralSettings $settings The normalized settings merged with defaults.
 	 */
-	private $settings = array();
+	private $settings;
 	/**
 	 * Holds the defaults settings data.
 	 *
@@ -199,7 +199,7 @@ class Rop_Settings_Model extends Rop_Model_Abstract {
 	 *
 	 * @param bool $include_dynamic Either we include the dinamyc settings or not.
 	 *
-	 * @return RopGeneralSettings|array{}
+	 * @return RopGeneralSettings
 	 */
 	public function get_settings( $include_dynamic = false ) {
 		/**
@@ -474,7 +474,7 @@ class Rop_Settings_Model extends Rop_Model_Abstract {
 	 */
 	public function save_settings( $data = array() ) {
 		$data = $this->validate_settings( $data );
-		$data = wp_parse_args( $data, $this->settings );
+		$data = array_merge( $this->settings, $data );
 
 		/**
 		 * Check if we need to update timeline.
