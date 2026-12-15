@@ -532,7 +532,7 @@ class Rop_Global_Settings {
 				self::$instance->post_format_defaults
 			);
 
-			self::$instance->schedule_defaults['timestamp'] = current_time( 'timestamp', 0 );
+			self::$instance->schedule_defaults['timestamp'] = current_time( 'timestamp', false );
 			self::$instance->schedule                       = apply_filters(
 				'rop_schedule_defaults',
 				self::$instance->schedule_defaults

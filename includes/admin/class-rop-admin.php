@@ -429,7 +429,7 @@ class Rop_Admin {
 		$rop_api_settings['webhook_pro_available'] = defined( 'ROP_PRO_VERSION' ) && version_compare( ROP_PRO_VERSION, '3.1.0', '>=' ) ? true : false;
 
 		wp_localize_script( $this->plugin_name . '-' . $page, 'ropApiSettings', $rop_api_settings );
-		wp_localize_script( $this->plugin_name . '-' . $page, 'ROP_ASSETS_URL', array( ROP_LITE_URL . 'assets/' ) );
+		wp_add_inline_script( $this->plugin_name . '-' . $page, 'var ROP_ASSETS_URL = ' . wp_json_encode( ROP_LITE_URL . 'assets/' ) . ';', 'before' );
 		wp_localize_script( $this->plugin_name . '-' . $page, 'ropAuthAppData', $rop_auth_app_data );
 		wp_enqueue_script( $this->plugin_name . '-' . $page );
 
@@ -1562,7 +1562,7 @@ class Rop_Admin {
 
 				if ( true === $update_took_place ) {
 					// Create the option so that the migrate code will not run again.
-					add_option( 'rop_data_migrated_tax', 'yes', null, 'no' );
+					add_option( 'rop_data_migrated_tax', 'yes', '', false );
 					// Update the plugin data containing the changes.
 					update_option( 'rop_data', $option );
 				}
