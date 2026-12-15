@@ -54,6 +54,7 @@ class Rop_Cron_Helper {
 	/**
 	 * Utility method to manage cron.
 	 *
+	 * @phpstan-param array{action?: string, ...} $request
 	 * @param   array<string, mixed> $request Data passed from the REST call.
 	 *
 	 * @return  array{current_status: bool, next_event_on: int, logs_number: int<0, max>, date_format: string, current_php_date: string, current_time: int} Current status.
@@ -84,10 +85,11 @@ class Rop_Cron_Helper {
 	/**
 	 * Update database to which Cron System to use.
 	 *
+	 * @phpstan-param array{action?: bool, ...} $request
 	 * @param array<string, mixed> $request Cron type.
 	 *
 	 * @return bool
-	 * @phpstan-assert-if-true non-empty-array<string, mixed> $request
+	 * @phpstan-assert-if-true array{action: bool, ...} $request
 	 * @since 8.6.0
 	 * @access public
 	 * @category New Cron System
@@ -232,7 +234,7 @@ class Rop_Cron_Helper {
 	 *
 	 * @param string|array<string> $namespace array for multiple cron data.
 	 *
-	 * @return list<array{time: int, key: int|string|null, namespace: int|string|null}>|false
+	 * @return non-empty-list<array{time: int, key: int|string|null, namespace: int|string|null}>|false
 	 * @since 8.5.0
 	 *
 	 * @see wp_unschedule_event()

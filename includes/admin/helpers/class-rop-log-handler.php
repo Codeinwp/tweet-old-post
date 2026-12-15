@@ -11,13 +11,15 @@
  */
 
 /**
- * Class Rop_Log_Handler, procesor for user logs.
+ * Class Rop_Log_Handler, processor for user logs.
+ *
+ * @phpstan-type RopLogEntry array{channel: string, type: 'success'|'error'|'info', message: string, time: int, ...}
  */
 class Rop_Log_Handler {
 	/**
 	 * List of logs.
 	 *
-	 * @var array<int, array<string, mixed>> $current_logs List  of logs.
+	 * @var array<int, RopLogEntry> $current_logs List  of logs.
 	 */
 	static private $current_logs;
 	/**
@@ -51,7 +53,7 @@ class Rop_Log_Handler {
 	/**
 	 * Get all the logs available.
 	 *
-	 * @return array<int, array<string, mixed>> Logs array.
+	 * @return array<int, RopLogEntry> Logs array.
 	 */
 	public function get_logs() {
 		if ( ! $this->initialized ) {
@@ -106,7 +108,7 @@ class Rop_Log_Handler {
 	 * Save logs utility.
 	 * Check the logs limit is reached, truncate the logs.
 	 *
-	 * @param array<int, array<string, mixed>> $logs Logs to save.
+	 * @param array<int, RopLogEntry> $logs Logs to save.
 	 *
 	 * @return void
 	 */

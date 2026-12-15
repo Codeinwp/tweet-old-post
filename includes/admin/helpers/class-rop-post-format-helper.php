@@ -216,7 +216,7 @@ class Rop_Post_Format_Helper {
 		if (
 			! empty( $custom_messages ) &&
 			! empty( $general_settings['custom_messages'] ) &&
-			( empty( $this->post_format['override_share_variations'] ) || 0 === $this->post_format['override_share_variations'] )
+			empty( $this->post_format['override_share_variations'] )
 		) {
 
 			$custom_messages_share_order = $settings->get_custom_messages_share_order();
@@ -540,15 +540,10 @@ class Rop_Post_Format_Helper {
 	 * @since   8.0.0
 	 * @access  private
 	 *
-	 * @return array<string>
+	 * @return non-empty-list<string>
 	 */
 	private function get_common_hashtags() {
-		$hashtags_list = explode( ',', str_replace( ' ', ',', $this->post_format['hashtags_common'] ) );
-		if ( empty( $hashtags_list ) ) {
-			return array();
-		}
-
-		return $hashtags_list;
+		return explode( ',', str_replace( ' ', ',', $this->post_format['hashtags_common'] ) );
 	}
 
 	/**
@@ -617,7 +612,7 @@ class Rop_Post_Format_Helper {
 	 *
 	 * @param   int $post_id The post object.
 	 *
-	 * @return array<string>
+	 * @return list<string>
 	 */
 	private function get_custom_hashtags( $post_id ) {
 
@@ -632,9 +627,6 @@ class Rop_Post_Format_Helper {
 
 		if ( empty( $hashtag ) ) {
 			return array();
-		}
-		if ( is_string( $hashtag ) ) {
-			return array( $hashtag );
 		}
 
 		return $hashtag;
@@ -894,10 +886,8 @@ class Rop_Post_Format_Helper {
 
 		if ( isset( $this->post_format['url_from_meta'] ) && $this->post_format['url_from_meta'] && isset( $this->post_format['url_meta_key'] ) && ! empty( $this->post_format['url_meta_key'] ) ) {
 			preg_match_all( '#\bhttps?://[^\s()<>]+(?:\([\w\d]+\)|([^[:punct:]\s]|/))#', get_post_meta( $post_id, $this->post_format['url_meta_key'], true ), $match );
-			if ( isset( $match[0] ) ) {
-				if ( isset( $match[0][0] ) ) {
-					$post_url = trim( $match[0][0] );
-				}
+			if ( isset( $match[0][0] ) ) {
+				$post_url = trim( $match[0][0] );
 			}
 		}
 

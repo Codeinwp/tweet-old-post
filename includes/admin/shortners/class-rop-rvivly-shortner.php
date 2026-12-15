@@ -76,7 +76,7 @@ class Rop_Rvivly_Shortner extends Rop_Url_Shortner_Abstract {
 		if ( intval( $response['error'] ) == 200 ) {
 			$shortURL = $response['response'];
 		}
-		if ( $shortURL == null || $shortURL === '' ) {
+		if ( $shortURL == null ) {
 			$shortURL = $url;
 		}
 

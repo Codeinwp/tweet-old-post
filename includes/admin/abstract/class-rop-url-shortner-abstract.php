@@ -14,6 +14,8 @@
 /**
  * Class Rop_Url_Shortner_Abstract
  *
+ * @phpstan-type RopShortenerOptions array{method?: non-empty-string, json?: bool, ...}
+ *
  * @since   8.0.0
  * @link    https://themeisle.com/
  */
@@ -82,8 +84,9 @@ abstract class Rop_Url_Shortner_Abstract {
 	 *
 	 * @since   ?
 	 * @access  public
-	 * @param   mixed $credentials The saved credentials.
-	 * @return mixed
+	 * @template T
+	 * @param   T $credentials The saved credentials.
+	 * @return T
 	 */
 	public function save( $credentials ) {
 		return $credentials;
@@ -174,11 +177,11 @@ abstract class Rop_Url_Shortner_Abstract {
 	 * @access  public
 	 *
 	 * @param   string                     $url     The URL to shorten.
-	 * @param   array<string, mixed>       $props   cURL props.
+	 * @param   RopShortenerOptions        $props   cURL props.
 	 * @param   array<string, mixed>       $params  Params to be passed to API.
 	 * @param   array<string, string>|null $headers Additional headers if needed.
 	 *
-	 * @return array{response: mixed, error: mixed}
+	 * @return array{response: mixed, error: int|false|null}
 	 */
 	final public function callAPI( $url, $props = array(), $params = array(), $headers = array() ) {
 		$body  = null;
@@ -232,7 +235,7 @@ abstract class Rop_Url_Shortner_Abstract {
 	 * @access  private
 	 *
 	 * @param   string               $url    The URL to shorten.
-	 * @param   array<string, mixed> $props  cURL props.
+	 * @param   RopShortenerOptions  $props  cURL props.
 	 * @param   array<string, mixed> $params Params to be appended to URL.
 	 *
 	 * @return string
