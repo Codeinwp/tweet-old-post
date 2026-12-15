@@ -67,7 +67,7 @@ class Rop_System_Base extends WP_REST_Controller {
 		// Create the array which contains user data.
 		parse_str( $decode_data, $token_holder );
 
-		if ( ! is_array( $token_holder ) || ! isset( $token_holder['token'] ) ) {
+		if ( ! isset( $token_holder['token'] ) ) {
 			return false;
 		}
 

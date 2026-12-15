@@ -17,6 +17,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * Class Rop_Curl_Methods
  *
+ * @phpstan-type RopCronPath ':activate_account:'|':disable_account:'|':register_account:'|':share_time:'|':delete_account:'
+ * @phpstan-type RopCronRequest array{type?: 'POST'|'post', request_path?: RopCronPath|'', time_to_share?: string, remove_location?: string}
+ *
  * @package RopCronSystem\Curl_Helpers
  * @since 8.5.5
  */
@@ -40,7 +43,7 @@ class Rop_Curl_Methods {
 	/**
 	 * Possible requests to the cron server.
 	 *
-	 * @var array<string, string> Fixed server paths that can be called.
+	 * @var non-empty-array<RopCronPath, non-empty-string> Fixed server paths that can be called.
 	 * @since 8.5.5
 	 */
 	private $server_paths = array(
@@ -89,7 +92,7 @@ class Rop_Curl_Methods {
 	/**
 	 * Handles the cURL init action.
 	 *
-	 * @param array<string, string> $args cURL request type and which action to call on the server.
+	 * @param RopCronRequest $args cURL request type and which action to call on the server.
 	 *
 	 * @return bool|string
 	 * @access public
@@ -161,8 +164,8 @@ class Rop_Curl_Methods {
 	/**
 	 * Handles the API calls of type POST.
 	 *
-	 * @param array<string, string> $post_arguments Post arguments array.
-	 * @param string                $path_action Action type.
+	 * @param array{next_ping?: non-falsy-string} $post_arguments Post arguments array.
+	 * @param RopCronPath|''                      $path_action Action type.
 	 *
 	 * @return bool|string
 	 * @access private
@@ -281,7 +284,7 @@ class Rop_Curl_Methods {
 	 * Handles the registration to ROP server.
 	 * If callback exists, it will try to use it.
 	 *
-	 * @param array<string, string> $callback_param Original request type parameters..
+	 * @param RopCronRequest $callback_param Original request type parameters..
 	 *
 	 * @return mixed
 	 * @access private

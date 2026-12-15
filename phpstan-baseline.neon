@@ -13,24 +13,6 @@ parameters:
 			path: cron-system/includes/class-rop-curl-methods.php
 
 		-
-			message: '#^Call to function is_array\(\) with non\-empty\-array\<string, array\<int, int\>\> will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: cron-system/includes/class-rop-helpers.php
-
-		-
-			message: '#^Variable \$cron_datetime in empty\(\) always exists and is not falsy\.$#'
-			identifier: empty.variable
-			count: 1
-			path: cron-system/includes/class-rop-helpers.php
-
-		-
-			message: '#^Call to function is_array\(\) with array\<int\|string, array\<mixed\>\|string\> will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: cron-system/rest-endpoints/class-rop-system-base.php
-
-		-
 			message: '#^Parameter \#1 \$args of function get_posts expects array\{numberposts\?\: int, category\?\: int\|string, include\?\: array\<int\>, exclude\?\: array\<int\>, suppress_filters\?\: bool, attachment_id\?\: int, author\?\: int\|string, author_name\?\: string, \.\.\.\}\|null, array\{post_type\: ''attachment'', fields\: ''ids'', posts_per_page\: ''20'', no_found_rows\: true, meta_query\: array\{array\{key\: ''_wp_attached_file'', value\: string, compare\: ''LIKE''\}\}\} given\.$#'
 			identifier: argument.type
 			count: 1
