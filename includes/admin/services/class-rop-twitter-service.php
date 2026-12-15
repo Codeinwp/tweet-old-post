@@ -292,7 +292,7 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 	 * @since   8.0.0
 	 * @access  public
 	 *
-	 * @param   object $data Response data from Twitter.
+	 * @param   object|null $data Response data from Twitter.
 	 *
 	 * @return array<string, mixed> The default account, or the user account keyed by its service id.
 	 */
@@ -432,7 +432,7 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 	 *
 	 * @param RopPostDetails $post_details The post details to be published by the service.
 	 *
-	 * @return array<string, mixed>
+	 * @return array{text: string}
 	 */
 	private function twitter_article_post( $post_details ) {
 
@@ -450,7 +450,7 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 	 *
 	 * @param RopPostDetails $post_details The post details to be published by the service.
 	 *
-	 * @return array<string, mixed>
+	 * @return array{text: string|null}
 	 */
 	private function twitter_text_post( $post_details ) {
 
@@ -468,7 +468,7 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 	 * @param RopPostDetails $post_details The post details to be published by the service.
 	 * @param object         $api Instance of twitter api wrapper.
 	 *
-	 * @return array<string, mixed>
+	 * @return array{text: string, media?: array{media_ids: non-empty-list<string>}}
 	 */
 	private function twitter_media_post( $post_details, $api ) {
 

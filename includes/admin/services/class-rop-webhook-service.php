@@ -254,8 +254,9 @@ class Rop_Webhook_Service extends Rop_Services_Abstract {
 	 *
 	 * @since 9.1.0
 	 * @access public
-	 * @param RopAccount $account The account data.
-	 * @return RopAccount The populated account data.
+	 * @template TAccount of RopAccount
+	 * @param TAccount $account The account data.
+	 * @return TAccount The populated account data.
 	 */
 	public function populate_additional_data( $account ) {
 		return $account;

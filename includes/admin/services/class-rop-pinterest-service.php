@@ -22,6 +22,8 @@
  * @phpstan-import-type RopService from Rop_Services_Abstract
  * @phpstan-import-type RopShareArgs from Rop_Services_Model
  * @phpstan-import-type RopAccount from Rop_Services_Abstract
+ *
+ * @phpstan-type PinterestUser object{username: string, first_name: string, last_name: string, image: array{small: mixed, ...}}
  */
 class Rop_Pinterest_Service extends Rop_Services_Abstract {
 
@@ -302,6 +304,8 @@ class Rop_Pinterest_Service extends Rop_Services_Abstract {
 	 *
 	 * @param object $api The api object.
 	 * @param object $user The user object.
+	 *
+	 * @phpstan-param PinterestUser $user
 	 *
 	 * @return list<RopAccount>
 	 */

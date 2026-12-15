@@ -155,7 +155,7 @@ abstract class Rop_Services_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  public
-	 * @return mixed
+	 * @return void
 	 */
 	public abstract function init();
 
@@ -166,7 +166,7 @@ abstract class Rop_Services_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  public
-	 * @return mixed
+	 * @return void
 	 */
 	public abstract function expose_endpoints();
 
@@ -184,7 +184,7 @@ abstract class Rop_Services_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  public
-	 * @return mixed
+	 * @return false|void
 	 */
 	public abstract function set_api();
 
@@ -194,7 +194,7 @@ abstract class Rop_Services_Abstract {
 	 *
 	 * @since   8.5.13
 	 * @access  public
-	 * @return mixed
+	 * @return RopAccount
 	 * @param RopAccount $account The account details. See $user_default in Services Abstract.
 	 */
 	public abstract function populate_additional_data( $account );
@@ -204,7 +204,7 @@ abstract class Rop_Services_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  public
-	 * @return mixed
+	 * @return false|void
 	 */
 	public function authorize() {
 
@@ -244,7 +244,7 @@ abstract class Rop_Services_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  public
-	 * @return mixed
+	 * @return bool|void
 	 */
 	public abstract function maybe_authenticate();
 
@@ -264,7 +264,7 @@ abstract class Rop_Services_Abstract {
 	 * @access  public
 	 * @param array<string, mixed> $args The credentials used for auth.
 	 *
-	 * @return mixed
+	 * @return bool|null|void
 	 */
 	public abstract function authenticate( $args );
 
@@ -427,6 +427,7 @@ abstract class Rop_Services_Abstract {
 	 * @return bool Valid or not.
 	 *
 	 * @phpstan-assert-if-true non-empty-array<mixed> $array
+	 * @phpstan-assert-if-true non-empty-list<string> $list
 	 */
 	protected function is_set_not_empty( $array = array(), $list = array() ) {
 		if ( empty( $array ) ) {
@@ -513,6 +514,8 @@ abstract class Rop_Services_Abstract {
 	 * @param string $string String to check.
 	 *
 	 * @return string|null Normalized string, or null when preg_replace() fails.
+	 *
+	 * @phpstan-pure
 	 */
 	protected function normalize_string( $string ) {
 		return preg_replace( '/[[:^print:]]/', '', $string );
@@ -524,6 +527,8 @@ abstract class Rop_Services_Abstract {
 	 * @param string $name Original name.
 	 *
 	 * @return string Normalized name.
+	 *
+	 * @phpstan-pure
 	 */
 	protected function strip_underscore( $name ) {
 		return str_replace( '_', '---', $name );
@@ -535,6 +540,8 @@ abstract class Rop_Services_Abstract {
 	 * @param string $name Safe name.
 	 *
 	 * @return string Unsafe name.
+	 *
+	 * @phpstan-pure
 	 */
 	protected function unstrip_underscore( $name ) {
 		return str_replace( '---', '_', $name );
@@ -546,6 +553,8 @@ abstract class Rop_Services_Abstract {
 	 * @param string $data the credential.
 	 *
 	 * @return string Cleaned credential.
+	 *
+	 * @phpstan-pure
 	 */
 	protected function strip_whitespace( $data ) {
 		$data = rtrim( ltrim( $data ) );
@@ -728,7 +737,7 @@ abstract class Rop_Services_Abstract {
 	 * @param string                                              $image_url Image url.
 	 * @param array{ext: string|false, type: string|false}|string $mimetype Used to identify the mime type (wp_check_filetype() result).
 	 *
-	 * @return string|false Image path, or false when the attached file of a video is not found.
+	 * @return ($image_url is '' ? '' : string|false) Image path, or false when the attached file of a video is not found.
 	 */
 	protected function get_path_by_url( $image_url, $mimetype = '' ) {
 
@@ -889,7 +898,9 @@ abstract class Rop_Services_Abstract {
 	 *
 	 * @since 8.5.0
 	 *
-	 * @return boolean
+	 * @return bool
+	 *
+	 * @phpstan-pure
 	 */
 	protected function is_remote_file( $file_path = '' ) {
 		return preg_match( '/^(https?|ftp):\/\/.*/', $file_path ) === 1;
@@ -903,6 +914,8 @@ abstract class Rop_Services_Abstract {
 	 *
 	 * @return string
 	 * @since 8.5.3
+	 *
+	 * @phpstan-pure
 	 */
 	protected function treat_underscore_exception( $given_id, $reverse = false ) {
 
@@ -940,7 +953,7 @@ abstract class Rop_Services_Abstract {
 	/**
 	 * Check is valid serialize data.
 	 *
-	 * @param string|array<mixed> $data serialize string, or a list of them.
+	 * @param string|array<string> $data serialize string, or a list of them.
 	 * @return bool
 	 */
 	protected function is_valid_serialize_data( $data ) {

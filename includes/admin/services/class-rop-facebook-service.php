@@ -22,6 +22,9 @@
  * @phpstan-import-type RopService from Rop_Services_Abstract
  * @phpstan-import-type RopShareArgs from Rop_Services_Model
  * @phpstan-import-type RopAccount from Rop_Services_Abstract
+ *
+ * @phpstan-type FacebookArticle array{post_data: array{message: string, link?: string}, type: 'post'}
+ * @phpstan-type FacebookPhoto array{post_data: array{url: non-falsy-string, source: string|false, caption: string}, type: 'photo'}
  */
 class Rop_Facebook_Service extends Rop_Services_Abstract {
 
@@ -601,7 +604,7 @@ class Rop_Facebook_Service extends Rop_Services_Abstract {
 	 * @param   RopPostDetails $post_details The post details to be published by the service.
 	 * @param   string         $hashtags The hashtags to append to the post content.
 	 *
-	 * @return array{post_data: array<string, mixed>, type: 'post'}
+	 * @return FacebookArticle
 	 */
 	private function fb_article_post( $post_details, $hashtags ) {
 
@@ -628,7 +631,7 @@ class Rop_Facebook_Service extends Rop_Services_Abstract {
 	 * @param   RopPostDetails $post_details The post details to be published by the service.
 	 * @param   string         $hashtags The hashtags to append to the post content.
 	 *
-	 * @return array{post_data: array<string, mixed>, type: 'photo'|'post'}
+	 * @return FacebookPhoto|FacebookArticle
 	 */
 	private function fb_image_post( $post_details, $hashtags ) {
 
@@ -664,7 +667,7 @@ class Rop_Facebook_Service extends Rop_Services_Abstract {
 	 * @param   RopPostDetails $post_details The post details to be published by the service.
 	 * @param   string         $hashtags The hashtags to append to the post content.
 	 *
-	 * @return array{post_data: array<string, mixed>, type: 'video'}
+	 * @return array{post_data: array{source: string|false, title: string, description: string}, type: 'video'}
 	 */
 	private function fb_video_post( $post_details, $hashtags ) {
 
@@ -692,7 +695,7 @@ class Rop_Facebook_Service extends Rop_Services_Abstract {
 	 * @param   RopPostDetails $post_details The post details to be published by the service.
 	 * @param   string         $hashtags The hashtags to append to the post content.
 	 *
-	 * @return array{post_data: array<string, mixed>, type: 'post'}
+	 * @return array{post_data: array{message: string}, type: 'post'}
 	 */
 	private function fb_text_post( $post_details, $hashtags ) {
 

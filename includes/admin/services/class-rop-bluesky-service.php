@@ -425,8 +425,9 @@ class Rop_Bluesky_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   8.5.13
 	 * @access  public
-	 * @param RopAccount $account The account details.
-	 * @return RopAccount
+	 * @template TAccount of RopAccount
+	 * @param TAccount $account The account details.
+	 * @return TAccount
 	 */
 	public function populate_additional_data( $account ) {
 		return $account;

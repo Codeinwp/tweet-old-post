@@ -27,6 +27,10 @@ use Telegram\Bot\Api;
  * @phpstan-import-type RopService from Rop_Services_Abstract
  * @phpstan-import-type RopShareArgs from Rop_Services_Model
  * @phpstan-import-type RopAccount from Rop_Services_Abstract
+ *
+ * @phpstan-type TelegramArticle array{chat_id: string, text: non-empty-string, parse_mode: 'HTML'}
+ * @phpstan-type TelegramPhoto array{chat_id: string, caption: string, photo: non-falsy-string}
+ * @phpstan-type TelegramVideo array{chat_id: string, caption: string, video: non-falsy-string}
  */
 class Rop_Telegram_Service extends Rop_Services_Abstract {
 
@@ -224,7 +228,7 @@ class Rop_Telegram_Service extends Rop_Services_Abstract {
 	 * @param RopShareArgs|array{} $args Optional arguments needed by the method.
 	 * @param string               $chat_id The chat id.
 	 *
-	 * @return array<string, mixed> $new_post The post contents
+	 * @return TelegramArticle|TelegramPhoto|TelegramVideo
 	 */
 	private function tlg_media_post( $post_details, $hashtags, $args, $chat_id ) {
 
@@ -261,7 +265,7 @@ class Rop_Telegram_Service extends Rop_Services_Abstract {
 	 * @param RopShareArgs|array{} $args Optional arguments needed by the method.
 	 * @param string               $chat_id arguments needed by the method.
 	 *
-	 * @return array<string, mixed> $new_post The post contents
+	 * @return array{chat_id: string, text: string}
 	 */
 	private function tlg_text_post( $post_details, $hashtags, $args, $chat_id ) {
 
@@ -285,7 +289,7 @@ class Rop_Telegram_Service extends Rop_Services_Abstract {
 	 * @param RopShareArgs|array{} $args arguments needed by the method.
 	 * @param string               $chat_id arguments needed by the method.
 	 *
-	 * @return array<string, mixed>
+	 * @return TelegramArticle
 	 */
 	private function tlg_article_post( $post_details, $hashtags, $args, $chat_id ) {
 
@@ -390,8 +394,9 @@ class Rop_Telegram_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   9.1.3
 	 * @access  public
-	 * @param RopAccount $account The account details.
-	 * @return RopAccount
+	 * @template TAccount of RopAccount
+	 * @param TAccount $account The account details.
+	 * @return TAccount
 	 */
 	public function populate_additional_data( $account ) {
 		return $account;
