@@ -49,7 +49,7 @@ class Rop_Exception_Handler {
 	 * @since   8.0.0
 	 * @access  public
 	 *
-	 * @param   object $helper The Facebook helper object.
+	 * @param   \Facebook\Helpers\FacebookRedirectLoginHelper $helper The Facebook helper object.
 	 *
 	 * @return non-falsy-string
 	 */

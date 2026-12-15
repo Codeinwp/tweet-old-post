@@ -200,7 +200,8 @@ class Rop_Post_Format_Helper {
 				$share_content = $this->remove_divi_shortcodes( $share_content );
 				$share_content = $content_helper->token_truncate( $share_content, $max_length );
 
-				return wp_parse_args( array( 'display_content' => $share_content ), $default_content );
+				$default_content['display_content'] = $share_content;
+				return $default_content;
 			}
 		}
 
@@ -259,7 +260,8 @@ class Rop_Post_Format_Helper {
 			$share_content = $this->remove_divi_shortcodes( $share_content );
 			$share_content = $content_helper->token_truncate( $share_content, $max_length );
 
-			return wp_parse_args( array( 'display_content' => $share_content ), $default_content );
+			$default_content['display_content'] = $share_content;
+			return $default_content;
 		}
 
 		if ( empty( $this->post_format ) ) {
@@ -507,7 +509,7 @@ class Rop_Post_Format_Helper {
 		}
 		$result   = $this->clean_hashtags( $result );
 		$hashtags = '';
-		$result   = array_filter( $result, array( $this, 'string_length' ) );
+		$result   = array_filter( $result, fn( $value ) => $this->string_length( $value ) > 0 );
 		$result   = array_map(
 			function ( $value ) {
 				return str_replace( '#', '', $value );

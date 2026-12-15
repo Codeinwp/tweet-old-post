@@ -505,30 +505,6 @@ parameters:
 			path: includes/admin/helpers/class-rop-db-upgrade.php
 
 		-
-			message: '#^Call to an undefined method object\:\:getError\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: includes/admin/helpers/class-rop-exception-handler.php
-
-		-
-			message: '#^Call to an undefined method object\:\:getErrorCode\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: includes/admin/helpers/class-rop-exception-handler.php
-
-		-
-			message: '#^Call to an undefined method object\:\:getErrorDescription\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: includes/admin/helpers/class-rop-exception-handler.php
-
-		-
-			message: '#^Call to an undefined method object\:\:getErrorReason\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: includes/admin/helpers/class-rop-exception-handler.php
-
-		-
 			message: '#^Property Rop_Exception_Handler\:\:\$exception is never read, only written\.$#'
 			identifier: property.onlyWritten
 			count: 1
@@ -585,7 +561,7 @@ parameters:
 		-
 			message: '#^Cannot access offset ''include_link'' on array\{\}\|array\{wpml_language\?\: mixed, post_content\: mixed, custom_meta_field\: mixed, maximum_length\: mixed, custom_text\: mixed, custom_text_pos\: mixed, include_link\: mixed, url_from_meta\: mixed, \.\.\., \.\.\.\}\|false\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
+			count: 2
 			path: includes/admin/helpers/class-rop-post-format-helper.php
 
 		-
@@ -625,12 +601,6 @@ parameters:
 			path: includes/admin/helpers/class-rop-post-format-helper.php
 
 		-
-			message: '#^Method Rop_Post_Format_Helper\:\:build_content\(\) should return array\{display_content\: string, hashtags\: string\} but returns array\.$#'
-			identifier: return.type
-			count: 2
-			path: includes/admin/helpers/class-rop-post-format-helper.php
-
-		-
 			message: '#^Method Rop_Post_Format_Helper\:\:remove_divi_shortcodes\(\) should return string but returns string\|null\.$#'
 			identifier: return.type
 			count: 1
@@ -656,12 +626,6 @@ parameters:
 
 		-
 			message: '#^Parameter \#2 \$callback of function add_filter expects callable\(\)\: mixed, array\{mixed, ''filter_image…''\} given\.$#'
-			identifier: argument.type
-			count: 1
-			path: includes/admin/helpers/class-rop-post-format-helper.php
-
-		-
-			message: '#^Parameter \#2 \$callback of function array_filter expects \(callable\(string\)\: bool\)\|null, array\{\$this\(Rop_Post_Format_Helper\), ''string_length''\} given\.$#'
 			identifier: argument.type
 			count: 1
 			path: includes/admin/helpers/class-rop-post-format-helper.php
