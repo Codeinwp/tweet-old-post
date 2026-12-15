@@ -50,7 +50,7 @@ class Rop_Isgd_Shortner extends Rop_Url_Shortner_Abstract {
 		);
 
 		$shortURL = $url;
-		if ( intval( $response['error'] ) == 200 && wp_http_validate_url( $response['response'] ) ) {
+		if ( intval( $response['error'] ) == 200 && is_string( $response['response'] ) && wp_http_validate_url( $response['response'] ) ) {
 			$shortURL = $response['response'];
 		} else {
 			$this->error->throw_exception( 'Error', 'is.gd error: ' . print_r( $response, true ) );

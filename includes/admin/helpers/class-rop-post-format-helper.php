@@ -45,7 +45,7 @@ class Rop_Post_Format_Helper {
 	 *
 	 * @since 8.4.4
 	 * @access private
-	 * @var null $sequential_index The variation index used for images
+	 * @var int|null $sequential_index The variation index used for images
 	 */
 	private $sequential_index = null;
 

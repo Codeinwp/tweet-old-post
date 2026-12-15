@@ -217,22 +217,10 @@ parameters:
 			path: cron-system/rest-endpoints/class-rop-debug-ping.php
 
 		-
-			message: '#^Method RopCronSystem\\Endpoint_Ping_Server\\Rop_Debug_Ping\:\:process_the_request\(\) has parameter \$request with generic class WP_REST_Request but does not specify its types\: T$#'
-			identifier: missingType.generics
-			count: 1
-			path: cron-system/rest-endpoints/class-rop-debug-ping.php
-
-		-
 			message: '#^Method RopCronSystem\\Endpoint_Ping_Server\\Rop_Debug_Ping\:\:register_routes\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
 			path: cron-system/rest-endpoints/class-rop-debug-ping.php
-
-		-
-			message: '#^Method RopCronSystem\\Endpoint_Ping_Server\\Rop_Ping_System\:\:catch_authorization_data\(\) has parameter \$request with generic class WP_REST_Request but does not specify its types\: T$#'
-			identifier: missingType.generics
-			count: 1
-			path: cron-system/rest-endpoints/class-rop-ping-system.php
 
 		-
 			message: '#^Method RopCronSystem\\Endpoint_Ping_Server\\Rop_Ping_System\:\:fetch_next_time_to_share\(\) should return int but returns false\.$#'
@@ -261,12 +249,6 @@ parameters:
 		-
 			message: '#^Method RopCronSystem\\Endpoint_Ping_Server\\Rop_Registration_Check\:\:init_rest_api_route\(\) has no return type specified\.$#'
 			identifier: missingType.return
-			count: 1
-			path: cron-system/rest-endpoints/class-rop-registration-check.php
-
-		-
-			message: '#^Method RopCronSystem\\Endpoint_Ping_Server\\Rop_Registration_Check\:\:process_the_request\(\) has parameter \$request with generic class WP_REST_Request but does not specify its types\: T$#'
-			identifier: missingType.generics
 			count: 1
 			path: cron-system/rest-endpoints/class-rop-registration-check.php
 
@@ -883,19 +865,7 @@ parameters:
 			path: includes/admin/class-rop-admin.php
 
 		-
-			message: '#^Parameter \#3 \$deprecated of function add_option expects string, null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: includes/admin/class-rop-admin.php
-
-		-
 			message: '#^Parameter \#3 \$deps of function wp_enqueue_style expects array\<string\>, string given\.$#'
-			identifier: argument.type
-			count: 1
-			path: includes/admin/class-rop-admin.php
-
-		-
-			message: '#^Parameter \#4 \$autoload of function add_option expects bool\|null, string given\.$#'
 			identifier: argument.type
 			count: 1
 			path: includes/admin/class-rop-admin.php
@@ -1327,12 +1297,6 @@ parameters:
 			path: includes/admin/class-rop-rest-api.php
 
 		-
-			message: '#^Method Rop_Rest_Api\:\:api\(\) has parameter \$request with generic class WP_REST_Request but does not specify its types\: T$#'
-			identifier: missingType.generics
-			count: 1
-			path: includes/admin/class-rop-rest-api.php
-
-		-
 			message: '#^Method Rop_Rest_Api\:\:authenticate_service\(\) has parameter \$data with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -1621,12 +1585,6 @@ parameters:
 			path: includes/admin/class-rop-rest-api.php
 
 		-
-			message: '#^Method Rop_Rest_Api\:\:share\(\) has parameter \$request with generic class WP_REST_Request but does not specify its types\: T$#'
-			identifier: missingType.generics
-			count: 1
-			path: includes/admin/class-rop-rest-api.php
-
-		-
 			message: '#^Method Rop_Rest_Api\:\:skip_queue_event\(\) has parameter \$data with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -1876,12 +1834,6 @@ parameters:
 			message: '#^Parameter \#3 \$autoload of function update_option expects bool\|null, string given\.$#'
 			identifier: argument.type
 			count: 1
-			path: includes/admin/class-rop-rest-api.php
-
-		-
-			message: '#^Parameter \#4 \$autoload of function add_option expects bool\|null, string given\.$#'
-			identifier: argument.type
-			count: 4
 			path: includes/admin/class-rop-rest-api.php
 
 		-
@@ -2299,12 +2251,6 @@ parameters:
 			path: includes/admin/helpers/class-rop-log-handler.php
 
 		-
-			message: '#^Call to function is_null\(\) with null will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: includes/admin/helpers/class-rop-post-format-helper.php
-
-		-
 			message: '#^Call to function is_string\(\) with array will always evaluate to false\.$#'
 			identifier: function.impossibleType
 			count: 1
@@ -2467,24 +2413,6 @@ parameters:
 			path: includes/admin/helpers/class-rop-post-format-helper.php
 
 		-
-			message: '#^Property Rop_Post_Format_Helper\:\:\$sequential_index \(null\) does not accept int\.$#'
-			identifier: assign.propertyType
-			count: 1
-			path: includes/admin/helpers/class-rop-post-format-helper.php
-
-		-
-			message: '#^Property Rop_Post_Format_Helper\:\:\$sequential_index \(null\) does not accept int\<0, max\>\.$#'
-			identifier: assign.propertyType
-			count: 1
-			path: includes/admin/helpers/class-rop-post-format-helper.php
-
-		-
-			message: '#^Result of && is always false\.$#'
-			identifier: booleanAnd.alwaysFalse
-			count: 1
-			path: includes/admin/helpers/class-rop-post-format-helper.php
-
-		-
 			message: '#^Strict comparison using \=\=\= between 0 and mixed will always evaluate to false\.$#'
 			identifier: identical.alwaysFalse
 			count: 1
@@ -2492,12 +2420,6 @@ parameters:
 
 		-
 			message: '#^Variable \$hashtags_list in empty\(\) always exists and is not falsy\.$#'
-			identifier: empty.variable
-			count: 1
-			path: includes/admin/helpers/class-rop-post-format-helper.php
-
-		-
-			message: '#^Variable \$image in empty\(\) always exists and is always falsy\.$#'
 			identifier: empty.variable
 			count: 1
 			path: includes/admin/helpers/class-rop-post-format-helper.php
@@ -3853,13 +3775,7 @@ parameters:
 			path: includes/admin/services/class-rop-gmb-service.php
 
 		-
-			message: '#^Path in include_once\(\) "\./wp\-admin/includes/plugin\.php" is not a file or it does not exist\.$#'
-			identifier: includeOnce.fileNotFound
-			count: 1
-			path: includes/admin/services/class-rop-gmb-service.php
-
-		-
-			message: '#^Path in require_once\(\) "\.//tweet\-old\-post\-pro/lib/gmb/gmb\-service\-helper\.php" is not a file or it does not exist\.$#'
+			message: '#^Path in require_once\(\) "/wp\-content/plugins/tweet\-old\-post\-pro/lib/gmb/gmb\-service\-helper\.php" is not a file or it does not exist\.$#'
 			identifier: requireOnce.fileNotFound
 			count: 1
 			path: includes/admin/services/class-rop-gmb-service.php
@@ -4227,12 +4143,6 @@ parameters:
 		-
 			message: '#^Parameter \#1 \$str of function md5 expects string, int\<1, max\> given\.$#'
 			identifier: argument.type
-			count: 1
-			path: includes/admin/services/class-rop-mastodon-service.php
-
-		-
-			message: '#^Path in require_once\(\) "\./wp\-admin/includes/file\.php" is not a file or it does not exist\.$#'
-			identifier: requireOnce.fileNotFound
 			count: 1
 			path: includes/admin/services/class-rop-mastodon-service.php
 
@@ -5005,13 +4915,7 @@ parameters:
 			path: includes/admin/services/class-rop-webhook-service.php
 
 		-
-			message: '#^Path in include_once\(\) "\./wp\-admin/includes/plugin\.php" is not a file or it does not exist\.$#'
-			identifier: includeOnce.fileNotFound
-			count: 1
-			path: includes/admin/services/class-rop-webhook-service.php
-
-		-
-			message: '#^Path in require_once\(\) "\.//tweet\-old\-post\-pro/includes/helpers/class\-rop\-pro\-webhook\-helper\.php" is not a file or it does not exist\.$#'
+			message: '#^Path in require_once\(\) "/wp\-content/plugins/tweet\-old\-post\-pro/includes/helpers/class\-rop\-pro\-webhook\-helper\.php" is not a file or it does not exist\.$#'
 			identifier: requireOnce.fileNotFound
 			count: 1
 			path: includes/admin/services/class-rop-webhook-service.php
@@ -5247,11 +5151,5 @@ parameters:
 		-
 			message: '#^Function run_rop\(\) has no return type specified\.$#'
 			identifier: missingType.return
-			count: 1
-			path: tweet-old-post.php
-
-		-
-			message: '#^Path in require_once\(\) "\./wp\-admin/includes/plugin\.php" is not a file or it does not exist\.$#'
-			identifier: requireOnce.fileNotFound
 			count: 1
 			path: tweet-old-post.php
