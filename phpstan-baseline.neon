@@ -7,10 +7,76 @@ parameters:
 			path: class-rop-autoloader.php
 
 		-
+			message: '#^Parameter \#2 \$timestamp of function date expects int, int\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: cron-system/class-rop-cron-core.php
+
+		-
 			message: '#^Constant SECURE_AUTH_SALT not found\.$#'
 			identifier: constant.notFound
 			count: 1
 			path: cron-system/includes/class-rop-curl-methods.php
+
+		-
+			message: '#^Parameter \#1 \$json of function json_decode expects string, bool\|string given\.$#'
+			identifier: argument.type
+			count: 2
+			path: cron-system/includes/class-rop-curl-methods.php
+
+		-
+			message: '#^Parameter \#1 \$json of function json_decode expects string, bool\|string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: cron-system/includes/class-rop-helpers.php
+
+		-
+			message: '#^Parameter \#1 \$nonce of function wp_verify_nonce expects string, array\|float\|int\|string\|false\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: cron-system/rest-endpoints/class-rop-debug-ping.php
+
+		-
+			message: '#^Parameter \#1 \$str of function trim expects string, array\<mixed\>\|string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: cron-system/rest-endpoints/class-rop-system-base.php
+
+		-
+			message: '#^Cannot access offset ''host'' on array\{scheme\?\: string, host\?\: string, port\?\: int\<0, 65535\>, user\?\: string, pass\?\: string, path\?\: string, query\?\: string, fragment\?\: string\}\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: includes/admin/abstract/class-rop-services-abstract.php
+
+		-
+			message: '#^Cannot access offset ''path'' on array\{scheme\?\: string, host\?\: string, port\?\: int\<0, 65535\>, user\?\: string, pass\?\: string, path\?\: string, query\?\: string, fragment\?\: string\}\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: includes/admin/abstract/class-rop-services-abstract.php
+
+		-
+			message: '#^Cannot access offset ''sizes'' on array\{width\: int, height\: int, file\: string, sizes\: array, image_meta\: array, filesize\: int\}\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: includes/admin/abstract/class-rop-services-abstract.php
+
+		-
+			message: '#^Cannot access offset 0 on array\{string, int, int, bool\}\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: includes/admin/abstract/class-rop-services-abstract.php
+
+		-
+			message: '#^Offset ''service'' might not exist on array\{id\: mixed, service\: mixed, credentials\: mixed, available_accounts\: mixed, public_credentials\?\: mixed, \.\.\.\}\|null\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: includes/admin/abstract/class-rop-services-abstract.php
+
+		-
+			message: '#^Offset ''type'' might not exist on array\{ext\: string\|false, type\: string\|false\}\|string\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: includes/admin/abstract/class-rop-services-abstract.php
 
 		-
 			message: '#^Parameter \#1 \$args of function get_posts expects array\{numberposts\?\: int, category\?\: int\|string, include\?\: array\<int\>, exclude\?\: array\<int\>, suppress_filters\?\: bool, attachment_id\?\: int, author\?\: int\|string, author_name\?\: string, \.\.\.\}\|null, array\{post_type\: ''attachment'', fields\: ''ids'', posts_per_page\: ''20'', no_found_rows\: true, meta_query\: array\{array\{key\: ''_wp_attached_file'', value\: string, compare\: ''LIKE''\}\}\} given\.$#'
@@ -25,7 +91,37 @@ parameters:
 			path: includes/admin/abstract/class-rop-services-abstract.php
 
 		-
+			message: '#^Parameter \#1 \$data of function is_serialized expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 2
+			path: includes/admin/abstract/class-rop-services-abstract.php
+
+		-
+			message: '#^Parameter \#1 \$haystack of function strpos expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 2
+			path: includes/admin/abstract/class-rop-services-abstract.php
+
+		-
+			message: '#^Parameter \#1 \$str of function base64_encode expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/admin/abstract/class-rop-services-abstract.php
+
+		-
 			message: '#^Parameter \#1 \$string of function substr expects string, int\<1, max\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/admin/abstract/class-rop-services-abstract.php
+
+		-
+			message: '#^Parameter \#1 \$variable_representation of function unserialize expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 2
+			path: includes/admin/abstract/class-rop-services-abstract.php
+
+		-
+			message: '#^Parameter \#2 \$length of function fread expects int\<1, max\>, int\<0, max\>\|false given\.$#'
 			identifier: argument.type
 			count: 1
 			path: includes/admin/abstract/class-rop-services-abstract.php
@@ -35,6 +131,24 @@ parameters:
 			identifier: variable.undefined
 			count: 1
 			path: includes/admin/abstract/class-rop-services-abstract.php
+
+		-
+			message: '#^Parameter \#1 \$json of function json_decode expects string, bool\|string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/admin/abstract/class-rop-url-shortner-abstract.php
+
+		-
+			message: '#^Parameter \#3 \$value of function curl_setopt expects array\|string, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/admin/abstract/class-rop-url-shortner-abstract.php
+
+		-
+			message: '#^Argument of an invalid type array\<string, array\<string, mixed\>\>\|null supplied for foreach, only iterables are supported\.$#'
+			identifier: foreach.nonIterable
+			count: 1
+			path: includes/admin/class-rop-admin.php
 
 		-
 			message: '#^Call to function is_array\(\) with array\<int\|string, string\> will always evaluate to true\.$#'
@@ -55,15 +169,93 @@ parameters:
 			path: includes/admin/class-rop-admin.php
 
 		-
+			message: '#^Cannot access offset ''credentials'' on array\{id\: mixed, service\: mixed, credentials\: mixed, access_token\?\: mixed, user\: mixed, is_company\: mixed, account_type\: mixed, \.\.\.\}\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: includes/admin/class-rop-admin.php
+
+		-
+			message: '#^Cannot access offset ''service'' on array\{id\: mixed, service\: mixed, credentials\: mixed, access_token\?\: mixed, user\: mixed, is_company\: mixed, account_type\: mixed, \.\.\.\}\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 9
+			path: includes/admin/class-rop-admin.php
+
+		-
+			message: '#^Cannot access property \$id on WP_Screen\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: includes/admin/class-rop-admin.php
+
+		-
 			message: '#^Comparison operation "\>" between int\<1, max\> and 0 is always true\.$#'
 			identifier: greater.alwaysTrue
 			count: 1
 			path: includes/admin/class-rop-admin.php
 
 		-
+			message: '#^Offset ''post_id'' might not exist on array\{\}\|array\{post_id\: mixed, title\: string, account_id\: string\|false, service\: string, content\: mixed, hashtags\: mixed, post_url\: mixed, post_image\?\: string, \.\.\., \.\.\.\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: includes/admin/class-rop-admin.php
+
+		-
+			message: '#^Offset ''service'' might not exist on array\{id\: mixed, account\?\: mixed, user\?\: mixed, created\?\: mixed, active\?\: mixed, is_company\?\: mixed, img\?\: mixed, service\?\: mixed, \.\.\., \.\.\.\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: includes/admin/class-rop-admin.php
+
+		-
+			message: '#^Offset ''service'' might not exist on array\{\}\|array\{id\: mixed, service\: mixed, credentials\: mixed, available_accounts\: mixed, public_credentials\?\: mixed, \.\.\.\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: includes/admin/class-rop-admin.php
+
+		-
+			message: '#^Parameter \#1 \$content of function wp_pre_kses_less_than expects string, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/admin/class-rop-admin.php
+
+		-
+			message: '#^Parameter \#1 \$haystack of function strpos expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/admin/class-rop-admin.php
+
+		-
+			message: '#^Parameter \#1 \$post of function get_post_type expects int\|WP_Post\|null, int\|string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/admin/class-rop-admin.php
+
+		-
+			message: '#^Parameter \#1 \$post_details of method Rop_Services_Abstract\:\:share\(\) expects array\{post_id\: mixed, title\: string, account_id\: string\|false, service\: string, content\: mixed, hashtags\: mixed, post_url\: mixed, post_image\?\: string, \.\.\., \.\.\.\}, array\{\}\|array\{content\: mixed\}\|array\{post_id\: mixed, title\: string, account_id\: string\|false, service\: string, content\: mixed, hashtags\: mixed, post_url\: mixed, post_image\?\: string, \.\.\., \.\.\.\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/admin/class-rop-admin.php
+
+		-
+			message: '#^Parameter \#1 \$str of function strip_tags expects string, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/admin/class-rop-admin.php
+
+		-
+			message: '#^Parameter \#2 \$args of method Rop_Services_Abstract\:\:share\(\) expects array\{\}\|array\{id\: mixed, service\: mixed, credentials\: mixed, access_token\?\: mixed, user\: mixed, is_company\: mixed, account_type\: mixed, \.\.\.\}, array\{id\: mixed, service\: mixed, credentials\: mixed, access_token\?\: mixed, user\: mixed, is_company\: mixed, account_type\: mixed, \.\.\.\}\|false given\.$#'
+			identifier: argument.type
+			count: 2
+			path: includes/admin/class-rop-admin.php
+
+		-
 			message: '#^Parameter \#3 \$deps of function wp_enqueue_style expects array\<string\>, string given\.$#'
 			identifier: argument.type
 			count: 1
+			path: includes/admin/class-rop-admin.php
+
+		-
+			message: '#^Parameter \#4 \$ver of function wp_register_script expects bool\|string\|null, int\<1, max\>\|string given\.$#'
+			identifier: argument.type
+			count: 3
 			path: includes/admin/class-rop-admin.php
 
 		-
@@ -91,8 +283,20 @@ parameters:
 			path: includes/admin/class-rop-admin.php
 
 		-
+			message: '#^Method Rop_Global_Settings\:\:get_default_schedule\(\) should return array\{type\: mixed, interval_r\: mixed, interval_f\: mixed, timestamp\?\: mixed, \.\.\.\} but returns array\{interval_r\: float, type\: ''recurring''\}\|array\{type\: ''recurring'', interval_r\: float, interval_f\: mixed, timestamp\?\: mixed, \.\.\.\}\.$#'
+			identifier: return.type
+			count: 1
+			path: includes/admin/class-rop-global-settings.php
+
+		-
 			message: '#^Call to function is_string\(\) with string will always evaluate to true\.$#'
 			identifier: function.alreadyNarrowedType
+			count: 1
+			path: includes/admin/class-rop-logger.php
+
+		-
+			message: '#^Parameter \#2 \$subject of function preg_match expects string, string\|null given\.$#'
+			identifier: argument.type
 			count: 1
 			path: includes/admin/class-rop-logger.php
 
@@ -121,9 +325,63 @@ parameters:
 			path: includes/admin/class-rop-rest-api.php
 
 		-
+			message: '#^Cannot access offset ''credentials'' on array\<string, mixed\>\|Rop_Services_Abstract\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: includes/admin/class-rop-rest-api.php
+
+		-
+			message: '#^Cannot access offset ''service'' on array\<string, mixed\>\|Rop_Services_Abstract\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 8
+			path: includes/admin/class-rop-rest-api.php
+
+		-
+			message: '#^Cannot access offset non\-falsy\-string on array\{\}\|Rop_Services_Abstract\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: includes/admin/class-rop-rest-api.php
+
+		-
 			message: '#^Instantiated class Rop_Pro_Api not found\.$#'
 			identifier: class.notFound
 			count: 4
+			path: includes/admin/class-rop-rest-api.php
+
+		-
+			message: '#^Offset ''default_interval'' might not exist on array\{\}\|array\{default_interval\: mixed, min_interval\: mixed, step_interval\: mixed, minimum_post_age\: mixed, maximum_post_age\: mixed, number_of_posts\: mixed, more_than_once\: mixed, available_post_types\: mixed, \.\.\., \.\.\.\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: includes/admin/class-rop-rest-api.php
+
+		-
+			message: '#^Parameter \#1 \$array of function reset expects array\|object, array\<mixed\>\|true given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/admin/class-rop-rest-api.php
+
+		-
+			message: '#^Parameter \#1 \$array_arg of function current expects array\|object, array\<mixed\>\|true given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/admin/class-rop-rest-api.php
+
+		-
+			message: '#^Parameter \#1 \$data of method Rop_Api_Response\:\:set_data\(\) expects array\<mixed\>\|bool, array\<int, int\>\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/admin/class-rop-rest-api.php
+
+		-
+			message: '#^Parameter \#1 \$new_service of method Rop_Services_Model\:\:add_authenticated_service\(\) expects array\<string, array\{id\: mixed, service\: mixed, credentials\: mixed, available_accounts\: mixed, public_credentials\?\: mixed, \.\.\.\}\>, array\<non\-falsy\-string, mixed\>\|Rop_Services_Abstract given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/admin/class-rop-rest-api.php
+
+		-
+			message: '#^Parameter \#1 \$new_service of method Rop_Services_Model\:\:add_authenticated_service\(\) expects array\<string, array\{id\: mixed, service\: mixed, credentials\: mixed, available_accounts\: mixed, public_credentials\?\: mixed, \.\.\.\}\>, non\-empty\-array\<string, array\{id\: mixed, service\: mixed, credentials\: mixed, available_accounts\: mixed, public_credentials\?\: mixed, \.\.\.\}\|null\> given\.$#'
+			identifier: argument.type
+			count: 10
 			path: includes/admin/class-rop-rest-api.php
 
 		-
@@ -131,6 +389,66 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: includes/admin/class-rop-rest-api.php
+
+		-
+			message: '#^Parameter \#2 \.\.\.\$args of function array_merge expects array, array\<mixed\>\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/admin/class-rop-rest-api.php
+
+		-
+			message: '#^Method Rop_Services_Factory\:\:build\(\) should return Rop_Services_Abstract but returns object\.$#'
+			identifier: return.type
+			count: 1
+			path: includes/admin/class-rop-services-factory.php
+
+		-
+			message: '#^Method Rop_Shortner_Factory\:\:build\(\) should return Rop_Url_Shortner_Abstract but returns object\.$#'
+			identifier: return.type
+			count: 1
+			path: includes/admin/class-rop-shortner-factory.php
+
+		-
+			message: '#^Parameter \#1 \$text of method Rop_Bluesky_Api\:\:generate_facets\(\) expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/admin/helpers/class-rop-bluesky-api.php
+
+		-
+			message: '#^Parameter \#2 \$args of function wp_remote_post expects array\{method\?\: string, timeout\?\: float, redirection\?\: int, httpversion\?\: string, user\-agent\?\: string, reject_unsafe_urls\?\: bool, blocking\?\: bool, headers\?\: array\|string, \.\.\.\}, array\{headers\: array\{Content\-Type\: ''application/json'', timeout\: 120, Authorization\: non\-falsy\-string\}, body\: non\-empty\-string\|false\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/admin/helpers/class-rop-bluesky-api.php
+
+		-
+			message: '#^Parameter \#2 \$args of function wp_remote_post expects array\{method\?\: string, timeout\?\: float, redirection\?\: int, httpversion\?\: string, user\-agent\?\: string, reject_unsafe_urls\?\: bool, blocking\?\: bool, headers\?\: array\|string, \.\.\.\}, array\{headers\: array\{Content\-Type\: ''application/json'', timeout\: 120\}, body\: non\-empty\-string\|false\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/admin/helpers/class-rop-bluesky-api.php
+
+		-
+			message: '#^Cannot access offset int\<0, max\> on list\<string\>\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: includes/admin/helpers/class-rop-content-helper.php
+
+		-
+			message: '#^Parameter \#1 \$input of function array_slice expects array, list\<string\>\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/admin/helpers/class-rop-content-helper.php
+
+		-
+			message: '#^Parameter \#1 \$var of function count expects array\|Countable, list\<string\>\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/admin/helpers/class-rop-content-helper.php
+
+		-
+			message: '#^Parameter \#3 \$length of function mb_substr expects int\|null, int\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/admin/helpers/class-rop-content-helper.php
 
 		-
 			message: '#^Access to constant STATUS_PENDING on an unknown class ActionScheduler_Store\.$#'
@@ -151,9 +469,45 @@ parameters:
 			path: includes/admin/helpers/class-rop-cron-helper.php
 
 		-
+			message: '#^Parameter \#1 \$str of function strtolower expects string, int\|string\|null given\.$#'
+			identifier: argument.type
+			count: 2
+			path: includes/admin/helpers/class-rop-cron-helper.php
+
+		-
+			message: '#^Access to an undefined property WP_Error\|WP_Term\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: includes/admin/helpers/class-rop-db-upgrade.php
+
+		-
+			message: '#^Cannot access property \$ID on int\|WP_Post\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: includes/admin/helpers/class-rop-db-upgrade.php
+
+		-
+			message: '#^Cannot access property \$post_title on int\|WP_Post\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: includes/admin/helpers/class-rop-db-upgrade.php
+
+		-
 			message: '#^Left side of && is always true\.$#'
 			identifier: booleanAnd.leftAlwaysTrue
 			count: 2
+			path: includes/admin/helpers/class-rop-db-upgrade.php
+
+		-
+			message: '#^Offset ''service'' might not exist on array\{id\: mixed, account\?\: mixed, user\?\: mixed, created\?\: mixed, active\?\: mixed, is_company\?\: mixed, img\?\: mixed, service\?\: mixed, \.\.\., \.\.\.\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 23
+			path: includes/admin/helpers/class-rop-db-upgrade.php
+
+		-
+			message: '#^Parameter \#1 \$new_service of method Rop_Services_Model\:\:add_authenticated_service\(\) expects array\<string, array\{id\: mixed, service\: mixed, credentials\: mixed, available_accounts\: mixed, public_credentials\?\: mixed, \.\.\.\}\>, non\-empty\-array\<string, array\{id\: mixed, service\: mixed, credentials\: mixed, available_accounts\: mixed, public_credentials\?\: mixed, \.\.\.\}\|null\> given\.$#'
+			identifier: argument.type
+			count: 1
 			path: includes/admin/helpers/class-rop-db-upgrade.php
 
 		-
@@ -161,6 +515,30 @@ parameters:
 			identifier: variable.undefined
 			count: 1
 			path: includes/admin/helpers/class-rop-db-upgrade.php
+
+		-
+			message: '#^Call to an undefined method object\:\:getError\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: includes/admin/helpers/class-rop-exception-handler.php
+
+		-
+			message: '#^Call to an undefined method object\:\:getErrorCode\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: includes/admin/helpers/class-rop-exception-handler.php
+
+		-
+			message: '#^Call to an undefined method object\:\:getErrorDescription\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: includes/admin/helpers/class-rop-exception-handler.php
+
+		-
+			message: '#^Call to an undefined method object\:\:getErrorReason\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: includes/admin/helpers/class-rop-exception-handler.php
 
 		-
 			message: '#^Property Rop_Exception_Handler\:\:\$exception is never read, only written\.$#'
@@ -187,8 +565,110 @@ parameters:
 			path: includes/admin/helpers/class-rop-post-format-helper.php
 
 		-
+			message: '#^Cannot access offset ''custom_meta_field'' on array\{\}\|array\{wpml_language\?\: mixed, post_content\: mixed, custom_meta_field\: mixed, maximum_length\: mixed, custom_text\: mixed, custom_text_pos\: mixed, include_link\: mixed, url_from_meta\: mixed, \.\.\., \.\.\.\}\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: includes/admin/helpers/class-rop-post-format-helper.php
+
+		-
+			message: '#^Cannot access offset ''custom_text'' on array\{\}\|array\{wpml_language\?\: mixed, post_content\: mixed, custom_meta_field\: mixed, maximum_length\: mixed, custom_text\: mixed, custom_text_pos\: mixed, include_link\: mixed, url_from_meta\: mixed, \.\.\., \.\.\.\}\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: includes/admin/helpers/class-rop-post-format-helper.php
+
+		-
+			message: '#^Cannot access offset ''hashtags'' on array\{\}\|array\{wpml_language\?\: mixed, post_content\: mixed, custom_meta_field\: mixed, maximum_length\: mixed, custom_text\: mixed, custom_text_pos\: mixed, include_link\: mixed, url_from_meta\: mixed, \.\.\., \.\.\.\}\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: includes/admin/helpers/class-rop-post-format-helper.php
+
+		-
+			message: '#^Cannot access offset ''hashtags_common'' on array\{\}\|array\{wpml_language\?\: mixed, post_content\: mixed, custom_meta_field\: mixed, maximum_length\: mixed, custom_text\: mixed, custom_text_pos\: mixed, include_link\: mixed, url_from_meta\: mixed, \.\.\., \.\.\.\}\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: includes/admin/helpers/class-rop-post-format-helper.php
+
+		-
+			message: '#^Cannot access offset ''hashtags_length'' on array\{\}\|array\{wpml_language\?\: mixed, post_content\: mixed, custom_meta_field\: mixed, maximum_length\: mixed, custom_text\: mixed, custom_text_pos\: mixed, include_link\: mixed, url_from_meta\: mixed, \.\.\., \.\.\.\}\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: includes/admin/helpers/class-rop-post-format-helper.php
+
+		-
+			message: '#^Cannot access offset ''include_link'' on array\{\}\|array\{wpml_language\?\: mixed, post_content\: mixed, custom_meta_field\: mixed, maximum_length\: mixed, custom_text\: mixed, custom_text_pos\: mixed, include_link\: mixed, url_from_meta\: mixed, \.\.\., \.\.\.\}\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: includes/admin/helpers/class-rop-post-format-helper.php
+
+		-
+			message: '#^Cannot access offset ''maximum_length'' on array\{\}\|array\{wpml_language\?\: mixed, post_content\: mixed, custom_meta_field\: mixed, maximum_length\: mixed, custom_text\: mixed, custom_text_pos\: mixed, include_link\: mixed, url_from_meta\: mixed, \.\.\., \.\.\.\}\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: includes/admin/helpers/class-rop-post-format-helper.php
+
+		-
+			message: '#^Cannot access offset ''post_content'' on array\{\}\|array\{wpml_language\?\: mixed, post_content\: mixed, custom_meta_field\: mixed, maximum_length\: mixed, custom_text\: mixed, custom_text_pos\: mixed, include_link\: mixed, url_from_meta\: mixed, \.\.\., \.\.\.\}\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: includes/admin/helpers/class-rop-post-format-helper.php
+
+		-
+			message: '#^Cannot access offset ''short_url'' on array\{\}\|array\{wpml_language\?\: mixed, post_content\: mixed, custom_meta_field\: mixed, maximum_length\: mixed, custom_text\: mixed, custom_text_pos\: mixed, include_link\: mixed, url_from_meta\: mixed, \.\.\., \.\.\.\}\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 3
+			path: includes/admin/helpers/class-rop-post-format-helper.php
+
+		-
+			message: '#^Cannot access offset ''utm_campaign_medium'' on array\{\}\|array\{wpml_language\?\: mixed, post_content\: mixed, custom_meta_field\: mixed, maximum_length\: mixed, custom_text\: mixed, custom_text_pos\: mixed, include_link\: mixed, url_from_meta\: mixed, \.\.\., \.\.\.\}\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: includes/admin/helpers/class-rop-post-format-helper.php
+
+		-
+			message: '#^Cannot access offset ''utm_campaign_name'' on array\{\}\|array\{wpml_language\?\: mixed, post_content\: mixed, custom_meta_field\: mixed, maximum_length\: mixed, custom_text\: mixed, custom_text_pos\: mixed, include_link\: mixed, url_from_meta\: mixed, \.\.\., \.\.\.\}\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: includes/admin/helpers/class-rop-post-format-helper.php
+
+		-
 			message: '#^Function trp_switch_language not found\.$#'
 			identifier: function.notFound
+			count: 1
+			path: includes/admin/helpers/class-rop-post-format-helper.php
+
+		-
+			message: '#^Method Rop_Post_Format_Helper\:\:build_content\(\) should return array\{display_content\: string, hashtags\: string\} but returns array\.$#'
+			identifier: return.type
+			count: 2
+			path: includes/admin/helpers/class-rop-post-format-helper.php
+
+		-
+			message: '#^Method Rop_Post_Format_Helper\:\:remove_divi_shortcodes\(\) should return string but returns string\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: includes/admin/helpers/class-rop-post-format-helper.php
+
+		-
+			message: '#^Parameter \#1 \$input_list of function wp_list_pluck expects array, array\<int, WP_Term\>\|WP_Error given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/admin/helpers/class-rop-post-format-helper.php
+
+		-
+			message: '#^Parameter \#1 \$str of function md5 expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 2
+			path: includes/admin/helpers/class-rop-post-format-helper.php
+
+		-
+			message: '#^Parameter \#1 \$url of method Rop_Posts_Selector_Model\:\:rop_wpml_link\(\) expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/admin/helpers/class-rop-post-format-helper.php
+
+		-
+			message: '#^Parameter \#2 \$callback of function add_filter expects callable\(\)\: mixed, array\{mixed, ''filter_image…''\} given\.$#'
+			identifier: argument.type
 			count: 1
 			path: includes/admin/helpers/class-rop-post-format-helper.php
 
@@ -199,9 +679,69 @@ parameters:
 			path: includes/admin/helpers/class-rop-post-format-helper.php
 
 		-
+			message: '#^Parameter \#2 \$str of function explode expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/admin/helpers/class-rop-post-format-helper.php
+
+		-
+			message: '#^Access to an undefined property object\:\:\$result\.$#'
+			identifier: property.notFound
+			count: 3
+			path: includes/admin/helpers/class-rop-telegram-api.php
+
+		-
+			message: '#^Offset ''service'' might not exist on array\{id\: mixed, account\?\: mixed, user\?\: mixed, created\?\: mixed, active\?\: mixed, is_company\?\: mixed, img\?\: mixed, service\?\: mixed, \.\.\., \.\.\.\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: includes/admin/models/class-rop-post-format-model.php
+
+		-
+			message: '#^Property Rop_Post_Format_Model\:\:\$post_format \(array\<string, array\{wpml_language\?\: mixed, post_content\: mixed, custom_meta_field\: mixed, maximum_length\: mixed, custom_text\: mixed, custom_text_pos\: mixed, include_link\: mixed, url_from_meta\: mixed, \.\.\., \.\.\.\}\>\) does not accept non\-empty\-array\<string, array\>\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: includes/admin/models/class-rop-post-format-model.php
+
+		-
+			message: '#^Argument of an invalid type array\<int, int\|string\|WP_Term\>\|string\|WP_Error supplied for foreach, only iterables are supported\.$#'
+			identifier: foreach.nonIterable
+			count: 1
+			path: includes/admin/models/class-rop-posts-selector-model.php
+
+		-
+			message: '#^Cannot access property \$ID on int\|WP_Post\.$#'
+			identifier: property.nonObject
+			count: 2
+			path: includes/admin/models/class-rop-posts-selector-model.php
+
+		-
+			message: '#^Cannot access property \$name on int\|string\|WP_Term\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: includes/admin/models/class-rop-posts-selector-model.php
+
+		-
+			message: '#^Cannot access property \$post_title on int\|WP_Post\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: includes/admin/models/class-rop-posts-selector-model.php
+
+		-
+			message: '#^Cannot access property \$term_id on int\|string\|WP_Term\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: includes/admin/models/class-rop-posts-selector-model.php
+
+		-
 			message: '#^Function trp_switch_language not found\.$#'
 			identifier: function.notFound
 			count: 1
+			path: includes/admin/models/class-rop-posts-selector-model.php
+
+		-
+			message: '#^Parameter \#1 \$arr1 of function array_diff expects an array of values castable to string, array\<int\|WP_Post\> given\.$#'
+			identifier: argument.type
+			count: 2
 			path: includes/admin/models/class-rop-posts-selector-model.php
 
 		-
@@ -211,16 +751,178 @@ parameters:
 			path: includes/admin/models/class-rop-posts-selector-model.php
 
 		-
+			message: '#^Parameter \#2 \$timestamp of function date expects int, int\|false given\.$#'
+			identifier: argument.type
+			count: 2
+			path: includes/admin/models/class-rop-posts-selector-model.php
+
+		-
 			message: '#^Variable \$wpml_current_lang might not be defined\.$#'
 			identifier: variable.undefined
 			count: 1
 			path: includes/admin/models/class-rop-posts-selector-model.php
 
 		-
-			message: '#^Offset ''value'' does not exist on float\|int\|numeric\-string\.$#'
+			message: '#^Method Rop_Scheduler_Model\:\:create_schedule\(\) should return array\{type\: mixed, interval_r\: mixed, interval_f\: mixed, timestamp\?\: mixed, \.\.\.\} but returns array\.$#'
+			identifier: return.type
+			count: 1
+			path: includes/admin/models/class-rop-scheduler-model.php
+
+		-
+			message: '#^Method Rop_Scheduler_Model\:\:generate_upcoming_events\(\) should return array\<int, int\> but returns list\<int\|false\>\.$#'
+			identifier: return.type
+			count: 1
+			path: includes/admin/models/class-rop-scheduler-model.php
+
+		-
+			message: '#^Parameter \#1 \$time of method Rop_Scheduler_Model\:\:add_to_time\(\) expects int, int\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/admin/models/class-rop-scheduler-model.php
+
+		-
+			message: '#^Offset ''available_accounts'' might not exist on array\{\}\|array\{available_accounts\: mixed\}\|array\{id\: mixed, service\: mixed, credentials\: mixed, available_accounts\: mixed, public_credentials\?\: mixed, \.\.\.\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: includes/admin/models/class-rop-services-model.php
+
+		-
+			message: '#^Offset ''available_accounts'' might not exist on array\{\}\|array\{id\: mixed, service\: mixed, credentials\: mixed, available_accounts\: mixed, public_credentials\?\: mixed, \.\.\.\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 3
+			path: includes/admin/models/class-rop-services-model.php
+
+		-
+			message: '#^Parameter \#1 \$accounts_list of method Rop_Services_Model\:\:facebook_exception_toast_remove\(\) expects array\<string, array\{\}\|array\{id\: mixed, service\: mixed, credentials\: mixed, available_accounts\: mixed, public_credentials\?\: mixed, \.\.\.\}\>, non\-empty\-array\<string, array\{available_accounts\: array\<non\-falsy\-string, mixed\>\}\|array\{id\: mixed, service\: mixed, credentials\: mixed, available_accounts\: array\<non\-falsy\-string, mixed\>, public_credentials\?\: mixed, \.\.\.\}\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/admin/models/class-rop-services-model.php
+
+		-
+			message: '#^Parameter \#1 \$new_auth_services of method Rop_Services_Model\:\:update_authenticated_services\(\) expects array\<string, array\{\}\|array\{id\: mixed, service\: mixed, credentials\: mixed, available_accounts\: mixed, public_credentials\?\: mixed, \.\.\.\}\>, array\<string, array\{available_accounts\: mixed\}\|array\{id\: mixed, service\: mixed, credentials\: mixed, available_accounts\: mixed, public_credentials\?\: mixed, \.\.\.\}\|array\{id\: mixed, service\: mixed, credentials\: mixed, available_accounts\: mixed, public_credentials\?\: mixed\}\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/admin/models/class-rop-services-model.php
+
+		-
+			message: '#^Cannot access offset ''value'' on float\|int\|numeric\-string\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: includes/admin/models/class-rop-settings-model.php
+
+		-
+			message: '#^Offset ''beta_user'' might not exist on array\{\}\|array\{default_interval\: mixed, min_interval\: mixed, step_interval\: mixed, minimum_post_age\: mixed, maximum_post_age\: mixed, number_of_posts\: mixed, more_than_once\: mixed, available_post_types\: mixed, \.\.\., \.\.\.\}\.$#'
 			identifier: offsetAccess.notFound
 			count: 1
 			path: includes/admin/models/class-rop-settings-model.php
+
+		-
+			message: '#^Offset ''default_interval'' might not exist on array\{\}\|array\{default_interval\: mixed, min_interval\: mixed, step_interval\: mixed, minimum_post_age\: mixed, maximum_post_age\: mixed, number_of_posts\: mixed, more_than_once\: mixed, available_post_types\: mixed, \.\.\., \.\.\.\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: includes/admin/models/class-rop-settings-model.php
+
+		-
+			message: '#^Offset ''exclude_taxonomies'' might not exist on array\{\}\|array\{default_interval\: mixed, min_interval\: mixed, step_interval\: mixed, minimum_post_age\: mixed, maximum_post_age\: mixed, number_of_posts\: mixed, more_than_once\: mixed, available_post_types\: mixed, \.\.\., \.\.\.\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: includes/admin/models/class-rop-settings-model.php
+
+		-
+			message: '#^Offset ''maximum_post_age'' might not exist on array\{\}\|array\{default_interval\: mixed, min_interval\: mixed, step_interval\: mixed, minimum_post_age\: mixed, maximum_post_age\: mixed, number_of_posts\: mixed, more_than_once\: mixed, available_post_types\: mixed, \.\.\., \.\.\.\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: includes/admin/models/class-rop-settings-model.php
+
+		-
+			message: '#^Offset ''minimum_post_age'' might not exist on array\{\}\|array\{default_interval\: mixed, min_interval\: mixed, step_interval\: mixed, minimum_post_age\: mixed, maximum_post_age\: mixed, number_of_posts\: mixed, more_than_once\: mixed, available_post_types\: mixed, \.\.\., \.\.\.\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: includes/admin/models/class-rop-settings-model.php
+
+		-
+			message: '#^Offset ''more_than_once'' might not exist on array\{\}\|array\{default_interval\: mixed, min_interval\: mixed, step_interval\: mixed, minimum_post_age\: mixed, maximum_post_age\: mixed, number_of_posts\: mixed, more_than_once\: mixed, available_post_types\: mixed, \.\.\., \.\.\.\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: includes/admin/models/class-rop-settings-model.php
+
+		-
+			message: '#^Offset ''number_of_posts'' might not exist on array\{\}\|array\{default_interval\: mixed, min_interval\: mixed, step_interval\: mixed, minimum_post_age\: mixed, maximum_post_age\: mixed, number_of_posts\: mixed, more_than_once\: mixed, available_post_types\: mixed, \.\.\., \.\.\.\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: includes/admin/models/class-rop-settings-model.php
+
+		-
+			message: '#^Offset ''remote_check'' might not exist on array\{\}\|array\{default_interval\: mixed, min_interval\: mixed, step_interval\: mixed, minimum_post_age\: mixed, maximum_post_age\: mixed, number_of_posts\: mixed, more_than_once\: mixed, available_post_types\: mixed, \.\.\., \.\.\.\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: includes/admin/models/class-rop-settings-model.php
+
+		-
+			message: '#^Offset ''selected_post_types'' might not exist on array\{\}\|array\{default_interval\: mixed, min_interval\: mixed, step_interval\: mixed, minimum_post_age\: mixed, maximum_post_age\: mixed, number_of_posts\: mixed, more_than_once\: mixed, available_post_types\: mixed, \.\.\., \.\.\.\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 3
+			path: includes/admin/models/class-rop-settings-model.php
+
+		-
+			message: '#^Offset ''selected_posts'' might not exist on array\{\}\|array\{default_interval\: mixed, min_interval\: mixed, step_interval\: mixed, minimum_post_age\: mixed, maximum_post_age\: mixed, number_of_posts\: mixed, more_than_once\: mixed, available_post_types\: mixed, \.\.\., \.\.\.\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: includes/admin/models/class-rop-settings-model.php
+
+		-
+			message: '#^Offset ''selected_taxonomies'' might not exist on array\{\}\|array\{default_interval\: mixed, min_interval\: mixed, step_interval\: mixed, minimum_post_age\: mixed, maximum_post_age\: mixed, number_of_posts\: mixed, more_than_once\: mixed, available_post_types\: mixed, \.\.\., \.\.\.\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: includes/admin/models/class-rop-settings-model.php
+
+		-
+			message: '#^Offset ''start_time'' might not exist on array\{\}\|array\{default_interval\: mixed, min_interval\: mixed, step_interval\: mixed, minimum_post_age\: mixed, maximum_post_age\: mixed, number_of_posts\: mixed, more_than_once\: mixed, available_post_types\: mixed, \.\.\., \.\.\.\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: includes/admin/models/class-rop-settings-model.php
+
+		-
+			message: '#^Parameter \#1 \$settings of method Rop_Settings_Model\:\:normalize_settings\(\) expects array\{default_interval\: mixed, min_interval\: mixed, step_interval\: mixed, minimum_post_age\: mixed, maximum_post_age\: mixed, number_of_posts\: mixed, more_than_once\: mixed, available_post_types\: mixed, \.\.\., \.\.\.\}, array given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/admin/models/class-rop-settings-model.php
+
+		-
+			message: '#^Property Rop_Settings_Model\:\:\$settings \(array\{\}\|array\{default_interval\: mixed, min_interval\: mixed, step_interval\: mixed, minimum_post_age\: mixed, maximum_post_age\: mixed, number_of_posts\: mixed, more_than_once\: mixed, available_post_types\: mixed, \.\.\., \.\.\.\}\) does not accept array\{available_taxonomies\: list\<array\{name\: string, value\: int, tax\: string, selected\: bool\}\>\}\|array\{default_interval\: mixed, min_interval\: mixed, step_interval\: mixed, minimum_post_age\: mixed, maximum_post_age\: mixed, number_of_posts\: mixed, more_than_once\: mixed, available_post_types\: mixed, \.\.\., \.\.\.\}\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: includes/admin/models/class-rop-settings-model.php
+
+		-
+			message: '#^Access to an undefined property object\:\:\$accessJwt\.$#'
+			identifier: property.notFound
+			count: 2
+			path: includes/admin/services/class-rop-bluesky-service.php
+
+		-
+			message: '#^Access to an undefined property object\:\:\$refreshJwt\.$#'
+			identifier: property.notFound
+			count: 1
+			path: includes/admin/services/class-rop-bluesky-service.php
+
+		-
+			message: '#^Offset ''credentials'' might not exist on array\{\}\|array\{id\: mixed, service\: mixed, credentials\: mixed, access_token\?\: mixed, user\: mixed, is_company\: mixed, account_type\: mixed, \.\.\.\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 2
+			path: includes/admin/services/class-rop-bluesky-service.php
+
+		-
+			message: '#^Offset ''user'' might not exist on array\{\}\|array\{id\: mixed, service\: mixed, credentials\: mixed, access_token\?\: mixed, user\: mixed, is_company\: mixed, account_type\: mixed, \.\.\.\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 2
+			path: includes/admin/services/class-rop-bluesky-service.php
+
+		-
+			message: '#^Parameter \#1 \$url of function attachment_url_to_postid expects string, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/admin/services/class-rop-bluesky-service.php
 
 		-
 			message: '#^Access to an undefined property Rop_Facebook_Service\:\:\$token\.$#'
@@ -235,9 +937,51 @@ parameters:
 			path: includes/admin/services/class-rop-facebook-service.php
 
 		-
+			message: '#^Cannot call method get\(\) on Facebook\\Facebook\|null\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: includes/admin/services/class-rop-facebook-service.php
+
+		-
+			message: '#^Cannot call method getRedirectLoginHelper\(\) on Facebook\\Facebook\|null\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: includes/admin/services/class-rop-facebook-service.php
+
+		-
+			message: '#^Cannot call method getUrl\(\) on Facebook\\GraphNodes\\GraphPicture\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: includes/admin/services/class-rop-facebook-service.php
+
+		-
+			message: '#^Cannot call method getValue\(\) on Facebook\\Authentication\\AccessToken\|string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: includes/admin/services/class-rop-facebook-service.php
+
+		-
 			message: '#^Cannot call method getValue\(\) on string\.$#'
 			identifier: method.nonObject
 			count: 2
+			path: includes/admin/services/class-rop-facebook-service.php
+
+		-
+			message: '#^Cannot call method next\(\) on Facebook\\Facebook\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: includes/admin/services/class-rop-facebook-service.php
+
+		-
+			message: '#^Cannot call method sendRequest\(\) on Facebook\\Facebook\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: includes/admin/services/class-rop-facebook-service.php
+
+		-
+			message: '#^Cannot call method setDefaultAccessToken\(\) on Facebook\\Facebook\|null\.$#'
+			identifier: method.nonObject
+			count: 1
 			path: includes/admin/services/class-rop-facebook-service.php
 
 		-
@@ -247,9 +991,57 @@ parameters:
 			path: includes/admin/services/class-rop-facebook-service.php
 
 		-
+			message: '#^Offset ''post_image'' might not exist on array\{post_id\: mixed, title\: string, account_id\: string\|false, service\: string, content\: mixed, hashtags\: mixed, post_url\: mixed, post_image\?\: string, \.\.\., \.\.\.\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 2
+			path: includes/admin/services/class-rop-facebook-service.php
+
+		-
 			message: '#^Offset ''source'' on non\-empty\-array\<string, mixed\> in isset\(\) always exists and is not nullable\.$#'
 			identifier: isset.offset
 			count: 2
+			path: includes/admin/services/class-rop-facebook-service.php
+
+		-
+			message: '#^Offset ''user'' might not exist on array\{\}\|array\{id\: mixed, service\: mixed, credentials\: mixed, access_token\?\: mixed, user\: mixed, is_company\: mixed, account_type\: mixed, \.\.\.\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 2
+			path: includes/admin/services/class-rop-facebook-service.php
+
+		-
+			message: '#^Parameter \#1 \$accessToken of class Facebook\\Authentication\\AccessToken constructor expects string, Facebook\\Authentication\\AccessToken\|null given\.$#'
+			identifier: argument.type
+			count: 2
+			path: includes/admin/services/class-rop-facebook-service.php
+
+		-
+			message: '#^Parameter \#1 \$filename of class CURLFile constructor expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 2
+			path: includes/admin/services/class-rop-facebook-service.php
+
+		-
+			message: '#^Parameter \#1 \$haystack of function strpos expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/admin/services/class-rop-facebook-service.php
+
+		-
+			message: '#^Parameter \#1 \$json of function json_decode expects string, bool\|string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/admin/services/class-rop-facebook-service.php
+
+		-
+			message: '#^Parameter \#2 \$mime_type of class CURLFile constructor expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 2
+			path: includes/admin/services/class-rop-facebook-service.php
+
+		-
+			message: '#^Parameter \#3 \$value of function curl_setopt expects non\-empty\-string, string given\.$#'
+			identifier: argument.type
+			count: 1
 			path: includes/admin/services/class-rop-facebook-service.php
 
 		-
@@ -274,6 +1066,36 @@ parameters:
 			message: '#^Access to property \$accounts_locations_localPosts on an unknown class Google_Service_MyBusiness\.$#'
 			identifier: class.notFound
 			count: 1
+			path: includes/admin/services/class-rop-gmb-service.php
+
+		-
+			message: '#^Call to an undefined method object\:\:setCallToAction\(\)\.$#'
+			identifier: method.notFound
+			count: 3
+			path: includes/admin/services/class-rop-gmb-service.php
+
+		-
+			message: '#^Call to an undefined method object\:\:setLanguageCode\(\)\.$#'
+			identifier: method.notFound
+			count: 4
+			path: includes/admin/services/class-rop-gmb-service.php
+
+		-
+			message: '#^Call to an undefined method object\:\:setMedia\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: includes/admin/services/class-rop-gmb-service.php
+
+		-
+			message: '#^Call to an undefined method object\:\:setSummary\(\)\.$#'
+			identifier: method.notFound
+			count: 4
+			path: includes/admin/services/class-rop-gmb-service.php
+
+		-
+			message: '#^Call to an undefined method object\:\:setTopicType\(\)\.$#'
+			identifier: method.notFound
+			count: 4
 			path: includes/admin/services/class-rop-gmb-service.php
 
 		-
@@ -325,6 +1147,42 @@ parameters:
 			path: includes/admin/services/class-rop-gmb-service.php
 
 		-
+			message: '#^Offset ''id'' might not exist on array\{\}\|array\{id\: mixed, service\: mixed, credentials\: mixed, access_token\?\: mixed, user\: mixed, is_company\: mixed, account_type\: mixed, \.\.\.\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: includes/admin/services/class-rop-gmb-service.php
+
+		-
+			message: '#^Offset ''post_image'' might not exist on array\{post_id\: mixed, title\: string, account_id\: string\|false, service\: string, content\: mixed, hashtags\: mixed, post_url\: mixed, post_image\?\: string, \.\.\., \.\.\.\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: includes/admin/services/class-rop-gmb-service.php
+
+		-
+			message: '#^Offset ''user'' might not exist on array\{\}\|array\{id\: mixed, service\: mixed, credentials\: mixed, access_token\?\: mixed, user\: mixed, is_company\: mixed, account_type\: mixed, \.\.\.\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 2
+			path: includes/admin/services/class-rop-gmb-service.php
+
+		-
+			message: '#^Parameter \#1 \$filename of function file_exists expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/admin/services/class-rop-gmb-service.php
+
+		-
+			message: '#^Parameter \#1 \$path of function wp_get_image_editor expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/admin/services/class-rop-gmb-service.php
+
+		-
+			message: '#^Parameter \#3 \$subject of function preg_replace expects array\<float\|int\|string\>\|string, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/admin/services/class-rop-gmb-service.php
+
+		-
 			message: '#^Path in include_once\(\) "\./wp\-admin/includes/plugin\.php" is not a file or it does not exist\.$#'
 			identifier: includeOnce.fileNotFound
 			count: 1
@@ -343,25 +1201,13 @@ parameters:
 			path: includes/admin/services/class-rop-gmb-service.php
 
 		-
+			message: '#^Call to an undefined method object\:\:api\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: includes/admin/services/class-rop-linkedin-service.php
+
+		-
 			message: '#^Call to method api\(\) on an unknown class LinkedIn\\Client\.$#'
-			identifier: class.notFound
-			count: 1
-			path: includes/admin/services/class-rop-linkedin-service.php
-
-		-
-			message: '#^Call to method getAccessToken\(\) on an unknown class LinkedIn\\Client\.$#'
-			identifier: class.notFound
-			count: 1
-			path: includes/admin/services/class-rop-linkedin-service.php
-
-		-
-			message: '#^Call to method getLoginUrl\(\) on an unknown class LinkedIn\\Client\.$#'
-			identifier: class.notFound
-			count: 2
-			path: includes/admin/services/class-rop-linkedin-service.php
-
-		-
-			message: '#^Call to method oauth\(\) on an unknown class LinkedIn\\Client\.$#'
 			identifier: class.notFound
 			count: 1
 			path: includes/admin/services/class-rop-linkedin-service.php
@@ -379,6 +1225,24 @@ parameters:
 			path: includes/admin/services/class-rop-linkedin-service.php
 
 		-
+			message: '#^Cannot call method getAccessToken\(\) on LinkedIn\\Client\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: includes/admin/services/class-rop-linkedin-service.php
+
+		-
+			message: '#^Cannot call method getLoginUrl\(\) on LinkedIn\\Client\|null\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: includes/admin/services/class-rop-linkedin-service.php
+
+		-
+			message: '#^Cannot call method oauth\(\) on LinkedIn\\Client\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: includes/admin/services/class-rop-linkedin-service.php
+
+		-
 			message: '#^Instantiated class LinkedIn\\AccessToken not found\.$#'
 			identifier: class.notFound
 			count: 1
@@ -387,6 +1251,96 @@ parameters:
 		-
 			message: '#^Method Rop_Linkedin_Service\:\:get_api\(\) has invalid return type LinkedIn\\Client\.$#'
 			identifier: class.notFound
+			count: 1
+			path: includes/admin/services/class-rop-linkedin-service.php
+
+		-
+			message: '#^Method Rop_Linkedin_Service\:\:get_users\(\) should return list\<array\{id\: mixed, account\?\: mixed, user\?\: mixed, created\?\: mixed, active\?\: mixed, is_company\?\: mixed, img\?\: mixed, service\?\: mixed, \.\.\., \.\.\.\}\> but returns non\-empty\-list\<array\>\.$#'
+			identifier: return.type
+			count: 2
+			path: includes/admin/services/class-rop-linkedin-service.php
+
+		-
+			message: '#^Offset ''credentials'' might not exist on array\{\}\|array\{id\: mixed, service\: mixed, credentials\: mixed, access_token\?\: mixed, user\: mixed, is_company\: mixed, account_type\: mixed, \.\.\.\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: includes/admin/services/class-rop-linkedin-service.php
+
+		-
+			message: '#^Offset ''id'' might not exist on array\{\}\|array\{id\: mixed, service\: mixed, credentials\: mixed, access_token\?\: mixed, user\: mixed, is_company\: mixed, account_type\: mixed, \.\.\.\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: includes/admin/services/class-rop-linkedin-service.php
+
+		-
+			message: '#^Offset ''is_company'' might not exist on array\{id\: mixed, account\?\: mixed, user\?\: mixed, created\?\: mixed, active\?\: mixed, is_company\?\: mixed, img\?\: mixed, service\?\: mixed, \.\.\., \.\.\.\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: includes/admin/services/class-rop-linkedin-service.php
+
+		-
+			message: '#^Offset ''is_company'' might not exist on array\{\}\|array\{id\: mixed, service\: mixed, credentials\: mixed, access_token\?\: mixed, user\: mixed, is_company\: mixed, account_type\: mixed, \.\.\.\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 4
+			path: includes/admin/services/class-rop-linkedin-service.php
+
+		-
+			message: '#^Offset ''post_image'' might not exist on array\{post_id\: mixed, title\: string, account_id\: string\|false, service\: string, content\: mixed, hashtags\: mixed, post_url\: mixed, post_image\?\: string, \.\.\., \.\.\.\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 2
+			path: includes/admin/services/class-rop-linkedin-service.php
+
+		-
+			message: '#^Offset ''user'' might not exist on array\{\}\|array\{id\: mixed, service\: mixed, credentials\: mixed, access_token\?\: mixed, user\: mixed, is_company\: mixed, account_type\: mixed, \.\.\.\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 2
+			path: includes/admin/services/class-rop-linkedin-service.php
+
+		-
+			message: '#^Parameter \#1 \$given_id of method Rop_Services_Abstract\:\:treat_underscore_exception\(\) expects string, int\|string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/admin/services/class-rop-linkedin-service.php
+
+		-
+			message: '#^Parameter \#1 \$haystack of function strpos expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/admin/services/class-rop-linkedin-service.php
+
+		-
+			message: '#^Parameter \#1 \$image_url of method Rop_Services_Abstract\:\:get_path_by_url\(\) expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/admin/services/class-rop-linkedin-service.php
+
+		-
+			message: '#^Parameter \#1 \$imagetype of function image_type_to_mime_type expects int, int\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/admin/services/class-rop-linkedin-service.php
+
+		-
+			message: '#^Parameter \#1 \$string of function html_entity_decode expects string, string\|null given\.$#'
+			identifier: argument.type
+			count: 5
+			path: includes/admin/services/class-rop-linkedin-service.php
+
+		-
+			message: '#^Parameter \#1 \$string of function strlen expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/admin/services/class-rop-linkedin-service.php
+
+		-
+			message: '#^Parameter \#2 \$args of function wp_remote_post expects array\{method\?\: string, timeout\?\: float, redirection\?\: int, httpversion\?\: string, user\-agent\?\: string, reject_unsafe_urls\?\: bool, blocking\?\: bool, headers\?\: array\|string, \.\.\.\}, array\{body\: non\-empty\-string\|false, headers\: array\{Content\-Type\: ''application/json'', x\-li\-format\: ''json'', X\-Restli\-Protocol\-Version\: ''2\.0\.0'', Authorization\: non\-falsy\-string, Linkedin\-Version\: mixed\}\} given\.$#'
+			identifier: argument.type
+			count: 2
+			path: includes/admin/services/class-rop-linkedin-service.php
+
+		-
+			message: '#^Parameter \#2 \$args of function wp_remote_request expects array\{method\?\: string, timeout\?\: float, redirection\?\: int, httpversion\?\: string, user\-agent\?\: string, reject_unsafe_urls\?\: bool, blocking\?\: bool, headers\?\: array\|string, \.\.\.\}, array\{method\: ''PUT'', headers\: array\{Authorization\: non\-falsy\-string, Content\-type\: string, Content\-Length\: int\<0, max\>\}, body\: string\|false\} given\.$#'
+			identifier: argument.type
 			count: 1
 			path: includes/admin/services/class-rop-linkedin-service.php
 
@@ -403,9 +1357,57 @@ parameters:
 			path: includes/admin/services/class-rop-linkedin-service.php
 
 		-
+			message: '#^Access to an undefined property object\:\:\$error_description\.$#'
+			identifier: property.notFound
+			count: 1
+			path: includes/admin/services/class-rop-mastodon-service.php
+
+		-
+			message: '#^Cannot access offset ''host'' on array\{scheme\?\: string, host\?\: string, port\?\: int\<0, 65535\>, user\?\: string, pass\?\: string, path\?\: string, query\?\: string, fragment\?\: string\}\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: includes/admin/services/class-rop-mastodon-service.php
+
+		-
+			message: '#^Cannot access property \$display_name on object\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: includes/admin/services/class-rop-mastodon-service.php
+
+		-
+			message: '#^Cannot access property \$id on object\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: includes/admin/services/class-rop-mastodon-service.php
+
+		-
+			message: '#^Cannot access property \$url on object\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: includes/admin/services/class-rop-mastodon-service.php
+
+		-
+			message: '#^Cannot access property \$username on object\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: includes/admin/services/class-rop-mastodon-service.php
+
+		-
 			message: '#^Constant SECURE_AUTH_SALT not found\.$#'
 			identifier: constant.notFound
 			count: 4
+			path: includes/admin/services/class-rop-mastodon-service.php
+
+		-
+			message: '#^Offset ''post_image'' might not exist on array\{post_id\: mixed, title\: string, account_id\: string\|false, service\: string, content\: mixed, hashtags\: mixed, post_url\: mixed, post_image\?\: string, \.\.\., \.\.\.\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: includes/admin/services/class-rop-mastodon-service.php
+
+		-
+			message: '#^Offset ''type'' might not exist on ''''\|array\{ext\: string\|false, type\: string\|false\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
 			path: includes/admin/services/class-rop-mastodon-service.php
 
 		-
@@ -415,7 +1417,37 @@ parameters:
 			path: includes/admin/services/class-rop-mastodon-service.php
 
 		-
+			message: '#^Offset ''user'' might not exist on array\{\}\|array\{id\: mixed, service\: mixed, credentials\: mixed, access_token\?\: mixed, user\: mixed, is_company\: mixed, account_type\: mixed, \.\.\.\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 2
+			path: includes/admin/services/class-rop-mastodon-service.php
+
+		-
+			message: '#^Parameter \#1 \$finfo of function finfo_file expects resource, resource\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/admin/services/class-rop-mastodon-service.php
+
+		-
+			message: '#^Parameter \#1 \$haystack of function strpos expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/admin/services/class-rop-mastodon-service.php
+
+		-
+			message: '#^Parameter \#1 \$media_path of method Rop_Mastodon_Service\:\:upload_media\(\) expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/admin/services/class-rop-mastodon-service.php
+
+		-
 			message: '#^Parameter \#1 \$str of function md5 expects string, int\<1, max\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/admin/services/class-rop-mastodon-service.php
+
+		-
+			message: '#^Parameter \#2 \$args of function wp_remote_post expects array\{method\?\: string, timeout\?\: float, redirection\?\: int, httpversion\?\: string, user\-agent\?\: string, reject_unsafe_urls\?\: bool, blocking\?\: bool, headers\?\: array\|string, \.\.\.\}, array\{body\: non\-empty\-string\|false, headers\: array\{timeout\: 120, Authorization\: non\-falsy\-string, Accept\: ''application/json'', Content\-Type\: ''application/json''\}, data_format\: ''body''\} given\.$#'
 			identifier: argument.type
 			count: 1
 			path: includes/admin/services/class-rop-mastodon-service.php
@@ -431,6 +1463,12 @@ parameters:
 			identifier: notIdentical.alwaysTrue
 			count: 1
 			path: includes/admin/services/class-rop-mastodon-service.php
+
+		-
+			message: '#^Access to an undefined property object\:\:\$users\.$#'
+			identifier: property.notFound
+			count: 1
+			path: includes/admin/services/class-rop-pinterest-service.php
 
 		-
 			message: '#^Access to property \$auth on an unknown class DirkGroenen\\Pinterest\\Pinterest\.$#'
@@ -481,10 +1519,106 @@ parameters:
 			path: includes/admin/services/class-rop-pinterest-service.php
 
 		-
+			message: '#^Method Rop_Pinterest_Service\:\:retrieve_image_id_from_db\(\) should return int\<0, max\>\|false but returns int\.$#'
+			identifier: return.type
+			count: 1
+			path: includes/admin/services/class-rop-pinterest-service.php
+
+		-
+			message: '#^Offset ''created'' might not exist on array\{id\: mixed, account\?\: mixed, user\?\: mixed, created\?\: mixed, active\?\: mixed, is_company\?\: mixed, img\?\: mixed, service\?\: mixed, \.\.\., \.\.\.\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: includes/admin/services/class-rop-pinterest-service.php
+
+		-
+			message: '#^Offset ''credentials'' might not exist on array\{\}\|array\{id\: mixed, service\: mixed, credentials\: mixed, access_token\?\: mixed, user\: mixed, is_company\: mixed, account_type\: mixed, \.\.\.\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: includes/admin/services/class-rop-pinterest-service.php
+
+		-
 			message: '#^Offset ''file'' on array\{file\: string, width\: int, height\: int, path\: string, url\: string\} in isset\(\) always exists and is not nullable\.$#'
 			identifier: isset.offset
 			count: 1
 			path: includes/admin/services/class-rop-pinterest-service.php
+
+		-
+			message: '#^Offset ''id'' might not exist on array\{\}\|array\{id\: mixed, service\: mixed, credentials\: mixed, access_token\?\: mixed, user\: mixed, is_company\: mixed, account_type\: mixed, \.\.\.\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 5
+			path: includes/admin/services/class-rop-pinterest-service.php
+
+		-
+			message: '#^Offset ''type'' might not exist on ''''\|array\{ext\: string\|false, type\: string\|false\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: includes/admin/services/class-rop-pinterest-service.php
+
+		-
+			message: '#^Parameter \#1 \$fp of function fclose expects resource, resource\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/admin/services/class-rop-pinterest-service.php
+
+		-
+			message: '#^Parameter \#1 \$fp of function fread expects resource, resource\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/admin/services/class-rop-pinterest-service.php
+
+		-
+			message: '#^Parameter \#1 \$haystack of function strpos expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/admin/services/class-rop-pinterest-service.php
+
+		-
+			message: '#^Parameter \#1 \$path of function realpath expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/admin/services/class-rop-pinterest-service.php
+
+		-
+			message: '#^Parameter \#1 \$path of function wp_basename expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/admin/services/class-rop-pinterest-service.php
+
+		-
+			message: '#^Parameter \#1 \$str of function base64_encode expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/admin/services/class-rop-pinterest-service.php
+
+		-
+			message: '#^Parameter \#2 \$length of function fread expects int\<1, max\>, int\<0, max\>\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/admin/services/class-rop-pinterest-service.php
+
+		-
+			message: '#^Parameter \#3 \$subject of function str_replace expects array\<string\>\|string, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/admin/services/class-rop-pinterest-service.php
+
+		-
+			message: '#^Access to an undefined property object\:\:\$first_name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: includes/admin/services/class-rop-telegram-service.php
+
+		-
+			message: '#^Access to an undefined property object\:\:\$message_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: includes/admin/services/class-rop-telegram-service.php
+
+		-
+			message: '#^Access to an undefined property object\:\:\$username\.$#'
+			identifier: property.notFound
+			count: 1
+			path: includes/admin/services/class-rop-telegram-service.php
 
 		-
 			message: '#^Call to method getMessage\(\) on an unknown class Telegram\\Bot\\Exceptions\\TelegramSDKException\.$#'
@@ -493,10 +1627,124 @@ parameters:
 			path: includes/admin/services/class-rop-telegram-service.php
 
 		-
+			message: '#^Cannot call method get_profile_photo\(\) on Rop_Telegram_Api\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: includes/admin/services/class-rop-telegram-service.php
+
+		-
+			message: '#^Cannot call method get_user_accounts\(\) on Rop_Telegram_Api\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: includes/admin/services/class-rop-telegram-service.php
+
+		-
+			message: '#^Cannot call method send_message\(\) on Rop_Telegram_Api\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: includes/admin/services/class-rop-telegram-service.php
+
+		-
 			message: '#^Caught class Telegram\\Bot\\Exceptions\\TelegramSDKException not found\.$#'
 			identifier: class.notFound
 			count: 1
 			path: includes/admin/services/class-rop-telegram-service.php
+
+		-
+			message: '#^Offset ''credentials'' might not exist on array\{\}\|array\{id\: mixed, service\: mixed, credentials\: mixed, access_token\?\: mixed, user\: mixed, is_company\: mixed, account_type\: mixed, \.\.\.\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 2
+			path: includes/admin/services/class-rop-telegram-service.php
+
+		-
+			message: '#^Offset ''post_image'' might not exist on array\{post_id\: mixed, title\: string, account_id\: string\|false, service\: string, content\: mixed, hashtags\: mixed, post_url\: mixed, post_image\?\: string, \.\.\., \.\.\.\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: includes/admin/services/class-rop-telegram-service.php
+
+		-
+			message: '#^Offset ''type'' might not exist on ''''\|array\{ext\: string\|false, type\: string\|false\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: includes/admin/services/class-rop-telegram-service.php
+
+		-
+			message: '#^Offset ''user'' might not exist on array\{\}\|array\{id\: mixed, service\: mixed, credentials\: mixed, access_token\?\: mixed, user\: mixed, is_company\: mixed, account_type\: mixed, \.\.\.\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 2
+			path: includes/admin/services/class-rop-telegram-service.php
+
+		-
+			message: '#^Parameter \#1 \$haystack of function strpos expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/admin/services/class-rop-telegram-service.php
+
+		-
+			message: '#^Access to an undefined property object\:\:\$blogs\.$#'
+			identifier: property.notFound
+			count: 1
+			path: includes/admin/services/class-rop-tumblr-service.php
+
+		-
+			message: '#^Argument of an invalid type array\<array\<string, mixed\>\>\|null supplied for foreach, only iterables are supported\.$#'
+			identifier: foreach.nonIterable
+			count: 1
+			path: includes/admin/services/class-rop-tumblr-service.php
+
+		-
+			message: '#^Argument of an invalid type array\<mixed\>\|null supplied for foreach, only iterables are supported\.$#'
+			identifier: foreach.nonIterable
+			count: 1
+			path: includes/admin/services/class-rop-tumblr-service.php
+
+		-
+			message: '#^Method Rop_Tumblr_Service\:\:get_users\(\) should return list\<array\{id\: mixed, account\?\: mixed, user\?\: mixed, created\?\: mixed, active\?\: mixed, is_company\?\: mixed, img\?\: mixed, service\?\: mixed, \.\.\., \.\.\.\}\> but returns list\<array\>\.$#'
+			identifier: return.type
+			count: 1
+			path: includes/admin/services/class-rop-tumblr-service.php
+
+		-
+			message: '#^Method Rop_Tumblr_Service\:\:get_users_rs_app\(\) should return list\<array\{id\: mixed, account\?\: mixed, user\?\: mixed, created\?\: mixed, active\?\: mixed, is_company\?\: mixed, img\?\: mixed, service\?\: mixed, \.\.\., \.\.\.\}\> but returns list\<array\>\.$#'
+			identifier: return.type
+			count: 1
+			path: includes/admin/services/class-rop-tumblr-service.php
+
+		-
+			message: '#^Offset ''credentials'' might not exist on array\{\}\|array\{id\: mixed, service\: mixed, credentials\: mixed, access_token\?\: mixed, user\: mixed, is_company\: mixed, account_type\: mixed, \.\.\.\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 4
+			path: includes/admin/services/class-rop-tumblr-service.php
+
+		-
+			message: '#^Offset ''id'' might not exist on array\{\}\|array\{id\: mixed, service\: mixed, credentials\: mixed, access_token\?\: mixed, user\: mixed, is_company\: mixed, account_type\: mixed, \.\.\.\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: includes/admin/services/class-rop-tumblr-service.php
+
+		-
+			message: '#^Offset ''user'' might not exist on array\{\}\|array\{id\: mixed, service\: mixed, credentials\: mixed, access_token\?\: mixed, user\: mixed, is_company\: mixed, account_type\: mixed, \.\.\.\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 2
+			path: includes/admin/services/class-rop-tumblr-service.php
+
+		-
+			message: '#^Parameter \#1 \$data of method Rop_Services_Abstract\:\:strip_whitespace\(\) expects string, string\|null given\.$#'
+			identifier: argument.type
+			count: 2
+			path: includes/admin/services/class-rop-tumblr-service.php
+
+		-
+			message: '#^Parameter \#1 \$file_path of method Rop_Services_Abstract\:\:is_remote_file\(\) expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/admin/services/class-rop-tumblr-service.php
+
+		-
+			message: '#^Parameter \#1 \$image_path of method Rop_Services_Abstract\:\:convert_image_to_base64\(\) expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/admin/services/class-rop-tumblr-service.php
 
 		-
 			message: '#^Parameter \#2 \$user_id of function get_the_author_meta expects int\|false, string given\.$#'
@@ -509,6 +1757,180 @@ parameters:
 			identifier: variable.undefined
 			count: 1
 			path: includes/admin/services/class-rop-tumblr-service.php
+
+		-
+			message: '#^Access to an undefined property object\:\:\$default_profile_image\.$#'
+			identifier: property.notFound
+			count: 1
+			path: includes/admin/services/class-rop-twitter-service.php
+
+		-
+			message: '#^Access to an undefined property object\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: includes/admin/services/class-rop-twitter-service.php
+
+		-
+			message: '#^Access to an undefined property object\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: includes/admin/services/class-rop-twitter-service.php
+
+		-
+			message: '#^Access to an undefined property object\:\:\$profile_image_url_https\.$#'
+			identifier: property.notFound
+			count: 1
+			path: includes/admin/services/class-rop-twitter-service.php
+
+		-
+			message: '#^Access to an undefined property object\:\:\$screen_name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: includes/admin/services/class-rop-twitter-service.php
+
+		-
+			message: '#^Call to an undefined method object\:\:mediaStatus\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: includes/admin/services/class-rop-twitter-service.php
+
+		-
+			message: '#^Call to an undefined method object\:\:setApiVersion\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: includes/admin/services/class-rop-twitter-service.php
+
+		-
+			message: '#^Call to an undefined method object\:\:setTimeouts\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: includes/admin/services/class-rop-twitter-service.php
+
+		-
+			message: '#^Call to an undefined method object\:\:upload\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: includes/admin/services/class-rop-twitter-service.php
+
+		-
+			message: '#^Cannot access offset ''host'' on array\{scheme\?\: string, host\?\: string, port\?\: int\<0, 65535\>, user\?\: string, pass\?\: string, path\?\: string, query\?\: string, fragment\?\: string\}\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: includes/admin/services/class-rop-twitter-service.php
+
+		-
+			message: '#^Offset ''post_image'' might not exist on array\{post_id\: mixed, title\: string, account_id\: string\|false, service\: string, content\: mixed, hashtags\: mixed, post_url\: mixed, post_image\?\: string, \.\.\., \.\.\.\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: includes/admin/services/class-rop-twitter-service.php
+
+		-
+			message: '#^Offset ''type'' might not exist on ''''\|array\{ext\: string\|false, type\: string\|false\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 6
+			path: includes/admin/services/class-rop-twitter-service.php
+
+		-
+			message: '#^Offset ''user'' might not exist on array\{id\: mixed, account\?\: mixed, user\?\: mixed, created\?\: mixed, active\?\: mixed, is_company\?\: mixed, img\?\: mixed, service\?\: mixed, \.\.\., \.\.\.\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: includes/admin/services/class-rop-twitter-service.php
+
+		-
+			message: '#^Offset ''user'' might not exist on array\{\}\|array\{id\: mixed, service\: mixed, credentials\: mixed, access_token\?\: mixed, user\: mixed, is_company\: mixed, account_type\: mixed, \.\.\.\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 2
+			path: includes/admin/services/class-rop-twitter-service.php
+
+		-
+			message: '#^Parameter \#1 \$data of method Rop_Services_Abstract\:\:strip_whitespace\(\) expects string, string\|null given\.$#'
+			identifier: argument.type
+			count: 2
+			path: includes/admin/services/class-rop-twitter-service.php
+
+		-
+			message: '#^Parameter \#1 \$file of function wp_delete_file expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/admin/services/class-rop-twitter-service.php
+
+		-
+			message: '#^Parameter \#1 \$haystack of function strpos expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 4
+			path: includes/admin/services/class-rop-twitter-service.php
+
+		-
+			message: '#^Parameter \#2 \$api of method Rop_Twitter_Service\:\:twitter_media_post\(\) expects object, Rop_Vendor\\TwitterOAuth\\TwitterOAuth\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/admin/services/class-rop-twitter-service.php
+
+		-
+			message: '#^Parameter \#2 \$callback of function add_filter expects callable\(\)\: mixed, array\{mixed, ''filter_image…''\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/admin/services/class-rop-twitter-service.php
+
+		-
+			message: '#^Cannot access offset ''host'' on array\{scheme\?\: string, host\?\: string, port\?\: int\<0, 65535\>, user\?\: string, pass\?\: string, path\?\: string, query\?\: string, fragment\?\: string\}\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: includes/admin/services/class-rop-vk-service.php
+
+		-
+			message: '#^Offset ''credentials'' might not exist on array\{\}\|array\{id\: mixed, service\: mixed, credentials\: mixed, access_token\?\: mixed, user\: mixed, is_company\: mixed, account_type\: mixed, \.\.\.\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: includes/admin/services/class-rop-vk-service.php
+
+		-
+			message: '#^Offset ''is_company'' might not exist on array\{\}\|array\{id\: mixed, service\: mixed, credentials\: mixed, access_token\?\: mixed, user\: mixed, is_company\: mixed, account_type\: mixed, \.\.\.\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 3
+			path: includes/admin/services/class-rop-vk-service.php
+
+		-
+			message: '#^Offset ''post_image'' might not exist on array\{post_id\: mixed, title\: string, account_id\: string\|false, service\: string, content\: mixed, hashtags\: mixed, post_url\: mixed, post_image\?\: string, \.\.\., \.\.\.\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: includes/admin/services/class-rop-vk-service.php
+
+		-
+			message: '#^Offset ''type'' might not exist on ''''\|array\{ext\: string\|false, type\: string\|false\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 2
+			path: includes/admin/services/class-rop-vk-service.php
+
+		-
+			message: '#^Parameter \#1 \$file of function wp_delete_file expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/admin/services/class-rop-vk-service.php
+
+		-
+			message: '#^Parameter \#1 \$filename of class CURLFile constructor expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/admin/services/class-rop-vk-service.php
+
+		-
+			message: '#^Parameter \#1 \$haystack of function strpos expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 3
+			path: includes/admin/services/class-rop-vk-service.php
+
+		-
+			message: '#^Parameter \#1 \$json of function json_decode expects string, bool\|string given\.$#'
+			identifier: argument.type
+			count: 2
+			path: includes/admin/services/class-rop-vk-service.php
+
+		-
+			message: '#^Parameter \#3 \$attachment_path of method Rop_Vk_Service\:\:vk_video_post\(\) expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/admin/services/class-rop-vk-service.php
 
 		-
 			message: '#^Strict comparison using \!\=\= between int\<0, max\>\|false and true will always evaluate to true\.$#'
@@ -547,6 +1969,36 @@ parameters:
 			path: includes/admin/views/custom_fields_view.php
 
 		-
+			message: '#^Parameter \#2 \$callback of function add_action expects callable\(\)\: mixed, array\{object, non\-empty\-string\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/class-rop-loader.php
+
+		-
+			message: '#^Parameter \#2 \$callback of function add_filter expects callable\(\)\: mixed, array\{object, non\-empty\-string\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/class-rop-loader.php
+
+		-
+			message: '#^Binary operation "\." between ''The service "'' and Rop_Services_Abstract\|string results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: includes/class-rop.php
+
+		-
+			message: '#^Binary operation "\." between Rop_Services_Abstract\|string and ''_service'' results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: includes/class-rop.php
+
+		-
+			message: '#^Call to an undefined method Rop_Services_Abstract\|Rop_Services_Factory\:\:build\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: includes/class-rop.php
+
+		-
 			message: '#^Parameter \#1 \$path of function basename expects string, null given\.$#'
 			identifier: argument.type
 			count: 1
@@ -557,6 +2009,12 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: includes/class-rop.php
+
+		-
+			message: '#^Parameter \#1 \$autoload_function of function spl_autoload_register expects callable\(string\)\: void, array\{''Rop_Autoloader'', ''loader''\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tweet-old-post.php
 
 		-
 			message: '#^Path in require_once\(\) "\./wp\-admin/includes/plugin\.php" is not a file or it does not exist\.$#'

@@ -1,5 +1,5 @@
 parameters:
-	level: 6
+	level: 8
 	paths:
 		- %currentWorkingDirectory%/tweet-old-post.php
 		- %currentWorkingDirectory%/class-rop-autoloader.php
