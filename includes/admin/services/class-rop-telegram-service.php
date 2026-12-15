@@ -232,13 +232,14 @@ class Rop_Telegram_Service extends Rop_Services_Abstract {
 	 */
 	private function tlg_media_post( $post_details, $hashtags, $args, $chat_id ) {
 
-		$attachment_url = $post_details['post_image'];
 		// If the post has no image but "Share as image post" is checked
 		// share as an article post.
-		if ( empty( $attachment_url ) ) {
+		if ( empty( $post_details['post_image'] ) ) {
 			$this->logger->info( 'No image set for post, but "Share as Image Post" is checked. Falling back to article post' );
 			return $this->tlg_article_post( $post_details, $hashtags, $args, $chat_id );
 		}
+
+		$attachment_url = $post_details['post_image'];
 
 		$new_post = array(
 			'chat_id' => $chat_id,

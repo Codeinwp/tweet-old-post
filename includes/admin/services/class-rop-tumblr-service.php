@@ -22,6 +22,7 @@
  * @phpstan-import-type RopService from Rop_Services_Abstract
  * @phpstan-import-type RopShareArgs from Rop_Services_Model
  * @phpstan-import-type RopAccount from Rop_Services_Abstract
+ * @phpstan-type TumblrAppAccount array{id: int|string, account: string, user: string, img: mixed, ...}
  */
 class Rop_Tumblr_Service extends Rop_Services_Abstract {
 
@@ -263,11 +264,11 @@ class Rop_Tumblr_Service extends Rop_Services_Abstract {
 	 * @since   8.0.0
 	 * @access  public
 	 *
-	 * @param   array<mixed>|null $data Blogs list from the Tumblr user info response.
+	 * @param   list<object{name: string, title: string}> $data Blogs list from the Tumblr user info response.
 	 *
 	 * @return list<RopAccount>
 	 */
-	private function get_users( $data = null ) {
+	private function get_users( $data ) {
 		$users = array();
 
 		foreach ( $data as $page ) {
@@ -275,14 +276,14 @@ class Rop_Tumblr_Service extends Rop_Services_Abstract {
 			if ( isset( $page->name ) ) {
 				$img = 'https://api.tumblr.com/v2/blog/' . $page->name . '.tumblr.com/avatar';
 			}
-			$user_details = wp_parse_args(
+			$user_details = array_merge(
+				$this->user_default,
 				array(
 					'id'      => $page->name,
 					'user'    => $this->normalize_string( $page->title ),
 					'account' => $this->normalize_string( $page->name ),
 					'img'     => $img,
-				),
-				$this->user_default
+				)
 			);
 			$users[]      = $user_details;
 		}
@@ -299,23 +300,23 @@ class Rop_Tumblr_Service extends Rop_Services_Abstract {
 	 * @since   8.5.7
 	 * @access  public
 	 *
-	 * @param   array<array<string, mixed>>|null $data Accounts list decoded from the RS app pages data.
+	 * @param   array<TumblrAppAccount> $data Accounts list decoded from the RS app pages data.
 	 *
 	 * @return list<RopAccount>
 	 */
-	private function get_users_rs_app( $data = null ) {
+	private function get_users_rs_app( $data ) {
 		$users = array();
 
 		foreach ( $data as $page ) {
 
-			$user_details = wp_parse_args(
+			$user_details = array_merge(
+				$this->user_default,
 				array(
 					'id'      => $page['id'],
 					'user'    => $this->normalize_string( $page['account'] ),
 					'account' => $this->normalize_string( $page['user'] ),
 					'img'     => apply_filters( 'rop_custom_tmblr_avatar', $page['img'] ),
-				),
-				$this->user_default
+				)
 			);
 			$users[]      = $user_details;
 		}

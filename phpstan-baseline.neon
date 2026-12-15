@@ -91,12 +91,6 @@ parameters:
 			path: includes/admin/abstract/class-rop-services-abstract.php
 
 		-
-			message: '#^Parameter \#1 \$data of function is_serialized expects string, string\|false given\.$#'
-			identifier: argument.type
-			count: 2
-			path: includes/admin/abstract/class-rop-services-abstract.php
-
-		-
 			message: '#^Parameter \#1 \$haystack of function strpos expects string, string\|false given\.$#'
 			identifier: argument.type
 			count: 2
@@ -112,12 +106,6 @@ parameters:
 			message: '#^Parameter \#1 \$string of function substr expects string, int\<1, max\> given\.$#'
 			identifier: argument.type
 			count: 1
-			path: includes/admin/abstract/class-rop-services-abstract.php
-
-		-
-			message: '#^Parameter \#1 \$variable_representation of function unserialize expects string, string\|false given\.$#'
-			identifier: argument.type
-			count: 2
 			path: includes/admin/abstract/class-rop-services-abstract.php
 
 		-
@@ -985,20 +973,8 @@ parameters:
 			path: includes/admin/services/class-rop-facebook-service.php
 
 		-
-			message: '#^Loose comparison using \!\= between non\-empty\-string and null will always evaluate to true\.$#'
-			identifier: notEqual.alwaysTrue
-			count: 1
-			path: includes/admin/services/class-rop-facebook-service.php
-
-		-
 			message: '#^Offset ''post_image'' might not exist on array\{post_id\: mixed, title\: string, account_id\: string\|false, service\: string, content\: mixed, hashtags\: mixed, post_url\: mixed, post_image\?\: string, \.\.\., \.\.\.\}\.$#'
 			identifier: offsetAccess.notFound
-			count: 2
-			path: includes/admin/services/class-rop-facebook-service.php
-
-		-
-			message: '#^Offset ''source'' on non\-empty\-array\<string, mixed\> in isset\(\) always exists and is not nullable\.$#'
-			identifier: isset.offset
 			count: 2
 			path: includes/admin/services/class-rop-facebook-service.php
 
@@ -1255,12 +1231,6 @@ parameters:
 			path: includes/admin/services/class-rop-linkedin-service.php
 
 		-
-			message: '#^Method Rop_Linkedin_Service\:\:get_users\(\) should return list\<array\{id\: mixed, account\?\: mixed, user\?\: mixed, created\?\: mixed, active\?\: mixed, is_company\?\: mixed, img\?\: mixed, service\?\: mixed, \.\.\., \.\.\.\}\> but returns non\-empty\-list\<array\>\.$#'
-			identifier: return.type
-			count: 2
-			path: includes/admin/services/class-rop-linkedin-service.php
-
-		-
 			message: '#^Offset ''credentials'' might not exist on array\{\}\|array\{id\: mixed, service\: mixed, credentials\: mixed, access_token\?\: mixed, user\: mixed, is_company\: mixed, account_type\: mixed, \.\.\.\}\.$#'
 			identifier: offsetAccess.notFound
 			count: 1
@@ -1369,50 +1339,14 @@ parameters:
 			path: includes/admin/services/class-rop-mastodon-service.php
 
 		-
-			message: '#^Cannot access property \$display_name on object\|null\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: includes/admin/services/class-rop-mastodon-service.php
-
-		-
-			message: '#^Cannot access property \$id on object\|null\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: includes/admin/services/class-rop-mastodon-service.php
-
-		-
-			message: '#^Cannot access property \$url on object\|null\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: includes/admin/services/class-rop-mastodon-service.php
-
-		-
-			message: '#^Cannot access property \$username on object\|null\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: includes/admin/services/class-rop-mastodon-service.php
-
-		-
 			message: '#^Constant SECURE_AUTH_SALT not found\.$#'
 			identifier: constant.notFound
 			count: 4
 			path: includes/admin/services/class-rop-mastodon-service.php
 
 		-
-			message: '#^Offset ''post_image'' might not exist on array\{post_id\: mixed, title\: string, account_id\: string\|false, service\: string, content\: mixed, hashtags\: mixed, post_url\: mixed, post_image\?\: string, \.\.\., \.\.\.\}\.$#'
-			identifier: offsetAccess.notFound
-			count: 1
-			path: includes/admin/services/class-rop-mastodon-service.php
-
-		-
 			message: '#^Offset ''type'' might not exist on ''''\|array\{ext\: string\|false, type\: string\|false\}\.$#'
 			identifier: offsetAccess.notFound
-			count: 1
-			path: includes/admin/services/class-rop-mastodon-service.php
-
-		-
-			message: '#^Offset ''type'' on array\{ext\: string\|false, type\: string\|false\} in isset\(\) always exists and is not nullable\.$#'
-			identifier: isset.offset
 			count: 1
 			path: includes/admin/services/class-rop-mastodon-service.php
 
@@ -1657,12 +1591,6 @@ parameters:
 			path: includes/admin/services/class-rop-telegram-service.php
 
 		-
-			message: '#^Offset ''post_image'' might not exist on array\{post_id\: mixed, title\: string, account_id\: string\|false, service\: string, content\: mixed, hashtags\: mixed, post_url\: mixed, post_image\?\: string, \.\.\., \.\.\.\}\.$#'
-			identifier: offsetAccess.notFound
-			count: 1
-			path: includes/admin/services/class-rop-telegram-service.php
-
-		-
 			message: '#^Offset ''type'' might not exist on ''''\|array\{ext\: string\|false, type\: string\|false\}\.$#'
 			identifier: offsetAccess.notFound
 			count: 1
@@ -1683,30 +1611,6 @@ parameters:
 		-
 			message: '#^Access to an undefined property object\:\:\$blogs\.$#'
 			identifier: property.notFound
-			count: 1
-			path: includes/admin/services/class-rop-tumblr-service.php
-
-		-
-			message: '#^Argument of an invalid type array\<array\<string, mixed\>\>\|null supplied for foreach, only iterables are supported\.$#'
-			identifier: foreach.nonIterable
-			count: 1
-			path: includes/admin/services/class-rop-tumblr-service.php
-
-		-
-			message: '#^Argument of an invalid type array\<mixed\>\|null supplied for foreach, only iterables are supported\.$#'
-			identifier: foreach.nonIterable
-			count: 1
-			path: includes/admin/services/class-rop-tumblr-service.php
-
-		-
-			message: '#^Method Rop_Tumblr_Service\:\:get_users\(\) should return list\<array\{id\: mixed, account\?\: mixed, user\?\: mixed, created\?\: mixed, active\?\: mixed, is_company\?\: mixed, img\?\: mixed, service\?\: mixed, \.\.\., \.\.\.\}\> but returns list\<array\>\.$#'
-			identifier: return.type
-			count: 1
-			path: includes/admin/services/class-rop-tumblr-service.php
-
-		-
-			message: '#^Method Rop_Tumblr_Service\:\:get_users_rs_app\(\) should return list\<array\{id\: mixed, account\?\: mixed, user\?\: mixed, created\?\: mixed, active\?\: mixed, is_company\?\: mixed, img\?\: mixed, service\?\: mixed, \.\.\., \.\.\.\}\> but returns list\<array\>\.$#'
-			identifier: return.type
 			count: 1
 			path: includes/admin/services/class-rop-tumblr-service.php
 
@@ -1891,12 +1795,6 @@ parameters:
 			path: includes/admin/services/class-rop-vk-service.php
 
 		-
-			message: '#^Offset ''post_image'' might not exist on array\{post_id\: mixed, title\: string, account_id\: string\|false, service\: string, content\: mixed, hashtags\: mixed, post_url\: mixed, post_image\?\: string, \.\.\., \.\.\.\}\.$#'
-			identifier: offsetAccess.notFound
-			count: 1
-			path: includes/admin/services/class-rop-vk-service.php
-
-		-
 			message: '#^Offset ''type'' might not exist on ''''\|array\{ext\: string\|false, type\: string\|false\}\.$#'
 			identifier: offsetAccess.notFound
 			count: 2
@@ -1943,12 +1841,6 @@ parameters:
 			identifier: variable.undefined
 			count: 1
 			path: includes/admin/services/class-rop-vk-service.php
-
-		-
-			message: '#^Call to function is_array\(\) with non\-empty\-array\<string, string\> will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: includes/admin/services/class-rop-webhook-service.php
 
 		-
 			message: '#^Path in include_once\(\) "\./wp\-admin/includes/plugin\.php" is not a file or it does not exist\.$#'

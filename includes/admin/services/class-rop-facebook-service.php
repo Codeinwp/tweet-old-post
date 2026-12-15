@@ -391,7 +391,7 @@ class Rop_Facebook_Service extends Rop_Services_Abstract {
 
 		$helper = $api->getRedirectLoginHelper();
 
-		if ( isset( $token ) && $token != '' && $token != null ) {
+		if ( isset( $token ) && $token != '' ) {
 			$longAccessToken = new \Facebook\Authentication\AccessToken( $this->token );
 			$token           = $longAccessToken->getValue();
 
@@ -871,9 +871,7 @@ class Rop_Facebook_Service extends Rop_Services_Abstract {
 					if ( ! empty( $attachment_url ) ) {
 						$post_data['url'] = $attachment_url; // To use HTTP request, we need image url back.
 					}
-					if ( isset( $post_data['source'] ) ) {
-						unset( $post_data['source'] );
-					}
+					unset( $post_data['source'] );
 
 					// Send the request via http request.
 					$sent_request = $this->remote_post_http( $url, $post_data );
@@ -941,9 +939,7 @@ class Rop_Facebook_Service extends Rop_Services_Abstract {
 							if ( ! empty( $attachment_url ) ) {
 								$post_data['url'] = $attachment_url; // To use HTTP request, we need image url back.
 							}
-							if ( isset( $post_data['source'] ) ) {
-								unset( $post_data['source'] );
-							}
+							unset( $post_data['source'] );
 							// Send the request via http request.
 							$sent_request = $this->remote_post_http( $url, $post_data );
 							$response     = $sent_request['response'];

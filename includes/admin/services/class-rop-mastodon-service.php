@@ -240,7 +240,7 @@ class Rop_Mastodon_Service extends Rop_Services_Abstract {
 	/**
 	 * Get user account data.
 	 *
-	 * @return false|object
+	 * @return false|\stdClass
 	 */
 	public function get_user_accounts() {
 		if ( empty( $this->credentials['oauth_token'] ) || empty( $this->credentials['domain'] ) ) {
@@ -265,7 +265,7 @@ class Rop_Mastodon_Service extends Rop_Services_Abstract {
 		$this->logger->info( 'Mastodon accounts verify credentials API response: ' . print_r( $response, true ) );
 		$response = json_decode( $response );
 
-		if ( ! isset( $response->id ) ) {
+		if ( ! ( $response instanceof \stdClass ) || ! isset( $response->id ) ) {
 			$this->logger->alert_error( 'Mastodon accounts verify credentials API Error: ' . print_r( $response, true ) );
 			return false;
 		}
@@ -293,11 +293,11 @@ class Rop_Mastodon_Service extends Rop_Services_Abstract {
 	 * @since   9.1.3
 	 * @access  public
 	 *
-	 * @param   object $data Response data from Mastodon.
+	 * @param   \stdClass $data Response data from Mastodon.
 	 *
-	 * @return array<string, RopAccount>
+	 * @return non-empty-array<string, RopAccount>
 	 */
-	private function get_users( $data = null ) {
+	private function get_users( $data ) {
 		// assign default values to variable.
 		$user = $this->user_default;
 
@@ -566,7 +566,7 @@ class Rop_Mastodon_Service extends Rop_Services_Abstract {
 	 *
 	 * @param RopPostDetails $post_details The post details to be published by the service.
 	 *
-	 * @return array<string, mixed>
+	 * @return array{status: string|null, visibility: 'public'}
 	 */
 	private function mastodon_article_post( $post_details ) {
 
@@ -586,7 +586,7 @@ class Rop_Mastodon_Service extends Rop_Services_Abstract {
 	 *
 	 * @param RopPostDetails $post_details The post details to be published by the service.
 	 *
-	 * @return array<string, mixed>
+	 * @return array{status: string|null, visibility: 'public'}
 	 */
 	private function mastodon_text_post( $post_details ) {
 
@@ -603,17 +603,18 @@ class Rop_Mastodon_Service extends Rop_Services_Abstract {
 	 *
 	 * @param RopPostDetails $post_details The post details to be published by the service.
 	 *
-	 * @return array<string, mixed> $new_post The post contents
+	 * @return array{status: string|null, visibility: 'public', media_ids?: array{positive-int}} $new_post The post contents
 	 */
 	private function mastodon_media_post( $post_details ) {
 
-		$attachment_url = $post_details['post_image'];
 		// If the post has no image but "Share as image post" is checked
 		// share as an article post.
-		if ( empty( $attachment_url ) ) {
+		if ( empty( $post_details['post_image'] ) ) {
 			$this->logger->info( 'No image set for post, but "Share as Image Post" is checked. Falling back to article post' );
 			return $this->mastodon_article_post( $post_details );
 		}
+
+		$attachment_url = $post_details['post_image'];
 
 		$passed_image_url_host = parse_url( $attachment_url )['host'];
 		$admin_site_url_host   = parse_url( get_site_url() )['host'];
@@ -665,7 +666,7 @@ class Rop_Mastodon_Service extends Rop_Services_Abstract {
 
 		$base_name = basename( $media_path );
 		$file_info = wp_check_filetype( $media_path );
-		$type      = isset( $file_info['type'] ) ? $file_info['type'] : '';
+		$type      = $file_info['type'];
 
 		$file_data = $wp_filesystem->get_contents( $media_path );
 		$api_url   = $this->get_api_endpoint( $this->credentials['domain'], 'api/v2/media' );

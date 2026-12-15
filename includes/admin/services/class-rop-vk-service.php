@@ -233,14 +233,14 @@ class Rop_Vk_Service extends Rop_Services_Abstract {
 			return false;
 		}
 
-		$attachment_url = $post_details['post_image'];
-
 		// If the post has no image but "Share as image post" is checked
 		// share as an article post
-		if ( empty( $attachment_url ) ) {
+		if ( empty( $post_details['post_image'] ) ) {
 			$this->logger->info( 'No image set for post, but "Share as Image Post" is checked. Falling back to article post' );
 			return $this->vk_article_post( $post_details, $hashtags, $args, $owner_id );
 		}
+
+		$attachment_url = $post_details['post_image'];
 
 		$passed_image_url_host = parse_url( $attachment_url )['host'];
 		$admin_site_url_host = parse_url( get_site_url() )['host'];
@@ -397,7 +397,7 @@ class Rop_Vk_Service extends Rop_Services_Abstract {
 	 * @param RopShareArgs|array{} $args Optional arguments needed by the method.
 	 * @param int                  $owner_id The owner id.
 	 *
-	 * @return array<string, mixed> $new_post The post contents
+	 * @return array{owner_id: int, friends_only: 0, message: string}
 	 */
 	private function vk_text_post( $post_details, $hashtags, $args, $owner_id ) {
 
@@ -422,7 +422,7 @@ class Rop_Vk_Service extends Rop_Services_Abstract {
 	 * @param RopShareArgs|array{} $args Optional arguments needed by the method.
 	 * @param int                  $owner_id The owner id.
 	 *
-	 * @return array<string, mixed>
+	 * @return array{owner_id: int, friends_only: 0, message: string, attachments?: string}
 	 */
 	private function vk_article_post( $post_details, $hashtags, $args, $owner_id ) {
 

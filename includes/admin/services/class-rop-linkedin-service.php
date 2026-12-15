@@ -414,14 +414,14 @@ class Rop_Linkedin_Service extends Rop_Services_Abstract {
 				return $users;
 			}
 
-			$users[] = wp_parse_args(
+			$users[] = array_merge(
+				$this->user_default,
 				array(
 					'id'         => $this->treat_underscore_exception( $company['id'] ),
 					'account'    => $email,
 					'is_company' => true,
 					'user'       => $company['localizedName'],
-				),
-				$this->user_default
+				)
 			);
 
 		}

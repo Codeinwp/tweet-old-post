@@ -116,7 +116,7 @@ class Rop_Webhook_Service extends Rop_Services_Abstract {
 			$headers = array_filter(
 				$headers,
 				function( $header ) {
-					return $header !== false && is_array( $header );
+					return $header !== false;
 				}
 			);
 		}
