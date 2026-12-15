@@ -313,15 +313,9 @@ parameters:
 			path: includes/admin/class-rop-rest-api.php
 
 		-
-			message: '#^Cannot access offset ''credentials'' on array\<string, mixed\>\|Rop_Services_Abstract\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 2
-			path: includes/admin/class-rop-rest-api.php
-
-		-
 			message: '#^Cannot access offset ''service'' on array\<string, mixed\>\|Rop_Services_Abstract\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
-			count: 8
+			count: 3
 			path: includes/admin/class-rop-rest-api.php
 
 		-
@@ -1751,24 +1745,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: includes/class-rop-loader.php
-
-		-
-			message: '#^Binary operation "\." between ''The service "'' and Rop_Services_Abstract\|string results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: includes/class-rop.php
-
-		-
-			message: '#^Binary operation "\." between Rop_Services_Abstract\|string and ''_service'' results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: includes/class-rop.php
-
-		-
-			message: '#^Call to an undefined method Rop_Services_Abstract\|Rop_Services_Factory\:\:build\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: includes/class-rop.php
 
 		-
 			message: '#^Parameter \#1 \$path of function basename expects string, null given\.$#'

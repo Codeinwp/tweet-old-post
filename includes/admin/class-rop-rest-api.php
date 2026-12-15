@@ -920,6 +920,7 @@ class Rop_Rest_Api {
 	 * @access  private
 	 *
 	 * @param   array<string, mixed> $data Data passed from the AJAX call.
+	 * @phpstan-param array{service: string, credentials?: array<string, mixed>, ...} $data
 	 *
 	 * @return array{url: mixed}
 	 */
@@ -928,7 +929,7 @@ class Rop_Rest_Api {
 		$factory = new Rop_Services_Factory();
 		try {
 
-			${$data['service'] . '_services'} = $factory->build( $data['service'] );
+			$provider = $factory->build( $data['service'] );
 			if ( empty( $data['credentials'] ) ) {
 				$authenticated_services = new Rop_Services_Model();
 				$service                = $authenticated_services->get_authenticated_services( $data['service'] );
@@ -945,12 +946,8 @@ class Rop_Rest_Api {
 					}
 				}
 			}
-			if ( ${$data['service'] . '_services'} ) {
-				if ( method_exists( ${$data['service'] . '_services'}, 'sign_in_url' ) ) {
-					$url = ${$data['service'] . '_services'}->sign_in_url( $data );
-				} else {
-					$url = '';
-				}
+			if ( method_exists( $provider, 'sign_in_url' ) ) {
+				$url = $provider->sign_in_url( $data );
 			}
 		} catch ( Exception $exception ) {
 			// Service can't be built. Not found or otherwise. Maybe log this.
