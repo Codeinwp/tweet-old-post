@@ -685,12 +685,12 @@ class Rop_Tumblr_Service extends Rop_Services_Abstract {
 	 * @return  bool
 	 */
 	public function add_account_with_app( $account_data ) {
-		if ( ! $this->is_set_not_empty( $account_data, array( 'id', 'pages' ) ) ) {
+		if ( ! $this->is_set_not_empty( $account_data, array( 'id' ) ) ) {
 			return false;
 		}
 
 		$the_id         = $this->decode_account_payload( $account_data['id'] );
-		$accounts_array = $this->decode_account_payload( $account_data['pages'] );
+		$accounts_array = $this->decode_account_payload( $account_data['pages'] ?? null );
 
 		if ( false === $the_id || ! $this->is_tumblr_page_list( $accounts_array ) ) {
 			return false;

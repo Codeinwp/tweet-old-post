@@ -72,6 +72,11 @@ class Test_RopAccountPageList extends WP_UnitTestCase {
 		$array_user         = self::page();
 		$array_user['user'] = array( 'Page' );
 		$cases['add_account_tumblr user not a string']           = array( 'add_account_tumblr', array( 'id' => $id, 'pages' => base64_encode( serialize( array( $array_user ) ) ) ) );
+		$first_has_tokens = self::page();
+		$last_no_tokens   = self::page();
+		unset( $last_no_tokens['access_token'], $last_no_tokens['created'], $last_no_tokens['expires_in'], $last_no_tokens['refresh_token'] );
+		$cases['add_account_vk tokens on first page only']  = array( 'add_account_vk', array( 'id' => $id, 'pages' => base64_encode( serialize( array( $first_has_tokens, $last_no_tokens ) ) ) ) );
+		$cases['add_account_gmb tokens on first page only'] = array( 'add_account_gmb', array( 'id' => $id, 'pages' => base64_encode( serialize( array( $first_has_tokens, $last_no_tokens ) ) ) ) );
 		$cases['add_account_tumblr credentials without secret'] = array( 'add_account_tumblr', array( 'id' => $id, 'pages' => base64_encode( serialize( array( $no_secret ) ) ) ) );
 
 		return $cases;
