@@ -41,12 +41,13 @@ class Test_RopAccountPageList extends WP_UnitTestCase {
 	 *
 	 * @param string               $route The REST API method that adds the account.
 	 * @param array<string, mixed> $body  The request body.
+	 * @return mixed The API response.
 	 */
-	private function add_account( string $route, array $body ): void {
+	private function add_account( string $route, array $body ) {
 		$request = new WP_REST_Request( 'POST', '/example' );
 		$request->set_param( 'req', $route );
 		$request->set_body( wp_json_encode( $body ) );
-		( new Rop_Rest_Api() )->api( $request );
+		return ( new Rop_Rest_Api() )->api( $request );
 	}
 
 	/**
@@ -66,6 +67,7 @@ class Test_RopAccountPageList extends WP_UnitTestCase {
 			$cases[ $route . ' no pages' ]         = array( $route, array( 'id' => $id ) );
 			$cases[ $route . ' page not array' ]   = array( $route, array( 'id' => $id, 'pages' => base64_encode( serialize( array( 'page' ) ) ) ) );
 			$cases[ $route . ' page without img' ] = array( $route, array( 'id' => $id, 'pages' => base64_encode( serialize( array( $no_img ) ) ) ) );
+			$cases[ $route . ' pages not encoded' ] = array( $route, array( 'id' => $id, 'pages' => array( array( 'id' => 1 ) ) ) );
 		}
 		$array_user         = self::page();
 		$array_user['user'] = array( 'Page' );
@@ -84,8 +86,9 @@ class Test_RopAccountPageList extends WP_UnitTestCase {
 	 * @param array<string, mixed> $body  The request body.
 	 */
 	public function test_rejects_an_unusable_page_list( string $route, array $body ): void {
-		$this->add_account( $route, $body );
+		$response = $this->add_account( $route, $body );
 
+		$this->assertSame( '400', $response['code'] );
 		// Read the raw option: get_authenticated_services() hides an entry without a service name.
 		$data = get_option( 'rop_data', array() );
 		$this->assertEmpty( isset( $data['services'] ) ? $data['services'] : array() );
@@ -102,6 +105,34 @@ class Test_RopAccountPageList extends WP_UnitTestCase {
 			'gmb'    => array( 'add_account_gmb', 'gmb_1' ),
 			'tumblr' => array( 'add_account_tumblr', 'tumblr_1' ),
 		);
+	}
+
+	/**
+	 * VK and GMB read the tokens from the last page only, so an account whose earlier pages have no tokens is stored.
+	 *
+	 * @testWith ["add_account_vk", "vk_1"]
+	 *           ["add_account_gmb", "gmb_1"]
+	 *
+	 * @param string $route       The REST API method that adds the account.
+	 * @param string $service_key The key of the stored service.
+	 */
+	public function test_stores_pages_with_tokens_on_the_last_page_only( string $route, string $service_key ): void {
+		$first = self::page();
+		unset( $first['access_token'], $first['created'], $first['expires_in'], $first['refresh_token'], $first['credentials'] );
+		$last       = self::page();
+		$last['id'] = '2';
+
+		$this->add_account(
+			$route,
+			array(
+				'id'    => base64_encode( serialize( '1' ) ),
+				'pages' => base64_encode( serialize( array( $first, $last ) ) ),
+			)
+		);
+
+		$services = ( new Rop_Services_Model() )->get_authenticated_services();
+		$this->assertArrayHasKey( $service_key, $services );
+		$this->assertCount( 2, $services[ $service_key ]['available_accounts'] );
 	}
 
 	/**

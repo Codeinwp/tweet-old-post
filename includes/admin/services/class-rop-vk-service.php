@@ -175,7 +175,12 @@ class Rop_Vk_Service extends Rop_Services_Abstract {
 		$the_id       = $this->decode_account_payload( $accounts_data['id'] );
 		$accounts_array = $this->decode_account_payload( $accounts_data['pages'] );
 
-		if ( false === $the_id || ! $this->is_complete_page_list( $accounts_array, array( 'id', 'img', 'account', 'user', 'is_company', 'access_token' ) ) ) {
+		if ( false === $the_id || ! $this->is_complete_page_list( $accounts_array, array( 'id', 'img', 'account', 'user', 'is_company' ) ) ) {
+			return false;
+		}
+
+		// The token is read from the last page only.
+		if ( ! $this->is_complete_page_list( array_slice( $accounts_array, -1 ), array( 'access_token' ) ) ) {
 			return false;
 		}
 

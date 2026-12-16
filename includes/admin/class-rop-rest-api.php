@@ -1180,6 +1180,21 @@ class Rop_Rest_Api {
 	}
 
 	/**
+	 * Build the response for an account that the service rejected. Nothing is stored.
+	 *
+	 * @param string $service_name The service name shown in the message.
+	 *
+	 * @return RopRestResponse
+	 */
+	private function rejected_account_response( $service_name ) {
+		$this->response->set_code( '400' )
+					   ->set_message( sprintf( 'Could not add the %s account, the authorization data was invalid.', $service_name ) )
+					   ->set_data( array() );
+
+		return $this->response->to_array();
+	}
+
+	/**
 	 * API method called to add Linkedin pages via app.
 	 *
 	 * @SuppressWarnings("PHPMD.UnusedPrivateMethod") As it is called dynamically.
@@ -1258,11 +1273,7 @@ class Rop_Rest_Api {
 		$db              = new Rop_Db_Upgrade();
 
 		if ( ! $tumblr_service->add_account_with_app( $data ) ) {
-			$this->response->set_code( '400' )
-						   ->set_message( 'Could not add the Tumblr account, the authorization data was invalid.' )
-						   ->set_data( array() );
-
-			return $this->response->to_array();
+			return $this->rejected_account_response( 'Tumblr' );
 		}
 
 		$services[ $tumblr_service->get_service_id() ] = $tumblr_service->get_service();
@@ -1314,11 +1325,7 @@ class Rop_Rest_Api {
 		$db              = new Rop_Db_Upgrade();
 
 		if ( ! $gmb_service->add_account_with_app( $data ) ) {
-			$this->response->set_code( '400' )
-						   ->set_message( 'Could not add the Google My Business account, the authorization data was invalid.' )
-						   ->set_data( array() );
-
-			return $this->response->to_array();
+			return $this->rejected_account_response( 'Google My Business' );
 		}
 
 		$services[ $gmb_service->get_service_id() ] = $gmb_service->get_service();
@@ -1362,11 +1369,7 @@ class Rop_Rest_Api {
 		$db              = new Rop_Db_Upgrade();
 
 		if ( ! $vk_service->add_account_with_app( $data ) ) {
-			$this->response->set_code( '400' )
-						   ->set_message( 'Could not add the VK account, the authorization data was invalid.' )
-						   ->set_data( array() );
-
-			return $this->response->to_array();
+			return $this->rejected_account_response( 'VK' );
 		}
 
 		$services[ $vk_service->get_service_id() ] = $vk_service->get_service();
