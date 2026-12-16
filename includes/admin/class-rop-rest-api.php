@@ -1094,11 +1094,7 @@ class Rop_Rest_Api {
 		$db               = new Rop_Db_Upgrade();
 
 		if ( ! $facebook_service->add_account_with_app( $data ) ) {
-			$this->response->set_code( '400' )
-						   ->set_message( 'Could not add the Facebook account, the authorization data was invalid.' )
-						   ->set_data( array() );
-
-			return $this->response->to_array();
+			return $this->rejected_account_response( 'Facebook' );
 		}
 
 		$services[ $facebook_service->get_service_id() ] = $facebook_service->get_service();
@@ -1181,6 +1177,21 @@ class Rop_Rest_Api {
 		} else {
 			update_option( $rop_twitter_via_rs_app_option, 'true' );
 		}
+
+		return $this->response->to_array();
+	}
+
+	/**
+	 * Build the response for an account that the service rejected. Nothing is stored.
+	 *
+	 * @param string $service_name The service name shown in the message.
+	 *
+	 * @return RopRestResponse
+	 */
+	private function rejected_account_response( $service_name ) {
+		$this->response->set_code( '400' )
+					   ->set_message( sprintf( 'Could not add the %s account, the authorization data was invalid.', $service_name ) )
+					   ->set_data( array() );
 
 		return $this->response->to_array();
 	}
