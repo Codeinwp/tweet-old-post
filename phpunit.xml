@@ -16,6 +16,9 @@
         <testsuite name="accounts">
             <directory>./tests/test-accounts.php</directory>
         </testsuite>
+        <testsuite name="facebook-page-entry">
+            <directory>./tests/test-facebook-page-entry.php</directory>
+        </testsuite>
         <testsuite name="linkedin-account-payload">
             <directory>./tests/test-linkedin-account-payload.php</directory>
         </testsuite>
