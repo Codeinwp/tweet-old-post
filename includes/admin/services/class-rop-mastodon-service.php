@@ -603,7 +603,7 @@ class Rop_Mastodon_Service extends Rop_Services_Abstract {
 	 *
 	 * @param RopPostDetails $post_details The post details to be published by the service.
 	 *
-	 * @return array{status: string|null, visibility: 'public', media_ids?: array{positive-int}} $new_post The post contents
+	 * @return array{status: string|null, visibility: 'public', media_ids?: array{int|string}} $new_post The post contents
 	 */
 	private function mastodon_media_post( $post_details ) {
 
@@ -646,7 +646,7 @@ class Rop_Mastodon_Service extends Rop_Services_Abstract {
 	 * Media upload to Mastodon
 	 *
 	 * @param string $media_path Media path.
-	 * @return int
+	 * @return int|string The media ID, a string in the Mastodon API, or 0 when the upload fails.
 	 */
 	private function upload_media( $media_path ) {
 		if ( empty( $media_path ) ) {

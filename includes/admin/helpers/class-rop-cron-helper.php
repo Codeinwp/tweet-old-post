@@ -85,11 +85,9 @@ class Rop_Cron_Helper {
 	/**
 	 * Update database to which Cron System to use.
 	 *
-	 * @phpstan-param array{action?: bool, ...} $request
 	 * @param array<string, mixed> $request Cron type.
 	 *
 	 * @return bool
-	 * @phpstan-assert-if-true array{action: bool, ...} $request
 	 * @since 8.6.0
 	 * @access public
 	 * @category New Cron System

@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Class Rop_Curl_Methods
  *
  * @phpstan-type RopCronPath ':activate_account:'|':disable_account:'|':register_account:'|':share_time:'|':delete_account:'
- * @phpstan-type RopCronRequest array{type?: 'POST'|'post', request_path?: RopCronPath|'', time_to_share?: string, remove_location?: string}
+ * @phpstan-type RopCronRequest array{type?: string, request_path?: RopCronPath|'', time_to_share?: string, remove_location?: string}
  *
  * @package RopCronSystem\Curl_Helpers
  * @since 8.5.5
@@ -116,40 +116,43 @@ class Rop_Curl_Methods {
 
 		$token = get_option( 'rop_access_token', '' );
 
-		if ( ':delete_account:' !== $args['request_path'] ) {
-			// unset( $args['remove_location'] );
-		}
+		if ( 'post' === strtolower( $args['type'] ) ) {
 
-		$post_fields = array();
+			if ( ':delete_account:' !== $args['request_path'] ) {
+				// unset( $args['remove_location'] );
+			}
 
-		if ( ':register_account:' === $args['request_path'] ) {
+			$post_fields = array();
 
-			$this->server_url = self::SERVER_URL . $this->server_paths[ $args['request_path'] ];
-			$this->connection = curl_init( $this->server_url );
-			$this->register_to_top_server();
-		} else {
-
-			if ( empty( $token ) && ':delete_account:' !== $args['request_path'] ) {
-				$this->server_url = self::SERVER_URL . $this->server_paths[':register_account:'];
-				$this->connection = curl_init( $this->server_url );
-
-				// If the request comes with "Stop cron" action, there's no need for it in account registration.
-				if ( ':disable_account:' === $args['request_path'] ) {
-					$args = array();
-				}
-
-				$this->register_to_top_server( $args );
-			} else {
+			if ( ':register_account:' === $args['request_path'] ) {
 
 				$this->server_url = self::SERVER_URL . $this->server_paths[ $args['request_path'] ];
 				$this->connection = curl_init( $this->server_url );
+				$this->register_to_top_server();
+			} else {
 
-				if ( ! empty( $args['time_to_share'] ) ) {
-					$post_fields = array( 'next_ping' => $args['time_to_share'] );
+				if ( empty( $token ) && ':delete_account:' !== $args['request_path'] ) {
+					$this->server_url = self::SERVER_URL . $this->server_paths[':register_account:'];
+					$this->connection = curl_init( $this->server_url );
 
+					// If the request comes with "Stop cron" action, there's no need for it in account registration.
+					if ( ':disable_account:' === $args['request_path'] ) {
+						$args = array();
+					}
+
+					$this->register_to_top_server( $args );
+				} else {
+
+					$this->server_url = self::SERVER_URL . $this->server_paths[ $args['request_path'] ];
+					$this->connection = curl_init( $this->server_url );
+
+					if ( ! empty( $args['time_to_share'] ) ) {
+						$post_fields = array( 'next_ping' => $args['time_to_share'] );
+
+					}
+
+					return $this->request_type_post( $post_fields, $args['request_path'] );
 				}
-
-				return $this->request_type_post( $post_fields, $args['request_path'] );
 			}
 		}
 
