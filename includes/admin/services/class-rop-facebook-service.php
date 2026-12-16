@@ -1074,17 +1074,21 @@ class Rop_Facebook_Service extends Rop_Services_Abstract {
 		}
 
 		$the_id = $this->decode_account_payload( $account_data['id'] );
-		if ( false === $the_id || ! is_array( $account_data['pages'] ) ) {
+		if ( ! $this->is_account_id( $the_id ) || ! is_array( $account_data['pages'] ) ) {
 			return false;
 		}
 
 		$pages_arr = array();
 		foreach ( $account_data['pages'] as $page ) {
-			$page_data = $this->decode_account_payload( $page );
-			if ( ! is_array( $page_data ) ) {
+			$pages_arr[] = $this->decode_account_payload( $page );
+		}
+		if ( ! $this->is_complete_page_list( $pages_arr, array( 'id', 'email', 'img', 'access_token' ) ) ) {
+			return false;
+		}
+		foreach ( $pages_arr as $page_data ) {
+			if ( ! $this->is_account_id( $page_data['id'] ) ) {
 				return false;
 			}
-			$pages_arr[] = $page_data;
 		}
 
 		$accounts = array();

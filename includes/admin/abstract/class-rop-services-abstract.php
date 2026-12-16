@@ -1145,6 +1145,18 @@ abstract class Rop_Services_Abstract {
 	}
 
 	/**
+	 * Check that a decoded id can be part of a stored key: a non-empty string or an integer.
+	 *
+	 * @param mixed $id The decoded id.
+	 * @return bool
+	 *
+	 * @phpstan-assert-if-true non-empty-string|int $id
+	 */
+	protected function is_account_id( $id ) {
+		return is_int( $id ) || ( is_string( $id ) && '' !== $id );
+	}
+
+	/**
 	 * Check that a decoded page list holds at least one page, and that every page has the given keys.
 	 *
 	 * A key may hold null. The services read each key, so a missing key gives a broken account.
