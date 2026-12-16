@@ -234,7 +234,7 @@ class Rop_Webhook_Service extends Rop_Services_Abstract {
 	 *
 	 * @since 9.1.0
 	 * @access public
-	 * @return void The API object.
+	 * @return void
 	 */
 	public function get_api() {
 	}
@@ -288,7 +288,7 @@ class Rop_Webhook_Service extends Rop_Services_Abstract {
 	 *
 	 * @since 9.1.0
 	 * @access public
-	 * @return void The API token.
+	 * @return void
 	 */
 	public function request_api_token() {
 	}

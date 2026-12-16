@@ -1001,7 +1001,7 @@ class Rop_Post_Format_Helper {
 	 *
 	 * @param int $post_id Id of the post.
 	 *
-	 * @return string Post share img.
+	 * @return string Post share img, empty when the post has no image URL.
 	 */
 	public function build_image( $post_id ) {
 		$custom_content = get_post_meta( $post_id, '_rop_edit_' . md5( $this->account_id ), true );
@@ -1046,7 +1046,9 @@ class Rop_Post_Format_Helper {
 				$image = wp_get_attachment_url( $post_id );
 			} elseif ( has_post_thumbnail( $post_id ) ) {
 				$image = get_the_post_thumbnail_url( $post_id, 'large' );
-			} else {
+			}
+			// Core returns false when the image URL is missing, for example a deleted attachment.
+			if ( false === $image ) {
 				$image = '';
 			}
 		}
