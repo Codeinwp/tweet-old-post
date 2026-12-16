@@ -1257,7 +1257,13 @@ class Rop_Rest_Api {
 		$model           = new Rop_Services_Model();
 		$db              = new Rop_Db_Upgrade();
 
-		$tumblr_service->add_account_with_app( $data );
+		if ( ! $tumblr_service->add_account_with_app( $data ) ) {
+			$this->response->set_code( '400' )
+						   ->set_message( 'Could not add the Tumblr account, the authorization data was invalid.' )
+						   ->set_data( array() );
+
+			return $this->response->to_array();
+		}
 
 		$services[ $tumblr_service->get_service_id() ] = $tumblr_service->get_service();
 		$active_accounts                                = array_merge( $active_accounts, $tumblr_service->get_service_active_accounts() );
@@ -1307,7 +1313,13 @@ class Rop_Rest_Api {
 		$model           = new Rop_Services_Model();
 		$db              = new Rop_Db_Upgrade();
 
-		$gmb_service->add_account_with_app( $data );
+		if ( ! $gmb_service->add_account_with_app( $data ) ) {
+			$this->response->set_code( '400' )
+						   ->set_message( 'Could not add the Google My Business account, the authorization data was invalid.' )
+						   ->set_data( array() );
+
+			return $this->response->to_array();
+		}
 
 		$services[ $gmb_service->get_service_id() ] = $gmb_service->get_service();
 		$active_accounts                                = array_merge( $active_accounts, $gmb_service->get_service_active_accounts() );
@@ -1349,7 +1361,13 @@ class Rop_Rest_Api {
 		$model           = new Rop_Services_Model();
 		$db              = new Rop_Db_Upgrade();
 
-		$vk_service->add_account_with_app( $data );
+		if ( ! $vk_service->add_account_with_app( $data ) ) {
+			$this->response->set_code( '400' )
+						   ->set_message( 'Could not add the VK account, the authorization data was invalid.' )
+						   ->set_data( array() );
+
+			return $this->response->to_array();
+		}
 
 		$services[ $vk_service->get_service_id() ] = $vk_service->get_service();
 		$active_accounts                                = array_merge( $active_accounts, $vk_service->get_service_active_accounts() );

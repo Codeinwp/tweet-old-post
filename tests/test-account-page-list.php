@@ -86,7 +86,9 @@ class Test_RopAccountPageList extends WP_UnitTestCase {
 	public function test_rejects_an_unusable_page_list( string $route, array $body ): void {
 		$this->add_account( $route, $body );
 
-		$this->assertEmpty( ( new Rop_Services_Model() )->get_authenticated_services() );
+		// Read the raw option: get_authenticated_services() hides an entry without a service name.
+		$data = get_option( 'rop_data', array() );
+		$this->assertEmpty( isset( $data['services'] ) ? $data['services'] : array() );
 	}
 
 	/**
