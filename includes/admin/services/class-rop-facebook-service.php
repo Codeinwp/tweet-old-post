@@ -1073,18 +1073,18 @@ class Rop_Facebook_Service extends Rop_Services_Abstract {
 			return false;
 		}
 
+		// The id is part of the stored service key, so it must be a non-empty string or an integer.
 		$the_id = $this->decode_account_payload( $account_data['id'] );
-		if ( false === $the_id || ! is_array( $account_data['pages'] ) ) {
+		if ( ! ( is_int( $the_id ) || ( is_string( $the_id ) && '' !== $the_id ) ) || ! is_array( $account_data['pages'] ) ) {
 			return false;
 		}
 
 		$pages_arr = array();
 		foreach ( $account_data['pages'] as $page ) {
-			$page_data = $this->decode_account_payload( $page );
-			if ( ! is_array( $page_data ) ) {
-				return false;
-			}
-			$pages_arr[] = $page_data;
+			$pages_arr[] = $this->decode_account_payload( $page );
+		}
+		if ( ! $this->is_complete_page_list( $pages_arr, array( 'id', 'email', 'img', 'access_token' ) ) ) {
+			return false;
 		}
 
 		$accounts = array();
