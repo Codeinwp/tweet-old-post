@@ -55,7 +55,7 @@ parameters:
 			path: includes/admin/abstract/class-rop-services-abstract.php
 
 		-
-			message: '#^Cannot access offset ''sizes'' on array\{width\: int, height\: int, file\: string, sizes\: array, image_meta\: array, filesize\: int\}\|false\.$#'
+			message: '#^Cannot access offset ''sizes'' on array\{width\?\: int\<1, max\>, height\?\: int\<1, max\>, file\?\: non\-empty\-string, filesize\?\: int\<0, max\>, original_image\?\: non\-empty\-string, source_image\?\: non\-empty\-string, sizes\?\: array\<non\-empty\-string, array\{file\: non\-empty\-string, width\: int\<1, max\>, height\: int\<1, max\>, mime\-type\: non\-empty\-string, filesize\?\: int\<0, max\>, \.\.\.\}\>, image_meta\?\: array\{aperture\: int\|numeric\-string, credit\: string, camera\: string, caption\: string, created_timestamp\: int\|numeric\-string, copyright\: string, focal_length\: int\|numeric\-string, iso\: int\|numeric\-string, \.\.\.\}, \.\.\.\}\|false\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 1
 			path: includes/admin/abstract/class-rop-services-abstract.php
@@ -445,7 +445,7 @@ parameters:
 			path: includes/admin/helpers/class-rop-cron-helper.php
 
 		-
-			message: '#^Parameter \#1 \$str of function strtolower expects string, int\|string\|null given\.$#'
+			message: '#^Parameter \#1 \$str of function strtolower expects string, string\|null given\.$#'
 			identifier: argument.type
 			count: 2
 			path: includes/admin/helpers/class-rop-cron-helper.php
@@ -715,6 +715,12 @@ parameters:
 			path: includes/admin/models/class-rop-scheduler-model.php
 
 		-
+			message: '#^Method Rop_Services_Model\:\:get_active_accounts\(\) should return array\<string, array\{id\: mixed, account\?\: mixed, user\?\: mixed, created\?\: mixed, active\?\: mixed, is_company\?\: mixed, img\?\: mixed, service\?\: mixed, \.\.\., \.\.\.\}\> but returns array\<non\-empty\-array\<string, mixed\>\>\.$#'
+			identifier: return.type
+			count: 1
+			path: includes/admin/models/class-rop-services-model.php
+
+		-
 			message: '#^Offset ''available_accounts'' might not exist on array\{\}\|array\{available_accounts\: mixed\}\|array\{id\: mixed, service\: mixed, credentials\: mixed, available_accounts\: mixed, public_credentials\?\: mixed, \.\.\.\}\.$#'
 			identifier: offsetAccess.notFound
 			count: 1
@@ -751,7 +757,7 @@ parameters:
 			path: includes/admin/models/class-rop-settings-model.php
 
 		-
-			message: '#^Parameter \#1 \$settings of method Rop_Settings_Model\:\:normalize_settings\(\) expects array\{default_interval\: mixed, min_interval\: mixed, step_interval\: mixed, minimum_post_age\: mixed, maximum_post_age\: mixed, number_of_posts\: mixed, more_than_once\: mixed, available_post_types\: mixed, \.\.\., \.\.\.\}, array given\.$#'
+			message: '#^Parameter \#1 \$settings of method Rop_Settings_Model\:\:normalize_settings\(\) expects array\{default_interval\: mixed, min_interval\: mixed, step_interval\: mixed, minimum_post_age\: mixed, maximum_post_age\: mixed, number_of_posts\: mixed, more_than_once\: mixed, available_post_types\: mixed, \.\.\., \.\.\.\}, array\<mixed\> given\.$#'
 			identifier: argument.type
 			count: 1
 			path: includes/admin/models/class-rop-settings-model.php
@@ -1015,31 +1021,7 @@ parameters:
 			path: includes/admin/services/class-rop-gmb-service.php
 
 		-
-			message: '#^Parameter \#1 \$filename of function file_exists expects string, string\|false given\.$#'
-			identifier: argument.type
-			count: 1
-			path: includes/admin/services/class-rop-gmb-service.php
-
-		-
-			message: '#^Parameter \#1 \$path of function wp_get_image_editor expects string, string\|false given\.$#'
-			identifier: argument.type
-			count: 1
-			path: includes/admin/services/class-rop-gmb-service.php
-
-		-
-			message: '#^Parameter \#3 \$subject of function preg_replace expects array\<float\|int\|string\>\|string, string\|false given\.$#'
-			identifier: argument.type
-			count: 1
-			path: includes/admin/services/class-rop-gmb-service.php
-
-		-
-			message: '#^Path in include_once\(\) "\./wp\-admin/includes/plugin\.php" is not a file or it does not exist\.$#'
-			identifier: includeOnce.fileNotFound
-			count: 1
-			path: includes/admin/services/class-rop-gmb-service.php
-
-		-
-			message: '#^Path in require_once\(\) "\.//tweet\-old\-post\-pro/lib/gmb/gmb\-service\-helper\.php" is not a file or it does not exist\.$#'
+			message: '#^Path in require_once\(\) "/wp\-content/plugins/tweet\-old\-post\-pro/lib/gmb/gmb\-service\-helper\.php" is not a file or it does not exist\.$#'
 			identifier: requireOnce.fileNotFound
 			count: 1
 			path: includes/admin/services/class-rop-gmb-service.php
@@ -1261,12 +1243,6 @@ parameters:
 			path: includes/admin/services/class-rop-mastodon-service.php
 
 		-
-			message: '#^Path in require_once\(\) "\./wp\-admin/includes/file\.php" is not a file or it does not exist\.$#'
-			identifier: requireOnce.fileNotFound
-			count: 1
-			path: includes/admin/services/class-rop-mastodon-service.php
-
-		-
 			message: '#^Strict comparison using \!\=\= between int\<0, max\>\|false and true will always evaluate to true\.$#'
 			identifier: notIdentical.alwaysTrue
 			count: 1
@@ -1323,12 +1299,6 @@ parameters:
 		-
 			message: '#^Method Rop_Pinterest_Service\:\:get_api\(\) has invalid return type DirkGroenen\\Pinterest\\Pinterest\.$#'
 			identifier: class.notFound
-			count: 1
-			path: includes/admin/services/class-rop-pinterest-service.php
-
-		-
-			message: '#^Method Rop_Pinterest_Service\:\:retrieve_image_id_from_db\(\) should return int\<0, max\>\|false but returns int\.$#'
-			identifier: return.type
 			count: 1
 			path: includes/admin/services/class-rop-pinterest-service.php
 
@@ -1717,13 +1687,7 @@ parameters:
 			path: includes/admin/services/class-rop-vk-service.php
 
 		-
-			message: '#^Path in include_once\(\) "\./wp\-admin/includes/plugin\.php" is not a file or it does not exist\.$#'
-			identifier: includeOnce.fileNotFound
-			count: 1
-			path: includes/admin/services/class-rop-webhook-service.php
-
-		-
-			message: '#^Path in require_once\(\) "\.//tweet\-old\-post\-pro/includes/helpers/class\-rop\-pro\-webhook\-helper\.php" is not a file or it does not exist\.$#'
+			message: '#^Path in require_once\(\) "/wp\-content/plugins/tweet\-old\-post\-pro/includes/helpers/class\-rop\-pro\-webhook\-helper\.php" is not a file or it does not exist\.$#'
 			identifier: requireOnce.fileNotFound
 			count: 1
 			path: includes/admin/services/class-rop-webhook-service.php
@@ -1761,11 +1725,5 @@ parameters:
 		-
 			message: '#^Parameter \#1 \$autoload_function of function spl_autoload_register expects callable\(string\)\: void, array\{''Rop_Autoloader'', ''loader''\} given\.$#'
 			identifier: argument.type
-			count: 1
-			path: tweet-old-post.php
-
-		-
-			message: '#^Path in require_once\(\) "\./wp\-admin/includes/plugin\.php" is not a file or it does not exist\.$#'
-			identifier: requireOnce.fileNotFound
 			count: 1
 			path: tweet-old-post.php

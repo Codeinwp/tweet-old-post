@@ -184,6 +184,18 @@ class Rop_Bluesky_Service extends Rop_Services_Abstract {
 			$hashtags = $this->shuffle_hashtags( $hashtags );
 		}
 
+		$payload                    = array(
+			'post'     => $post_details['content'] . $hashtags,
+			'details'  => $post_details,
+			'hashtags' => $hashtags,
+		);
+		$removed_invalid_characters = false;
+		if ( ! $this->prepare_utf8( $payload, $removed_invalid_characters ) ) {
+			return false;
+		}
+		$post_details = $payload['details'];
+		$hashtags     = $payload['hashtags'];
+
 		$post_type = 'text';
 
 		if ( ! empty( $post_url ) && empty( $share_as_image_post ) && get_post_type( $post_id ) !== 'attachment' ) {
@@ -220,6 +232,10 @@ class Rop_Bluesky_Service extends Rop_Services_Abstract {
 			$response = $api->create_post( $id, $post_details, $post_type, $hashtags, $access_token );
 
 			if ( $response && $response->validationStatus === 'valid' ) {
+				if ( $removed_invalid_characters ) {
+					$this->log_invalid_characters_removed();
+				}
+
 				// Save log.
 				$this->save_logs_on_rop(
 					array(

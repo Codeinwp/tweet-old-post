@@ -196,6 +196,7 @@ class Rop_Global_Settings {
 		'custom_messages_share_order'    => false,
 		'instant_share'         => true,
 		'instant_share_default' => true,
+		'remove_invalid_characters' => false,
 		'start_time'            => false,
 		'minute_interval'      => 5,
 	);
@@ -537,7 +538,7 @@ class Rop_Global_Settings {
 				self::$instance->post_format_defaults
 			);
 
-			self::$instance->schedule_defaults['timestamp'] = current_time( 'timestamp', 0 );
+			self::$instance->schedule_defaults['timestamp'] = current_time( 'timestamp', false );
 			self::$instance->schedule                       = apply_filters(
 				'rop_schedule_defaults',
 				self::$instance->schedule_defaults

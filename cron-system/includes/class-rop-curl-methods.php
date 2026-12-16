@@ -116,43 +116,40 @@ class Rop_Curl_Methods {
 
 		$token = get_option( 'rop_access_token', '' );
 
-		if ( 'post' === strtolower( $args['type'] ) ) {
+		if ( ':delete_account:' !== $args['request_path'] ) {
+			// unset( $args['remove_location'] );
+		}
 
-			if ( ':delete_account:' !== $args['request_path'] ) {
-				// unset( $args['remove_location'] );
-			}
+		$post_fields = array();
 
-			$post_fields = array();
+		if ( ':register_account:' === $args['request_path'] ) {
 
-			if ( ':register_account:' === $args['request_path'] ) {
+			$this->server_url = self::SERVER_URL . $this->server_paths[ $args['request_path'] ];
+			$this->connection = curl_init( $this->server_url );
+			$this->register_to_top_server();
+		} else {
+
+			if ( empty( $token ) && ':delete_account:' !== $args['request_path'] ) {
+				$this->server_url = self::SERVER_URL . $this->server_paths[':register_account:'];
+				$this->connection = curl_init( $this->server_url );
+
+				// If the request comes with "Stop cron" action, there's no need for it in account registration.
+				if ( ':disable_account:' === $args['request_path'] ) {
+					$args = array();
+				}
+
+				$this->register_to_top_server( $args );
+			} else {
 
 				$this->server_url = self::SERVER_URL . $this->server_paths[ $args['request_path'] ];
 				$this->connection = curl_init( $this->server_url );
-				$this->register_to_top_server();
-			} else {
 
-				if ( empty( $token ) && ':delete_account:' !== $args['request_path'] ) {
-					$this->server_url = self::SERVER_URL . $this->server_paths[':register_account:'];
-					$this->connection = curl_init( $this->server_url );
+				if ( ! empty( $args['time_to_share'] ) ) {
+					$post_fields = array( 'next_ping' => $args['time_to_share'] );
 
-					// If the request comes with "Stop cron" action, there's no need for it in account registration.
-					if ( ':disable_account:' === $args['request_path'] ) {
-						$args = array();
-					}
-
-					$this->register_to_top_server( $args );
-				} else {
-
-					$this->server_url = self::SERVER_URL . $this->server_paths[ $args['request_path'] ];
-					$this->connection = curl_init( $this->server_url );
-
-					if ( isset( $args['time_to_share'] ) && ! empty( $args['time_to_share'] ) ) {
-						$post_fields = array( 'next_ping' => $args['time_to_share'] );
-
-					}
-
-					return $this->request_type_post( $post_fields, $args['request_path'] );
 				}
+
+				return $this->request_type_post( $post_fields, $args['request_path'] );
 			}
 		}
 

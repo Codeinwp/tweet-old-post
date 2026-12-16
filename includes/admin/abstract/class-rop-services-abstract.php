@@ -576,6 +576,117 @@ abstract class Rop_Services_Abstract {
 	}
 
 	/**
+	 * Makes every string in a payload valid UTF-8, or tells the caller not to share.
+	 *
+	 * JSON cannot hold invalid UTF-8, so the network would get no post or a broken one.
+	 * By default the post is not shared and the log says why. With the "Remove invalid
+	 * characters before sharing" setting on, the invalid characters are removed. The
+	 * caller logs the removal only once the post is shared: a success line before a
+	 * failed send would break the run of errors behind the "Status: Error" alert.
+	 *
+	 * @param array<string, mixed> $data    The payload, changed in place.
+	 * @param bool                 $removed Set to true when characters were removed.
+	 * @return bool False when the post must not be shared.
+	 */
+	protected function prepare_utf8( &$data, &$removed ) {
+		$invalid = false;
+		array_walk_recursive(
+			$data,
+			function ( $value ) use ( &$invalid ) {
+				$invalid = $invalid || ( is_string( $value ) && ! self::is_valid_utf8( $value ) );
+			}
+		);
+		if ( ! $invalid ) {
+			return true;
+		}
+
+		$settings = new Rop_Settings_Model();
+		if ( ! $settings->get_remove_invalid_characters() ) {
+			$labels = Rop_I18n::get_labels();
+			$this->logger->alert_error(
+				sprintf(
+					$labels['misc']['invalid_characters'],
+					$this->get_network_name(),
+					$labels['settings']['remove_invalid_characters_title'],
+					$labels['settings']['menu_item']
+				)
+			);
+
+			return false;
+		}
+
+		array_walk_recursive(
+			$data,
+			function ( &$value ) {
+				if ( is_string( $value ) && ! self::is_valid_utf8( $value ) ) {
+					$value = self::remove_invalid_utf8( $value );
+				}
+			}
+		);
+		if ( isset( $data['post'] ) && '' === trim( $data['post'] ) ) {
+			$this->logger->alert_error( Rop_I18n::get_labels( 'misc.no_post_data' ) );
+
+			return false;
+		}
+		$removed = true;
+
+		return true;
+	}
+
+	/**
+	 * Log that invalid characters were removed. Call it only after the post is shared.
+	 *
+	 * @return void
+	 */
+	protected function log_invalid_characters_removed() {
+		$this->logger->alert_success( sprintf( Rop_I18n::get_labels( 'misc.invalid_characters_removed' ), $this->get_network_name() ) );
+	}
+
+	/**
+	 * The network name shown to the user in messages.
+	 *
+	 * @return string
+	 */
+	protected function get_network_name() {
+		return $this->display_name;
+	}
+
+	/**
+	 * Whether a text is valid UTF-8. PCRE is always there; mbstring is not.
+	 *
+	 * @param string $text The text.
+	 * @return bool
+	 */
+	public static function is_valid_utf8( $text ) {
+		return 1 === preg_match( '//u', $text );
+	}
+
+	/**
+	 * Remove the bytes that are not valid UTF-8. Valid text is not changed.
+	 *
+	 * Keeps each valid UTF-8 sequence (W3C pattern) and drops any other byte.
+	 *
+	 * @param string $text The text.
+	 * @return string
+	 */
+	public static function remove_invalid_utf8( $text ) {
+		return (string) preg_replace(
+			'/(
+				[\x00-\x7F]
+				| [\xC2-\xDF][\x80-\xBF]
+				| \xE0[\xA0-\xBF][\x80-\xBF]
+				| [\xE1-\xEC\xEE\xEF][\x80-\xBF]{2}
+				| \xED[\x80-\x9F][\x80-\xBF]
+				| \xF0[\x90-\xBF][\x80-\xBF]{2}
+				| [\xF1-\xF3][\x80-\xBF]{3}
+				| \xF4[\x80-\x8F][\x80-\xBF]{2}
+			)|./sx',
+			'$1',
+			$text
+		);
+	}
+
+	/**
 	 * Gets the appropriate documentation for errors in log.
 	 *
 	 * @since   8.2.3

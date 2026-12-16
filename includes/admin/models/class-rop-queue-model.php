@@ -447,8 +447,8 @@ class Rop_Queue_Model extends Rop_Model_Abstract {
 	/**
 	 * Drop a publish now request without sharing it.
 	 *
-	 * @param int    $post_id The post ID.
-	 * @param string $reason  Why the request was dropped, for the log line.
+	 * @param positive-int $post_id The post ID.
+	 * @param string       $reason  Why the request was dropped, for the log line.
 	 *
 	 * @return void
 	 */

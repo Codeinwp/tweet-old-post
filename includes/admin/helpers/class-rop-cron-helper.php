@@ -556,7 +556,7 @@ class Rop_Cron_Helper {
 					unset( $current_cron_list[ $cron_time ] );
 				}
 			}
-			uksort( $current_cron_list, 'strnatcasecmp' );
+			ksort( $current_cron_list, SORT_NATURAL | SORT_FLAG_CASE );
 			_set_cron_array( $current_cron_list );
 
 			wp_cache_delete( 'alloptions', 'options' );

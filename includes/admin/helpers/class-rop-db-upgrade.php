@@ -416,7 +416,7 @@ class Rop_Db_Upgrade {
 				'update_post_term_cache' => false,
 			)
 		);
-		foreach ( $query->posts as $post ) {
+		foreach ( $query->posts ?? array() as $post ) {
 			array_push(
 				$formatted_posts,
 				array(

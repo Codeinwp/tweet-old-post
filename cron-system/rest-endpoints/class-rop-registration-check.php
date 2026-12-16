@@ -47,7 +47,7 @@ class Rop_Registration_Check {
 	/**
 	 * Defined endpoint base.
 	 *
-	 * @var non-empty-string Endpoint base tag.
+	 * @var non-falsy-string Endpoint base tag.
 	 * @since 8.5.5
 	 * @access private
 	 * @static

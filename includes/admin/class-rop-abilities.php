@@ -129,7 +129,7 @@ class Rop_Abilities {
 	/**
 	 * The ability definitions.
 	 *
-	 * @return array<string, array<string, mixed>>
+	 * @return array<lowercase-string&non-falsy-string, array<string, mixed>>
 	 */
 	private function get_definitions() {
 		$account_schema = array(

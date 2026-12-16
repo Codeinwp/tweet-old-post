@@ -100,7 +100,7 @@ class Rop_Rest_Api {
 		$response         = $this->response;
 		$method_requested = $request->get_param( 'req' );
 		if ( method_exists( $this, $method_requested ) ) {
-			$data     = json_decode( $request->get_body(), true );
+			$data     = json_decode( $request->get_body() ?? '', true );
 			$data     = is_array( $data ) ? $data : array();
 			$response = $this->$method_requested( $data );
 		}
@@ -1116,7 +1116,7 @@ class Rop_Rest_Api {
 
 		$rop_facebook_via_rs_app_option = 'rop_facebook_via_rs_app';
 		if ( ! get_option( $rop_facebook_via_rs_app_option ) ) {
-			add_option( $rop_facebook_via_rs_app_option, 'true', ' ', false );
+			add_option( $rop_facebook_via_rs_app_option, 'true', '', false );
 		} else {
 			update_option( $rop_facebook_via_rs_app_option, 'true' );
 		}
@@ -1171,7 +1171,7 @@ class Rop_Rest_Api {
 
 		$rop_twitter_via_rs_app_option = 'rop_twitter_via_rs_app';
 		if ( ! get_option( $rop_twitter_via_rs_app_option ) ) {
-			add_option( $rop_twitter_via_rs_app_option, 'true', ' ', false );
+			add_option( $rop_twitter_via_rs_app_option, 'true', '', false );
 		} else {
 			update_option( $rop_twitter_via_rs_app_option, 'true' );
 		}
@@ -1230,7 +1230,7 @@ class Rop_Rest_Api {
 
 		$rop_linkedin_via_rs_app_option = 'rop_linkedin_via_rs_app';
 		if ( ! get_option( $rop_linkedin_via_rs_app_option ) ) {
-			add_option( $rop_linkedin_via_rs_app_option, 'true', ' ', false );
+			add_option( $rop_linkedin_via_rs_app_option, 'true', '', false );
 		} else {
 			update_option( $rop_linkedin_via_rs_app_option, 'true' );
 		}
@@ -1280,7 +1280,7 @@ class Rop_Rest_Api {
 
 		$rop_tumblr_via_rs_app_option = 'rop_tumblr_via_rs_app';
 		if ( ! get_option( $rop_tumblr_via_rs_app_option ) ) {
-			add_option( $rop_tumblr_via_rs_app_option, 'true', ' ', false );
+			add_option( $rop_tumblr_via_rs_app_option, 'true', '', false );
 		} else {
 			update_option( $rop_tumblr_via_rs_app_option, 'true' );
 		}
@@ -1672,7 +1672,7 @@ class Rop_Rest_Api {
 	 */
 	public function share( WP_REST_Request $request ) {
 		$post_id = absint( $request->get_param( 'id' ) );
-		$body    = json_decode( $request->get_body(), true );
+		$body    = json_decode( $request->get_body() ?? '', true );
 
 		if ( empty( $post_id ) || ! current_user_can( 'edit_post', $post_id ) ) {
 			return new WP_Error(

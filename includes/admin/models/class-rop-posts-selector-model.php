@@ -236,7 +236,7 @@ class Rop_Posts_Selector_Model extends Rop_Model_Abstract {
 		$posts_array     = new WP_Query( $args );
 		$formatted_posts = array();
 
-		foreach ( $posts_array->posts as $post ) {
+		foreach ( $posts_array->posts ?? array() as $post ) {
 			array_push(
 				$formatted_posts,
 				array(
@@ -521,7 +521,7 @@ class Rop_Posts_Selector_Model extends Rop_Model_Abstract {
 			remove_filter( 'posts_where', array( $this, 'filter_keyword_where' ), 10 );
 		}
 		// echo $query->request;
-		$posts = $query->posts;
+		$posts = $query->posts ?? array();
 
 		/**
 		 * Exclude the ids from the excluded array.
