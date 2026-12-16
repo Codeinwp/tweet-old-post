@@ -293,6 +293,28 @@ class Rop_Tumblr_Service extends Rop_Services_Abstract {
 
 
 	/**
+	 * Check that a decoded Tumblr page list holds at least one complete page.
+	 *
+	 * @param mixed $pages The decoded page list.
+	 * @return bool
+	 *
+	 * @phpstan-assert-if-true non-empty-list<TumblrAppAccount> $pages
+	 */
+	private function is_tumblr_page_list( $pages ) {
+		if ( ! $this->is_complete_page_list( $pages, array( 'id', 'img', 'account', 'user' ) ) ) {
+			return false;
+		}
+
+		foreach ( $pages as $page ) {
+			if ( ! ( is_int( $page['id'] ) || is_string( $page['id'] ) ) || ! is_string( $page['account'] ) || ! is_string( $page['user'] ) ) {
+				return false;
+			}
+		}
+
+		return true;
+	}
+
+	/**
 	 * Utility method to retrieve users from the Tumblr account connected using the RS app.
 	 *
 	 * @codeCoverageIgnore
@@ -663,22 +685,28 @@ class Rop_Tumblr_Service extends Rop_Services_Abstract {
 	 * @return  bool
 	 */
 	public function add_account_with_app( $account_data ) {
-		if ( ! $this->is_set_not_empty( $account_data, array( 'id' ) ) ) {
+		if ( ! $this->is_set_not_empty( $account_data, array( 'id', 'pages' ) ) ) {
 			return false;
 		}
 
 		$the_id         = $this->decode_account_payload( $account_data['id'] );
 		$accounts_array = $this->decode_account_payload( $account_data['pages'] );
 
-		if ( false === $the_id || ! is_array( $accounts_array ) ) {
+		if ( false === $the_id || ! $this->is_tumblr_page_list( $accounts_array ) ) {
+			return false;
+		}
+
+		// The first page holds the app credentials.
+		$credentials = $accounts_array[0]['credentials'] ?? null;
+		if ( ! is_array( $credentials ) || ! isset( $credentials['oauth_token'], $credentials['oauth_token_secret'], $credentials['consumer_key'], $credentials['consumer_secret'] ) ) {
 			return false;
 		}
 
 		$args = array(
-			'oauth_token'        => $accounts_array[0]['credentials']['oauth_token'],
-			'oauth_token_secret' => $accounts_array[0]['credentials']['oauth_token_secret'],
-			'consumer_key'       => $accounts_array[0]['credentials']['consumer_key'],
-			'consumer_secret'    => $accounts_array[0]['credentials']['consumer_secret'],
+			'oauth_token'        => $credentials['oauth_token'],
+			'oauth_token_secret' => $credentials['oauth_token_secret'],
+			'consumer_key'       => $credentials['consumer_key'],
+			'consumer_secret'    => $credentials['consumer_secret'],
 		);
 
 		$this->set_credentials(
@@ -701,12 +729,12 @@ class Rop_Tumblr_Service extends Rop_Services_Abstract {
 			'public_credentials' => array(
 				'consumer_key'    => array(
 					'name'    => 'API Key',
-					'value'   => $accounts_array[0]['credentials']['consumer_key'],
+					'value'   => $credentials['consumer_key'],
 					'private' => false,
 				),
 				'consumer_secret' => array(
 					'name'    => 'API secret key',
-					'value'   => $accounts_array[0]['credentials']['consumer_secret'],
+					'value'   => $credentials['consumer_secret'],
 					'private' => true,
 				),
 			),

@@ -165,7 +165,7 @@ class Rop_Gmb_Service extends Rop_Services_Abstract {
 	 */
 	public function add_account_with_app( $accounts_data ) {
 
-		if ( ! $this->is_set_not_empty( $accounts_data, array( 'id' ) ) ) {
+		if ( ! $this->is_set_not_empty( $accounts_data, array( 'id', 'pages' ) ) ) {
 			$this->logger->alert_error( Rop_I18n::get_labels( 'errors.gmb_no_valid_accounts' ) );
 			return false;
 		}
@@ -173,7 +173,7 @@ class Rop_Gmb_Service extends Rop_Services_Abstract {
 		$the_id       = $this->decode_account_payload( $accounts_data['id'] );
 		$accounts_array = $this->decode_account_payload( $accounts_data['pages'] );
 
-		if ( false === $the_id || ! is_array( $accounts_array ) ) {
+		if ( false === $the_id || ! $this->is_complete_page_list( $accounts_array, array( 'id', 'img', 'account', 'user', 'created', 'expires_in', 'access_token', 'refresh_token' ) ) ) {
 			return false;
 		}
 
