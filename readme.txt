@@ -345,6 +345,15 @@ http://revive.social/plugins/revive-old-post
 
 == Changelog ==
 
+##### [Version 9.4.9](https://github.com/Codeinwp/tweet-old-post/compare/v9.4.8...v9.4.9) (2026-12-16)
+
+- Fixed the license panel showing Expired for future dates.
+- Fixed sharing posts with invalid characters on X, LinkedIn and Bluesky.
+- Updated dependencies
+
+
+
+
 ##### [Version 9.4.8](https://github.com/Codeinwp/tweet-old-post/compare/v9.4.7...v9.4.8) (2026-12-03)
 
 - Fixed help button appearing in posts and pages
