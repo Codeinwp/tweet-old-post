@@ -1180,6 +1180,21 @@ class Rop_Rest_Api {
 	}
 
 	/**
+	 * Build the response for an account that the service rejected. Nothing is stored.
+	 *
+	 * @param string $service_name The service name shown in the message.
+	 *
+	 * @return RopRestResponse
+	 */
+	private function rejected_account_response( $service_name ) {
+		$this->response->set_code( '400' )
+					   ->set_message( sprintf( 'Could not add the %s account, the authorization data was invalid.', $service_name ) )
+					   ->set_data( array() );
+
+		return $this->response->to_array();
+	}
+
+	/**
 	 * API method called to add Linkedin pages via app.
 	 *
 	 * @SuppressWarnings("PHPMD.UnusedPrivateMethod") As it is called dynamically.
@@ -1257,7 +1272,9 @@ class Rop_Rest_Api {
 		$model           = new Rop_Services_Model();
 		$db              = new Rop_Db_Upgrade();
 
-		$tumblr_service->add_account_with_app( $data );
+		if ( ! $tumblr_service->add_account_with_app( $data ) ) {
+			return $this->rejected_account_response( 'Tumblr' );
+		}
 
 		$services[ $tumblr_service->get_service_id() ] = $tumblr_service->get_service();
 		$active_accounts                                = array_merge( $active_accounts, $tumblr_service->get_service_active_accounts() );
@@ -1307,7 +1324,9 @@ class Rop_Rest_Api {
 		$model           = new Rop_Services_Model();
 		$db              = new Rop_Db_Upgrade();
 
-		$gmb_service->add_account_with_app( $data );
+		if ( ! $gmb_service->add_account_with_app( $data ) ) {
+			return $this->rejected_account_response( 'Google My Business' );
+		}
 
 		$services[ $gmb_service->get_service_id() ] = $gmb_service->get_service();
 		$active_accounts                                = array_merge( $active_accounts, $gmb_service->get_service_active_accounts() );
@@ -1349,7 +1368,9 @@ class Rop_Rest_Api {
 		$model           = new Rop_Services_Model();
 		$db              = new Rop_Db_Upgrade();
 
-		$vk_service->add_account_with_app( $data );
+		if ( ! $vk_service->add_account_with_app( $data ) ) {
+			return $this->rejected_account_response( 'VK' );
+		}
 
 		$services[ $vk_service->get_service_id() ] = $vk_service->get_service();
 		$active_accounts                                = array_merge( $active_accounts, $vk_service->get_service_active_accounts() );

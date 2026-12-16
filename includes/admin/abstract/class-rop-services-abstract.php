@@ -1064,7 +1064,7 @@ abstract class Rop_Services_Abstract {
 	/**
 	 * Check is valid serialize data.
 	 *
-	 * @param string|array<string> $data serialize string, or a list of them.
+	 * @param string|array<mixed> $data serialize string, or a list of them. A list item that is not a string is not valid.
 	 * @return bool
 	 */
 	protected function is_valid_serialize_data( $data ) {
@@ -1072,6 +1072,9 @@ abstract class Rop_Services_Abstract {
 		if ( is_array( $data ) ) {
 			$data = array_map(
 				function( $d ) {
+					if ( ! is_string( $d ) ) {
+						return false;
+					}
 					$d = base64_decode( $d, true );
 					$d = false !== $d && is_serialized( $d ) ? unserialize( $d, array( 'allowed_classes' => false ) ) : $d;
 					if ( $d instanceof \__PHP_Incomplete_Class ) {
@@ -1135,6 +1138,36 @@ abstract class Rop_Services_Abstract {
 		foreach ( $value as $item ) {
 			if ( ! $this->holds_only_plain_values( $item, $depth + 1 ) ) {
 				return false;
+			}
+		}
+
+		return true;
+	}
+
+	/**
+	 * Check that a decoded page list holds at least one page, and that every page has the given keys.
+	 *
+	 * A key may hold null. The services read each key, so a missing key gives a broken account.
+	 *
+	 * @param mixed        $pages The decoded page list.
+	 * @param list<string> $keys  The keys every page must have.
+	 * @return bool
+	 *
+	 * @phpstan-assert-if-true non-empty-list<array<array-key, mixed>> $pages
+	 */
+	protected function is_complete_page_list( $pages, $keys ) {
+		if ( ! is_array( $pages ) || empty( $pages ) || array_values( $pages ) !== $pages ) {
+			return false;
+		}
+
+		foreach ( $pages as $page ) {
+			if ( ! is_array( $page ) ) {
+				return false;
+			}
+			foreach ( $keys as $key ) {
+				if ( ! array_key_exists( $key, $page ) ) {
+					return false;
+				}
 			}
 		}
 
