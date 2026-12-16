@@ -31,8 +31,9 @@ class Test_RopFacebookAccountShape extends WP_UnitTestCase {
 	 *
 	 * @param mixed                     $id    The decoded account id.
 	 * @param list<array<string, mixed>> $pages The decoded pages.
+	 * @return mixed The API response.
 	 */
-	private function add_account( $id, array $pages ): void {
+	private function add_account( $id, array $pages ) {
 		$request = new WP_REST_Request( 'POST', '/example' );
 		$request->set_param( 'req', 'add_account_fb' );
 		$request->set_body(
@@ -48,7 +49,7 @@ class Test_RopFacebookAccountShape extends WP_UnitTestCase {
 				)
 			)
 		);
-		( new Rop_Rest_Api() )->api( $request );
+		return ( new Rop_Rest_Api() )->api( $request );
 	}
 
 	/**
@@ -86,8 +87,10 @@ class Test_RopFacebookAccountShape extends WP_UnitTestCase {
 	 * @param list<array<string, mixed>> $pages The decoded pages.
 	 */
 	public function test_rejects_an_unusable_payload( $id, array $pages ): void {
-		$this->add_account( $id, $pages );
+		$response = $this->add_account( $id, $pages );
 
+		$this->assertSame( '400', $response['code'] );
+		$this->assertSame( array(), $response['data'] );
 		// Read the raw option: get_authenticated_services() hides an entry without a service name.
 		$data = get_option( 'rop_data', array() );
 		$this->assertEmpty( isset( $data['services'] ) ? $data['services'] : array() );
