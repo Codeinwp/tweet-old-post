@@ -1073,13 +1073,25 @@ class Rop_Facebook_Service extends Rop_Services_Abstract {
 			return false;
 		}
 
-		$accounts = array();
+		$the_id = $this->decode_account_payload( $account_data['id'] );
+		if ( false === $the_id || ! is_array( $account_data['pages'] ) ) {
+			return false;
+		}
 
-		$pages_arr = $account_data['pages'];
+		$pages_arr = array();
+		foreach ( $account_data['pages'] as $page ) {
+			$page_data = $this->decode_account_payload( $page );
+			if ( ! is_array( $page_data ) ) {
+				return false;
+			}
+			$pages_arr[] = $page_data;
+		}
+
+		$accounts = array();
 
 		for ( $i = 0; $i < sizeof( $pages_arr ); $i ++ ) {
 
-			$page_data = unserialize( base64_decode( $pages_arr[ $i ] ), array( 'allowed_classes' => false ) );
+			$page_data = $pages_arr[ $i ];
 			// assign default values to variable
 			$page                 = $this->user_default;
 			$page['id']           = $page_data['id'];
@@ -1105,7 +1117,7 @@ class Rop_Facebook_Service extends Rop_Services_Abstract {
 		}
 
 		$this->service = array(
-			'id'                 => unserialize( base64_decode( $account_data['id'] ), array( 'allowed_classes' => false ) ),
+			'id'                 => $the_id,
 			'service'            => $this->service_name,
 			'credentials'        => $this->credentials,
 			'available_accounts' => $accounts,

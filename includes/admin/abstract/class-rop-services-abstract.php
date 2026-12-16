@@ -1094,6 +1094,44 @@ abstract class Rop_Services_Abstract {
 	}
 
 	/**
+	 * Decode an account payload from the auth service.
+	 *
+	 * Objects are never built, and a payload that holds one at any depth is
+	 * rejected, so it can not be stored in the accounts option and built on
+	 * the next read.
+	 *
+	 * @param mixed $encoded Base64-encoded serialized value.
+	 * @return mixed The decoded value, or false when the payload is not a string or holds an object.
+	 */
+	protected function decode_account_payload( $encoded ) {
+		if ( ! is_string( $encoded ) ) {
+			return false;
+		}
+
+		$decoded = unserialize( base64_decode( $encoded ), array( 'allowed_classes' => false ) );
+		if ( is_object( $decoded ) ) {
+			return false;
+		}
+
+		if ( is_array( $decoded ) ) {
+			$holds_object = false;
+			array_walk_recursive(
+				$decoded,
+				function ( $value ) use ( &$holds_object ) {
+					if ( is_object( $value ) ) {
+						$holds_object = true;
+					}
+				}
+			);
+			if ( $holds_object ) {
+				return false;
+			}
+		}
+
+		return $decoded;
+	}
+
+	/**
 	 * Capture logs on ROP API.
 	 *
 	 * @since   9.1.3

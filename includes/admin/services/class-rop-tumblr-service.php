@@ -667,8 +667,12 @@ class Rop_Tumblr_Service extends Rop_Services_Abstract {
 			return false;
 		}
 
-		$the_id         = unserialize( base64_decode( $account_data['id'] ), array( 'allowed_classes' => false ) );
-		$accounts_array = unserialize( base64_decode( $account_data['pages'] ), array( 'allowed_classes' => false ) );
+		$the_id         = $this->decode_account_payload( $account_data['id'] );
+		$accounts_array = $this->decode_account_payload( $account_data['pages'] );
+
+		if ( false === $the_id || ! is_array( $accounts_array ) ) {
+			return false;
+		}
 
 		$args = array(
 			'oauth_token'        => $accounts_array[0]['credentials']['oauth_token'],

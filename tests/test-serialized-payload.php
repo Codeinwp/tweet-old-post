@@ -63,7 +63,7 @@ class Test_RopSerializedPayload extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Account payloads with an object nested in a checked field, one per service.
+	 * Account payloads with an object nested in the `pages` field, one per service.
 	 *
 	 * @return array<string, array{class-string<Rop_Services_Abstract>, callable(): array<string, mixed>}>
 	 */
@@ -129,6 +129,92 @@ class Test_RopSerializedPayload extends WP_UnitTestCase {
 			// A malformed payload may fail later on; only the object matters here.
 			unset( $e );
 		}
+
+		$this->assertFalse( Rop_Test_Wakeup_Probe::$woken );
+	}
+
+	/**
+	 * Payloads that hide an object in the decoded `id` or `pages`, for each REST route.
+	 *
+	 * The object sits in a field that the services copy into the stored account,
+	 * so it would be saved in `rop_data` and built on the next read.
+	 *
+	 * @return array<string, array{string, string}>
+	 */
+	public function stored_object_payloads(): array {
+		$cases = array();
+		foreach ( array( 'add_account_fb', 'add_account_li', 'add_account_vk', 'add_account_gmb', 'add_account_tumblr' ) as $route ) {
+			$cases[ $route . ' id' ]    = array( $route, 'id' );
+			$cases[ $route . ' pages' ] = array( $route, 'pages' );
+		}
+		return $cases;
+	}
+
+	/**
+	 * An object hidden in an account payload is neither stored nor built.
+	 *
+	 * @dataProvider stored_object_payloads
+	 *
+	 * @param string $route The REST API method that adds the account.
+	 * @param string $field The payload field that holds the object.
+	 */
+	public function test_never_stores_an_object_from_an_account_payload( string $route, string $field ): void {
+		$page = array(
+			'id'            => '1',
+			'name'          => 'Page',
+			'email'         => 'page@example.com',
+			'img'           => '',
+			'account'       => 'Page',
+			'user'          => 'Page',
+			'is_company'    => false,
+			'access_token'  => 'pages' === $field ? array( 'probe' => new Rop_Test_Wakeup_Probe() ) : 'token',
+			'created'       => 1,
+			'expires_in'    => 1,
+			'refresh_token' => 'refresh',
+			'credentials'   => array(
+				'oauth_token'        => 'pages' === $field ? array( 'probe' => new Rop_Test_Wakeup_Probe() ) : 'token',
+				'oauth_token_secret' => 'secret',
+				'consumer_key'       => 'key',
+				'consumer_secret'    => 'secret',
+			),
+		);
+		$id   = 'id' === $field ? array( 'probe' => new Rop_Test_Wakeup_Probe() ) : '1';
+
+		if ( 'add_account_fb' === $route ) {
+			$pages = array( base64_encode( serialize( $page ) ) );
+		} elseif ( 'add_account_li' === $route ) {
+			$pages = base64_encode( serialize( array( $page, array( 'notify_user_at' => 4102444800 ) ) ) );
+		} else {
+			$pages = base64_encode( serialize( array( $page ) ) );
+		}
+
+		$request = new WP_REST_Request( 'POST', '/example' );
+		$request->set_param( 'req', $route );
+		$request->set_body(
+			wp_json_encode(
+				array(
+					'id'    => base64_encode( serialize( $id ) ),
+					'pages' => $pages,
+				)
+			)
+		);
+		Rop_Test_Wakeup_Probe::$woken = false;
+
+		// In production a warning does not stop the request, so the account is still stored.
+		// PHPUnit turns warnings into exceptions, so mute them for this call.
+		set_error_handler( '__return_true' );
+		try {
+			( new Rop_Rest_Api() )->api( $request );
+		} catch ( \Throwable $e ) {
+			// A rejected payload may fail later on; only what is stored matters here.
+			unset( $e );
+		} finally {
+			restore_error_handler();
+		}
+
+		wp_cache_delete( 'rop_data', 'options' );
+		wp_cache_delete( 'alloptions', 'options' );
+		get_option( 'rop_data' );
 
 		$this->assertFalse( Rop_Test_Wakeup_Probe::$woken );
 	}
