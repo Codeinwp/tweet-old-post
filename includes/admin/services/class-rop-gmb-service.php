@@ -170,8 +170,8 @@ class Rop_Gmb_Service extends Rop_Services_Abstract {
 			return false;
 		}
 
-		$the_id       = unserialize( base64_decode( $accounts_data['id'] ) );
-		$accounts_array = unserialize( base64_decode( $accounts_data['pages'] ) );
+		$the_id       = unserialize( base64_decode( $accounts_data['id'] ), array( 'allowed_classes' => false ) );
+		$accounts_array = unserialize( base64_decode( $accounts_data['pages'] ), array( 'allowed_classes' => false ) );
 
 		$accounts = array();
 

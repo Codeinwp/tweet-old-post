@@ -61,4 +61,75 @@ class Test_RopSerializedPayload extends WP_UnitTestCase {
 		$this->assertFalse( $added );
 		$this->assertFalse( Rop_Test_Wakeup_Probe::$woken );
 	}
+
+	/**
+	 * Account payloads with an object nested in a checked field, one per service.
+	 *
+	 * @return array<string, array{class-string<Rop_Services_Abstract>, callable(): array<string, mixed>}>
+	 */
+	public function nested_object_payloads(): array {
+		$nested = static function () {
+			return base64_encode( serialize( array( array( 'id' => '1', 'probe' => new Rop_Test_Wakeup_Probe() ) ) ) );
+		};
+		$id     = base64_encode( serialize( '1' ) );
+
+		return array(
+			'linkedin pages' => array(
+				'Rop_Linkedin_Service',
+				static function () use ( $nested, $id ) {
+					return array( 'id' => $id, 'pages' => $nested() );
+				},
+			),
+			'facebook pages list' => array(
+				'Rop_Facebook_Service',
+				static function () use ( $id ) {
+					return array(
+						'id'    => $id,
+						'pages' => array( base64_encode( serialize( array( 'id' => '1', 'probe' => new Rop_Test_Wakeup_Probe() ) ) ) ),
+					);
+				},
+			),
+			'vk pages' => array(
+				'Rop_Vk_Service',
+				static function () use ( $nested, $id ) {
+					return array( 'id' => $id, 'pages' => $nested() );
+				},
+			),
+			'gmb pages' => array(
+				'Rop_Gmb_Service',
+				static function () use ( $nested, $id ) {
+					return array( 'id' => $id, 'pages' => $nested() );
+				},
+			),
+			'tumblr pages' => array(
+				'Rop_Tumblr_Service',
+				static function () use ( $nested, $id ) {
+					return array( 'id' => $id, 'pages' => $nested() );
+				},
+			),
+		);
+	}
+
+	/**
+	 * An object nested inside an account payload is never built.
+	 *
+	 * @dataProvider nested_object_payloads
+	 *
+	 * @param class-string<Rop_Services_Abstract> $service_class The service that decodes the payload.
+	 * @param callable(): array<string, mixed>    $payload       Builds the account payload.
+	 */
+	public function test_never_instantiates_a_nested_object( string $service_class, callable $payload ): void {
+		$data                         = $payload();
+		Rop_Test_Wakeup_Probe::$woken = false;
+		$service                      = new $service_class();
+
+		try {
+			$service->add_account_with_app( $data );
+		} catch ( \Throwable $e ) {
+			// A malformed payload may fail later on; only the object matters here.
+			unset( $e );
+		}
+
+		$this->assertFalse( Rop_Test_Wakeup_Probe::$woken );
+	}
 }

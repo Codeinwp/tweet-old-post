@@ -878,8 +878,8 @@ class Rop_Linkedin_Service extends Rop_Services_Abstract {
 			return false;
 		}
 
-		$the_id         = unserialize( base64_decode( $accounts_data['id'] ) );
-		$accounts_array = unserialize( base64_decode( $accounts_data['pages'] ) );
+		$the_id         = unserialize( base64_decode( $accounts_data['id'] ), array( 'allowed_classes' => false ) );
+		$accounts_array = unserialize( base64_decode( $accounts_data['pages'] ), array( 'allowed_classes' => false ) );
 
 		if ( empty( $the_id ) || ! is_string( $the_id ) || ! is_array( $accounts_array ) ) {
 			$this->logger->alert_error( 'Linkedin Error: received malformed account data, the account was not added.' );

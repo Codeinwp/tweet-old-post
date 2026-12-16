@@ -1079,7 +1079,7 @@ class Rop_Facebook_Service extends Rop_Services_Abstract {
 
 		for ( $i = 0; $i < sizeof( $pages_arr ); $i ++ ) {
 
-			$page_data = unserialize( base64_decode( $pages_arr[ $i ] ) );
+			$page_data = unserialize( base64_decode( $pages_arr[ $i ] ), array( 'allowed_classes' => false ) );
 			// assign default values to variable
 			$page                 = $this->user_default;
 			$page['id']           = $page_data['id'];
@@ -1105,7 +1105,7 @@ class Rop_Facebook_Service extends Rop_Services_Abstract {
 		}
 
 		$this->service = array(
-			'id'                 => unserialize( base64_decode( $account_data['id'] ) ),
+			'id'                 => unserialize( base64_decode( $account_data['id'] ), array( 'allowed_classes' => false ) ),
 			'service'            => $this->service_name,
 			'credentials'        => $this->credentials,
 			'available_accounts' => $accounts,
