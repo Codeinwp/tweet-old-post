@@ -68,6 +68,11 @@ class Test_RopFacebookAccountShape extends WP_UnitTestCase {
 			unset( $page[ $key ] );
 			$cases[ 'page without ' . $key ] = array( '1', array( $page ) );
 		}
+		foreach ( array( 'null' => null, 'empty string' => '', 'an array' => array( 'x' ) ) as $label => $page_id ) {
+			$page                              = self::page();
+			$page['id']                        = $page_id;
+			$cases[ 'page id is ' . $label ] = array( '1', array( $page ) );
+		}
 
 		return $cases;
 	}
@@ -83,7 +88,9 @@ class Test_RopFacebookAccountShape extends WP_UnitTestCase {
 	public function test_rejects_an_unusable_payload( $id, array $pages ): void {
 		$this->add_account( $id, $pages );
 
-		$this->assertEmpty( ( new Rop_Services_Model() )->get_authenticated_services() );
+		// Read the raw option: get_authenticated_services() hides an entry without a service name.
+		$data = get_option( 'rop_data', array() );
+		$this->assertEmpty( isset( $data['services'] ) ? $data['services'] : array() );
 	}
 
 	/**

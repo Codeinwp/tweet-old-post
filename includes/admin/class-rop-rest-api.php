@@ -1093,7 +1093,13 @@ class Rop_Rest_Api {
 		$model            = new Rop_Services_Model();
 		$db               = new Rop_Db_Upgrade();
 
-		$facebook_service->add_account_with_app( $data );
+		if ( ! $facebook_service->add_account_with_app( $data ) ) {
+			$this->response->set_code( '400' )
+						   ->set_message( 'Could not add the Facebook account, the authorization data was invalid.' )
+						   ->set_data( array() );
+
+			return $this->response->to_array();
+		}
 
 		$services[ $facebook_service->get_service_id() ] = $facebook_service->get_service();
 		$active_accounts                                 = array_merge( $active_accounts, $facebook_service->get_service_active_accounts() );
