@@ -55,6 +55,15 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 
 
 	/**
+	 * The network name shown to the user: "X (Twitter)".
+	 *
+	 * @return string
+	 */
+	protected function get_network_name() {
+		return Rop_I18n::get_labels( 'accounts.tw_new_name' );
+	}
+
+	/**
 	 * Method to inject functionality into constructor.
 	 * Defines the defaults and settings for this service.
 	 *
@@ -649,6 +658,17 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 		}
 
 		$new_post['text'] = $new_post['text'] . $hashtags;
+		// The first comment (own API keys only) is checked too, so the post is never shared without it.
+		$texts = array( 'post' => $new_post['text'] );
+		if ( $api && ! empty( $this->share_link_text ) ) {
+			$texts['comment'] = $this->share_link_text;
+		}
+		$removed_invalid_characters = false;
+		if ( ! $this->prepare_utf8( $texts, $removed_invalid_characters ) ) {
+			return false;
+		}
+		$new_post['text']      = $texts['post'];
+		$this->share_link_text = isset( $texts['comment'] ) ? $texts['comment'] : $this->share_link_text;
 
 		$this->logger->info( sprintf( 'Before twitter share: %s', json_encode( $new_post ) ) );
 
@@ -782,6 +802,12 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 					'link'    => $post_details['post_url'],
 				)
 			);
+
+			// Logged only once the post is shared: a success line before a failed send would
+			// break the run of errors that raises the "Status: Error" alert.
+			if ( $removed_invalid_characters ) {
+				$this->log_invalid_characters_removed();
+			}
 
 			$this->logger->alert_success(
 				sprintf(
@@ -968,6 +994,7 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 							'site_url'     => get_site_url(),
 							'post_data'    => $post_data,
 							'rop_auth_token' => $rop_auth_token,
+							'plugin_version' => ROP_LITE_VERSION,
 						)
 					),
 				)

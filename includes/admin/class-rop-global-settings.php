@@ -191,6 +191,7 @@ class Rop_Global_Settings {
 		'custom_messages_share_order'    => false,
 		'instant_share'         => true,
 		'instant_share_default' => true,
+		'remove_invalid_characters' => false,
 		'start_time'            => false,
 		'minute_interval'      => 5,
 	);
@@ -531,7 +532,7 @@ class Rop_Global_Settings {
 				self::$instance->post_format_defaults
 			);
 
-			self::$instance->schedule_defaults['timestamp'] = current_time( 'timestamp', 0 );
+			self::$instance->schedule_defaults['timestamp'] = current_time( 'timestamp', false );
 			self::$instance->schedule                       = apply_filters(
 				'rop_schedule_defaults',
 				self::$instance->schedule_defaults
@@ -573,7 +574,7 @@ class Rop_Global_Settings {
 	 * @since   9.1.0
 	 * @access  public
 	 *
-	 * @return  array With data for display.
+	 * @return array{installed: bool, license: string, expires: string, passwordMask: string} Data for display.
 	 */
 	public function get_license_data_view() {
 		$license_data      = $this->get_license_data();
@@ -593,12 +594,11 @@ class Rop_Global_Settings {
 			$view_license_data['license'] = $license_data->license;
 		}
 
-		if ( isset( $license_data->expires ) ) {
-			$view_license_data['expires'] = date( 'F j, Y', strtotime( $license_data->expires ) );
-			if ( 'valid' === $view_license_data['license'] ) {
-				$view_license_data['expires'] = sprintf( Rop_I18n::get_labels( 'general.expires' ), $view_license_data['expires'] );
-			} else {
-				$view_license_data['expires'] = sprintf( Rop_I18n::get_labels( 'general.expired' ), $view_license_data['expires'] );
+		if ( isset( $license_data->expires ) && is_string( $license_data->expires ) ) {
+			$expires = strtotime( $license_data->expires );
+			if ( false !== $expires ) {
+				$label = $expires > time() ? 'general.expires' : 'general.expired';
+				$view_license_data['expires'] = sprintf( Rop_I18n::get_labels( $label ), date( 'F j, Y', $expires ) );
 			}
 		}
 
