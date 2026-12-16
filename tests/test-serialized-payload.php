@@ -136,6 +136,9 @@ class Test_RopSerializedPayload extends WP_UnitTestCase {
 	/**
 	 * Payloads that hide an object in the decoded `id` or `pages`, for each REST route.
 	 *
+	 * In the `self` case a page refers to itself before the object, so a check
+	 * that stops at the recursion never reaches the object.
+	 *
 	 * The object sits in a field that the services copy into the stored account,
 	 * so it would be saved in `rop_data` and built on the next read.
 	 *
@@ -146,6 +149,7 @@ class Test_RopSerializedPayload extends WP_UnitTestCase {
 		foreach ( array( 'add_account_fb', 'add_account_li', 'add_account_vk', 'add_account_gmb', 'add_account_tumblr' ) as $route ) {
 			$cases[ $route . ' id' ]    = array( $route, 'id' );
 			$cases[ $route . ' pages' ] = array( $route, 'pages' );
+			$cases[ $route . ' self' ]  = array( $route, 'self' );
 		}
 		return $cases;
 	}
@@ -156,10 +160,11 @@ class Test_RopSerializedPayload extends WP_UnitTestCase {
 	 * @dataProvider stored_object_payloads
 	 *
 	 * @param string $route The REST API method that adds the account.
-	 * @param string $field The payload field that holds the object.
+	 * @param string $field The payload field that holds the object: id, pages or self.
 	 */
 	public function test_never_stores_an_object_from_an_account_payload( string $route, string $field ): void {
 		$page = array(
+			'self'          => null,
 			'id'            => '1',
 			'name'          => 'Page',
 			'email'         => 'page@example.com',
@@ -179,6 +184,10 @@ class Test_RopSerializedPayload extends WP_UnitTestCase {
 			),
 		);
 		$id   = 'id' === $field ? array( 'probe' => new Rop_Test_Wakeup_Probe() ) : '1';
+		if ( 'self' === $field ) {
+			$page['access_token'] = array( 'probe' => new Rop_Test_Wakeup_Probe() );
+			$page['self']         = &$page;
+		}
 
 		if ( 'add_account_fb' === $route ) {
 			$pages = array( base64_encode( serialize( $page ) ) );
