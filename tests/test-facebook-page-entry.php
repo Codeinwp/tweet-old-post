@@ -26,8 +26,11 @@ class Test_RopFacebookPageEntry extends WP_UnitTestCase {
 			)
 		);
 
-		( new Rop_Rest_Api() )->api( $request );
+		$response = ( new Rop_Rest_Api() )->api( $request );
 
-		$this->assertEmpty( ( new Rop_Services_Model() )->get_authenticated_services() );
+		$this->assertSame( '400', $response['code'] );
+		// Read the raw option: get_authenticated_services() hides an entry without a service name.
+		$data = get_option( 'rop_data', array() );
+		$this->assertEmpty( isset( $data['services'] ) ? $data['services'] : array() );
 	}
 }
