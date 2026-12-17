@@ -94,16 +94,7 @@ class Rop_Global_Settings {
 		'twitter'   => array(
 			'active'           => true,
 			'name'             => 'Twitter',
-			'credentials'      => array(
-				'consumer_key'    => array(
-					'name'        => 'API Key',
-					'description' => 'Your X (Twitter) application api key',
-				),
-				'consumer_secret' => array(
-					'name'        => 'API secret key',
-					'description' => 'Your X (Twitter) application api secret',
-				),
-			),
+			'credentials'      => array(),
 			'two_step_sign_in' => true,
 			'allowed_accounts' => 1,
 			'allowed_comment'  => false,
@@ -503,6 +494,32 @@ class Rop_Global_Settings {
 	public static function instance() {
 		if ( ! isset( self::$instance ) && ! ( self::$instance instanceof Rop_Global_Settings ) ) {
 			self::$instance           = new Rop_Global_Settings;
+			$x_callback = ( new Rop_Twitter_Service() )->callback_url();
+			// ponytail: the 'auth' key picks the field set in the sign-in modal; drop the oauth1 fields after March 31, 2027.
+			self::$instance->services_defaults['twitter']['credentials'] = array(
+				'client_id' => array(
+					'auth' => 'oauth2',
+					'name' => __( 'Client ID', 'tweet-old-post' ),
+					'description' => __( 'Use an OAuth 2.0 Web App in X. Set its callback URL to', 'tweet-old-post' ),
+					'callback' => $x_callback,
+				),
+				'client_secret' => array(
+					'auth' => 'oauth2',
+					'name' => __( 'Client Secret', 'tweet-old-post' ),
+					'description' => __( 'Enter the OAuth 2.0 Client Secret from your X app.', 'tweet-old-post' ),
+				),
+				'consumer_key' => array(
+					'auth' => 'oauth1',
+					'name' => __( 'API Key', 'tweet-old-post' ),
+					'description' => __( 'The API Key (Consumer Key) of your X app. Set its callback URL to', 'tweet-old-post' ),
+					'callback' => $x_callback,
+				),
+				'consumer_secret' => array(
+					'auth' => 'oauth1',
+					'name' => __( 'API Secret', 'tweet-old-post' ),
+					'description' => __( 'The API Secret (Consumer Secret) of your X app.', 'tweet-old-post' ),
+				),
+			);
 			self::$instance->services = apply_filters(
 				'rop_available_services',
 				self::$instance->services_defaults
