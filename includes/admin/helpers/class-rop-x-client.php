@@ -49,6 +49,11 @@ class Rop_X_Client {
 		);
 		$data = json_decode( wp_remote_retrieve_body( $response ), true );
 		if ( 200 !== wp_remote_retrieve_response_code( $response ) || empty( $data['access_token'] ) || empty( $data['refresh_token'] ) || empty( $data['expires_in'] ) ) {
+			$reason = is_wp_error( $response ) ? $response->get_error_message() : ( $data['error_description'] ?? $data['error'] ?? wp_remote_retrieve_response_code( $response ) );
+			( new Rop_Logger() )->alert_error(
+				/* translators: %s: the error that X or the HTTP client returned. */
+				sprintf( __( 'X rejected the token request: %s', 'tweet-old-post' ), is_scalar( $reason ) ? (string) $reason : wp_json_encode( $reason ) )
+			);
 			return array();
 		}
 		return array(
@@ -62,47 +67,117 @@ class Rop_X_Client {
 	}
 
 	/**
+	 * Store the token pair of a connected account.
+	 *
+	 * The pair lives in its own option, not in rop_data, so a stale copy of
+	 * rop_data written later cannot bring back a spent refresh token.
+	 * ponytail: the option stays when the account is removed; a reconnect overwrites it.
+	 *
+	 * @param array<string,mixed> $credentials Credentials with x_user_id and the token pair.
+	 * @return void
+	 */
+	public static function save( $credentials ) {
+		update_option(
+			'rop_x_token_' . $credentials['x_user_id'],
+			array_intersect_key( $credentials, array_flip( array( 'access_token', 'refresh_token', 'expires_at' ) ) ),
+			false
+		);
+	}
+
+	/**
+	 * Read a row of the options table without the object cache.
+	 *
+	 * Another process can write it during this request.
+	 *
+	 * @param string $name Option name.
+	 * @return string
+	 */
+	private static function read( $name ) {
+		global $wpdb;
+		return (string) $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", $name ) );
+	}
+
+	/**
+	 * Use the newest stored token pair.
+	 *
+	 * @return void
+	 */
+	private function load() {
+		$stored = maybe_unserialize( self::read( 'rop_x_token_' . $this->credentials['x_user_id'] ) );
+		if ( is_array( $stored ) ) {
+			$this->credentials = array_merge( $this->credentials, $stored );
+		}
+	}
+
+	/**
+	 * Claim a lock row. The insert is atomic, so only one run can hold it.
+	 *
+	 * A run that finds the lock waits until the holder releases it or the
+	 * lock expires. The wait is longer than the lock lifetime.
+	 *
+	 * @param string $name Lock name.
+	 * @return string The lock value, or an empty string.
+	 */
+	private static function lock( $name ) {
+		global $wpdb;
+		// ponytail: 30 seconds, twice the token request timeout.
+		$value = wp_generate_password( 20, false ) . '|' . ( time() + 30 );
+		for ( $i = 0; $i < 40; $i++ ) {
+			if ( $wpdb->query( $wpdb->prepare( "INSERT IGNORE INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, %s, 'no')", $name, $value ) ) ) {
+				return $value;
+			}
+			$held = self::read( $name );
+			$expires = (int) substr( (string) strrchr( $held, '|' ), 1 );
+			if ( '' !== $held && $expires < time() ) {
+				self::unlock( $name, $held );
+				continue;
+			}
+			sleep( 1 );
+		}
+		return '';
+	}
+
+	/**
+	 * Release a lock only if it still has this value.
+	 *
+	 * @param string $name Lock name.
+	 * @param string $value Lock value from lock().
+	 * @return void
+	 */
+	private static function unlock( $name, $value ) {
+		global $wpdb;
+		$wpdb->delete( $wpdb->options, array( 'option_name' => $name, 'option_value' => $value ) );
+	}
+
+	/**
 	 * Rotate the stored pair before continuing.
 	 *
 	 * @return bool
 	 */
 	private function refresh() {
-		$id = 'twitter_' . $this->credentials['x_user_id'];
-		// ponytail: serialize refreshes for 30 seconds, twice the token request timeout.
-		$lock = 'rop_x_refresh_' . $id;
-		// A concurrent run may be rotating the pair: wait for it, then re-read below.
-		for ( $i = 0; get_transient( $lock ) && $i < 5; $i++ ) {
-			sleep( 1 );
-		}
-		if ( get_transient( $lock ) ) {
-			return false;
-		}
-		set_transient( $lock, 1, 30 );
-		try {
-			$model = new Rop_Services_Model();
-			$service = $model->get_authenticated_services( 'twitter' )[ $id ] ?? array();
-			$current = $service['credentials'] ?? array();
-			if ( empty( $current['refresh_token'] ) ) {
-				return false;
-			}
-			if ( $current['refresh_token'] !== $this->credentials['refresh_token'] && $current['expires_at'] > time() + 300 ) {
-				$this->credentials = $current;
-				return true;
-			}
-			$pair = self::token( $current, array( 'grant_type' => 'refresh_token', 'refresh_token' => $current['refresh_token'] ) );
-			if ( $pair ) {
-				$this->credentials = array_merge( $current, $pair );
-				$service['credentials'] = $this->credentials;
-				( new Rop_Services_Model() )->add_authenticated_service( array( $id => $service ) );
-				$saved = ( new Rop_Services_Model() )->get_authenticated_services( 'twitter' );
-				if ( ( $saved[ $id ]['credentials']['refresh_token'] ?? '' ) === $pair['refresh_token'] ) {
-					return true;
-				}
-			}
+		$lock = 'rop_x_refresh_' . $this->credentials['x_user_id'];
+		$held = self::lock( $lock );
+		if ( '' === $held ) {
 			( new Rop_Logger() )->alert_error( __( 'Token refresh failed. Please reconnect your X account.', 'tweet-old-post' ) );
 			return false;
+		}
+		try {
+			$spent = $this->credentials['refresh_token'] ?? '';
+			$this->load();
+			// Another run rotated the pair while this one waited.
+			if ( ( $this->credentials['refresh_token'] ?? '' ) !== $spent && $this->credentials['expires_at'] > time() + 300 ) {
+				return true;
+			}
+			$pair = empty( $this->credentials['refresh_token'] ) ? array() : self::token( $this->credentials, array( 'grant_type' => 'refresh_token', 'refresh_token' => $this->credentials['refresh_token'] ) );
+			if ( ! $pair ) {
+				( new Rop_Logger() )->alert_error( __( 'Token refresh failed. Please reconnect your X account.', 'tweet-old-post' ) );
+				return false;
+			}
+			$this->credentials = array_merge( $this->credentials, $pair );
+			self::save( $this->credentials );
+			return true;
 		} finally {
-			delete_transient( $lock );
+			self::unlock( $lock, $held );
 		}
 	}
 
@@ -115,6 +190,7 @@ class Rop_X_Client {
 	 */
 	private function request( $path, $body = null ) {
 		$this->headers = array();
+		$this->load();
 		if ( $this->credentials['expires_at'] <= time() + 300 && ! $this->refresh() ) {
 			return (object) array( 'status' => 503 );
 		}
@@ -177,7 +253,9 @@ class Rop_X_Client {
 	 * @return object
 	 */
 	public function mediaStatus( $id ) {
-		return $this->request( 'media/upload?command=STATUS&media_id=' . rawurlencode( $id ) );
+		$status = $this->request( 'media/upload?command=STATUS&media_id=' . rawurlencode( $id ) );
+		// v2 nests processing_info in data; the caller reads it at the top level, as TwitterOAuth returned it.
+		return isset( $status->data->processing_info ) ? $status->data : $status;
 	}
 
 	/**

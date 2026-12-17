@@ -195,6 +195,7 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 			$key = 'rop_x_pending_' . get_current_user_id() . '_' . wp_hash( wp_get_session_token() );
 			$pending = get_transient( $key );
 			if ( ! $pending || ! is_string( $_GET['state'] ) || ! hash_equals( $pending['state'], $_GET['state'] ) || ! is_string( $_GET['code'] ) ) {
+				$this->logger->alert_error( __( 'X sign-in failed: the sign-in request expired or does not match. Please try again.', 'tweet-old-post' ) );
 				return false;
 			}
 			delete_transient( $key );
@@ -207,7 +208,15 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 					'code_verifier' => $pending['verifier'],
 				)
 			);
-			return $credentials && $this->authenticate( $credentials );
+			if ( ! $credentials ) {
+				return false;
+			}
+			if ( ! $this->authenticate( $credentials ) ) {
+				$this->logger->alert_error( __( 'X sign-in failed: X did not return the account profile. Please try again.', 'tweet-old-post' ) );
+				return false;
+			}
+			Rop_X_Client::save( $this->credentials );
+			return true;
 		}
 		if ( ! session_id() ) {
 			session_start();
@@ -653,6 +662,10 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 		} else {
 			$this->logger->alert_error( sprintf( 'Can not upload media to twitter. Error: %s', json_encode( $media_response ) ) );
 			$this->rop_get_error_docs( $media_response );
+			// A GIF or video post without its media is a different post: stop the share.
+			if ( $status_check ) {
+				return array();
+			}
 		}
 
 		/** Delete this image if it was an external one downloaded temporarily. */

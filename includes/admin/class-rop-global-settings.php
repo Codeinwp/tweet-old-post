@@ -494,32 +494,6 @@ class Rop_Global_Settings {
 	public static function instance() {
 		if ( ! isset( self::$instance ) && ! ( self::$instance instanceof Rop_Global_Settings ) ) {
 			self::$instance           = new Rop_Global_Settings;
-			$x_callback = ( new Rop_Twitter_Service() )->callback_url();
-			// ponytail: the 'auth' key picks the field set in the sign-in modal; drop the oauth1 fields after March 31, 2027.
-			self::$instance->services_defaults['twitter']['credentials'] = array(
-				'client_id' => array(
-					'auth' => 'oauth2',
-					'name' => __( 'Client ID', 'tweet-old-post' ),
-					'description' => __( 'Create an OAuth 2.0 Web App in your X developer account.', 'tweet-old-post' ),
-					'callback' => $x_callback,
-				),
-				'client_secret' => array(
-					'auth' => 'oauth2',
-					'name' => __( 'Client Secret', 'tweet-old-post' ),
-					'description' => __( 'Enter the OAuth 2.0 Client Secret from your X app.', 'tweet-old-post' ),
-				),
-				'consumer_key' => array(
-					'auth' => 'oauth1',
-					'name' => __( 'API Key', 'tweet-old-post' ),
-					'description' => __( 'The API Key (Consumer Key) of your X app.', 'tweet-old-post' ),
-					'callback' => $x_callback,
-				),
-				'consumer_secret' => array(
-					'auth' => 'oauth1',
-					'name' => __( 'API Secret', 'tweet-old-post' ),
-					'description' => __( 'The API Secret (Consumer Secret) of your X app.', 'tweet-old-post' ),
-				),
-			);
 			self::$instance->services = apply_filters(
 				'rop_available_services',
 				self::$instance->services_defaults
@@ -736,6 +710,42 @@ class Rop_Global_Settings {
 	}
 
 	/**
+	 * The X credential fields of the sign-in modal.
+	 *
+	 * Built on demand: the labels are translated, and instance() runs before init.
+	 *
+	 * @return array<string,array<string,string>>
+	 */
+	private static function x_credentials() {
+		$x_callback = ( new Rop_Twitter_Service() )->callback_url();
+		// ponytail: the 'auth' key picks the field set in the sign-in modal; drop the oauth1 fields after March 31, 2027.
+		return array(
+			'client_id' => array(
+				'auth' => 'oauth2',
+				'name' => __( 'Client ID', 'tweet-old-post' ),
+				'description' => __( 'Create an OAuth 2.0 Web App in your X developer account.', 'tweet-old-post' ),
+				'callback' => $x_callback,
+			),
+			'client_secret' => array(
+				'auth' => 'oauth2',
+				'name' => __( 'Client Secret', 'tweet-old-post' ),
+				'description' => __( 'Enter the OAuth 2.0 Client Secret from your X app.', 'tweet-old-post' ),
+			),
+			'consumer_key' => array(
+				'auth' => 'oauth1',
+				'name' => __( 'API Key', 'tweet-old-post' ),
+				'description' => __( 'The API Key (Consumer Key) of your X app.', 'tweet-old-post' ),
+				'callback' => $x_callback,
+			),
+			'consumer_secret' => array(
+				'auth' => 'oauth1',
+				'name' => __( 'API Secret', 'tweet-old-post' ),
+				'description' => __( 'The API Secret (Consumer Secret) of your X app.', 'tweet-old-post' ),
+			),
+		);
+	}
+
+	/**
 	 * Method to retrieve instance of services.
 	 *
 	 * @since   8.0.0
@@ -743,10 +753,9 @@ class Rop_Global_Settings {
 	 * @return array
 	 */
 	public function get_available_services() {
-		$available_services = apply_filters(
-			'rop_available_services',
-			self::instance()->services_defaults
-		);
+		$defaults = self::instance()->services_defaults;
+		$defaults['twitter']['credentials'] = self::x_credentials();
+		$available_services = apply_filters( 'rop_available_services', $defaults );
 		/**
 		 * Don't show credentials popup if the service is already authenticated.
 		 */
