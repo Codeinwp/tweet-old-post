@@ -74,14 +74,25 @@ class Rop_X_Client {
 	 * ponytail: the option stays when the account is removed; a reconnect overwrites it.
 	 *
 	 * @param array<string,mixed> $credentials Credentials with x_user_id and the token pair.
-	 * @return void
+	 * @return bool True when the database holds the pair.
 	 */
 	public static function save( $credentials ) {
-		update_option(
-			'rop_x_token_' . $credentials['x_user_id'],
-			array_intersect_key( $credentials, array_flip( array( 'access_token', 'refresh_token', 'expires_at' ) ) ),
-			false
+		global $wpdb;
+		$name = 'rop_x_token_' . $credentials['x_user_id'];
+		$pair = array_intersect_key( $credentials, array_flip( array( 'access_token', 'refresh_token', 'expires_at' ) ) );
+		// X has already spent the old refresh token: a lost write means a forced reconnect, so check it and try twice.
+		for ( $i = 0; $i < 2; $i++ ) {
+			update_option( $name, $pair, false );
+			if ( maybe_unserialize( self::read( $name ) ) === $pair ) {
+				return true;
+			}
+			wp_cache_delete( $name, 'options' );
+		}
+		( new Rop_Logger() )->alert_error(
+			/* translators: %s: the database error, if any. */
+			sprintf( __( 'Could not save the new X token. The next token refresh can fail. Database error: %s', 'tweet-old-post' ), $wpdb->last_error )
 		);
+		return false;
 	}
 
 	/**
@@ -113,16 +124,18 @@ class Rop_X_Client {
 	 * Claim a lock row. The insert is atomic, so only one run can hold it.
 	 *
 	 * A run that finds the lock waits until the holder releases it or the
-	 * lock expires. The wait is longer than the lock lifetime.
+	 * lock expires.
 	 *
 	 * @param string $name Lock name.
 	 * @return string The lock value, or an empty string.
 	 */
 	private static function lock( $name ) {
 		global $wpdb;
-		// ponytail: 30 seconds, twice the token request timeout.
-		$value = wp_generate_password( 20, false ) . '|' . ( time() + 30 );
-		for ( $i = 0; $i < 40; $i++ ) {
+		$owner = wp_generate_password( 20, false );
+		// ponytail: wait 60 s, enough for a dead holder's lock to expire plus the next holder's refresh.
+		for ( $i = 0; $i < 60; $i++ ) {
+			// The lifetime starts when this run takes the lock: 30 s, twice the token request timeout.
+			$value = $owner . '|' . ( time() + 30 );
 			if ( $wpdb->query( $wpdb->prepare( "INSERT IGNORE INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, %s, 'no')", $name, $value ) ) ) {
 				return $value;
 			}

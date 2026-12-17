@@ -373,4 +373,56 @@ class Test_Rop_Twitter_Oauth2 extends WP_UnitTestCase {
 		$this->assertFalse( $this->share_media( 'image/gif' ) );
 		$this->assertNull( $this->tweet() );
 	}
+
+	public function test_a_run_that_takes_an_expired_lock_gets_a_full_lifetime() {
+		global $wpdb;
+		$x = $this->connect();
+		// A dead run left its lock behind; it expires while this run waits.
+		$wpdb->insert( $wpdb->options, array( 'option_name' => 'rop_x_refresh_42', 'option_value' => 'dead|' . ( time() + 2 ), 'autoload' => 'no' ) );
+		$second_claim = null;
+		$lifetime = 0;
+		$this->mock_x( function ( $url ) use ( $wpdb, &$second_claim, &$lifetime ) {
+			if ( 'https://api.x.com/2/oauth2/token' === $url ) {
+				$held = (string) $wpdb->get_var( "SELECT option_value FROM {$wpdb->options} WHERE option_name = 'rop_x_refresh_42'" );
+				$lifetime = (int) substr( strrchr( $held, '|' ), 1 ) - time();
+				$second_claim = $wpdb->query( "INSERT IGNORE INTO {$wpdb->options} (option_name, option_value, autoload) VALUES ('rop_x_refresh_42', 'other|9999999999', 'no')" );
+				return array( 200, '{"access_token":"new","refresh_token":"second","expires_in":7200}' );
+			}
+			return array( 201, '{"data":{"id":"99"}}' );
+		} );
+		$this->assertTrue( $this->share( $x ) );
+		$this->assertGreaterThanOrEqual( 29, $lifetime );
+		$this->assertSame( 0, $second_claim, 'A second claim must be refused while this run holds the lock.' );
+	}
+
+	public function test_a_lost_token_write_is_retried_and_logged() {
+		$log = new Rop_Logger();
+		$log->clear_user_logs();
+		$writes = 0;
+		// The database keeps the old value, as when the write fails.
+		add_filter( 'pre_update_option_rop_x_token_42', function ( $value, $old ) use ( &$writes ) {
+			$writes++;
+			return $old;
+		}, 10, 2 );
+		$this->assertFalse( Rop_X_Client::save( array( 'x_user_id' => '42', 'access_token' => 'new', 'refresh_token' => 'second', 'expires_at' => time() + 7200 ) ) );
+		$this->assertSame( 2, $writes );
+		$this->assertStringContainsString( 'Could not save the new X token', wp_json_encode( $log->get_logs() ) );
+	}
+
+	public function test_a_failed_external_gif_upload_deletes_the_download() {
+		wp_mkdir_p( ROP_TEMP_IMAGES );
+		$download = ROP_TEMP_IMAGES . 'rop-test.gif';
+		file_put_contents( $download, 'GIF89a' );
+		$x = $this->getMockBuilder( Rop_Twitter_Service::class )->onlyMethods( array( 'rop_download_external_image' ) )->getMock();
+		$x->method( 'rop_download_external_image' )->willReturn( $download );
+		$this->connect();
+		$x->set_credentials( array(
+			'auth_type' => 'oauth2', 'client_id' => 'client', 'client_secret' => 'secret',
+			'x_user_id' => '42', 'access_token' => 'new', 'refresh_token' => 'first', 'expires_at' => time() + 7200,
+		) );
+		$this->media_x( array( 400, '{"errors":[{"message":"Invalid media"}]}' ) );
+		$this->assertFalse( $this->share( $x, array( 'post_with_image' => true, 'post_image' => 'http://cdn.example.com/a.gif', 'mimetype' => array( 'type' => 'image/gif' ) ) ) );
+		$this->assertFileDoesNotExist( $download );
+		$this->assertNull( $this->tweet() );
+	}
 }

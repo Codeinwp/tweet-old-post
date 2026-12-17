@@ -636,6 +636,11 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 		}
 		$media_response = $api->upload( 'media/upload', $upload_args, $options );
 
+		/** Delete this image if it was an external one downloaded temporarily. */
+		if ( strpos( $media_path, ROP_TEMP_IMAGES ) !== false ) {
+			wp_delete_file( $media_path );
+		}
+
 		if ( isset( $media_response->data->id ) ) {
 
 			$media_id = $media_response->data->id;
@@ -666,11 +671,6 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 			if ( $status_check ) {
 				return array();
 			}
-		}
-
-		/** Delete this image if it was an external one downloaded temporarily. */
-		if ( strpos( $media_path, ROP_TEMP_IMAGES ) !== false ) {
-			wp_delete_file( $media_path );
 		}
 
 		$post_url         = empty( $this->share_link_text ) ? $this->get_url( $post_details ) : '';
