@@ -294,6 +294,7 @@ q2 -17 -1.5 -33t-13.5 -30q-16 -22 -41 -32q-17 -7 -35.5 -6.5t-35.5 7.5q-28 12 -43
                   v-model="field.value"
                   :class="[ 'form-input', field.error ? ' is-error' : '' ]"
                   :type="isTwitter && ( id === 'client_secret' || id === 'consumer_secret' ) ? 'password' : 'text'"
+                  :dir="isTwitter ? 'ltr' : null"
                   :placeholder="field.name"
                 >
                 <small
@@ -305,7 +306,7 @@ q2 -17 -1.5 -33t-13.5 -30q-16 -22 -41 -32q-17 -7 -35.5 -6.5t-35.5 7.5q-28 12 -43
                   <span
                     v-if="field.callback"
                     class="d-block"
-                  >{{ labels.callback_url }} <code>{{ field.callback }}</code></span>
+                  >{{ labels.callback_url }} <code dir="ltr">{{ field.callback }}</code></span>
                 </p>
               </div>
             </div>
@@ -1132,15 +1133,33 @@ export default {
 #rop_core .rop-credentials-modal.active .modal-container{
   max-width: 560px;
   width: calc(100% - 2rem);
+  // Follow the page direction, so RTL admins get right-aligned text.
+  text-align: start;
+  // Spectre's .float-right is !important; mirror the close button in RTL.
+  .modal-header .btn-clear {
+    float: inline-end !important;
+  }
+  .modal-footer {
+    text-align: end;
+  }
+  .modal-footer .pull-left {
+    float: inline-start;
+    text-align: start;
+  }
   code {
     word-break: break-all;
   }
   // WP admin notice colors: dark amber text on a pale background, about 8:1 contrast.
+  // Spectre pins the radio icon to the left; anchor it to the start side instead.
+  .rop-auth-type .form-radio .form-icon {
+    left: auto;
+    inset-inline-start: 0;
+  }
   .rop-auth-type .toast-warning {
-    margin-top: 0.4rem;
+    margin-block-start: 0.4rem;
     background: #fcf9e8;
     border: 0;
-    border-left: 4px solid #dba617;
+    border-inline-start: 4px solid #dba617;
     color: #4a3b00;
   }
 }
