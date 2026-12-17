@@ -302,7 +302,10 @@ q2 -17 -1.5 -33t-13.5 -30q-16 -22 -41 -32q-17 -7 -35.5 -6.5t-35.5 7.5q-28 12 -43
                 >{{ labels.field_required }}</small>
                 <p class="text-gray">
                   <span>{{ field.description }}</span>
-                  <code v-if="field.callback">{{ field.callback }}</code>
+                  <span
+                    v-if="field.callback"
+                    class="d-block"
+                  >{{ labels.callback_url }} <code>{{ field.callback }}</code></span>
                 </p>
               </div>
             </div>

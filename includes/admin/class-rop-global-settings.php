@@ -500,7 +500,7 @@ class Rop_Global_Settings {
 				'client_id' => array(
 					'auth' => 'oauth2',
 					'name' => __( 'Client ID', 'tweet-old-post' ),
-					'description' => __( 'Use an OAuth 2.0 Web App in X. Set its callback URL to', 'tweet-old-post' ),
+					'description' => __( 'Create an OAuth 2.0 Web App in your X developer account.', 'tweet-old-post' ),
 					'callback' => $x_callback,
 				),
 				'client_secret' => array(
@@ -511,7 +511,7 @@ class Rop_Global_Settings {
 				'consumer_key' => array(
 					'auth' => 'oauth1',
 					'name' => __( 'API Key', 'tweet-old-post' ),
-					'description' => __( 'The API Key (Consumer Key) of your X app. Set its callback URL to', 'tweet-old-post' ),
+					'description' => __( 'The API Key (Consumer Key) of your X app.', 'tweet-old-post' ),
 					'callback' => $x_callback,
 				),
 				'consumer_secret' => array(

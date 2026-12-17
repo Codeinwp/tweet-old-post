@@ -111,7 +111,12 @@ class Rop_I18n {
 				'tw_auth_type'               => __( 'Authentication type', 'tweet-old-post' ),
 				'tw_auth_oauth2'             => __( 'OAuth 2.0: Client ID and Client Secret (recommended)', 'tweet-old-post' ),
 				'tw_auth_oauth1'             => __( 'OAuth 1.0a: API Key and API Secret (older apps only)', 'tweet-old-post' ),
-				'tw_auth_oauth1_notice'      => __( 'X stops OAuth 1.0a on March 31, 2027. Accounts connected this way must reconnect with OAuth 2.0 before then.', 'tweet-old-post' ),
+				'tw_auth_oauth1_notice'      => sprintf(
+					/* translators: %s: the date X stops OAuth 1.0a, in the site date format. */
+					__( 'X stops OAuth 1.0a on %s. Accounts connected this way must reconnect with OAuth 2.0 before then.', 'tweet-old-post' ),
+					date_i18n( get_option( 'date_format' ), gmmktime( 0, 0, 0, 3, 31, 2027 ) )
+				),
+				'callback_url'               => __( 'Callback URL:', 'tweet-old-post' ),
 				'fb_app_signin_btn'          => __( 'Sign in to Facebook', 'tweet-old-post' ),
 				'tw_app_signin_btn'          => __( 'Sign in to X', 'tweet-old-post' ),
 				'li_app_signin_btn'          => __( 'Sign in to LinkedIn', 'tweet-old-post' ),
