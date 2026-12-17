@@ -192,7 +192,7 @@ class Rop_X_Client {
 		$file = $args['media'];
 		// get_path_by_url() falls back to the URL when it cannot map it to a file; the legacy client read URLs too.
 		if ( preg_match( '#^https?://#i', $file ) ) {
-			require_once ABSPATH . 'wp-admin/includes/file.php'; // @phpstan-ignore requireOnce.fileNotFound
+			require_once ABSPATH . 'wp-admin/includes/file.php';
 			$tmp = download_url( $file );
 			if ( is_wp_error( $tmp ) ) {
 				return (object) array( 'status' => 503 );
