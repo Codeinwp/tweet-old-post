@@ -105,7 +105,7 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 		header( 'Content-Type: text/html' );
 
 		if ( isset( $_GET['code'], $_GET['state'] ) ) {
-			if ( ! $this->maybe_authenticate() ) {
+			if ( ! $this->maybe_authenticate() || null === $this->service ) {
 				return false;
 			}
 			$model = new Rop_Services_Model();
