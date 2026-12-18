@@ -103,10 +103,21 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 	 */
 	public function authorize() {
 		header( 'Content-Type: text/html' );
+
+		if ( isset( $_GET['code'], $_GET['state'] ) ) {
+			if ( ! $this->maybe_authenticate() || null === $this->service ) {
+				return false;
+			}
+			$model = new Rop_Services_Model();
+			// @phpstan-ignore method.alreadyNarrowedType (the call saves the account; its result is not needed)
+			$model->add_authenticated_service( array( $this->get_service_id() => $this->service ) );
+			wp_safe_redirect( admin_url( 'admin.php?page=TweetOldPost' ) );
+			exit;
+		}
+
 		if ( ! session_id() ) {
 			session_start();
 		}
-
 		if ( ! $this->is_set_not_empty(
 			$_SESSION,
 			array(
@@ -187,6 +198,33 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 	 * @return bool
 	 */
 	public function maybe_authenticate() {
+		if ( isset( $_GET['code'], $_GET['state'] ) ) {
+			$key = 'rop_x_pending_' . get_current_user_id() . '_' . wp_hash( wp_get_session_token() );
+			$pending = get_transient( $key );
+			if ( ! $pending || ! is_string( $_GET['state'] ) || ! hash_equals( $pending['state'], $_GET['state'] ) || ! is_string( $_GET['code'] ) ) {
+				$this->logger->alert_error( __( 'X sign-in failed: the sign-in request expired or does not match. Please try again.', 'tweet-old-post' ) );
+				return false;
+			}
+			delete_transient( $key );
+			$credentials = Rop_X_Client::token(
+				$pending,
+				array(
+					'grant_type' => 'authorization_code',
+					'code' => wp_unslash( $_GET['code'] ),
+					'redirect_uri' => $pending['redirect_uri'],
+					'code_verifier' => $pending['verifier'],
+				)
+			);
+			if ( ! $credentials ) {
+				return false;
+			}
+			if ( ! $this->authenticate( $credentials ) ) {
+				$this->logger->alert_error( __( 'X sign-in failed: X did not return the account profile. Please try again.', 'tweet-old-post' ) );
+				return false;
+			}
+			Rop_X_Client::save( $this->credentials );
+			return true;
+		}
 		if ( ! session_id() ) {
 			session_start();
 		}
@@ -223,6 +261,38 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 	 */
 	public function authenticate( $args = array() ) {
 
+		if ( 'oauth2' === ( $args['auth_type'] ?? '' ) ) {
+			$response = wp_remote_get(
+				'https://api.x.com/2/users/me?user.fields=profile_image_url',
+				array( 'headers' => array( 'Authorization' => 'Bearer ' . $args['access_token'] ), 'redirection' => 0 )
+			);
+			$user = json_decode( wp_remote_retrieve_body( $response ) )->data ?? null;
+			if ( 200 !== wp_remote_retrieve_response_code( $response ) || empty( $user->id ) || ! isset( $user->name, $user->username ) ) {
+				return false;
+			}
+			$args['x_user_id'] = $user->id;
+			$this->set_credentials( $args );
+			$service = array(
+				'id' => $user->id,
+				'service' => 'twitter',
+				'credentials' => $args,
+				'available_accounts' => array(),
+				'public_credentials' => array(),
+			);
+			// get_users() reads the service id, so it runs after the service is set.
+			$this->service = $service;
+			$service['available_accounts'] = $this->get_users(
+				(object) array(
+					'id' => $user->id,
+					'name' => $user->name,
+					'screen_name' => $user->username,
+					'default_profile_image' => empty( $user->profile_image_url ),
+					'profile_image_url_https' => $user->profile_image_url ?? '',
+				)
+			);
+			$this->service = $service;
+			return true;
+		}
 		if ( ! $this->is_set_not_empty(
 			$args,
 			array(
@@ -357,6 +427,15 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 	}
 
 	/**
+	 * Registered X redirect URI.
+	 *
+	 * @return string
+	 */
+	public function callback_url() {
+		return $this->get_legacy_url( 'twitter' );
+	}
+
+	/**
 	 * Generate the sign in URL.
 	 *
 	 * @SuppressWarnings("PHPMD.UnusedFormalParameter")
@@ -370,6 +449,32 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 	 */
 	public function sign_in_url( $data ) {
 		$credentials = $data['credentials'];
+		if ( isset( $credentials['client_id'], $credentials['client_secret'] ) ) {
+			$state = bin2hex( random_bytes( 32 ) );
+			$verifier = bin2hex( random_bytes( 32 ) );
+			$pending = array(
+				'state' => $state,
+				'verifier' => $verifier,
+				'client_id' => trim( $credentials['client_id'] ),
+				'client_secret' => trim( $credentials['client_secret'] ),
+				'redirect_uri' => $this->callback_url(),
+			);
+			set_transient( 'rop_x_pending_' . get_current_user_id() . '_' . wp_hash( wp_get_session_token() ), $pending, 600 );
+			return 'https://x.com/i/oauth2/authorize?' . http_build_query(
+				array(
+					'response_type' => 'code',
+					'client_id' => $pending['client_id'],
+					'redirect_uri' => $pending['redirect_uri'],
+					'scope' => 'tweet.read tweet.write users.read media.write offline.access',
+					'state' => $state,
+					'code_challenge' => rtrim( strtr( base64_encode( hash( 'sha256', $verifier, true ) ), '+/', '-_' ), '=' ),
+					'code_challenge_method' => 'S256',
+				),
+				'',
+				'&',
+				PHP_QUERY_RFC3986
+			);
+		}
 		if ( ! session_id() ) {
 			session_start();
 		}
@@ -477,7 +582,7 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 	 * @param RopPostDetails $post_details The post details to be published by the service.
 	 * @param object         $api Instance of twitter api wrapper.
 	 *
-	 * @return array{text: string, media?: array{media_ids: non-empty-list<string>}}
+	 * @return array{}|array{text: string, media?: array{media_ids: non-empty-list<string>}} Empty when a GIF or video upload fails.
 	 */
 	private function twitter_media_post( $post_details, $api ) {
 
@@ -546,9 +651,16 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 		}
 
 		$this->logger->info( 'Before upload to twitter . ' . json_encode( $upload_args ) );
-		$api->setTimeouts( 10, 60 );
-		$api->setApiVersion( '2' );
+		if ( ! ( $api instanceof Rop_X_Client ) ) {
+			$api->setTimeouts( 10, 60 );
+			$api->setApiVersion( '2' );
+		}
 		$media_response = $api->upload( 'media/upload', $upload_args, $options );
+
+		/** Delete this image if it was an external one downloaded temporarily. */
+		if ( strpos( $media_path, ROP_TEMP_IMAGES ) !== false ) {
+			wp_delete_file( $media_path );
+		}
 
 		if ( isset( $media_response->data->id ) ) {
 
@@ -576,11 +688,10 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 		} else {
 			$this->logger->alert_error( sprintf( 'Can not upload media to twitter. Error: %s', json_encode( $media_response ) ) );
 			$this->rop_get_error_docs( $media_response );
-		}
-
-		/** Delete this image if it was an external one downloaded temporarily. */
-		if ( strpos( $media_path, ROP_TEMP_IMAGES ) !== false ) {
-			wp_delete_file( $media_path );
+			// A GIF or video post without its media is a different post: stop the share.
+			if ( $status_check ) {
+				return array();
+			}
 		}
 
 		$post_url         = empty( $this->share_link_text ) ? $this->get_url( $post_details ) : '';
@@ -609,7 +720,7 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 
 		$share_via_rop_server = ! empty( $this->credentials['rop_auth_token'] );
 
-		$transient_key = 'rop_twitter_limit_reset_' . wp_hash( $share_via_rop_server ? $this->credentials['rop_auth_token'] : $this->credentials['oauth_token'] );
+		$transient_key = 'rop_twitter_limit_reset_' . wp_hash( $share_via_rop_server ? $this->credentials['rop_auth_token'] : ( $this->credentials['x_user_id'] ?? $this->credentials['oauth_token'] ) );
 		$limit_saved_msg = get_transient( $transient_key );
 
 		if ( ! empty( $limit_saved_msg ) ) {
@@ -619,7 +730,9 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 
 		$new_post = array();
 		$api      = null;
-		if ( ! $share_via_rop_server ) {
+		if ( ! $share_via_rop_server && 'oauth2' === ( $this->credentials['auth_type'] ?? '' ) ) {
+			$api = new Rop_X_Client( $this->credentials );
+		} elseif ( ! $share_via_rop_server ) {
 			$this->set_api(
 				$this->credentials['oauth_token'],
 				$this->credentials['oauth_token_secret'],
@@ -689,7 +802,9 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 
 		if ( ! $share_via_rop_server ) {
 			$options = array( 'jsonPayload' => true );
-			$api->setApiVersion( '2' ); // Note: Make sure to always set the correct API version before making a request.
+			if ( ! ( $api instanceof Rop_X_Client ) ) {
+				$api->setApiVersion( '2' );
+			}
 			$response         = $api->post( 'tweets', $new_post, $options );
 			$response_headers = $api->getLastXHeaders();
 
@@ -874,6 +989,9 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 		}
 		$the_id       = $account_data['id'];
 		$account_data = $account_data['pages'];
+		if ( 'oauth2' === ( $account_data['credentials']['auth_type'] ?? '' ) ) {
+			return $this->authenticate( $account_data['credentials'] );
+		}
 
 		$this->set_api( $account_data['credentials']['oauth_token'], $account_data['credentials']['oauth_token_secret'], $account_data['credentials']['consumer_key'], $account_data['credentials']['consumer_secret'] );
 		$api = $this->get_api();

@@ -14,6 +14,7 @@
             <directory>./tests/test-logger.php</directory>
         </testsuite>
         <testsuite name="accounts">
+            <file>./tests/test-twitter-oauth2.php</file>
             <directory>./tests/test-accounts.php</directory>
         </testsuite>
         <testsuite name="linkedin-account-payload">

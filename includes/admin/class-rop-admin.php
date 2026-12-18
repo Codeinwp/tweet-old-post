@@ -591,7 +591,7 @@ class Rop_Admin {
 		$state   = sanitize_text_field( isset( $_GET['state'] ) ? $_GET['state'] : '' );
 		$network = sanitize_text_field( isset( $_GET['network'] ) ? $_GET['network'] : '' );
 		/**
-		 * For twitter we don't have code/state params.
+		 * Legacy Twitter callbacks use a token and verifier.
 		 */
 		if ( ( empty( $code ) && empty( $state ) ) && $network !== 'twitter' ) {
 			return;
@@ -600,9 +600,9 @@ class Rop_Admin {
 		$oauth_token    = sanitize_text_field( isset( $_GET['oauth_token'] ) ? $_GET['oauth_token'] : '' );
 		$oauth_verifier = sanitize_text_field( isset( $_GET['oauth_verifier'] ) ? $_GET['oauth_verifier'] : '' );
 		/**
-		 * For twitter we don't have code/state params.
+		 * Legacy Twitter callbacks use a token and verifier.
 		 */
-		if ( ( empty( $oauth_token ) || empty( $oauth_verifier ) ) && $network === 'twitter' ) {
+		if ( ( empty( $oauth_token ) || empty( $oauth_verifier ) ) && $network === 'twitter' && ( empty( $code ) || empty( $state ) ) ) {
 			return;
 		}
 
