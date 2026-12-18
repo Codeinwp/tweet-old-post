@@ -96,6 +96,27 @@ class Test_Rop_Twitter_Oauth2 extends WP_UnitTestCase {
 		}
 	}
 
+	/**
+	 * @dataProvider callback_ports
+	 */
+	public function test_callback_url_keeps_the_site_port( $home, $callback ) {
+		$filter = function ( $url, $path ) use ( $home ) {
+			return $home . '/wp-admin/' . $path;
+		};
+		add_filter( 'admin_url', $filter, 10, 2 );
+		$url = ( new Rop_Twitter_Service() )->callback_url();
+		remove_filter( 'admin_url', $filter );
+
+		$this->assertSame( $callback, $url );
+	}
+
+	public function callback_ports() {
+		return array(
+			'port 8080' => array( 'http://localhost:8080', 'http://localhost:8080/wp-admin/admin.php?page=TweetOldPost&network=twitter' ),
+			'port 80'   => array( 'http://localhost:80', 'http://localhost/wp-admin/admin.php?page=TweetOldPost&network=twitter' ),
+		);
+	}
+
 	public function test_legacy_account_uses_twitteroauth() {
 		$x = $this->getMockBuilder( Rop_Twitter_Service::class )->onlyMethods( array( 'get_api' ) )->getMock();
 		$api = $this->createMock( Rop_Vendor\TwitterOAuth\TwitterOAuth::class );
