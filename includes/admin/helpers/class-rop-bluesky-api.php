@@ -14,6 +14,10 @@
 /**
  * Class Rop_Bluesky_Api
  *
+ * @phpstan-type RopBlueskyPost array{content: string, title?: string, post_url?: string, post_image?: string, mimetype?: array{type: string|false, ...}|'', ...}
+ * @phpstan-type RopBlueskyBlob array{size: non-negative-int, ...}
+ * @phpstan-type RopBlueskyCard array{'$type': 'app.bsky.embed.external', external: array{uri: non-falsy-string, title: string, description: '', thumb?: RopBlueskyBlob}}
+ *
  * @since   9.3.0
  * @link    https://themeisle.com/
  */
@@ -25,16 +29,9 @@ class Rop_Bluesky_Api {
 	const MAX_THUMB_BYTES = 1000000;
 
 	/**
-	 * Holds response
-	 *
-	 * @var mixed.
-	 */
-	private static $response = array();
-
-	/**
 	 * Holds the API url.
 	 *
-	 * @var string.
+	 * @var 'https://bsky.social/xrpc'
 	 */
 	private $api_url = 'https://bsky.social/xrpc';
 
@@ -179,7 +176,7 @@ class Rop_Bluesky_Api {
 	/**
 	 * Refresh session with Bluesky.
 	 *
-	 * @return mixed|false
+	 * @return mixed|false Decoded JSON response, or false on failure.
 	 */
 	public function refresh_session() {
 		if ( empty( $this->refresh_token ) ) {
@@ -268,11 +265,11 @@ class Rop_Bluesky_Api {
 	/**
 	 * Create a post on Bluesky.
 	 *
-	 * @param string $did The DID of the user.
-	 * @param array  $post The post.
-	 * @param string $post_type Type of the post.
-	 * @param array  $hashtags Optional hashtags for the post.
-	 * @param string $access_token The access token for authenticated requests.
+	 * @param string                 $did The DID of the user.
+	 * @param RopBlueskyPost|array{} $post The post.
+	 * @param 'text'|'link'|'image'  $post_type Type of the post.
+	 * @param string                 $hashtags Optional hashtags for the post, as a space-prefixed string.
+	 * @param string                 $access_token The access token for authenticated requests.
 	 *
 	 * @return mixed|false
 	 * @since 9.3.0
@@ -357,11 +354,14 @@ class Rop_Bluesky_Api {
 	/**
 	 * Build the record embed: a link card with the post image as its thumbnail, or an image embed when there is no link.
 	 *
-	 * @param array<string, mixed> $post         The post.
-	 * @param string               $post_type    Type of the post.
-	 * @param string               $access_token The access token for authenticated requests.
+	 * @phpstan-param RopBlueskyPost $post
+	 * @param array  $post The post.
+	 * @param string $post_type    Type of the post.
+	 * @param string $access_token The access token for authenticated requests.
+	 * @phpstan-param 'text'|'link'|'image' $post_type
+	 * @phpstan-param non-empty-string $access_token
 	 *
-	 * @return array<string, mixed> The embed, or an empty array when there is nothing to embed.
+	 * @return array{}|RopBlueskyCard|array{'$type': 'app.bsky.embed.images', images: array{array{alt: string, image: RopBlueskyBlob}}} The embed, or an empty array when there is nothing to embed.
 	 */
 	private function build_embed( array $post, string $post_type, string $access_token ): array {
 		if ( ! in_array( $post_type, array( 'link', 'image' ), true ) ) {
@@ -407,7 +407,7 @@ class Rop_Bluesky_Api {
 	 *
 	 * @param string $text The text to parse.
 	 *
-	 * @return mixed|array
+	 * @return list<array{index: array{byteStart: int, byteEnd: int}, features: array{array{'$type': 'app.bsky.richtext.facet#tag', tag: string}}}>
 	 */
 	private function generate_facets( $text ) {
 		$facets = array();
@@ -438,19 +438,12 @@ class Rop_Bluesky_Api {
 	}
 
 	/**
-	 * Fetch Website Card embeds.
-	 *
-	 * @param string $access_token The access token for authenticated requests.
-	 * @param array  $data         The embed data (expects 'uri', 'title', 'description').
-	 * @return array|false
-	 */
-	/**
 	 * Upload a blob to Bluesky.
 	 *
 	 * @param string $access_token The access token for authenticated requests.
 	 * @param string $image        The image URL.
 	 * @param string $mime         The MIME type of the image.
-	 * @return array|false
+	 * @return RopBlueskyBlob|false
 	 */
 	public function upload_blob( $access_token, $image, $mime ) {
 		if ( empty( $access_token ) || empty( $image ) || empty( $mime ) ) {
@@ -501,7 +494,7 @@ class Rop_Bluesky_Api {
 	 *
 	 * @param string $image_url The image URL.
 	 *
-	 * @return string|false Image binary data, or false when the request fails or the response is not an image.
+	 * @return non-falsy-string|false Image binary data, or false when the request fails or the response is not an image.
 	 */
 	public function get_image_blob_from_url( $image_url ) {
 		if ( empty( $image_url ) ) {
@@ -541,11 +534,11 @@ class Rop_Bluesky_Api {
 	/**
 	 * Construct the embed object for an external post URL.
 	 *
-	 * @param array<string, string> $post The post data.
-	 * @return array<string, mixed> The embed object for the external post URL.
+	 * @param RopBlueskyPost $post The post data.
+	 * @return array{}|RopBlueskyCard The embed object for the external post URL, or an empty array when the post has no URL.
 	 */
 	private function get_external_post_url( $post ) {
-		if ( empty( $post ) || ! isset( $post['post_url'] ) || empty( $post['post_url'] ) ) {
+		if ( empty( $post['post_url'] ) ) {
 			return array();
 		}
 

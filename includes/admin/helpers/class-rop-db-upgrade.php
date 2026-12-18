@@ -16,19 +16,21 @@
  *
  * @since   8.0.0
  * @link    https://themeisle.com/
+ *
+ * @phpstan-import-type RopAccount from Rop_Services_Abstract
  */
 class Rop_Db_Upgrade {
 	/**
 	 * Database version used for upgrading purposes.
 	 *
-	 * @var string $db_version Database version.
+	 * @var '1.0.0' $db_version Database version.
 	 */
 	private $db_version = '1.0.0';
 
 	/**
 	 * The database option key.
 	 *
-	 * @var string $db_namespace Database namespace.
+	 * @var 'rop_db_version' $db_namespace Database namespace.
 	 */
 	private $db_namespace = 'rop_db_version';
 
@@ -81,11 +83,12 @@ class Rop_Db_Upgrade {
 	 *
 	 * @since   8.0.0
 	 * @access  public
+	 * @return void
 	 */
 	public function do_upgrade() {
 		$this->migrate_accounts();
 		$this->migrate_settings();
-		update_option( $this->db_namespace, $this->db_version, 'no' );
+		update_option( $this->db_namespace, $this->db_version, false );
 		wp_cache_delete( $this->db_namespace, 'rop' );
 	}
 
@@ -94,6 +97,7 @@ class Rop_Db_Upgrade {
 	 *
 	 * @since   8.0.0
 	 * @access  public
+	 * @return void
 	 */
 	public function migrate_accounts() {
 
@@ -186,7 +190,9 @@ class Rop_Db_Upgrade {
 	 * @since   8.0.0
 	 * @access  public
 	 *
-	 * @param   array $active_accounts The array of accounts to use.
+	 * @param   array<string, RopAccount> $active_accounts The array of accounts to use.
+	 *
+	 * @return void
 	 */
 	public function migrate_schedule( $active_accounts ) {
 		$old_schedule = get_option( 'cwp_top_global_schedule' );
@@ -223,7 +229,9 @@ class Rop_Db_Upgrade {
 	 * @since   8.0.0
 	 * @access  public
 	 *
-	 * @param   array $active_accounts The array of accounts to use.
+	 * @param   array<string, RopAccount> $active_accounts The array of accounts to use.
+	 *
+	 * @return void
 	 */
 	public function migrate_post_formats( $active_accounts ) {
 		foreach ( $active_accounts as $account_id => $account ) {
@@ -300,46 +308,10 @@ class Rop_Db_Upgrade {
 	 *
 	 * @since   8.0.0
 	 * @access  public
+	 *
+	 * @return void
 	 */
 	public function migrate_settings() {
-
-		// for php < 5.5
-		if ( ! function_exists( 'array_column' ) ) {
-			/**
-			 * Unimplemented method for PHP < 5.5
-			 *
-			 * @param array  $input The input array.
-			 * @param string $column_key A key to select.
-			 * @param null   $index_key Index key.
-			 *
-			 * @return array
-			 */
-			function array_column( $input, $column_key, $index_key = null ) {
-				$arr = array_map(
-					function ( $d ) use ( $column_key, $index_key ) {
-						if ( ! isset( $d[ $column_key ] ) ) {
-							return null;
-						}
-						if ( $index_key !== null ) {
-							return array( $d[ $index_key ] => $d[ $column_key ] );
-						}
-
-						return $d[ $column_key ];
-					},
-					$input
-				);
-
-				if ( $index_key !== null ) {
-					$tmp = array();
-					foreach ( $arr as $ar ) {
-						$tmp[ key( $ar ) ] = current( $ar );
-					}
-					$arr = $tmp;
-				}
-
-				return $arr;
-			}
-		}
 
 		$general_settings = new Rop_Settings_Model();
 
@@ -376,7 +348,7 @@ class Rop_Db_Upgrade {
 		if ( ! is_array( $top_opt_post_type ) ) {
 			$top_opt_post_type = array( $top_opt_post_type );
 		}
-		if ( $top_opt_post_type !== null && ! empty( $top_opt_post_type ) ) {
+		if ( ! empty( $top_opt_post_type ) ) {
 
 			$args             = array( 'exclude_from_search' => false );
 			$post_types       = get_post_types( $args, 'objects' );
@@ -403,31 +375,29 @@ class Rop_Db_Upgrade {
 		}
 		$top_opt_omit_cats = array_values( $top_opt_omit_cats );
 		$top_opt_omit_cats = array_unique( $top_opt_omit_cats );
-		if ( $top_opt_omit_cats !== null ) {
-			$migrated_taxonomies = array();
-			foreach ( $top_opt_omit_cats as $term_id ) {
-				$term = get_term( $term_id );
-				if ( ! isset( $term->taxonomy ) ) {
-					continue;
-				}
-				$tax = get_taxonomy( $term->taxonomy );
-				if ( ! isset( $tax->name ) ) {
-					continue;
-				}
-				$tax_label = isset( $tax->labels->singular_name ) ? $tax->labels->singular_name : $tax->label;
-				$to_push   = array(
-					'name'     => $tax_label . ': ' . $term->name,
-					'value'    => $term_id,
-					'tax'      => $tax->name,
-					'selected' => true,
-				);
-				if ( ! in_array( $to_push, $migrated_taxonomies ) ) {
-					array_push( $migrated_taxonomies, $to_push );
-				}
+		$migrated_taxonomies = array();
+		foreach ( $top_opt_omit_cats as $term_id ) {
+			$term = get_term( $term_id );
+			if ( ! isset( $term->taxonomy ) ) {
+				continue;
 			}
-			if ( ! empty( $migrated_taxonomies ) ) {
-				$setting['selected_taxonomies'] = $migrated_taxonomies;
+			$tax = get_taxonomy( $term->taxonomy );
+			if ( ! isset( $tax->name ) ) {
+				continue;
 			}
+			$tax_label = isset( $tax->labels->singular_name ) ? $tax->labels->singular_name : $tax->label;
+			$to_push   = array(
+				'name'     => $tax_label . ': ' . $term->name,
+				'value'    => $term_id,
+				'tax'      => $tax->name,
+				'selected' => true,
+			);
+			if ( ! in_array( $to_push, $migrated_taxonomies ) ) {
+				array_push( $migrated_taxonomies, $to_push );
+			}
+		}
+		if ( ! empty( $migrated_taxonomies ) ) {
+			$setting['selected_taxonomies'] = $migrated_taxonomies;
 		}
 
 		if ( $old_settings !== null && isset( $old_settings['top_opt_cat_filter'] ) ) {
@@ -436,32 +406,30 @@ class Rop_Db_Upgrade {
 
 		$excluded_posts = get_option( 'top_opt_excluded_post', '' );
 		$excluded_posts = explode( ',', $excluded_posts );
-		if ( is_array( $excluded_posts ) && ! empty( $excluded_posts ) ) {
-			$formatted_posts = array();
+		$formatted_posts = array();
 
-			$query = new WP_Query(
+		$query = new WP_Query(
+			array(
+				'post__in'               => $excluded_posts,
+				'no_found_rows'          => true,
+				'update_post_meta_cache' => false,
+				'update_post_term_cache' => false,
+			)
+		);
+		foreach ( $query->posts ?? array() as $post ) {
+			array_push(
+				$formatted_posts,
 				array(
-					'post__in'               => $excluded_posts,
-					'no_found_rows'          => true,
-					'update_post_meta_cache' => false,
-					'update_post_term_cache' => false,
+					'name'     => $post->post_title,
+					'value'    => $post->ID,
+					'selected' => true,
 				)
 			);
-			foreach ( $query->posts as $post ) {
-				array_push(
-					$formatted_posts,
-					array(
-						'name'     => $post->post_title,
-						'value'    => $post->ID,
-						'selected' => true,
-					)
-				);
-			}
-			wp_reset_postdata();
-			if ( ! empty( $formatted_posts ) ) {
-				$setting['selected_posts'] = $formatted_posts;
-				$setting['exclude_posts']  = true;
-			}
+		}
+		wp_reset_postdata();
+		if ( ! empty( $formatted_posts ) ) {
+			$setting['selected_posts'] = $formatted_posts;
+			$setting['exclude_posts']  = true;
 		}
 		$general_settings->save_settings( $setting );
 

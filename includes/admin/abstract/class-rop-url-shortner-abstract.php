@@ -14,6 +14,8 @@
 /**
  * Class Rop_Url_Shortner_Abstract
  *
+ * @phpstan-type RopShortenerOptions array{method?: non-empty-string, json?: bool, ...}
+ *
  * @since   8.0.0
  * @link    https://themeisle.com/
  */
@@ -25,7 +27,7 @@ abstract class Rop_Url_Shortner_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  protected
-	 * @var     string $service_name The service name in slug format.
+	 * @var     non-empty-string $service_name The service name in slug format.
 	 */
 	protected $service_name;
 
@@ -34,7 +36,7 @@ abstract class Rop_Url_Shortner_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  protected
-	 * @var     array $credentials The credentials array used for auth.
+	 * @var     array<string, mixed> $credentials The credentials array used for auth.
 	 */
 	protected $credentials;
 
@@ -73,7 +75,7 @@ abstract class Rop_Url_Shortner_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  public
-	 * @return mixed
+	 * @return void
 	 */
 	public abstract function init();
 
@@ -82,7 +84,9 @@ abstract class Rop_Url_Shortner_Abstract {
 	 *
 	 * @since   ?
 	 * @access  public
-	 * @return mixed
+	 * @template T
+	 * @param   T $credentials The saved credentials.
+	 * @return T
 	 */
 	public function save( $credentials ) {
 		return $credentials;
@@ -93,7 +97,8 @@ abstract class Rop_Url_Shortner_Abstract {
 	 *
 	 * @since   ?
 	 * @access  public
-	 * @return mixed
+	 * @param   array<string, mixed> $credentials The credentials to filter.
+	 * @return array<string, mixed>
 	 */
 	public function filter_credentials( $credentials ) {
 		return $credentials;
@@ -104,7 +109,8 @@ abstract class Rop_Url_Shortner_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  public
-	 * @return mixed
+	 * @param   bool $use_filter Whether to pass the credentials through filter_credentials().
+	 * @return array<string, mixed>
 	 */
 	public function get_credentials( $use_filter = false ) {
 		if ( $use_filter ) {
@@ -119,9 +125,9 @@ abstract class Rop_Url_Shortner_Abstract {
 	 * @since   8.0.0
 	 * @access  public
 	 *
-	 * @param   array $credentials An array of credentials to save.
+	 * @param   array<string, mixed> $credentials An array of credentials to save.
 	 *
-	 * @return mixed
+	 * @return array<string, mixed>
 	 */
 	public function set_credentials( $credentials ) {
 		$this->save( $this->model->save( $credentials ) );
@@ -148,7 +154,7 @@ abstract class Rop_Url_Shortner_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  protected
-	 * @return string
+	 * @return non-empty-string
 	 */
 	protected function getSalt() {
 		$charset       = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/\\][{}\'";:?.>,<!@#$%^&*()-_=+|';
@@ -170,12 +176,12 @@ abstract class Rop_Url_Shortner_Abstract {
 	 * @since   8.0.0
 	 * @access  public
 	 *
-	 * @param   string $url     The URL to shorten.
-	 * @param   array  $props   cURL props.
-	 * @param   array  $params  Params to be passed to API.
-	 * @param   array  $headers Additional headers if needed.
+	 * @param   string                     $url     The URL to shorten.
+	 * @param   RopShortenerOptions        $props   cURL props.
+	 * @param   array<string, mixed>       $params  Params to be passed to API.
+	 * @param   array<string, string>|null $headers Additional headers if needed.
 	 *
-	 * @return array
+	 * @return array{response: mixed, error: int|false|null}
 	 */
 	final public function callAPI( $url, $props = array(), $params = array(), $headers = array() ) {
 		$body  = null;
@@ -184,10 +190,10 @@ abstract class Rop_Url_Shortner_Abstract {
 		$conn = curl_init( $this->build_url( $url, $props, $params ) );
 		curl_setopt( $conn, CURLOPT_SSL_VERIFYPEER, false );
 		curl_setopt( $conn, CURLOPT_FRESH_CONNECT, true );
-		curl_setopt( $conn, CURLOPT_RETURNTRANSFER, 1 );
-		curl_setopt( $conn, CURLOPT_FOLLOWLOCATION, 1 );
-		curl_setopt( $conn, CURLOPT_HEADER, 0 );
-		curl_setopt( $conn, CURLOPT_NOSIGNAL, 1 );
+		curl_setopt( $conn, CURLOPT_RETURNTRANSFER, true );
+		curl_setopt( $conn, CURLOPT_FOLLOWLOCATION, true );
+		curl_setopt( $conn, CURLOPT_HEADER, false );
+		curl_setopt( $conn, CURLOPT_NOSIGNAL, true );
 
 		if ( $headers ) {
 			curl_setopt( $conn, CURLOPT_HTTPHEADER, $this->build_headers( $headers ) );
@@ -228,9 +234,9 @@ abstract class Rop_Url_Shortner_Abstract {
 	 * @since   8.0.0
 	 * @access  private
 	 *
-	 * @param   string $url    The URL to shorten.
-	 * @param   array  $props  cURL props.
-	 * @param   array  $params Params to be appended to URL.
+	 * @param   string               $url    The URL to shorten.
+	 * @param   RopShortenerOptions  $props  cURL props.
+	 * @param   array<string, mixed> $params Params to be appended to URL.
 	 *
 	 * @return string
 	 */
@@ -254,9 +260,9 @@ abstract class Rop_Url_Shortner_Abstract {
 	 * @since   8.0.0
 	 * @access  private
 	 *
-	 * @param array $headers The headers to be added to cURL.
+	 * @param array<string, string> $headers The headers to be added to cURL.
 	 *
-	 * @return array
+	 * @return list<string>
 	 */
 	private function build_headers( $headers ) {
 		$header = array();

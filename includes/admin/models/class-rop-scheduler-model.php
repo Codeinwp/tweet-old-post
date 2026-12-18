@@ -11,6 +11,17 @@
 
 /**
  * Class Rop_Scheduler_Model
+ *
+ * The share schedule of one account. The keys come from the defaults in Rop_Global_Settings;
+ * the values come from the database and the REST API, so they stay mixed.
+ *
+ * @phpstan-type RopSchedule array{
+ *     type: mixed,
+ *     interval_r: mixed,
+ *     interval_f: mixed,
+ *     timestamp?: mixed,
+ *     ...
+ * }
  */
 class Rop_Scheduler_Model extends Rop_Model_Abstract {
 	/**
@@ -30,13 +41,13 @@ class Rop_Scheduler_Model extends Rop_Model_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  private
-	 * @var     array $schedules The current schedules.
+	 * @var     array<string, RopSchedule|array{}> $schedules The current schedules; a stored entry can be empty.
 	 */
 	private $schedules;
 	/**
 	 * Events timeline option key.
 	 *
-	 * @var string Events option key.
+	 * @var 'rop_events_timeline' Events option key.
 	 */
 	private $events_namespace = 'rop_events_timeline';
 	/**
@@ -44,7 +55,7 @@ class Rop_Scheduler_Model extends Rop_Model_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  private
-	 * @var     int $current_time The current time.
+	 * @var     int $start_time The current time.
 	 */
 	private $start_time;
 	/**
@@ -61,7 +72,7 @@ class Rop_Scheduler_Model extends Rop_Model_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  private
-	 * @var     array $schedule_defaults %he default from global settings.
+	 * @var     RopSchedule $schedule_defaults %he default from global settings.
 	 */
 	private $schedule_defaults;
 
@@ -86,9 +97,9 @@ class Rop_Scheduler_Model extends Rop_Model_Abstract {
 	/**
 	 * Method to retrieve all the schedules from the DB.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedLocalVariable)
+	 * @SuppressWarnings("PHPMD.UnusedLocalVariable")
 	 *
-	 * @return array
+	 * @return array<string, RopSchedule|array{}> A stored entry can be empty.
 	 * @since   8.0.0
 	 * @access  private
 	 */
@@ -112,9 +123,9 @@ class Rop_Scheduler_Model extends Rop_Model_Abstract {
 	/**
 	 * Method to create a schedule array.
 	 *
-	 * @param array $schedule_data The schedule data.
+	 * @param array<string, mixed> $schedule_data The schedule data.
 	 *
-	 * @return mixed
+	 * @return RopSchedule
 	 * @since   8.0.0
 	 * @access  public
 	 */
@@ -141,7 +152,7 @@ class Rop_Scheduler_Model extends Rop_Model_Abstract {
 			$schedule['interval_f'] = $schedule_data['interval_f'];
 		}
 
-		return wp_parse_args( $schedule, $this->schedule_defaults );
+		return array_merge( $this->schedule_defaults, $schedule );
 	}
 
 	/**
@@ -149,7 +160,7 @@ class Rop_Scheduler_Model extends Rop_Model_Abstract {
 	 *
 	 * @param int $timestamp Timestamp to format.
 	 *
-	 * @return int
+	 * @return string
 	 */
 	public static function get_date( $timestamp = 0 ) {
 		if ( empty( $timestamp ) ) {
@@ -171,7 +182,7 @@ class Rop_Scheduler_Model extends Rop_Model_Abstract {
 	/**
 	 * Return date format according to WordPress settings.
 	 *
-	 * @return string Current date format.
+	 * @return non-empty-string Current date format.
 	 */
 	public static function get_date_format() {
 		return get_option( 'date_format', '' ) . ' ' . get_option( 'time_format', '' );
@@ -180,10 +191,10 @@ class Rop_Scheduler_Model extends Rop_Model_Abstract {
 	/**
 	 * Method to add or update a schedule in DB.
 	 *
-	 * @param string $account_id The account ID.
-	 * @param bool   $schedule_data The schedule data.
+	 * @param string                     $account_id The account ID.
+	 * @param array<string, mixed>|false $schedule_data The schedule data.
 	 *
-	 * @return mixed
+	 * @return void
 	 * @since   8.0.0
 	 * @access  public
 	 */
@@ -191,7 +202,7 @@ class Rop_Scheduler_Model extends Rop_Model_Abstract {
 
 		$this->schedules = $this->get_schedules();
 		$schedule        = ( isset( $this->schedules[ $account_id ] ) && ! empty( $this->schedules[ $account_id ] ) ) ? $this->schedules[ $account_id ] : $this->schedule_defaults;
-		if ( $schedule_data != false && is_array( $schedule_data ) && ! empty( $schedule_data ) ) {
+		if ( is_array( $schedule_data ) && ! empty( $schedule_data ) ) {
 			$schedule = $this->create_schedule( $schedule_data );
 		}
 		$this->schedules[ $account_id ] = $schedule;
@@ -208,7 +219,7 @@ class Rop_Scheduler_Model extends Rop_Model_Abstract {
 	 * Used when we change a schedule for a particular account.
 	 * Used when we toggle an account state.
 	 *
-	 * @param string $account_id Account id to update.
+	 * @param string|int $account_id Account id to update.
 	 *
 	 * @return bool
 	 */
@@ -231,7 +242,7 @@ class Rop_Scheduler_Model extends Rop_Model_Abstract {
 	/**
 	 * Get all upcoming events.
 	 *
-	 * @return array Events array.
+	 * @return array<string, array<int, int>> Events array.
 	 */
 	public function get_all_upcoming_events() {
 		$events    = array();
@@ -248,10 +259,10 @@ class Rop_Scheduler_Model extends Rop_Model_Abstract {
 	 *
 	 * If the events are missing or are less than the limit, regenerate them.
 	 *
-	 * @param string $account_id Account to update.
-	 * @param int    $retry How many times the function was called.
+	 * @param string|int $account_id Account to update.
+	 * @param int        $retry How many times the function was called.
 	 *
-	 * @return array List of upcoming events.
+	 * @return array<int, int> List of upcoming events.
 	 */
 	public function get_upcoming_events( $account_id = 0, $retry = 0 ) {
 		if ( empty( $account_id ) ) {
@@ -320,10 +331,11 @@ class Rop_Scheduler_Model extends Rop_Model_Abstract {
 	 * Method to compute and get upcoming schedules
 	 * using a basetime according to an account schedule.
 	 *
-	 * @param int    $base Timestamp to reffer to.
-	 * @param string $account_id Timestamp to reffer to.
+	 * @param int             $base Timestamp to reffer to.
+	 * @param string|int|null $account_id Timestamp to reffer to.
+	 * @param int             $limit How many events to generate. Default 0, use EVENTS_PER_ACCOUNT.
 	 *
-	 * @return array
+	 * @return array<int, int>
 	 * @since   8.0.0
 	 * @access  public
 	 */
@@ -438,9 +450,9 @@ class Rop_Scheduler_Model extends Rop_Model_Abstract {
 	/**
 	 * Method to retrieve a schedule for the account id from the DB.
 	 *
-	 * @param string $account_id The account ID.
+	 * @param string|int|null $account_id The account ID.
 	 *
-	 * @return array|mixed
+	 * @return ($account_id is null|0|''|'0' ? mixed : RopSchedule|array{}) All schedules when the account ID is empty.
 	 * @since   8.0.0
 	 * @access  public
 	 */
@@ -463,7 +475,8 @@ class Rop_Scheduler_Model extends Rop_Model_Abstract {
 	 * @param float $value The value to be converted.
 	 * @param bool  $as_array Flag to change return type to array.
 	 *
-	 * @return array|string
+	 * @return ($as_array is true ? array{hours: float, minutes: int<-59, 59>} : non-falsy-string)
+	 * @phpstan-pure
 	 * @since   8.0.0
 	 * @access  private
 	 */
@@ -484,11 +497,11 @@ class Rop_Scheduler_Model extends Rop_Model_Abstract {
 	/**
 	 * Utility method to add to specified time.
 	 *
-	 * @param string $time The time to append to.
-	 * @param int    $hours The hours to be added.
-	 * @param int    $minutes The minutes to be added.
+	 * @param int       $time The timestamp to append to.
+	 * @param float|int $hours The hours to be added.
+	 * @param int       $minutes The minutes to be added.
 	 *
-	 * @return false|string
+	 * @return int|false
 	 * @since   8.0.0
 	 * @access  private
 	 */
@@ -504,6 +517,7 @@ class Rop_Scheduler_Model extends Rop_Model_Abstract {
 	 * @param string $value The value to be converted.
 	 *
 	 * @return integer
+	 * @phpstan-pure
 	 * @since   8.0.0
 	 * @access  private
 	 */
@@ -520,7 +534,9 @@ class Rop_Scheduler_Model extends Rop_Model_Abstract {
 	 *
 	 * Return current timestamp for the current week.
 	 *
-	 * @return false|string
+	 * @param int $start The timestamp to get the week start for. Default 0, use the current time.
+	 *
+	 * @return int
 	 */
 	private function get_week_start( $start = 0 ) {
 		if ( empty( $start ) ) {
@@ -565,7 +581,7 @@ class Rop_Scheduler_Model extends Rop_Model_Abstract {
 	 * @param int    $timestamp Timestamp value.
 	 * @param string $account_id Account id.
 	 *
-	 * @return int Index to remove.
+	 * @return int|false Index to remove, false when the timestamp is not in the timeline.
 	 */
 	public function remove_timestamp( $timestamp, $account_id ) {
 
@@ -583,7 +599,7 @@ class Rop_Scheduler_Model extends Rop_Model_Abstract {
 	 *
 	 * @param string $account_id The account ID.
 	 *
-	 * @return mixed
+	 * @return bool
 	 * @since   8.0.0
 	 * @access  public
 	 */

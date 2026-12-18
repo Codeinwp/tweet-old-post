@@ -28,7 +28,7 @@ class Rop_Api_Response {
 	 *
 	 * @since   8.0.0
 	 * @access  private
-	 * @var     string $status A status string reflecting a status code.
+	 * @var     'info'|'success'|'warning'|'error' $status A status string reflecting a status code.
 	 */
 	private $status;
 
@@ -46,7 +46,7 @@ class Rop_Api_Response {
 	 *
 	 * @since   8.0.0
 	 * @access  private
-	 * @var     string $message The message of the response.
+	 * @var     non-empty-string $message The message of the response.
 	 */
 	private $message;
 
@@ -55,7 +55,7 @@ class Rop_Api_Response {
 	 *
 	 * @since   8.0.0
 	 * @access  private
-	 * @var     array $data The data for the response. This is used on the frontend.
+	 * @var     array<mixed>|true $data The data for the response. This is used on the frontend.
 	 */
 	private $data;
 
@@ -73,7 +73,7 @@ class Rop_Api_Response {
 	 *
 	 * @since   8.0.0
 	 * @access  private
-	 * @var     array $allowed_status_codes The allowed status codes for the response.
+	 * @var     list<'200'|'201'|'400'|'401'|'403'|'500'> $allowed_status_codes The allowed status codes for the response.
 	 */
 	private $allowed_status_codes = array( '200', '201', '400', '401', '403', '500' );
 
@@ -155,7 +155,7 @@ class Rop_Api_Response {
 	 * @return Rop_Api_Response $this
 	 */
 	public function set_message( $message ) {
-		if ( isset( $message ) && $message != '' ) {
+		if ( $message != '' ) {
 			$this->message = $message;
 		}
 
@@ -168,7 +168,7 @@ class Rop_Api_Response {
 	 * @since   8.0.0
 	 * @access  public
 	 *
-	 * @param   array $data The data to be set.
+	 * @param   array<mixed>|bool $data The data to be set. Empty values are ignored.
 	 *
 	 * @return Rop_Api_Response $this
 	 */
@@ -185,7 +185,7 @@ class Rop_Api_Response {
 	 *
 	 * @since   8.0.0
 	 * @access  public
-	 * @return array
+	 * @return array{code: string, status: 'info'|'success'|'warning'|'error', title: string, message: non-empty-string, silent: bool, show_to_user: bool, data: array<mixed>|true}
 	 */
 	public function to_array() {
 		return array(

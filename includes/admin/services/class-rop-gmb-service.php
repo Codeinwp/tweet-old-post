@@ -20,6 +20,11 @@
  *
  * @since   8.5.9
  * @link    https://themeisle.com/
+ *
+ * @phpstan-import-type RopPostDetails from Rop_Post_Format_Helper
+ * @phpstan-import-type RopService from Rop_Services_Abstract
+ * @phpstan-import-type RopShareArgs from Rop_Services_Model
+ * @phpstan-import-type RopAccount from Rop_Services_Abstract
  */
 class Rop_Gmb_Service extends Rop_Services_Abstract {
 
@@ -28,7 +33,7 @@ class Rop_Gmb_Service extends Rop_Services_Abstract {
 	 *
 	 * @since  8.5.9
 	 * @access protected
-	 * @var    string $service_name The service name.
+	 * @var    'gmb' $service_name The service name.
 	 */
 	protected $service_name = 'gmb';
 
@@ -48,7 +53,7 @@ class Rop_Gmb_Service extends Rop_Services_Abstract {
 		 *
 		 * @since  8.5.9
 		 * @access public
-		 * @return mixed
+		 * @return RopService|null
 		 */
 	public function get_service() {
 		return $this->service;
@@ -72,7 +77,8 @@ class Rop_Gmb_Service extends Rop_Services_Abstract {
 	 * @since  8.0.0
 	 * @access public
 	 *
-	 * @param array $args The credentials array.
+	 * @param array<string, mixed> $args The credentials array.
+	 * @return void
 	 */
 	public function set_credentials( $args ) {
 		return;
@@ -85,7 +91,7 @@ class Rop_Gmb_Service extends Rop_Services_Abstract {
 	 *
 	 * @since  8.5.9
 	 * @access protected
-	 * @return mixed
+	 * @return void
 	 */
 	public function request_api_token() {
 		return;
@@ -103,7 +109,7 @@ class Rop_Gmb_Service extends Rop_Services_Abstract {
 	 * @return null abstract method not used for this service specifically.
 	 */
 	public function get_api( $app_id = '', $secret = '' ) {
-		return;
+		return null;
 	}
 
 	/**
@@ -115,7 +121,7 @@ class Rop_Gmb_Service extends Rop_Services_Abstract {
 	 * @param string $app_id The APP ID. Default empty.
 	 * @param string $secret The APP Secret. Default empty.
 	 *
-	 * @return mixed
+	 * @return void
 	 */
 	public function set_api( $app_id = '', $secret = '' ) {
 		return;
@@ -128,7 +134,7 @@ class Rop_Gmb_Service extends Rop_Services_Abstract {
 	 *
 	 * @since  8.5.9
 	 * @access public
-	 * @return mixed
+	 * @return void
 	 */
 	public function maybe_authenticate() {
 		return;
@@ -138,12 +144,12 @@ class Rop_Gmb_Service extends Rop_Services_Abstract {
 	 * Abstract function, not in Use. Method to authenticate an user based on provided credentials.
 	 * Used in DB upgrade.
 	 *
-	 * @param array $args The arguments for service auth.
+	 * @param array<string, mixed> $args The arguments for service auth.
 	 *
-	 * @return bool
+	 * @return null
 	 */
 	public function authenticate( $args = array() ) {
-		return;
+		return null;
 	}
 
 	/**
@@ -153,7 +159,7 @@ class Rop_Gmb_Service extends Rop_Services_Abstract {
 	 * @since   8.5.9
 	 * @access  public
 	 *
-	 * @param   array $accounts_data Buffer accounts data.
+	 * @param   array<string, mixed> $accounts_data Buffer accounts data.
 	 *
 	 * @return  bool
 	 */
@@ -164,8 +170,12 @@ class Rop_Gmb_Service extends Rop_Services_Abstract {
 			return false;
 		}
 
-		$the_id       = unserialize( base64_decode( $accounts_data['id'] ) );
-		$accounts_array = unserialize( base64_decode( $accounts_data['pages'] ) );
+		$the_id       = $this->decode_account_payload( $accounts_data['id'] );
+		$accounts_array = $this->decode_account_payload( $accounts_data['pages'] );
+
+		if ( false === $the_id || ! is_array( $accounts_array ) ) {
+			return false;
+		}
 
 		$accounts = array();
 
@@ -210,9 +220,9 @@ class Rop_Gmb_Service extends Rop_Services_Abstract {
 	 *
 	 * @since  8.5.9
 	 * @access private
-	 * @param array<string, mixed> $arguments Arguments needed by the method.
+	 * @param RopShareArgs|array{} $arguments Arguments needed by the method.
 	 *
-	 * @return array
+	 * @return array<string, mixed>|false|null
 	 */
 	private function gmb_refresh_access_token( $arguments ) {
 
@@ -287,7 +297,7 @@ class Rop_Gmb_Service extends Rop_Services_Abstract {
 
 		if ( $response['code'] !== 200 ) {
 			$this->logger->alert_error( Rop_I18n::get_labels( 'errors.gmb_failed_access_token_refresh' ) . print_r( $response, true ) );
-			return;
+			return null;
 		}
 
 		$update_token = array(
@@ -319,9 +329,9 @@ class Rop_Gmb_Service extends Rop_Services_Abstract {
 	 * @since  8.5.9
 	 * @access private
 	 *
-	 * @param array  $post_details The post details to be published by the service.
-	 * @param array  $args Optional arguments needed by the method.
-	 * @param object $new_post Google My Business Local Posts object.
+	 * @param RopPostDetails       $post_details The post details to be published by the service.
+	 * @param RopShareArgs|array{} $args Optional arguments needed by the method.
+	 * @param object               $new_post Google My Business Local Posts object.
 	 *
 	 * @return object
 	 */
@@ -376,9 +386,9 @@ class Rop_Gmb_Service extends Rop_Services_Abstract {
 	 * @since  8.5.9
 	 * @access private
 	 *
-	 * @param array  $post_details The post details to be published by the service.
-	 * @param array  $args Optional arguments needed by the method.
-	 * @param object $new_post Google My Business Local Posts object.
+	 * @param RopPostDetails       $post_details The post details to be published by the service.
+	 * @param RopShareArgs|array{} $args Optional arguments needed by the method.
+	 * @param object               $new_post Google My Business Local Posts object.
 	 *
 	 * @return object
 	 */
@@ -400,9 +410,9 @@ class Rop_Gmb_Service extends Rop_Services_Abstract {
 	 * @since  8.5.9
 	 * @access private
 	 *
-	 * @param array  $post_details The post details to be published by the service.
-	 * @param array  $args Optional arguments needed by the method.
-	 * @param object $new_post Google My Business Local Posts object.
+	 * @param RopPostDetails       $post_details The post details to be published by the service.
+	 * @param RopShareArgs|array{} $args Optional arguments needed by the method.
+	 * @param object               $new_post Google My Business Local Posts object.
 	 *
 	 * @return object
 	 */
@@ -453,9 +463,9 @@ class Rop_Gmb_Service extends Rop_Services_Abstract {
 	 * @since  8.5.9
 	 * @access private
 	 *
-	 * @param array  $post_details The post details to be published by the service.
-	 * @param array  $args Optional arguments needed by the method.
-	 * @param object $new_post Google My Business Local Posts object.
+	 * @param RopPostDetails       $post_details The post details to be published by the service.
+	 * @param RopShareArgs|array{} $args Optional arguments needed by the method.
+	 * @param object               $new_post Google My Business Local Posts object.
 	 *
 	 * @return object
 	 */
@@ -562,10 +572,10 @@ class Rop_Gmb_Service extends Rop_Services_Abstract {
 	 * @since  8.5.9
 	 * @access public
 	 *
-	 * @param array $post_details The post details to be published by the service.
-	 * @param array $args Optional arguments needed by the method.
+	 * @param RopPostDetails       $post_details The post details to be published by the service.
+	 * @param RopShareArgs|array{} $args Optional arguments needed by the method.
 	 *
-	 * @return mixed
+	 * @return bool|void
 	 */
 	public function share( $post_details, $args = array() ) {
 
@@ -657,7 +667,8 @@ class Rop_Gmb_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   8.5.13
 	 * @access  public
-	 * @return mixed
+	 * @param RopAccount $account The account details.
+	 * @return RopAccount
 	 */
 	public function populate_additional_data( $account ) {
 		$account['link'] = 'https://business.google.com/';

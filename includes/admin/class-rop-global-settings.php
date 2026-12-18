@@ -17,6 +17,11 @@
  * @package    Rop
  * @subpackage Rop/admin
  * @author     Themeisle <friends@themeisle.com>
+ *
+ * @phpstan-import-type RopGeneralSettings from Rop_Settings_Model
+ * @phpstan-import-type RopPostFormat from Rop_Post_Format_Model
+ * @phpstan-import-type RopSchedule from Rop_Scheduler_Model
+ * @phpstan-type RopLicenseData object{license: mixed, key?: mixed, expires?: mixed, price_id?: mixed}
  */
 class Rop_Global_Settings {
 
@@ -25,7 +30,7 @@ class Rop_Global_Settings {
 	 *
 	 * @since   8.0.0
 	 * @access  public
-	 * @var     Rop_Global_Settings $instance The instance of this class.
+	 * @var     Rop_Global_Settings|null $instance The instance of this class.
 	 */
 	public static $instance;
 
@@ -34,7 +39,7 @@ class Rop_Global_Settings {
 	 *
 	 * @since   8.0.0
 	 * @access  public
-	 * @var     array $settings Default settings values.
+	 * @var     RopGeneralSettings|array{} $settings Default settings values, empty until instance() runs.
 	 */
 	public $settings = array();
 
@@ -43,7 +48,7 @@ class Rop_Global_Settings {
 	 *
 	 * @since   8.0.0
 	 * @access  public
-	 * @var     array $post_format Default post format options.
+	 * @var     array<string, mixed> $post_format Default post format options; a filter can replace any entry.
 	 */
 	public $post_format = array();
 
@@ -52,7 +57,7 @@ class Rop_Global_Settings {
 	 *
 	 * @since   8.0.0
 	 * @access  public
-	 * @var     array $services Available Services List.
+	 * @var     array<string, array<string, mixed>> $services Available Services List.
 	 */
 	public $services = array();
 
@@ -61,7 +66,7 @@ class Rop_Global_Settings {
 	 *
 	 * @since   8.0.0
 	 * @access  public
-	 * @var     array $schedule Default schedule options.
+	 * @var     RopSchedule|array{} $schedule Default schedule options, empty until instance() runs.
 	 */
 	public $schedule = array();
 
@@ -70,7 +75,7 @@ class Rop_Global_Settings {
 	 *
 	 * @since   8.0.0
 	 * @access  private
-	 * @var     array $services_defaults The class defaults for services.
+	 * @var     array<string, array<string, mixed>> $services_defaults The class defaults for services.
 	 */
 	private $services_defaults = array(
 		'facebook'  => array(
@@ -94,16 +99,7 @@ class Rop_Global_Settings {
 		'twitter'   => array(
 			'active'           => true,
 			'name'             => 'Twitter',
-			'credentials'      => array(
-				'consumer_key'    => array(
-					'name'        => 'API Key',
-					'description' => 'Your X (Twitter) application api key',
-				),
-				'consumer_secret' => array(
-					'name'        => 'API secret key',
-					'description' => 'Your X (Twitter) application api secret',
-				),
-			),
+			'credentials'      => array(),
 			'two_step_sign_in' => true,
 			'allowed_accounts' => 1,
 			'allowed_comment'  => false,
@@ -164,7 +160,7 @@ class Rop_Global_Settings {
 	 *
 	 * @since   8.0.0
 	 * @access  private
-	 * @var     array $settings_defaults The class defaults for settings.
+	 * @var     RopGeneralSettings $settings_defaults The class defaults for settings.
 	 */
 	private $settings_defaults = array(
 		'default_interval'      => 12,
@@ -201,7 +197,7 @@ class Rop_Global_Settings {
 	 *
 	 * @since   8.0.0
 	 * @access  private
-	 * @var     array $post_format_defaults The class defaults for post format.
+	 * @var     array<string, RopPostFormat> $post_format_defaults The class defaults for post format.
 	 */
 	private $post_format_defaults = array(
 		'facebook'  => array(
@@ -455,7 +451,7 @@ class Rop_Global_Settings {
 	 *
 	 * @since   8.0.0
 	 * @access  private
-	 * @var     array $schedule_defaults The class schedule defaults.
+	 * @var     RopSchedule $schedule_defaults The class schedule defaults.
 	 */
 	private $schedule_defaults = array(
 		'type'       => 'recurring',
@@ -471,6 +467,7 @@ class Rop_Global_Settings {
 	 *
 	 * @since   8.0.0
 	 * @access  public
+	 * @return void
 	 */
 	public static function destroy_instance() {
 		static::$instance = null;
@@ -481,7 +478,7 @@ class Rop_Global_Settings {
 	 *
 	 * @since   8.0.0
 	 * @access  public
-	 * @return array
+	 * @return RopSchedule
 	 */
 	public function get_default_schedule() {
 		$schedule               = self::instance()->schedule;
@@ -501,7 +498,7 @@ class Rop_Global_Settings {
 	 * @return Rop_Global_Settings
 	 */
 	public static function instance() {
-		if ( ! isset( self::$instance ) && ! ( self::$instance instanceof Rop_Global_Settings ) ) {
+		if ( null === self::$instance ) {
 			self::$instance           = new Rop_Global_Settings;
 			self::$instance->services = apply_filters(
 				'rop_available_services',
@@ -548,7 +545,7 @@ class Rop_Global_Settings {
 	 * @since   9.1.0
 	 * @access  public
 	 *
-	 * @return  object|int
+	 * @return -1|RopLicenseData
 	 */
 	public function get_license_data() {
 		if ( ! defined( 'ROP_PRO_VERSION' ) ) {
@@ -561,11 +558,22 @@ class Rop_Global_Settings {
 			return -1;
 		}
 
-		if ( ! isset( $license_data->license ) ) {
+		if ( ! self::has_license_data( $license_data ) ) {
 			return -1;
 		}
 
 		return $license_data;
+	}
+
+	/**
+	 * Check the license record returned by the option filter.
+	 *
+	 * @param mixed $data Stored license data.
+	 * @return bool
+	 * @phpstan-assert-if-true RopLicenseData $data
+	 */
+	private static function has_license_data( $data ) {
+		return isset( $data->license );
 	}
 
 	/**
@@ -666,7 +674,7 @@ class Rop_Global_Settings {
 	 *
 	 * @param   bool|string $service_name The name of the service. Default false. Returns all.
 	 *
-	 * @return array|mixed
+	 * @return array<string, mixed> The format of one service, or the formats of all services.
 	 */
 	public function get_default_post_format( $service_name = false ) {
 		// Per-account keyword filter defaults, added to every service post format.
@@ -675,7 +683,7 @@ class Rop_Global_Settings {
 			'exclude_keywords' => true,
 		);
 
-		if ( isset( $service_name ) && $service_name != false && isset( self::instance()->post_format[ $service_name ] ) ) {
+		if ( $service_name != false && isset( self::instance()->post_format[ $service_name ] ) ) {
 			return array_merge( $keyword_defaults, self::instance()->post_format[ $service_name ] );
 		}
 
@@ -694,7 +702,7 @@ class Rop_Global_Settings {
 	 *
 	 * @since   8.0.0
 	 * @access  public
-	 * @return array
+	 * @return RopGeneralSettings|array{}
 	 */
 	public function get_default_settings() {
 		return self::instance()->settings;
@@ -705,7 +713,7 @@ class Rop_Global_Settings {
 	 *
 	 * @since   8.0.0
 	 * @access  public
-	 * @return array
+	 * @return list<string>
 	 */
 	public function get_active_services_handle() {
 		$active = array();
@@ -719,17 +727,52 @@ class Rop_Global_Settings {
 	}
 
 	/**
+	 * The X credential fields of the sign-in modal.
+	 *
+	 * Built on demand: the labels are translated, and instance() runs before init.
+	 *
+	 * @return array<string,array<string,string>>
+	 */
+	private static function x_credentials() {
+		$x_callback = ( new Rop_Twitter_Service() )->callback_url();
+		// ponytail: the 'auth' key picks the field set in the sign-in modal; drop the oauth1 fields after March 31, 2027.
+		return array(
+			'client_id' => array(
+				'auth' => 'oauth2',
+				'name' => __( 'Client ID', 'tweet-old-post' ),
+				'description' => __( 'Create an OAuth 2.0 Web App in your X developer account.', 'tweet-old-post' ),
+				'callback' => $x_callback,
+			),
+			'client_secret' => array(
+				'auth' => 'oauth2',
+				'name' => __( 'Client Secret', 'tweet-old-post' ),
+				'description' => __( 'Enter the OAuth 2.0 Client Secret from your X app.', 'tweet-old-post' ),
+			),
+			'consumer_key' => array(
+				'auth' => 'oauth1',
+				'name' => __( 'API Key', 'tweet-old-post' ),
+				'description' => __( 'The API Key (Consumer Key) of your X app.', 'tweet-old-post' ),
+				'callback' => $x_callback,
+			),
+			'consumer_secret' => array(
+				'auth' => 'oauth1',
+				'name' => __( 'API Secret', 'tweet-old-post' ),
+				'description' => __( 'The API Secret (Consumer Secret) of your X app.', 'tweet-old-post' ),
+			),
+		);
+	}
+
+	/**
 	 * Method to retrieve instance of services.
 	 *
 	 * @since   8.0.0
 	 * @access  public
-	 * @return array
+	 * @return array<string, array<string, mixed>>
 	 */
 	public function get_available_services() {
-		$available_services = apply_filters(
-			'rop_available_services',
-			self::instance()->services_defaults
-		);
+		$defaults = self::instance()->services_defaults;
+		$defaults['twitter']['credentials'] = self::x_credentials();
+		$available_services = apply_filters( 'rop_available_services', $defaults );
 		/**
 		 * Don't show credentials popup if the service is already authenticated.
 		 */
@@ -815,7 +858,7 @@ class Rop_Global_Settings {
 	 *
 	 * @since   8.0.0rc
 	 * @access  public
-	 * @return array
+	 * @return list<string>
 	 */
 	public function get_all_services_handle() {
 		$all = array();

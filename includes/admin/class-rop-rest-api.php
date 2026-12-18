@@ -17,6 +17,8 @@
  * @package    Rop
  * @subpackage Rop/admin
  * @author     Themeisle <friends@themeisle.com>
+ *
+ * @phpstan-type RopRestResponse array{code: string, status: 'info'|'success'|'warning'|'error', title: string, message: non-empty-string, silent: bool, show_to_user: bool, data: array<mixed>|true}
  */
 class Rop_Rest_Api {
 
@@ -25,7 +27,7 @@ class Rop_Rest_Api {
 	 *
 	 * @since   8.0.0
 	 * @access  private
-	 * @var     object $response The default response.
+	 * @var     Rop_Api_Response $response The default response.
 	 */
 	private $response;
 
@@ -44,6 +46,8 @@ class Rop_Rest_Api {
 	 *
 	 * @since   8.0.0
 	 * @access  public
+	 *
+	 * @return void
 	 */
 	public function register() {
 		add_action(
@@ -88,14 +92,15 @@ class Rop_Rest_Api {
 	 * @access  public
 	 *
 	 * @param   WP_REST_Request $request The request object.
+	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
 	 *
-	 * @return array|mixed|null|string
+	 * @return mixed
 	 */
 	public function api( WP_REST_Request $request ) {
 		$response         = $this->response;
 		$method_requested = $request->get_param( 'req' );
 		if ( method_exists( $this, $method_requested ) ) {
-			$data     = json_decode( $request->get_body(), true );
+			$data     = json_decode( $request->get_body() ?? '', true );
 			$data     = is_array( $data ) ? $data : array();
 			$response = $this->$method_requested( $data );
 		}
@@ -106,14 +111,14 @@ class Rop_Rest_Api {
 	/**
 	 * API method called to toggle the cron job.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) As it is called dynamically.
+	 * @SuppressWarnings("PHPMD.UnusedPrivateMethod") As it is called dynamically.
 	 *
 	 * @since   8.0.0rc
 	 * @access  private
 	 *
-	 * @param   array $data Data passed from the AJAX call.
+	 * @param   array<string, mixed> $data Data passed from the AJAX call.
 	 *
-	 * @return array
+	 * @return RopRestResponse
 	 */
 	private function manage_cron( $data ) {
 		$cron_helper = new Rop_Cron_Helper();
@@ -127,9 +132,9 @@ class Rop_Rest_Api {
 	 * Rest Api called, will update the variable which informs the system
 	 * to use local or remote Cron Job System.
 	 *
-	 * @param array $data Data passed from the AJAX call.
+	 * @param array<string, mixed> $data Data passed from the AJAX call.
 	 *
-	 * @return array
+	 * @return RopRestResponse
 	 * @since   8.6.0
 	 * @access  private
 	 * @category New Cron System
@@ -146,9 +151,9 @@ class Rop_Rest_Api {
 	/**
 	 * Saves user agreeing with the Terms and Conditions for the remote CronJob system.
 	 *
-	 * @param array $data Data passed from the AJAX call.
+	 * @param array<string, mixed> $data Data passed from the AJAX call.
 	 *
-	 * @return array
+	 * @return RopRestResponse
 	 * @since   8.6.0
 	 * @access  private
 	 * @category New Cron System
@@ -170,14 +175,14 @@ class Rop_Rest_Api {
 	/**
 	 * API method called to skip a queue event and return active queue.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) As it is called dynamically.
+	 * @SuppressWarnings("PHPMD.UnusedPrivateMethod") As it is called dynamically.
 	 *
 	 * @since   8.0.0
 	 * @access  private
 	 *
-	 * @param   array $data Data passed from the AJAX call.
+	 * @param   array<string, mixed> $data Data passed from the AJAX call.
 	 *
-	 * @return array
+	 * @return array<string, mixed>
 	 */
 	private function skip_queue_event( $data ) {
 		$pro_api = new Rop_Pro_Api();
@@ -188,14 +193,14 @@ class Rop_Rest_Api {
 	/**
 	 * API method called to block a queue event and return active queue.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) As it is called dynamically.
+	 * @SuppressWarnings("PHPMD.UnusedPrivateMethod") As it is called dynamically.
 	 *
 	 * @since   8.0.0
 	 * @access  private
 	 *
-	 * @param   array $data Data passed from the AJAX call.
+	 * @param   array<string, mixed> $data Data passed from the AJAX call.
 	 *
-	 * @return array
+	 * @return array<string, mixed>
 	 */
 	private function block_queue_event( $data ) {
 		$pro_api = new Rop_Pro_Api();
@@ -206,14 +211,14 @@ class Rop_Rest_Api {
 	/**
 	 * API method called to update a queue event and return active queue.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) As it is called dynamically.
+	 * @SuppressWarnings("PHPMD.UnusedPrivateMethod") As it is called dynamically.
 	 *
 	 * @since   8.0.0
 	 * @access  private
 	 *
-	 * @param   array $data Data passed from the AJAX call.
+	 * @param   array<string, mixed> $data Data passed from the AJAX call.
 	 *
-	 * @return array
+	 * @return array<string, mixed>
 	 */
 	private function update_queue_event( $data ) {
 		$pro_api = new Rop_Pro_Api();
@@ -224,11 +229,14 @@ class Rop_Rest_Api {
 	/**
 	 * API method called to get the active queue.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) As it is called dynamically.
+	 * @SuppressWarnings("PHPMD.UnusedPrivateMethod") As it is called dynamically.
 	 *
 	 * @since   8.0.0
 	 * @access  private
-	 * @return array
+	 *
+	 * @param   array<string, mixed> $data Data passed from the AJAX call.
+	 *
+	 * @return RopRestResponse
 	 */
 	private function get_queue( $data ) {
 		$queue = new Rop_Queue_Model();
@@ -245,14 +253,14 @@ class Rop_Rest_Api {
 	/**
 	 * API method called to save a schedule.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) As it is called dynamically.
+	 * @SuppressWarnings("PHPMD.UnusedPrivateMethod") As it is called dynamically.
 	 *
 	 * @since   8.0.0
 	 * @access  private
 	 *
-	 * @param   array $data Data passed from the AJAX call.
+	 * @param   array<string, mixed> $data Data passed from the AJAX call.
 	 *
-	 * @return array
+	 * @return array<string, mixed>
 	 */
 	private function save_schedule( $data ) {
 		$pro_api = new Rop_Pro_Api();
@@ -275,14 +283,14 @@ class Rop_Rest_Api {
 	/**
 	 * API method called to reset a schedule to defaults.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) As it is called dynamically.
+	 * @SuppressWarnings("PHPMD.UnusedPrivateMethod") As it is called dynamically.
 	 *
 	 * @since   8.0.0
 	 * @access  private
 	 *
-	 * @param   array $data Data passed from the AJAX call.
+	 * @param   array<string, mixed> $data Data passed from the AJAX call.
 	 *
-	 * @return array
+	 * @return RopRestResponse
 	 */
 	private function reset_schedule( $data ) {
 		$schedules = new Rop_Scheduler_Model();
@@ -296,14 +304,14 @@ class Rop_Rest_Api {
 	/**
 	 * API method called to retrieve a schedule.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) As it is called dynamically.
+	 * @SuppressWarnings("PHPMD.UnusedPrivateMethod") As it is called dynamically.
 	 *
 	 * @since   8.0.0
 	 * @access  private
 	 *
-	 * @param   array $data Data passed from the AJAX call.
+	 * @param   array<string, mixed> $data Data passed from the AJAX call.
 	 *
-	 * @return array
+	 * @return RopRestResponse
 	 */
 	private function get_schedule( $data ) {
 		$schedules = new Rop_Scheduler_Model();
@@ -316,15 +324,15 @@ class Rop_Rest_Api {
 	/**
 	 * API method called to get shortner service credentials.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) As it is called dynamically.
+	 * @SuppressWarnings("PHPMD.UnusedPrivateMethod") As it is called dynamically.
 	 * @Throws  Exception Throws an exception if a short url service can't be built.
 	 *
 	 * @since   8.0.0
 	 * @access  private
 	 *
-	 * @param   array $data Data passed from the AJAX call.
+	 * @param   array<string, mixed> $data Data passed from the AJAX call.
 	 *
-	 * @return mixed
+	 * @return RopRestResponse
 	 */
 	private function get_shortner_credentials( $data ) {
 		if ( empty( $data['short_url_service'] ) ) {
@@ -358,15 +366,15 @@ class Rop_Rest_Api {
 	/**
 	 * API method called to save a post format.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) As it is called dynamically.
+	 * @SuppressWarnings("PHPMD.UnusedPrivateMethod") As it is called dynamically.
 	 * @Throws  Exception Throws an exception if a short url service can't be built.
 	 *
 	 * @since   8.0.0
 	 * @access  private
 	 *
-	 * @param   array $data Data passed from the AJAX call.
+	 * @param   array<string, mixed> $data Data passed from the AJAX call.
 	 *
-	 * @return array
+	 * @return RopRestResponse
 	 */
 	private function save_post_format( $data ) {
 		$post_format = new Rop_Post_Format_Model( $data['service'] );
@@ -423,9 +431,7 @@ class Rop_Rest_Api {
 			$log->alert_error( $error_message . $exception->getMessage() );
 			$this->response->set_code( '500' );
 		}
-		if ( $post_format->add_update_post_format( $data['account_id'], $data['data'] ) ) {
-			$this->response->set_code( '201' );
-		}
+		$post_format->add_update_post_format( $data['account_id'], $data['data'] );
 		$this->response->set_data( $post_format->get_post_format() )->is_not_silent();
 
 		return $this->response->to_array();
@@ -434,14 +440,14 @@ class Rop_Rest_Api {
 	/**
 	 * API method called to reset a post format to defaults.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) As it is called dynamically.
+	 * @SuppressWarnings("PHPMD.UnusedPrivateMethod") As it is called dynamically.
 	 *
 	 * @since   8.0.0
 	 * @access  private
 	 *
-	 * @param   array $data Data passed from the AJAX call.
+	 * @param   array<string, mixed> $data Data passed from the AJAX call.
 	 *
-	 * @return array
+	 * @return RopRestResponse
 	 */
 	private function reset_post_format( $data ) {
 		$post_format = new Rop_Post_Format_Model();
@@ -456,14 +462,14 @@ class Rop_Rest_Api {
 	/**
 	 * API method called to retrieve a post format.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) As it is called dynamically.
+	 * @SuppressWarnings("PHPMD.UnusedPrivateMethod") As it is called dynamically.
 	 *
 	 * @since   8.0.0
 	 * @access  private
 	 *
-	 * @param   array $data Data passed from the AJAX call.
+	 * @param   array<string, mixed> $data Data passed from the AJAX call.
 	 *
-	 * @return array
+	 * @return RopRestResponse
 	 */
 	private function get_post_format( $data ) {
 		$post_format = new Rop_Post_Format_Model();
@@ -476,11 +482,11 @@ class Rop_Rest_Api {
 	/**
 	 * API method called to select posts for publishing.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) As it is called dynamically.
+	 * @SuppressWarnings("PHPMD.UnusedPrivateMethod") As it is called dynamically.
 	 *
 	 * @since   8.0.0
 	 * @access  private
-	 * @return mixed
+	 * @return RopRestResponse
 	 */
 	private function select_posts() {
 		$posts_selector = new Rop_Posts_Selector_Model();
@@ -493,11 +499,11 @@ class Rop_Rest_Api {
 	/**
 	 * API method called to retrieve the general settings.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) As it is called dynamically.
+	 * @SuppressWarnings("PHPMD.UnusedPrivateMethod") As it is called dynamically.
 	 *
 	 * @since   8.0.0
 	 * @access  private
-	 * @return array
+	 * @return RopRestResponse
 	 */
 	private function get_general_settings() {
 		$settings_model = new Rop_Settings_Model();
@@ -511,14 +517,14 @@ class Rop_Rest_Api {
 	 * API method called to retrieve the taxonomies
 	 * for the selected post types.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) As it is called dynamically.
+	 * @SuppressWarnings("PHPMD.UnusedPrivateMethod") As it is called dynamically.
 	 *
 	 * @since   8.0.0
 	 * @access  private
 	 *
-	 * @param   array $data Data passed from the AJAX call.
+	 * @param   array<string, mixed> $data Data passed from the AJAX call.
 	 *
-	 * @return array
+	 * @return RopRestResponse
 	 */
 	private function get_taxonomies( $data ) {
 		$settings_model = new Rop_Settings_Model();
@@ -535,14 +541,14 @@ class Rop_Rest_Api {
 	/**
 	 * API method to exclude single post
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) As it is called dynamically.
+	 * @SuppressWarnings("PHPMD.UnusedPrivateMethod") As it is called dynamically.
 	 *
 	 * @since   8.0.4
 	 * @access  private
 	 *
-	 * @param   array $data Data passed from the AJAX call.
+	 * @param   array<string, mixed> $data Data passed from the AJAX call.
 	 *
-	 * @return array
+	 * @return RopRestResponse
 	 */
 	private function exclude_post( $data ) {
 
@@ -557,7 +563,7 @@ class Rop_Rest_Api {
 		$this->response->set_code( '200' )
 					   ->set_data( $data );
 
-		return $this->response->to_array( $data );
+		return $this->response->to_array();
 	}
 
 	/**
@@ -566,9 +572,9 @@ class Rop_Rest_Api {
 	 * @since   8.0.4
 	 * @access  private
 	 *
-	 * @param   array $data Data passed from the AJAX call.
+	 * @param   array<string, mixed> $data Data passed from the AJAX call.
 	 *
-	 * @return array
+	 * @return RopRestResponse
 	 */
 	private function exclude_post_batch( $data ) {
 		$search          = sanitize_text_field( $data['search'] );
@@ -582,21 +588,21 @@ class Rop_Rest_Api {
 		$this->response->set_code( '200' )
 					   ->set_data( $data );
 
-		return $this->response->to_array( $data );
+		return $this->response->to_array();
 	}
 
 	/**
 	 * API method called to retrieve the posts
 	 * for the selected post types and taxonomies.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) As it is called dynamically.
+	 * @SuppressWarnings("PHPMD.UnusedPrivateMethod") As it is called dynamically.
 	 *
 	 * @since   8.0.0
 	 * @access  private
 	 *
-	 * @param   array $data Data passed from the AJAX call.
+	 * @param   array<string, mixed> $data Data passed from the AJAX call.
 	 *
-	 * @return array
+	 * @return RopRestResponse
 	 */
 	private function get_posts( $data ) {
 		$post_selector   = new Rop_Posts_Selector_Model();
@@ -616,14 +622,14 @@ class Rop_Rest_Api {
 	/**
 	 * API method called to save general settings.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) As it is called dynamically.
+	 * @SuppressWarnings("PHPMD.UnusedPrivateMethod") As it is called dynamically.
 	 *
 	 * @since   8.0.0
 	 * @access  private
 	 *
-	 * @param   array $data The settings data to save.
+	 * @param   array<string, mixed> $data The settings data to save.
 	 *
-	 * @return array
+	 * @return RopRestResponse
 	 */
 	private function save_general_settings( $data ) {
 
@@ -664,14 +670,14 @@ class Rop_Rest_Api {
 	/**
 	 * API method called to save general settings for toggles.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) As it is called dynamically.
+	 * @SuppressWarnings("PHPMD.UnusedPrivateMethod") As it is called dynamically.
 	 *
 	 * @since   8.0.0
 	 * @access  private
 	 *
-	 * @param   array $data The settings data to save.
+	 * @param   array<string, mixed> $data The settings data to save.
 	 *
-	 * @return array
+	 * @return RopRestResponse
 	 */
 	private function update_settings_toggle( $data ) {
 		$settings_model                      = new Rop_Settings_Model();
@@ -689,11 +695,11 @@ class Rop_Rest_Api {
 	/**
 	 * API method called to retrieve available services.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) As it is called dynamically.
+	 * @SuppressWarnings("PHPMD.UnusedPrivateMethod") As it is called dynamically.
 	 *
 	 * @since   8.0.0
 	 * @access  private
-	 * @return array
+	 * @return RopRestResponse
 	 */
 	private function get_available_services() {
 		$global_settings = new Rop_Global_Settings();
@@ -706,11 +712,11 @@ class Rop_Rest_Api {
 	/**
 	 * API method called to retrieve authenticated services.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) As it is called dynamically.
+	 * @SuppressWarnings("PHPMD.UnusedPrivateMethod") As it is called dynamically.
 	 *
 	 * @since   8.0.0
 	 * @access  private
-	 * @return array
+	 * @return RopRestResponse
 	 */
 	private function get_authenticated_services() {
 		$model = new Rop_Services_Model();
@@ -723,11 +729,11 @@ class Rop_Rest_Api {
 	/**
 	 * API method called to retrieve active accounts.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) As it is called dynamically.
+	 * @SuppressWarnings("PHPMD.UnusedPrivateMethod") As it is called dynamically.
 	 *
 	 * @since   8.0.0
 	 * @access  private
-	 * @return array
+	 * @return RopRestResponse
 	 */
 	private function get_active_accounts() {
 		$model                 = new Rop_Services_Model();
@@ -765,11 +771,11 @@ class Rop_Rest_Api {
 	/**
 	 * API method called to reset services.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) As it is called dynamically.
+	 * @SuppressWarnings("PHPMD.UnusedPrivateMethod") As it is called dynamically.
 	 *
 	 * @since   8.0.0
 	 * @access  private
-	 * @return array
+	 * @return RopRestResponse
 	 */
 	private function reset_accounts() {
 		$model = new Rop_Services_Model();
@@ -783,14 +789,14 @@ class Rop_Rest_Api {
 	/**
 	 * API method called to update active accounts.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) As it is called dynamically.
+	 * @SuppressWarnings("PHPMD.UnusedPrivateMethod") As it is called dynamically.
 	 *
 	 * @since   8.0.0
 	 * @access  private
 	 *
-	 * @param   array $data Data passed from the AJAX call.
+	 * @param   array<string, mixed> $data Data passed from the AJAX call.
 	 *
-	 * @return array
+	 * @return RopRestResponse
 	 */
 	private function update_active_accounts( $data ) {
 		$new_active = array();
@@ -808,14 +814,14 @@ class Rop_Rest_Api {
 	/**
 	 * API method called to toggle account state.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) As it is called dynamically.
+	 * @SuppressWarnings("PHPMD.UnusedPrivateMethod") As it is called dynamically.
 	 *
 	 * @since   8.0.0
 	 * @access  private
 	 *
-	 * @param   array $data Data passed from the AJAX call.
+	 * @param   array<string, mixed> $data Data passed from the AJAX call.
 	 *
-	 * @return array
+	 * @return RopRestResponse
 	 */
 	private function toggle_account( $data ) {
 		$model = new Rop_Services_Model();
@@ -833,9 +839,9 @@ class Rop_Rest_Api {
 	/**
 	 * Remove account from the available list.
 	 *
-	 * @param array $data Data from the request.
+	 * @param array<string, mixed> $data Data from the request.
 	 *
-	 * @return array Data received.
+	 * @return RopRestResponse Data received.
 	 */
 	private function remove_account( $data ) {
 		$this->response->set_code( '200' )
@@ -850,15 +856,15 @@ class Rop_Rest_Api {
 	/**
 	 * API method called to try and authenticate a service.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) As it is called dynamically.
+	 * @SuppressWarnings("PHPMD.UnusedPrivateMethod") As it is called dynamically.
 	 * @Throws  Exception Throws an exception if a service can't be built.
 	 *
 	 * @since   8.0.0
 	 * @access  private
 	 *
-	 * @param   array $data Data passed from the AJAX call.
+	 * @param   array<string, mixed> $data Data passed from the AJAX call.
 	 *
-	 * @return mixed|null
+	 * @return bool|null
 	 */
 	private function authenticate_service( $data ) {
 		$new_service = array();
@@ -887,14 +893,14 @@ class Rop_Rest_Api {
 	/**
 	 * API method called to try and remove a service.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) As it is called dynamically.
+	 * @SuppressWarnings("PHPMD.UnusedPrivateMethod") As it is called dynamically.
 	 *
 	 * @since   8.0.0
 	 * @access  private
 	 *
-	 * @param   array $data Data passed from the AJAX call.
+	 * @param   array<string, mixed> $data Data passed from the AJAX call.
 	 *
-	 * @return mixed|null
+	 * @return array<string, array<string, mixed>>
 	 */
 	private function remove_service( $data ) {
 		$model = new Rop_Services_Model();
@@ -907,22 +913,23 @@ class Rop_Rest_Api {
 	 *
 	 * Used to create an authentication url for users who want to use their own app via personal auth keys/tokens.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) As it is called dynamically.
+	 * @SuppressWarnings("PHPMD.UnusedPrivateMethod") As it is called dynamically.
 	 * @Throws  Exception Throws an exception if the service can't be built.
 	 *
 	 * @since   8.0.0
 	 * @access  private
 	 *
-	 * @param   array $data Data passed from the AJAX call.
+	 * @param   array<string, mixed> $data Data passed from the AJAX call.
+	 * @phpstan-param array{service: string, credentials?: array<string, mixed>, ...} $data
 	 *
-	 * @return array
+	 * @return array{url: mixed}
 	 */
 	private function get_service_sign_in_url( $data ) {
 		$url     = '';
 		$factory = new Rop_Services_Factory();
 		try {
 
-			${$data['service'] . '_services'} = $factory->build( $data['service'] );
+			$provider = $factory->build( $data['service'] );
 			if ( empty( $data['credentials'] ) ) {
 				$authenticated_services = new Rop_Services_Model();
 				$service                = $authenticated_services->get_authenticated_services( $data['service'] );
@@ -939,12 +946,8 @@ class Rop_Rest_Api {
 					}
 				}
 			}
-			if ( ${$data['service'] . '_services'} ) {
-				if ( method_exists( ${$data['service'] . '_services'}, 'sign_in_url' ) ) {
-					$url = ${$data['service'] . '_services'}->sign_in_url( $data );
-				} else {
-					$url = '';
-				}
+			if ( method_exists( $provider, 'sign_in_url' ) ) {
+				$url = $provider->sign_in_url( $data );
 			}
 		} catch ( Exception $exception ) {
 			// Service can't be built. Not found or otherwise. Maybe log this.
@@ -959,11 +962,14 @@ class Rop_Rest_Api {
 	/**
 	 * API method called to retrieve the logs.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) As it is called dynamically.
+	 * @SuppressWarnings("PHPMD.UnusedPrivateMethod") As it is called dynamically.
 	 *
 	 * @since   8.0.0
 	 * @access  private
-	 * @return string
+	 *
+	 * @param   array<string, mixed> $data Data passed from the AJAX call.
+	 *
+	 * @return RopRestResponse
 	 */
 	private function get_log( $data ) {
 		$log = new Rop_Logger();
@@ -979,9 +985,9 @@ class Rop_Rest_Api {
 	/**
 	 * This will disable facebook domain check toast message.
 	 *
-	 * @param mixed $data The data.
+	 * @param array<string, mixed> $data The data.
 	 *
-	 * @return array
+	 * @return RopRestResponse
 	 */
 	private function fb_exception_toast( $data ) {
 		update_option( 'rop_facebook_domain_toast', 'no' );
@@ -995,11 +1001,14 @@ class Rop_Rest_Api {
 	/**
 	 * API method called to retrieve the logs for toast.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) As it is called dynamically.
+	 * @SuppressWarnings("PHPMD.UnusedPrivateMethod") As it is called dynamically.
 	 *
 	 * @since   8.4.2
 	 * @access  private
-	 * @return string
+	 *
+	 * @param   array<string, mixed> $data Data passed from the AJAX call.
+	 *
+	 * @return RopRestResponse
 	 */
 	private function get_toast( $data ) {
 		$log = new Rop_Logger();
@@ -1035,7 +1044,7 @@ class Rop_Rest_Api {
 						$latest_log_entry['message'] = $log->translate_messages( $message );
 						$logs_response['data'][]     = $latest_log_entry;
 						// Add the timestamp of the error into DB to now show this alert multiple times.
-						update_option( 'rop_toast', $time, 'no' );
+						update_option( 'rop_toast', $time, false );
 						$custom_response ++;
 					}
 				}
@@ -1067,14 +1076,14 @@ class Rop_Rest_Api {
 	/**
 	 * API method called to add Facebook pages via app.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) As it is called dynamically.
+	 * @SuppressWarnings("PHPMD.UnusedPrivateMethod") As it is called dynamically.
 	 *
 	 * @since   ...
 	 * @access  private
 	 *
-	 * @param   array $data Facebook page data.
+	 * @param   array<string, mixed> $data Facebook page data.
 	 *
-	 * @return  array
+	 * @return RopRestResponse
 	 */
 	private function add_account_fb( $data ) {
 
@@ -1089,9 +1098,7 @@ class Rop_Rest_Api {
 		$services[ $facebook_service->get_service_id() ] = $facebook_service->get_service();
 		$active_accounts                                 = array_merge( $active_accounts, $facebook_service->get_service_active_accounts() );
 
-		if ( ! empty( $services ) ) {
-			$model->add_authenticated_service( $services );
-		}
+		$model->add_authenticated_service( $services );
 
 		if ( ! empty( $active_accounts ) ) {
 			$db->migrate_schedule( $active_accounts );
@@ -1121,14 +1128,14 @@ class Rop_Rest_Api {
 	/**
 	 * API method called to add Twitter pages via app.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) As it is called dynamically.
+	 * @SuppressWarnings("PHPMD.UnusedPrivateMethod") As it is called dynamically.
 	 *
 	 * @since   8.4.0
 	 * @access  private
 	 *
-	 * @param   array $data Twitter account data.
+	 * @param   array<string, mixed> $data Twitter account data.
 	 *
-	 * @return  array
+	 * @return RopRestResponse
 	 */
 	private function add_account_tw( $data ) {
 		$services        = array();
@@ -1146,9 +1153,7 @@ class Rop_Rest_Api {
 		$services[ $twitter_service->get_service_id() ] = $twitter_service->get_service();
 		$active_accounts                                = array_merge( $active_accounts, $twitter_service->get_service_active_accounts() );
 
-		if ( ! empty( $services ) ) {
-			$model->add_authenticated_service( $services );
-		}
+		$model->add_authenticated_service( $services );
 
 		if ( ! empty( $active_accounts ) ) {
 			$db->migrate_schedule( $active_accounts );
@@ -1177,14 +1182,14 @@ class Rop_Rest_Api {
 	/**
 	 * API method called to add Linkedin pages via app.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) As it is called dynamically.
+	 * @SuppressWarnings("PHPMD.UnusedPrivateMethod") As it is called dynamically.
 	 *
 	 * @since   8.5.0
 	 * @access  private
 	 *
-	 * @param   array $data LinkedIn accounts data.
+	 * @param   array<string, mixed> $data LinkedIn accounts data.
 	 *
-	 * @return  array
+	 * @return RopRestResponse
 	 */
 	private function add_account_li( $data ) {
 
@@ -1207,9 +1212,7 @@ class Rop_Rest_Api {
 		$services[ $linkedin_service->get_service_id() ] = $linkedin_service->get_service();
 		$active_accounts                                = array_merge( $active_accounts, $linkedin_service->get_service_active_accounts() );
 
-		if ( ! empty( $services ) ) {
-			$model->add_authenticated_service( $services );
-		}
+		$model->add_authenticated_service( $services );
 
 		if ( ! empty( $active_accounts ) ) {
 			$db->migrate_schedule( $active_accounts );
@@ -1238,14 +1241,14 @@ class Rop_Rest_Api {
 	/**
 	 * API method called to add Tumblr Blogs via app.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) As it is called dynamically.
+	 * @SuppressWarnings("PHPMD.UnusedPrivateMethod") As it is called dynamically.
 	 *
 	 * @since   8.5.7
 	 * @access  private
 	 *
-	 * @param   array $data Tumblr accounts data.
+	 * @param   array<string, mixed> $data Tumblr accounts data.
 	 *
-	 * @return  array
+	 * @return RopRestResponse
 	 */
 	private function add_account_tumblr( $data ) {
 		$services        = array();
@@ -1259,9 +1262,7 @@ class Rop_Rest_Api {
 		$services[ $tumblr_service->get_service_id() ] = $tumblr_service->get_service();
 		$active_accounts                                = array_merge( $active_accounts, $tumblr_service->get_service_active_accounts() );
 
-		if ( ! empty( $services ) ) {
-			$model->add_authenticated_service( $services );
-		}
+		$model->add_authenticated_service( $services );
 
 		if ( ! empty( $active_accounts ) ) {
 			$db->migrate_schedule( $active_accounts );
@@ -1290,14 +1291,14 @@ class Rop_Rest_Api {
 	/**
 	 * API method called to add Google My Business locations via app.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) As it is called dynamically.
+	 * @SuppressWarnings("PHPMD.UnusedPrivateMethod") As it is called dynamically.
 	 *
 	 * @since   8.5.9
 	 * @access  private
 	 *
-	 * @param   array $data Google My Business accounts data.
+	 * @param   array<string, mixed> $data Google My Business accounts data.
 	 *
-	 * @return  array
+	 * @return RopRestResponse
 	 */
 	private function add_account_gmb( $data ) {
 		$services        = array();
@@ -1311,9 +1312,7 @@ class Rop_Rest_Api {
 		$services[ $gmb_service->get_service_id() ] = $gmb_service->get_service();
 		$active_accounts                                = array_merge( $active_accounts, $gmb_service->get_service_active_accounts() );
 
-		if ( ! empty( $services ) ) {
-			$model->add_authenticated_service( $services );
-		}
+		$model->add_authenticated_service( $services );
 
 		if ( ! empty( $active_accounts ) ) {
 			$db->migrate_schedule( $active_accounts );
@@ -1334,14 +1333,14 @@ class Rop_Rest_Api {
 	/**
 	 * API method called to add VK via app.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) As it is called dynamically.
+	 * @SuppressWarnings("PHPMD.UnusedPrivateMethod") As it is called dynamically.
 	 *
 	 * @since   8.6.1
 	 * @access  private
 	 *
-	 * @param   array $data Vk accounts data.
+	 * @param   array<string, mixed> $data Vk accounts data.
 	 *
-	 * @return  array
+	 * @return RopRestResponse
 	 */
 	private function add_account_vk( $data ) {
 		$services        = array();
@@ -1355,9 +1354,7 @@ class Rop_Rest_Api {
 		$services[ $vk_service->get_service_id() ] = $vk_service->get_service();
 		$active_accounts                                = array_merge( $active_accounts, $vk_service->get_service_active_accounts() );
 
-		if ( ! empty( $services ) ) {
-			$model->add_authenticated_service( $services );
-		}
+		$model->add_authenticated_service( $services );
 
 		if ( ! empty( $active_accounts ) ) {
 			$db->migrate_schedule( $active_accounts );
@@ -1379,13 +1376,13 @@ class Rop_Rest_Api {
 	/**
 	 * API method to call the license processor.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) As it is called dynamically.
+	 * @SuppressWarnings("PHPMD.UnusedPrivateMethod") As it is called dynamically.
 	 *
 	 * @since 9.1.0
 	 *
-	 * @param array $data Data passed from the AJAX call.
+	 * @param array<string, mixed> $data Data passed from the AJAX call.
 	 *
-	 * @return array
+	 * @return RopRestResponse
 	 */
 	private function set_license( $data ) {
 
@@ -1402,7 +1399,7 @@ class Rop_Rest_Api {
 		if ( empty( $data['license_key'] ) ) {
 			$general_settings = new Rop_Global_Settings;
 			$license_data     = $general_settings->get_license_data();
-			if ( ! empty( $license_data ) && isset( $license_data->key ) ) {
+			if ( isset( $license_data->key ) ) {
 				$data['license_key'] = $license_data->key;
 			}
 		}
@@ -1424,14 +1421,14 @@ class Rop_Rest_Api {
 	/**
 	 * API method called to add Webhook account.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) As it is called dynamically.
+	 * @SuppressWarnings("PHPMD.UnusedPrivateMethod") As it is called dynamically.
 	 *
 	 * @since   9.1.0
 	 * @access  private
 	 *
-	 * @param  array $data Webhook account data.
+	 * @param  array<string, mixed> $data Webhook account data.
 	 *
-	 * @return array
+	 * @return RopRestResponse
 	 */
 	private function add_account_webhook( $data ) {
 		$services        = array();
@@ -1449,9 +1446,7 @@ class Rop_Rest_Api {
 		$services[ $webhook_service->get_service_id() ] = $webhook_service->get_service();
 		$active_accounts                                = $webhook_service->get_service_active_accounts();
 
-		if ( ! empty( $services ) ) {
-			$model->add_authenticated_service( $services );
-		}
+		$model->add_authenticated_service( $services );
 
 		if ( ! empty( $active_accounts ) ) {
 			$db->migrate_schedule( $active_accounts );
@@ -1473,14 +1468,14 @@ class Rop_Rest_Api {
 	/**
 	 * API method called to edit Webhook account.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) As it is called dynamically.
+	 * @SuppressWarnings("PHPMD.UnusedPrivateMethod") As it is called dynamically.
 	 *
 	 * @since   9.1.0
 	 * @access  private
 	 *
-	 * @param  array $data Webhook account data.
+	 * @param  array<string, mixed> $data Webhook account data.
 	 *
-	 * @return array
+	 * @return RopRestResponse
 	 */
 	private function edit_account_webhook( $data ) {
 		$webhook_service = new Rop_Webhook_Service();
@@ -1521,14 +1516,14 @@ class Rop_Rest_Api {
 	/**
 	 * API method called to add Telegram via app.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) As it is called dynamically.
+	 * @SuppressWarnings("PHPMD.UnusedPrivateMethod") As it is called dynamically.
 	 *
 	 * @since   9.1.3
 	 * @access  private
 	 *
-	 * @param   array $data Telegram accounts data.
+	 * @param   array<string, mixed> $data Telegram accounts data.
 	 *
-	 * @return  array
+	 * @return RopRestResponse
 	 */
 	private function add_account_telegram( $data ) {
 		$services        = array();
@@ -1546,9 +1541,7 @@ class Rop_Rest_Api {
 		$services[ $webhook_service->get_service_id() ] = $webhook_service->get_service();
 		$active_accounts                                = $webhook_service->get_service_active_accounts();
 
-		if ( ! empty( $services ) ) {
-			$model->add_authenticated_service( $services );
-		}
+		$model->add_authenticated_service( $services );
 
 		if ( ! empty( $active_accounts ) ) {
 			$db->migrate_schedule( $active_accounts );
@@ -1570,14 +1563,14 @@ class Rop_Rest_Api {
 	/**
 	 * API method called to add mastodon via app.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) As it is called dynamically.
+	 * @SuppressWarnings("PHPMD.UnusedPrivateMethod") As it is called dynamically.
 	 *
 	 * @since   8.6.1
 	 * @access  private
 	 *
-	 * @param   array $data Mastodon accounts data.
+	 * @param   array<string, mixed> $data Mastodon accounts data.
 	 *
-	 * @return  array
+	 * @return RopRestResponse
 	 */
 	private function add_account_mastodon( $data ) {
 		$services        = array();
@@ -1591,9 +1584,7 @@ class Rop_Rest_Api {
 		$services[ $md_service->get_service_id() ] = $md_service->get_service();
 		$active_accounts                           = array_merge( $active_accounts, $md_service->get_service_active_accounts() );
 
-		if ( ! empty( $services ) ) {
-			$model->add_authenticated_service( $services );
-		}
+		$model->add_authenticated_service( $services );
 
 		if ( ! empty( $active_accounts ) ) {
 			$db->migrate_schedule( $active_accounts );
@@ -1615,14 +1606,14 @@ class Rop_Rest_Api {
 	/**
 	 * API method called to add Bluesky via app.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) As it is called dynamically.
+	 * @SuppressWarnings("PHPMD.UnusedPrivateMethod") As it is called dynamically.
 	 *
 	 * @since   9.3.0
 	 * @access  private
 	 *
-	 * @param   array $data Bluesky accounts data.
+	 * @param   array<string, mixed> $data Bluesky accounts data.
 	 *
-	 * @return  array
+	 * @return RopRestResponse
 	 */
 	private function add_account_bluesky( $data ) {
 		$services        = array();
@@ -1636,9 +1627,7 @@ class Rop_Rest_Api {
 		$services[ $bs_service->get_service_id() ] = $bs_service->get_service();
 		$active_accounts                           = array_merge( $active_accounts, $bs_service->get_service_active_accounts() );
 
-		if ( ! empty( $services ) ) {
-			$model->add_authenticated_service( $services );
-		}
+		$model->add_authenticated_service( $services );
 
 		if ( ! empty( $active_accounts ) ) {
 			$db->migrate_schedule( $active_accounts );
@@ -1661,7 +1650,7 @@ class Rop_Rest_Api {
 	 * API method called to cleanup logs.
 	 *
 	 * @access  private
-	 * @return array<string, mixed>
+	 * @return RopRestResponse
 	 */
 	private function cleanup_logs() {
 		$model = new Rop_Logger();
@@ -1677,12 +1666,13 @@ class Rop_Rest_Api {
 	 * @access  public
 	 *
 	 * @param   WP_REST_Request $request The request object.
+	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
 	 *
-	 * @return array|mixed|null|string
+	 * @return WP_Error|WP_REST_Response
 	 */
 	public function share( WP_REST_Request $request ) {
 		$post_id = absint( $request->get_param( 'id' ) );
-		$body    = json_decode( $request->get_body(), true );
+		$body    = json_decode( $request->get_body() ?? '', true );
 
 		if ( empty( $post_id ) || ! current_user_can( 'edit_post', $post_id ) ) {
 			return new WP_Error(

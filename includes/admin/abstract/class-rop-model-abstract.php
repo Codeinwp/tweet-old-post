@@ -24,7 +24,7 @@ abstract class Rop_Model_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  protected
-	 * @var     string $namespace The namespace to use for the model.
+	 * @var     non-falsy-string $namespace The namespace to use for the model.
 	 */
 	protected $namespace = 'rop_data';
 
@@ -33,14 +33,14 @@ abstract class Rop_Model_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  protected
-	 * @var     array $data The data used by the model.
+	 * @var     mixed $data The data used by the model. The option value, so not always an array.
 	 */
 	protected $data;
 
 	/**
 	 * Rop_Model_Abstract constructor.
 	 *
-	 * @param bool|string $namespace Optional. Used to specify a new namespace for a model.
+	 * @param non-falsy-string|false $namespace Optional. Used to specify a new namespace for a model.
 	 *
 	 * @since   8.0.0
 	 * @access  public
@@ -77,7 +77,7 @@ abstract class Rop_Model_Abstract {
 	 * @param mixed  $value The value for the specified key.
 	 * @param bool   $refresh Whether to refresh the rop_data property in class with new rop_data option values.
 	 *
-	 * @return mixed
+	 * @return bool
 	 * @since   8.0.0
 	 * @access  protected
 	 */
@@ -102,7 +102,7 @@ abstract class Rop_Model_Abstract {
 	 * @param string $index The long concatenated string.
 	 * @param bool   $is_treat_any Treat any exception, not just for Linkedin.
 	 *
-	 * @return array
+	 * @return array{0: string, 1: string, 2: string}
 	 * @since 8.5.3
 	 */
 	protected function handle_underscore_exception( $index, $is_treat_any = false ) {

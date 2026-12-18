@@ -43,7 +43,7 @@ class Rop {
 	 *
 	 * @since    8.0.0
 	 * @access   protected
-	 * @var      string $plugin_name The string used to uniquely identify this plugin.
+	 * @var      non-empty-string $plugin_name The string used to uniquely identify this plugin.
 	 */
 	protected $plugin_name;
 
@@ -52,7 +52,7 @@ class Rop {
 	 *
 	 * @since    8.0.0
 	 * @access   protected
-	 * @var      string $version The current version of the plugin.
+	 * @var      non-empty-string $version The current version of the plugin.
 	 */
 	protected $version;
 
@@ -91,6 +91,7 @@ class Rop {
 	 *
 	 * @since    8.0.0
 	 * @access   private
+	 * @return void
 	 */
 	private function load_dependencies() {
 		$this->loader = new Rop_Loader();
@@ -105,6 +106,7 @@ class Rop {
 	 *
 	 * @since    8.0.0
 	 * @access   private
+	 * @return void
 	 */
 	private function set_locale() {
 
@@ -120,6 +122,7 @@ class Rop {
 	 *
 	 * @since    8.0.0
 	 * @access   private
+	 * @return void
 	 */
 	private function define_admin_hooks() {
 
@@ -199,7 +202,7 @@ class Rop {
 	/**
 	 * Change uninstall feedback icon, add RS one.
 	 *
-	 * @return string New icon url.
+	 * @return non-empty-string New icon url.
 	 */
 	public function add_icon() {
 		return ROP_LITE_URL . 'assets/img/logo_rop.png';
@@ -208,7 +211,7 @@ class Rop {
 	/**
 	 * Change disclosure policy labels from uninstall feedback.
 	 *
-	 * @return array New labels.
+	 * @return array{title: string} New labels.
 	 */
 	public function change_labels_uf() {
 
@@ -251,7 +254,7 @@ class Rop {
 	 * WordPress and to define internationalization functionality.
 	 *
 	 * @since     8.0.0
-	 * @return    string    The name of the plugin.
+	 * @return    non-empty-string    The name of the plugin.
 	 */
 	public function get_plugin_name() {
 		return $this->plugin_name;
@@ -261,7 +264,7 @@ class Rop {
 	 * Retrieve the version number of the plugin.
 	 *
 	 * @since     8.0.0
-	 * @return    string    The version number of the plugin.
+	 * @return    non-empty-string    The version number of the plugin.
 	 */
 	public function get_version() {
 		return $this->version;
@@ -274,6 +277,7 @@ class Rop {
 	 * @since   8.0.0rc
 	 * @access  public
 	 * @throws Exception An exception is thrown if a service can not be built.
+	 * @return void
 	 */
 	public function register_service_api_endpoints() {
 		$plugin_rest_api = new Rop_Rest_Api();
@@ -291,8 +295,8 @@ class Rop {
 			}
 
 			try {
-				${$service . '_service'} = $factory->build( $service );
-				${$service . '_service'}->expose_endpoints();
+				$service_instance = $factory->build( $service );
+				$service_instance->expose_endpoints();
 			} catch ( Exception $exception ) {
 				// Service can't be built. Not found or otherwise. Maybe log this.
 				$log = new Rop_Logger();
@@ -307,6 +311,7 @@ class Rop {
 	 *
 	 * @since   8.0.0
 	 * @access  public
+	 * @return void
 	 */
 	public function upgrade() {
 		$upgrade_helper = new Rop_Db_Upgrade();
@@ -319,6 +324,7 @@ class Rop {
 	 * Run the loader to execute all of the hooks with WordPress.
 	 *
 	 * @since    8.0.0
+	 * @return void
 	 */
 	public function run() {
 		$this->loader->run();
