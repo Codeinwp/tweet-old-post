@@ -221,4 +221,19 @@ class Test_RopPostFormat extends WP_UnitTestCase {
 
 	}
 
+	/**
+	 * An attachment whose URL core can not build shares no image.
+	 *
+	 * @covers Rop_Post_Format_Helper::build_image
+	 */
+	public function test_build_image_returns_empty_string_without_image_url() {
+		$attachment_id = self::factory()->attachment->create( array( 'post_mime_type' => 'image/jpeg' ) );
+		add_filter( 'wp_get_attachment_url', '__return_false' );
+
+		$image = ( new Rop_Post_Format_Helper() )->build_image( $attachment_id );
+
+		remove_filter( 'wp_get_attachment_url', '__return_false' );
+		$this->assertSame( '', $image );
+	}
+
 }

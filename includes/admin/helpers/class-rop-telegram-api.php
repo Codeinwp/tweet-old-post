@@ -20,16 +20,9 @@
 class Rop_Telegram_Api {
 
 	/**
-	 * Holds response
-	 *
-	 * @var mixed.
-	 */
-	private static $response = array();
-
-	/**
 	 * Holds the API url.
 	 *
-	 * @var string.
+	 * @var non-empty-string
 	 */
 	private $api_url = 'https://api.telegram.org/bot';
 
@@ -59,6 +52,8 @@ class Rop_Telegram_Api {
 	 * Get profile data.
 	 *
 	 * @throws Throwable Utils unwrap.
+	 *
+	 * @return object|false The Telegram bot user object, or false on failure.
 	 */
 	public function get_user_accounts() {
 		try {
@@ -160,7 +155,7 @@ class Rop_Telegram_Api {
 	/**
 	 * Send message.
 	 *
-	 * @param array $args API args.
+	 * @param array<string, mixed> $args API args.
 	 *
 	 * @return false|object
 	 */

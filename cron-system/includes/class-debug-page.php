@@ -41,6 +41,8 @@ class Debug_Page {
 
 	/**
 	 * Used to delete the remote user account.
+	 *
+	 * @return never
 	 */
 	public function cron_system_delete_account() {
 
@@ -90,6 +92,7 @@ class Debug_Page {
 	 *
 	 * @access public
 	 * @since 0.0.1
+	 * @return never
 	 */
 	public function reset_local_client() {
 
@@ -123,6 +126,7 @@ class Debug_Page {
 	 *
 	 * @access public
 	 * @since 0.0.1
+	 * @return void
 	 */
 	public function load_custom_wp_admin_style( $hook ) {
 		// Load the JS library ony on this page
@@ -145,6 +149,7 @@ class Debug_Page {
 	 *
 	 * @access public
 	 * @since 0.0.1
+	 * @return void
 	 */
 	public function debug_page_menu() {
 		add_submenu_page(
@@ -166,6 +171,7 @@ class Debug_Page {
 	 *
 	 * @since 0.0.1
 	 * @access public
+	 * @return void
 	 */
 	public function rop_service_debug() {
 		$version = phpversion();

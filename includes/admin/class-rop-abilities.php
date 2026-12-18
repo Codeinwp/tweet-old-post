@@ -17,6 +17,12 @@
  * @package    Rop
  * @subpackage Rop/admin
  * @author     Themeisle <friends@themeisle.com>
+ *
+ * @phpstan-import-type RopSchedule from Rop_Scheduler_Model
+ * @phpstan-type RopAbilityAccount array{account_id: string, service: string, user: string, account: string, link: string, image: string, is_company: bool, active: bool}
+ * @phpstan-type RopAbilitySchedule array{account_id: string, type: string, interval_r: float, week_days: list<int>, times: list<string>}
+ * @phpstan-type RopAbilityQueueItem array{account_id: string, post_id: int, service: string, time: int, date: string, title: string, text: string, link: string, media: string}
+ * @phpstan-type RopAbilityFilter array{post_types: list<string>, taxonomy_terms: list<array{taxonomy: string, term_id: int, name: string}>, exclude_taxonomies: bool, minimum_post_age: int, maximum_post_age: int, more_than_once: bool, keyword_filter: string, exclude_keywords: bool, excluded_post_ids: list<int>}
  */
 class Rop_Abilities {
 
@@ -123,7 +129,7 @@ class Rop_Abilities {
 	/**
 	 * The ability definitions.
 	 *
-	 * @return array<string, array<string, mixed>>
+	 * @return array<lowercase-string&non-falsy-string, array<string, mixed>>
 	 */
 	private function get_definitions() {
 		$account_schema = array(
@@ -513,7 +519,7 @@ class Rop_Abilities {
 	 * @param bool $destructive Whether the ability is destructive.
 	 * @param bool $idempotent  Whether the ability is idempotent.
 	 *
-	 * @return array<string, mixed>
+	 * @return array{annotations: array{readonly: bool, destructive: bool, idempotent: bool}, show_in_rest: true}
 	 */
 	private function meta( $readonly, $destructive, $idempotent ) {
 		return array(
@@ -569,7 +575,7 @@ class Rop_Abilities {
 	 * Same check as Rop_Admin::limit_tax_dropdown_list() and Rop_Admin::limit_exclude_list(),
 	 * which decide if the free limits apply to this site.
 	 *
-	 * @param string $version The version that introduced the limit.
+	 * @param non-empty-string $version The version that introduced the limit.
 	 *
 	 * @return bool
 	 */
@@ -582,7 +588,7 @@ class Rop_Abilities {
 	/**
 	 * Upgrade link for a gated feature, the same one the dashboard uses.
 	 *
-	 * @param string $area Key of the gated feature, used as the campaign.
+	 * @param non-empty-string $area Key of the gated feature, used as the campaign.
 	 *
 	 * @return string
 	 */
@@ -593,8 +599,8 @@ class Rop_Abilities {
 	/**
 	 * Error returned for the features that need a higher plan.
 	 *
-	 * @param string $message The error message.
-	 * @param string $area    Key of the gated feature.
+	 * @param string           $message The error message.
+	 * @param non-empty-string $area    Key of the gated feature.
 	 *
 	 * @return WP_Error
 	 */
@@ -615,7 +621,7 @@ class Rop_Abilities {
 	/**
 	 * Get the accounts that are available, keyed by account ID.
 	 *
-	 * @return array<string, array<string, mixed>>
+	 * @return array<string, RopAbilityAccount>
 	 */
 	private function get_available_accounts() {
 		$model    = new Rop_Services_Model();
@@ -656,7 +662,7 @@ class Rop_Abilities {
 	 *
 	 * @param string $account_id The account ID.
 	 *
-	 * @return array<string, mixed>|WP_Error
+	 * @return RopAbilityAccount|WP_Error
 	 */
 	private function get_active_account( $account_id ) {
 		$accounts = $this->get_available_accounts();
@@ -677,7 +683,7 @@ class Rop_Abilities {
 	 *
 	 * @param mixed $input The ability input.
 	 *
-	 * @return array<string, mixed>
+	 * @return array{accounts: list<RopAbilityAccount>, total: non-negative-int}
 	 */
 	public function list_connected_accounts( $input = array() ) {
 		$input       = is_array( $input ) ? $input : array();
@@ -704,10 +710,10 @@ class Rop_Abilities {
 	/**
 	 * Format a stored schedule for output.
 	 *
-	 * @param string               $account_id The account ID.
-	 * @param array<string, mixed> $schedule   The stored schedule.
+	 * @param string              $account_id The account ID.
+	 * @param RopSchedule|array{} $schedule   The stored schedule.
 	 *
-	 * @return array<string, mixed>
+	 * @return RopAbilitySchedule
 	 */
 	private function format_schedule( $account_id, $schedule ) {
 		$week_days = isset( $schedule['interval_f']['week_days'] ) && is_array( $schedule['interval_f']['week_days'] ) ? $schedule['interval_f']['week_days'] : array();
@@ -725,7 +731,7 @@ class Rop_Abilities {
 	/**
 	 * Get the current content filter.
 	 *
-	 * @return array<string, mixed>
+	 * @return RopAbilityFilter
 	 */
 	private function get_content_filter() {
 		$settings_model = new Rop_Settings_Model();
@@ -765,7 +771,7 @@ class Rop_Abilities {
 	 *
 	 * @param mixed $input The ability input.
 	 *
-	 * @return array<string, mixed>|WP_Error
+	 * @return array{timezone: string, current_time: int, sharing_active: bool, next_event_on: int, default_interval: float, custom_schedules_available: bool, schedules: list<RopAbilitySchedule>, content_filter: RopAbilityFilter, upgrade_url?: string}|WP_Error
 	 */
 	public function get_schedule( $input = array() ) {
 		$input      = is_array( $input ) ? $input : array();
@@ -813,7 +819,7 @@ class Rop_Abilities {
 	 *
 	 * @param mixed $input The ability input.
 	 *
-	 * @return array<string, mixed>|WP_Error
+	 * @return RopAbilitySchedule|WP_Error
 	 */
 	public function update_schedule( $input = array() ) {
 		$input = is_array( $input ) ? $input : array();
@@ -915,7 +921,7 @@ class Rop_Abilities {
 			return;
 		}
 
-		if ( true !== ROP_CRON_ALTERNATIVE ) { // @phpstan-ignore notIdentical.alwaysFalse
+		if ( true !== ROP_CRON_ALTERNATIVE ) {
 			return;
 		}
 
@@ -936,7 +942,7 @@ class Rop_Abilities {
 	 *
 	 * @param array<string, mixed> $event The queue event, as returned by Rop_Queue_Model::get_ordered_queue().
 	 *
-	 * @return array<string, mixed>
+	 * @return RopAbilityQueueItem
 	 */
 	private function format_queue_item( $event ) {
 		$data    = isset( $event['post_data'] ) && is_array( $event['post_data'] ) ? $event['post_data'] : array();
@@ -961,7 +967,7 @@ class Rop_Abilities {
 	 *
 	 * @param mixed $input The ability input.
 	 *
-	 * @return array<string, mixed>
+	 * @return array{sharing_active: bool, total: non-negative-int, items: list<RopAbilityQueueItem>}
 	 */
 	public function list_queue( $input = array() ) {
 		$input      = is_array( $input ) ? $input : array();
@@ -995,7 +1001,7 @@ class Rop_Abilities {
 	 * @param string          $account_id The account ID.
 	 * @param int             $post_id    The post ID.
 	 *
-	 * @return array<string, mixed>|null
+	 * @return RopAbilityQueueItem|null
 	 */
 	private function find_queue_item( $queue, $account_id, $post_id ) {
 		foreach ( $queue->get_ordered_queue() as $event ) {
@@ -1013,7 +1019,7 @@ class Rop_Abilities {
 	 *
 	 * @param mixed $input The ability input.
 	 *
-	 * @return array<string, mixed>|WP_Error
+	 * @return array{skipped: true}|array{skipped: false, item: RopAbilityQueueItem|array{}}|WP_Error
 	 */
 	public function update_queue_item( $input = array() ) {
 		$input = is_array( $input ) ? $input : array();
@@ -1098,7 +1104,7 @@ class Rop_Abilities {
 	 *
 	 * @param mixed $input The ability input.
 	 *
-	 * @return array<string, mixed>|WP_Error
+	 * @return RopAbilityFilter|WP_Error
 	 */
 	public function set_content_filter( $input = array() ) {
 		$input          = is_array( $input ) ? $input : array();
@@ -1279,7 +1285,7 @@ class Rop_Abilities {
 	 *
 	 * @param mixed $input The ability input.
 	 *
-	 * @return array<string, mixed>|WP_Error
+	 * @return array{dry_run: bool, post_id: non-zero-int, account_id: string, service: string, status: 'preview', preview: array{text: string, link: string, media: string, hashtags: string}}|array{dry_run: bool, post_id: non-zero-int, account_id: string, service: string, status: 'queued'}|WP_Error
 	 */
 	public function publish_share( $input = array() ) {
 		$input      = is_array( $input ) ? $input : array();

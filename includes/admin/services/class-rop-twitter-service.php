@@ -17,6 +17,11 @@
  *
  * @since   8.0.0
  * @link    https://themeisle.com/
+ *
+ * @phpstan-import-type RopPostDetails from Rop_Post_Format_Helper
+ * @phpstan-import-type RopService from Rop_Services_Abstract
+ * @phpstan-import-type RopShareArgs from Rop_Services_Model
+ * @phpstan-import-type RopAccount from Rop_Services_Abstract
  */
 class Rop_Twitter_Service extends Rop_Services_Abstract {
 
@@ -25,7 +30,7 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  protected
-	 * @var     string $service_name The service name.
+	 * @var     'twitter' $service_name The service name.
 	 */
 	protected $service_name = 'twitter';
 
@@ -94,6 +99,7 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  public
+	 * @return false|void
 	 */
 	public function authorize() {
 		header( 'Content-Type: text/html' );
@@ -247,6 +253,9 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  public
+	 *
+	 * @param array<string, mixed> $args The credentials used for auth.
+	 *
 	 * @return bool
 	 */
 	public function authenticate( $args = array() ) {
@@ -336,7 +345,9 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 	 * @since   8.0.0
 	 * @access  public
 	 *
-	 * @param   array $args The credentials array.
+	 * @param   array<string, mixed> $args The credentials array.
+	 *
+	 * @return void
 	 */
 	public function set_credentials( $args ) {
 		$this->credentials = $args;
@@ -350,9 +361,9 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 	 * @since   8.0.0
 	 * @access  public
 	 *
-	 * @param   object $data Response data from Twitter.
+	 * @param   object|null $data Response data from Twitter.
 	 *
-	 * @return array
+	 * @return array<string, mixed> The default account, or the user account keyed by its service id.
 	 */
 	private function get_users( $data = null ) {
 		// assign default values to variable
@@ -399,7 +410,7 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  public
-	 * @return mixed
+	 * @return RopService|null
 	 */
 	public function get_service() {
 		return $this->service;
@@ -417,14 +428,14 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 	/**
 	 * Generate the sign in URL.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedFormalParameter)
+	 * @SuppressWarnings("PHPMD.UnusedFormalParameter")
 	 *
 	 * @since   8.0.0
 	 * @access  public
 	 *
-	 * @param   array $data The data from the user.
+	 * @param   array<string, mixed> $data The data from the user.
 	 *
-	 * @return mixed
+	 * @return string
 	 */
 	public function sign_in_url( $data ) {
 		$credentials = $data['credentials'];
@@ -497,7 +508,7 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  protected
-	 * @return mixed
+	 * @return ''|array<mixed>
 	 */
 	public function request_api_token() {
 		if ( ! session_id() ) {
@@ -523,9 +534,9 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 	 * @since  8.7.0
 	 * @access private
 	 *
-	 * @param array $post_details The post details to be published by the service.
+	 * @param RopPostDetails $post_details The post details to be published by the service.
 	 *
-	 * @return array
+	 * @return array{text: string}
 	 */
 	private function twitter_article_post( $post_details ) {
 
@@ -541,9 +552,9 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 	 * @since  8.7.0
 	 * @access private
 	 *
-	 * @param array $post_details The post details to be published by the service.
+	 * @param RopPostDetails $post_details The post details to be published by the service.
 	 *
-	 * @return array
+	 * @return array{text: string|null}
 	 */
 	private function twitter_text_post( $post_details ) {
 
@@ -558,10 +569,10 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 	 * @since  8.7.0
 	 * @access private
 	 *
-	 * @param array  $post_details The post details to be published by the service.
-	 * @param object $api Instance of twitter api wrapper.
+	 * @param RopPostDetails $post_details The post details to be published by the service.
+	 * @param object         $api Instance of twitter api wrapper.
 	 *
-	 * @return array
+	 * @return array{text: string, media?: array{media_ids: non-empty-list<string>}}
 	 */
 	private function twitter_media_post( $post_details, $api ) {
 
@@ -685,10 +696,10 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 	 * @since   8.0.0
 	 * @access  public
 	 *
-	 * @param   array $post_details The post details to be published by the service.
-	 * @param   array $args Optional arguments needed by the method.
+	 * @param   RopPostDetails       $post_details The post details to be published by the service.
+	 * @param   RopShareArgs|array{} $args Optional arguments needed by the method.
 	 *
-	 * @return mixed
+	 * @return bool
 	 */
 	public function share( $post_details, $args = array() ) {
 
@@ -756,7 +767,7 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 
 		$hashtags = $post_details['hashtags'];
 
-		if ( ! empty( $post_format['hashtags_randomize'] ) && $post_format['hashtags_randomize'] ) {
+		if ( ! empty( $post_format['hashtags_randomize'] ) ) {
 			$hashtags = $this->shuffle_hashtags( $hashtags );
 		}
 
@@ -958,7 +969,7 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 	 * @since   8.4.0
 	 * @access  public
 	 *
-	 * @param   array $account_data Twitter pages data.
+	 * @param   array<string, mixed> $account_data Twitter pages data.
 	 *
 	 * @return  bool
 	 */
@@ -1027,7 +1038,7 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   8.4.0
 	 *
-	 * @param   array $account_data Twitter pages data.
+	 * @param   array<string, mixed> $account_data Twitter pages data.
 	 *
 	 * @return  bool
 	 */
@@ -1065,7 +1076,8 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   8.5.13
 	 * @access  public
-	 * @return mixed
+	 * @param RopAccount $account The account details.
+	 * @return RopAccount
 	 */
 	public function populate_additional_data( $account ) {
 		$account['link'] = sprintf( 'https://twitter.com/%s', $account['user'] );
@@ -1075,10 +1087,10 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 	/**
 	 * Send the post to RoP server for sharing
 	 *
-	 * @param string $sharing_type Post sharing type.
-	 * @param array  $post_data Post data.
-	 * @param string $rop_auth_token RoP auth token.
-	 * @return array|WP_Error
+	 * @param string               $sharing_type Post sharing type.
+	 * @param array<string, mixed> $post_data Post data.
+	 * @param string               $rop_auth_token RoP auth token.
+	 * @return array<string, mixed>|WP_Error
 	 */
 	public static function rop_share_post_via_server( $sharing_type = 'tw', $post_data = array(), $rop_auth_token = '' ) {
 		$license_key = 'free';

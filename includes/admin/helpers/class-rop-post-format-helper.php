@@ -17,6 +17,28 @@
  *
  * @since   8.0.0
  * @link    https://themeisle.com/
+ *
+ * @phpstan-import-type RopPostFormat from Rop_Post_Format_Model
+ *
+ * The post details that every service receives in share(). Built by get_formated_object(),
+ * then passed through the rop_formatted_post_object filter, so the shape stays open.
+ *
+ * @phpstan-type RopPostDetails array{
+ *     post_id: mixed,
+ *     title: string,
+ *     account_id: string|false,
+ *     service: string,
+ *     content: mixed,
+ *     hashtags: mixed,
+ *     post_url: mixed,
+ *     post_image?: string,
+ *     mimetype: array{ext: string|false, type: string|false}|'',
+ *     short_url: mixed,
+ *     short_url_service: mixed,
+ *     post_with_image: mixed,
+ *     shortner_credentials: mixed,
+ *     ...
+ * }
  */
 class Rop_Post_Format_Helper {
 
@@ -25,7 +47,7 @@ class Rop_Post_Format_Helper {
 	 *
 	 * @since   8.0.0
 	 * @access  private
-	 * @var bool|array $post_format The post format options or false.
+	 * @var RopPostFormat|array{}|false $post_format The post format options or false.
 	 */
 	private $post_format = false;
 	/**
@@ -33,7 +55,7 @@ class Rop_Post_Format_Helper {
 	 *
 	 * @since   8.0.0
 	 * @access  private
-	 * @var string $account_id The account id used..
+	 * @var string|false $account_id The account id used.
 	 */
 	private $account_id = false;
 
@@ -55,10 +77,10 @@ class Rop_Post_Format_Helper {
 	 * @since   8.0.0
 	 * @access  public
 	 *
-	 * @param   int        $post_id The post ID.
-	 * @param   string|int $account_id The post account id.
+	 * @param   int      $post_id The post ID.
+	 * @param   string|0 $account_id The post account id, or 0 to use the post format already set.
 	 *
-	 * @return array
+	 * @return RopPostDetails|array{} Empty when no account is given and no post format is set.
 	 */
 	public function get_formated_object( $post_id, $account_id = 0 ) {
 		if ( ! empty( $account_id ) ) {
@@ -102,6 +124,8 @@ class Rop_Post_Format_Helper {
 	 * @access  public
 	 *
 	 * @param   string $account_id The account ID.
+	 *
+	 * @return void
 	 */
 	public function set_post_format( $account_id ) {
 		$parts             = explode( '_', $account_id );
@@ -116,7 +140,7 @@ class Rop_Post_Format_Helper {
 	 *
 	 * @access  public
 	 *
-	 * @return array|bool
+	 * @return RopPostFormat|array{}|false
 	 */
 	public function get_post_format() {
 		return $this->post_format;
@@ -142,7 +166,7 @@ class Rop_Post_Format_Helper {
 	 *
 	 * @param   int $post_id The post object.
 	 *
-	 * @return array
+	 * @return array{display_content: string, hashtags: string}
 	 */
 	public function build_content( $post_id ) {
 		$default_content = array(
@@ -176,7 +200,8 @@ class Rop_Post_Format_Helper {
 				$share_content = $this->remove_divi_shortcodes( $share_content );
 				$share_content = $content_helper->token_truncate( $share_content, $max_length );
 
-				return wp_parse_args( array( 'display_content' => $share_content ), $default_content );
+				$default_content['display_content'] = $share_content;
+				return $default_content;
 			}
 		}
 
@@ -192,7 +217,7 @@ class Rop_Post_Format_Helper {
 		if (
 			! empty( $custom_messages ) &&
 			! empty( $general_settings['custom_messages'] ) &&
-			( empty( $this->post_format['override_share_variations'] ) || 0 === $this->post_format['override_share_variations'] )
+			empty( $this->post_format['override_share_variations'] )
 		) {
 
 			$custom_messages_share_order = $settings->get_custom_messages_share_order();
@@ -235,7 +260,8 @@ class Rop_Post_Format_Helper {
 			$share_content = $this->remove_divi_shortcodes( $share_content );
 			$share_content = $content_helper->token_truncate( $share_content, $max_length );
 
-			return wp_parse_args( array( 'display_content' => $share_content ), $default_content );
+			$default_content['display_content'] = $share_content;
+			return $default_content;
 		}
 
 		if ( empty( $this->post_format ) ) {
@@ -409,7 +435,7 @@ class Rop_Post_Format_Helper {
 	 * @since   8.0.0
 	 * @access  private
 	 *
-	 * @return int
+	 * @return int<0, max>
 	 */
 	private function get_custom_length() {
 		if ( empty( $this->post_format['custom_text'] ) ) {
@@ -425,7 +451,7 @@ class Rop_Post_Format_Helper {
 	 *
 	 * @param string $string String to check.
 	 *
-	 * @return int String length.
+	 * @return int<0, max> String length.
 	 */
 	public function string_length( $string ) {
 		if ( function_exists( 'mb_strlen' ) ) {
@@ -445,7 +471,7 @@ class Rop_Post_Format_Helper {
 	 * @param   Rop_Content_Helper $content_helper The content helper class. Used for processing.
 	 * @param   int                $post The post object.
 	 *
-	 * @return array
+	 * @return array{hashtags_length: int, hashtags: string, content: string}
 	 */
 	private function make_hashtags( $content, Rop_Content_Helper $content_helper, $post ) {
 		$hashtags_length = intval( $this->post_format['hashtags_length'] );
@@ -483,7 +509,7 @@ class Rop_Post_Format_Helper {
 		}
 		$result   = $this->clean_hashtags( $result );
 		$hashtags = '';
-		$result   = array_filter( $result, array( $this, 'string_length' ) );
+		$result   = array_filter( $result, fn( $value ) => $this->string_length( $value ) > 0 );
 		$result   = array_map(
 			function ( $value ) {
 				return str_replace( '#', '', $value );
@@ -516,15 +542,10 @@ class Rop_Post_Format_Helper {
 	 * @since   8.0.0
 	 * @access  private
 	 *
-	 * @return array
+	 * @return non-empty-list<string>
 	 */
 	private function get_common_hashtags() {
-		$hashtags_list = explode( ',', str_replace( ' ', ',', $this->post_format['hashtags_common'] ) );
-		if ( empty( $hashtags_list ) ) {
-			return array();
-		}
-
-		return $hashtags_list;
+		return explode( ',', str_replace( ' ', ',', $this->post_format['hashtags_common'] ) );
 	}
 
 	/**
@@ -535,7 +556,7 @@ class Rop_Post_Format_Helper {
 	 *
 	 * @param   int $post_id The post object.
 	 *
-	 * @return array
+	 * @return array<string>
 	 */
 	private function get_categories_hashtags( $post_id ) {
 
@@ -564,7 +585,7 @@ class Rop_Post_Format_Helper {
 	 *
 	 * @param   int $post_id The post object.
 	 *
-	 * @return array
+	 * @return array<string>
 	 */
 	private function get_tags_hashtags( $post_id ) {
 
@@ -593,7 +614,7 @@ class Rop_Post_Format_Helper {
 	 *
 	 * @param   int $post_id The post object.
 	 *
-	 * @return array
+	 * @return list<string>
 	 */
 	private function get_custom_hashtags( $post_id ) {
 
@@ -609,9 +630,6 @@ class Rop_Post_Format_Helper {
 		if ( empty( $hashtag ) ) {
 			return array();
 		}
-		if ( is_string( $hashtag ) ) {
-			return array( $hashtag );
-		}
 
 		return $hashtag;
 	}
@@ -622,9 +640,9 @@ class Rop_Post_Format_Helper {
 	 * @since   8.1.0
 	 * @access  private
 	 *
-	 * @param   array $hashtags The hashtags to clean.
+	 * @param   array<string>|string $hashtags The hashtags to clean.
 	 *
-	 * @return array
+	 * @return array<string>
 	 */
 	private function clean_hashtags( $hashtags ) {
 		// WP terms with > and < are stored as entities
@@ -655,7 +673,8 @@ class Rop_Post_Format_Helper {
 	 * Get matching hashtag regex.
 	 * Based on https://github.com/ngnpope/twitter-text-php
 	 *
-	 * @return string Regex pattern.
+	 * @return non-falsy-string Regex pattern.
+	 * @phpstan-pure
 	 */
 	public static function valid_hashtag_regex() {
 		// Expression to match latin accented characters.
@@ -786,6 +805,7 @@ class Rop_Post_Format_Helper {
 	 * @access  private
 	 *
 	 * @param   string $content The content to use.
+	 * @param   int    $post_id The post ID.
 	 *
 	 * @return string
 	 */
@@ -868,10 +888,8 @@ class Rop_Post_Format_Helper {
 
 		if ( isset( $this->post_format['url_from_meta'] ) && $this->post_format['url_from_meta'] && isset( $this->post_format['url_meta_key'] ) && ! empty( $this->post_format['url_meta_key'] ) ) {
 			preg_match_all( '#\bhttps?://[^\s()<>]+(?:\([\w\d]+\)|([^[:punct:]\s]|/))#', get_post_meta( $post_id, $this->post_format['url_meta_key'], true ), $match );
-			if ( isset( $match[0] ) ) {
-				if ( isset( $match[0][0] ) ) {
-					$post_url = trim( $match[0][0] );
-				}
+			if ( isset( $match[0][0] ) ) {
+				$post_url = trim( $match[0][0] );
 			}
 		}
 
@@ -950,7 +968,7 @@ class Rop_Post_Format_Helper {
 	 * @since   8.1.0
 	 * @access  public
 	 *
-	 * @param   array $tag The UTM tag to pull.
+	 * @param   'utm_campaign_source'|'utm_campaign_medium'|'utm_campaign_name' $tag The UTM tag to pull.
 	 *
 	 * @return string
 	 */
@@ -964,7 +982,7 @@ class Rop_Post_Format_Helper {
 	 * @since   8.1.0
 	 * @access  public
 	 *
-	 * @param   array $tag The UTM tag to set from get_utm_tags().
+	 * @param   'utm_campaign_source'|'utm_campaign_medium'|'utm_campaign_name' $tag The UTM tag to set from get_utm_tags().
 	 *
 	 * @return string
 	 */
@@ -983,7 +1001,7 @@ class Rop_Post_Format_Helper {
 	 *
 	 * @param int $post_id Id of the post.
 	 *
-	 * @return string Post share img.
+	 * @return string Post share img, empty when the post has no image URL.
 	 */
 	public function build_image( $post_id ) {
 		$custom_content = get_post_meta( $post_id, '_rop_edit_' . md5( $this->account_id ), true );
@@ -1028,7 +1046,9 @@ class Rop_Post_Format_Helper {
 				$image = wp_get_attachment_url( $post_id );
 			} elseif ( has_post_thumbnail( $post_id ) ) {
 				$image = get_the_post_thumbnail_url( $post_id, 'large' );
-			} else {
+			}
+			// Core returns false when the image URL is missing, for example a deleted attachment.
+			if ( false === $image ) {
 				$image = '';
 			}
 		}
@@ -1049,9 +1069,9 @@ class Rop_Post_Format_Helper {
 	 * @since   8.0.0
 	 * @access  public
 	 *
-	 * @param   string $url The URL to shorten.
-	 * @param   string $short_url_service The shorten service. Used by the factory to build the service.
-	 * @param   array  $credentials Optional. If needed the service credentials.
+	 * @param   string               $url The URL to shorten.
+	 * @param   string               $short_url_service The shorten service. Used by the factory to build the service.
+	 * @param   array<string, mixed> $credentials Optional. If needed the service credentials.
 	 *
 	 * @return string
 	 */

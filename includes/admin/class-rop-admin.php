@@ -24,7 +24,7 @@ class Rop_Admin {
 	/**
 	 * Allowed screen ids used for assets enqueue.
 	 *
-	 * @var array Array of script vs. page slugs. If page slugs is an array, then an exact match will occur.
+	 * @var array{dashboard: string, exclude: string, publish_now: array<int|string, string>} Array of script vs. page slugs. If page slugs is an array, then an exact match will occur.
 	 */
 	private $allowed_screens;
 
@@ -79,6 +79,8 @@ class Rop_Admin {
 	 *
 	 * @since 8.4.4
 	 * @access public
+	 *
+	 * @return void
 	 */
 	public function display_global_status_warning() {
 		$log                  = new Rop_Logger();
@@ -99,6 +101,8 @@ class Rop_Admin {
 	 * Register the stylesheets for the admin area.
 	 *
 	 * @since    8.0.0
+	 *
+	 * @return void
 	 */
 	public function enqueue_styles() {
 
@@ -124,7 +128,7 @@ class Rop_Admin {
 	/**
 	 * Check if a shortener is in use.
 	 *
-	 * @param string $shortener The shortener to check.
+	 * @param non-empty-string $shortener The shortener to check.
 	 *
 	 * @return bool If shortener is in use.
 	 * @since    8.1.5
@@ -147,6 +151,8 @@ class Rop_Admin {
 	 * Show notice to upgrade bitly.
 	 *
 	 * @since    8.1.5
+	 *
+	 * @return void
 	 */
 	public function bitly_shortener_upgrade_notice() {
 
@@ -178,6 +184,8 @@ class Rop_Admin {
 	 * Initialize the class and set its properties.
 	 *
 	 * @since    8.1.5
+	 *
+	 * @return void
 	 */
 	private function set_allowed_screens() {
 
@@ -201,7 +209,7 @@ class Rop_Admin {
 	/**
 	 * Return current ROP admin page.
 	 *
-	 * @return bool|string Page slug.
+	 * @return false|'dashboard'|'exclude'|'publish_now' Page slug.
 	 */
 	private function get_current_page() {
 		$screen = get_current_screen();
@@ -232,7 +240,7 @@ class Rop_Admin {
 	/**
 	 * Whether we will display the toast message related to facebook
 	 *
-	 * @return mixed
+	 * @return false
 	 * @since 8.4.3
 	 */
 	private function facebook_exception_toast_display() {
@@ -245,7 +253,7 @@ class Rop_Admin {
 	/**
 	 * Method used to decide whether or not to limit taxonomy select
 	 *
-	 * @return  bool
+	 * @return  0|1
 	 * @since   8.5.0
 	 * @access  public
 	 */
@@ -264,7 +272,7 @@ class Rop_Admin {
 	/**
 	 * Method used to decide whether or not to limit taxonomy select
 	 *
-	 * @return  bool
+	 * @return  0|1
 	 * @since   8.6.0
 	 * @access  public
 	 */
@@ -283,7 +291,7 @@ class Rop_Admin {
 	/**
 	 * Method used to decide whether or not to limit exclude posts.
 	 *
-	 * @return  bool
+	 * @return  0|1
 	 * @since   8.5.4
 	 * @access  public
 	 */
@@ -303,6 +311,8 @@ class Rop_Admin {
 	 * Register the JavaScript for the admin area.
 	 *
 	 * @since    8.0.0
+	 *
+	 * @return void
 	 */
 	public function enqueue_scripts() {
 
@@ -474,7 +484,7 @@ class Rop_Admin {
 	/**
 	 * Set our supported mime types.
 	 *
-	 * @return array
+	 * @return array{image: array<int, string>, video: array<int, string>, all: non-empty-array<int, string>}
 	 * @since   8.1.0
 	 * @access  public
 	 */
@@ -515,6 +525,8 @@ class Rop_Admin {
 
 	/**
 	 * Detects if is a staging environment
+	 *
+	 * @param int|string $post_id The post ID, or empty for the current post.
 	 *
 	 * @return    bool   true/false
 	 * @since     8.0.4
@@ -564,6 +576,8 @@ class Rop_Admin {
 
 	/**
 	 * Legacy auth callback.
+	 *
+	 * @return void
 	 */
 	public function legacy_auth() {
 		// TODO Remove this method if we're only going to allow simple
@@ -626,6 +640,8 @@ class Rop_Admin {
 	 *
 	 * @since   8.0.0
 	 * @access  public
+	 *
+	 * @return void
 	 */
 	public function rop_main_page() {
 		$this->wrong_pro_version();
@@ -639,6 +655,8 @@ class Rop_Admin {
 
 	/**
 	 * Notice for wrong pro version usage.
+	 *
+	 * @return void
 	 */
 	private function wrong_pro_version() {
 		if ( defined( 'ROP_PRO_VERSION' ) && ( - 1 === version_compare( ROP_PRO_VERSION, '2.0.0' ) ) ) {
@@ -657,6 +675,8 @@ class Rop_Admin {
 	 *
 	 * @since   8.0.0
 	 * @access  public
+	 *
+	 * @return void
 	 */
 	public function content_filters() {
 		$this->wrong_pro_version();
@@ -672,6 +692,8 @@ class Rop_Admin {
 	 *
 	 * @since   8.0.0
 	 * @access  public
+	 *
+	 * @return void
 	 */
 	public function menu_pages() {
 		add_menu_page(
@@ -740,6 +762,8 @@ class Rop_Admin {
 	 *
 	 * @since   8.1.0
 	 * @access  public
+	 *
+	 * @return void
 	 */
 	public function publish_now_upsell() {
 		$page = $this->get_current_page();
@@ -832,6 +856,10 @@ class Rop_Admin {
 	 *
 	 * @since   8.5.0
 	 * @access  public
+	 *
+	 * @param string $screen The post type of the edit screen.
+	 *
+	 * @return void
 	 */
 	public function rop_publish_now_metabox( $screen ) {
 		if ( ! self::is_classic_editor() ) {
@@ -875,6 +903,8 @@ class Rop_Admin {
 	 *
 	 * @since   8.5.0
 	 * @access  public
+	 *
+	 * @return void
 	 */
 	public function rop_publish_now_metabox_html() {
 
@@ -888,7 +918,9 @@ class Rop_Admin {
 	/**
 	 * Publish now attributes to be provided to the javascript.
 	 *
-	 * @param array $default The default attributes.
+	 * @param array<string, mixed> $default The default attributes.
+	 *
+	 * @return array{action: bool, page_active_accounts: mixed, ...<string, mixed>}
 	 */
 	public function publish_now_attributes( $default ) {
 		global $post;
@@ -908,6 +940,8 @@ class Rop_Admin {
 	 * @param string  $new_status The new status of the post.
 	 * @param string  $old_status The previous status of the post.
 	 * @param WP_Post $post       The post object.
+	 *
+	 * @return void
 	 */
 	public function transition_post_status( $new_status, $old_status, $post ) {
 		if ( $old_status !== 'future' || $new_status !== 'publish' ) {
@@ -959,6 +993,8 @@ class Rop_Admin {
 	 * @param int         $post_id     The post ID.
 	 * @param bool        $force       Whether to force the action.
 	 * @param string|null $post_status Status already known to the caller, e.g. from a status transition; read from the post when null.
+	 *
+	 * @return void
 	 */
 	public function maybe_publish_now( $post_id, $force = false, ?string $post_status = null ) {
 		// A persistent object cache can lag behind a status transition.
@@ -1079,8 +1115,8 @@ class Rop_Admin {
 	 * Update the publish now history for a post.
 	 *
 	 * @access  public
-	 * @param int   $post_id The Post ID.
-	 * @param array $new_item The new item to add to the history.
+	 * @param int                                                                         $post_id The Post ID.
+	 * @param array{account: int|string, service: string, timestamp: int, status: string} $new_item The new item to add to the history.
 	 *
 	 * @return void
 	 */
@@ -1127,6 +1163,8 @@ class Rop_Admin {
 	 *
 	 * @since   8.1.0
 	 * @access  public
+	 *
+	 * @return void
 	 */
 	public function rop_cron_job_publish_now() {
 		$queue           = new Rop_Queue_Model();
@@ -1224,6 +1262,8 @@ class Rop_Admin {
 	 * Used for Cron Job sharing that will run once.
 	 *
 	 * @since 8.5.0
+	 *
+	 * @return void
 	 */
 	public function rop_cron_job_once() {
 		$this->rop_cron_job();
@@ -1234,6 +1274,8 @@ class Rop_Admin {
 	 *
 	 * @since   8.0.0
 	 * @access  public
+	 *
+	 * @return void
 	 */
 	public function rop_cron_job() {
 		$queue           = new Rop_Queue_Model();
@@ -1356,6 +1398,8 @@ class Rop_Admin {
 	 *
 	 * @since   8.2.3
 	 * @access  public
+	 *
+	 * @return void
 	 */
 	public function rop_linkedin_api_v2_notice() {
 
@@ -1408,6 +1452,8 @@ class Rop_Admin {
 	 *
 	 * @since   8.2.3
 	 * @access  public
+	 *
+	 * @return void
 	 */
 	public function rop_dismiss_linkedin_api_v2_notice() {
 		$user_id = get_current_user_id();
@@ -1421,6 +1467,8 @@ class Rop_Admin {
 	 * If the option "rop_is_sharing_cron_active" value is off/false/no then the WP Cron Jobs will be cleared.
 	 *
 	 * @since 8.5.0
+	 *
+	 * @return void
 	 */
 	public function check_cron_status() {
 		$key             = 'rop_is_sharing_cron_active';
@@ -1438,6 +1486,8 @@ class Rop_Admin {
 	 *
 	 * @since   8.2.5
 	 * @access  public
+	 *
+	 * @return void
 	 */
 	public function rop_wp_cron_notice() {
 		// TODO - we need to rework this as the constant is not saying that cron is not working only that the default scheduling is, the user can still use server cron instead.
@@ -1474,6 +1524,8 @@ class Rop_Admin {
 	 *
 	 * @since   8.2.5
 	 * @access  public
+	 *
+	 * @return void
 	 */
 	public function rop_dismiss_cron_disabled_notice() {
 
@@ -1488,6 +1540,8 @@ class Rop_Admin {
 	 * Migrate the taxonomies from General Settings to Post Format for Pro users.
 	 *
 	 * @since 8.5.4
+	 *
+	 * @return void
 	 */
 	public function migrate_taxonomies_to_post_format() {
 
@@ -1575,6 +1629,8 @@ class Rop_Admin {
 	 *
 	 * @since   8.4.3
 	 * @access  public
+	 *
+	 * @return void
 	 */
 	public function rop_cron_event_status_notice() {
 
@@ -1620,6 +1676,8 @@ class Rop_Admin {
 	 *
 	 * @since   8.4.3
 	 * @access  public
+	 *
+	 * @return void
 	 */
 	public function rop_dismiss_rop_event_not_firing_notice() {
 
@@ -1638,6 +1696,8 @@ class Rop_Admin {
 	 *
 	 * @since   8.3.3
 	 * @access  public
+	 *
+	 * @return void
 	 */
 	public function rop_clear_one_time_share_accounts() {
 
@@ -1657,6 +1717,8 @@ class Rop_Admin {
 	 *
 	 * @since   8.6.0
 	 * @access  public
+	 *
+	 * @return bool
 	 */
 	private function rop_hide_add_own_app_option() {
 
@@ -1711,12 +1773,12 @@ class Rop_Admin {
 	 *
 	 * @since   8.5.8
 	 * @access  public
-	 * @return array Returns an array of active lanuages set in the WPML settings. NOTE: Though 'skip_missing' flag is set, WPML still returns all language codes, regardless if there are no posts using that translation on the website.
+	 * @return list<array{code: string, label: mixed}>|null Returns an array of active lanuages set in the WPML settings. NOTE: Though 'skip_missing' flag is set, WPML still returns all language codes, regardless if there are no posts using that translation on the website.
 	 */
 	public function rop_get_wpml_languages() {
 
 		if ( $this->rop_get_wpml_active_status() === false ) {
-			return;
+			return null;
 		}
 
 		$languages       = $this->get_languages();
@@ -1734,9 +1796,9 @@ class Rop_Admin {
 	 *
 	 * @since   8.5.8
 	 * @access  public
-	 * @param int   $post_id The post ID.
-	 * @param array $share_to_accounts The accounts to share to.
-	 * @return array Returns an array of the accounts that WPML should share to based on the language user has chosen in Post Format Settings
+	 * @param int                       $post_id The post ID.
+	 * @param array<int|string, string> $share_to_accounts The accounts to share to.
+	 * @return array<int|string, string>|string Returns an array of the accounts that WPML should share to based on the language user has chosen in Post Format Settings
 	 */
 	public function rop_wpml_filter_accounts( $post_id, $share_to_accounts ) {
 
@@ -1780,6 +1842,8 @@ class Rop_Admin {
 	 *
 	 * @since   8.6.0
 	 * @access  public
+	 *
+	 * @return false
 	 */
 	public function rop_hide_pinterest_network_btn() {
 
@@ -1809,6 +1873,8 @@ class Rop_Admin {
 	 *
 	 * @since   9.0.1
 	 * @access  public
+	 *
+	 * @return bool
 	 */
 	public function rop_is_edit_post_screen() {
 
@@ -1868,7 +1934,7 @@ class Rop_Admin {
 	/**
 	 * Get the data used for the survey.
 	 *
-	 * @return array The survey metadata.
+	 * @return array{environmentId: non-empty-string, attributes: array{license_status: mixed, free_version: string, install_days_number: int, plan?: string, license_key?: mixed, pro_version?: mixed}} The survey metadata.
 	 */
 	public function get_survey_metadata() {
 		$license_status = apply_filters( 'product_rop_license_status', 'invalid' );
@@ -1904,10 +1970,10 @@ class Rop_Admin {
 	/**
 	 * Add upgrade to pro plugin action link.
 	 *
-	 * @param array  $actions Plugin actions.
-	 * @param string $plugin_file Path to the plugin file relative to the plugins directory.
+	 * @param array<int|string, string> $actions Plugin actions.
+	 * @param string                    $plugin_file Path to the plugin file relative to the plugins directory.
 	 *
-	 * @return array
+	 * @return array<int|string, string>
 	 */
 	public function rop_upgrade_to_pro_plugin_action( $actions, $plugin_file ) {
 
@@ -1940,7 +2006,7 @@ class Rop_Admin {
 	/**
 	 * Get available languages.
 	 *
-	 * @return array
+	 * @return array<string, array<string, mixed>>|null
 	 */
 	public function get_languages() {
 		// Get TranslatePress publish plugin languages.

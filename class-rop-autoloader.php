@@ -47,7 +47,7 @@ class Rop_Autoloader {
 	 *
 	 * @since   3.0.0
 	 * @access  protected
-	 * @var array $namespaces The namespace array, used if not empty on autoloading.
+	 * @var array<int|string, string> $namespaces The namespace array, used if not empty on autoloading.
 	 */
 	protected static $namespaces = array();
 
@@ -56,7 +56,7 @@ class Rop_Autoloader {
 	 *
 	 * @since   3.0.0
 	 * @access  protected
-	 * @var     array $excluded_files The excluded files list.
+	 * @var     list<string> $excluded_files The excluded files list.
 	 */
 	protected static $excluded_files = array();
 
@@ -66,7 +66,7 @@ class Rop_Autoloader {
 	 *
 	 * @since   3.0.0
 	 * @access  protected
-	 * @var     RecursiveIteratorIterator $file_iterator Holds an instance of the iterator class.
+	 * @var     list<SplFileInfo>|null $file_iterator Holds the list of PHP files found by the iterator.
 	 */
 	protected static $file_iterator = null;
 
@@ -97,7 +97,7 @@ class Rop_Autoloader {
 	 * @since   3.0.0
 	 * @access  public
 	 * @param   string $class_name The class name requested.
-	 * @return mixed
+	 * @return bool|void True when the class file was loaded, false when the namespace is not ours, nothing when no file matches.
 	 */
 	public static function loader( $class_name ) {
 
@@ -131,6 +131,7 @@ class Rop_Autoloader {
 	 * @since   3.0.0
 	 * @access  public
 	 * @param   string $file_ext The file extension used for class files.  Default is "php".
+	 * @return void
 	 */
 	public static function set_file_ext( $file_ext ) {
 		static::$file_ext = $file_ext;
@@ -143,6 +144,7 @@ class Rop_Autoloader {
 	 * @access  public
 	 * @param   string $path The path representing the top level where recursion should
 	 *                       begin for plugins. Defaults to empty ( does not look in plugins ).
+	 * @return void
 	 */
 	public static function set_plugins_path( $path ) {
 		static::$plugins_path = $path;
@@ -155,6 +157,7 @@ class Rop_Autoloader {
 	 * @access  public
 	 * @param   string $path The path representing the top level where recursion should
 	 *                       begin. Defaults to the current directory.
+	 * @return void
 	 */
 	public static function set_path( $path ) {
 		static::$path_top = $path;
@@ -166,6 +169,7 @@ class Rop_Autoloader {
 	 * @since   3.0.0
 	 * @access  public
 	 * @param   string $file_name The file name to exclude from autoload.
+	 * @return void
 	 */
 	public static function exclude_file( $file_name ) {
 		static::$excluded_files[] = $file_name;
@@ -176,7 +180,8 @@ class Rop_Autoloader {
 	 *
 	 * @since   3.0.0
 	 * @access  public
-	 * @param   array $namespaces The namespaces to use.
+	 * @param   array<int|string, string> $namespaces The namespaces to use.
+	 * @return void
 	 */
 	public static function define_namespaces( $namespaces = array() ) {
 		static::$namespaces = $namespaces;

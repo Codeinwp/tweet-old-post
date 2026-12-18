@@ -28,6 +28,7 @@ class Rop_Deactivator {
 	 * Long Description.
 	 *
 	 * @since    8.0.0
+	 * @return void
 	 */
 	public static function deactivate() {
 		/**

@@ -17,6 +17,14 @@
  *
  * @since   8.0.0
  * @link    https://themeisle.com/
+ *
+ * @phpstan-import-type RopPostDetails from Rop_Post_Format_Helper
+ * @phpstan-import-type RopService from Rop_Services_Abstract
+ * @phpstan-import-type RopShareArgs from Rop_Services_Model
+ * @phpstan-import-type RopAccount from Rop_Services_Abstract
+ *
+ * @phpstan-type FacebookArticle array{post_data: array{message: string, link?: string}, type: 'post'}
+ * @phpstan-type FacebookPhoto array{post_data: array{url: non-falsy-string, source: string|false, caption: string}, type: 'photo'}
  */
 class Rop_Facebook_Service extends Rop_Services_Abstract {
 
@@ -32,7 +40,7 @@ class Rop_Facebook_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  private
-	 * @var     array $user An instance of the current user.
+	 * @var     \Facebook\GraphNodes\GraphUser|null $user An instance of the current user.
 	 */
 	public $user;
 	/**
@@ -40,7 +48,7 @@ class Rop_Facebook_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  protected
-	 * @var     string $service_name The service name.
+	 * @var     'facebook' $service_name The service name.
 	 */
 	protected $service_name = 'facebook';
 	/**
@@ -48,7 +56,7 @@ class Rop_Facebook_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  private
-	 * @var     array $permissions The Facebook required permissions.
+	 * @var     list<string> $permissions The Facebook required permissions.
 	 */
 	private $permissions = array( 'email', 'pages_manage_posts' );
 
@@ -83,7 +91,7 @@ class Rop_Facebook_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  public
-	 * @return mixed
+	 * @return false|void
 	 */
 	public function authorize() {
 		header( 'Content-Type: text/html' );
@@ -140,7 +148,7 @@ class Rop_Facebook_Service extends Rop_Services_Abstract {
 	 * @param   string $app_id The Facebook APP ID. Default empty.
 	 * @param   string $secret The Facebook APP Secret. Default empty.
 	 *
-	 * @return \Facebook\Facebook
+	 * @return \Facebook\Facebook|null
 	 */
 	public function get_api( $app_id = '', $secret = '' ) {
 		if ( $this->api == null ) {
@@ -159,7 +167,7 @@ class Rop_Facebook_Service extends Rop_Services_Abstract {
 	 * @param   string $app_id The Facebook APP ID. Default empty.
 	 * @param   string $secret The Facebook APP Secret. Default empty.
 	 *
-	 * @return mixed
+	 * @return false|void
 	 */
 	public function set_api( $app_id = '', $secret = '' ) {
 		try {
@@ -186,7 +194,7 @@ class Rop_Facebook_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  public
-	 * @return mixed
+	 * @return bool
 	 */
 	public function maybe_authenticate() {
 		if ( ! session_id() ) {
@@ -226,7 +234,7 @@ class Rop_Facebook_Service extends Rop_Services_Abstract {
 	 * Method to authenticate an user based on provided credentials.
 	 * Used in DB upgrade.
 	 *
-	 * @param array $args The arguments for facebook service auth.
+	 * @param array<string, mixed> $args The arguments for facebook service auth.
 	 *
 	 * @return bool
 	 */
@@ -319,7 +327,9 @@ class Rop_Facebook_Service extends Rop_Services_Abstract {
 	 * @since   8.0.0
 	 * @access  public
 	 *
-	 * @param   array $args The credentials array.
+	 * @param   array<string, mixed> $args The credentials array.
+	 *
+	 * @return void
 	 */
 	public function set_credentials( $args ) {
 		$this->credentials = $args;
@@ -333,9 +343,9 @@ class Rop_Facebook_Service extends Rop_Services_Abstract {
 	 * @since   8.0.0
 	 * @access  public
 	 *
-	 * @param   object $user The Facebook user.
+	 * @param   \Facebook\GraphNodes\GraphUser $user The Facebook user.
 	 *
-	 * @return array
+	 * @return list<RopAccount>
 	 */
 	public function get_pages( $user ) {
 		$pages_array = array();
@@ -381,7 +391,7 @@ class Rop_Facebook_Service extends Rop_Services_Abstract {
 
 		$helper = $api->getRedirectLoginHelper();
 
-		if ( isset( $token ) && $token != '' && $token != null ) {
+		if ( isset( $token ) && $token != '' ) {
 			$longAccessToken = new \Facebook\Authentication\AccessToken( $this->token );
 			$token           = $longAccessToken->getValue();
 
@@ -416,7 +426,7 @@ class Rop_Facebook_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  public
-	 * @return mixed
+	 * @return RopService|null
 	 */
 	public function get_service() {
 		return $this->service;
@@ -428,9 +438,9 @@ class Rop_Facebook_Service extends Rop_Services_Abstract {
 	 * @since   8.0.0
 	 * @access  public
 	 *
-	 * @param   array $data The data from the user.
+	 * @param   array<string, mixed> $data The data from the user.
 	 *
-	 * @return mixed
+	 * @return string
 	 */
 	public function sign_in_url( $data ) {
 		$credentials = $data['credentials'];
@@ -456,8 +466,8 @@ class Rop_Facebook_Service extends Rop_Services_Abstract {
 	 * @since   8.0.0
 	 * @access  public
 	 *
-	 * @param   array $post_details The post details to be published by the service.
-	 * @param   array $args Optional arguments needed by the method (the account data).
+	 * @param   RopPostDetails       $post_details The post details to be published by the service.
+	 * @param   RopShareArgs|array{} $args Optional arguments needed by the method (the account data).
 	 *
 	 * @return mixed
 	 * @throws \Facebook\Exceptions\FacebookSDKException Facebook library exception.
@@ -474,7 +484,7 @@ class Rop_Facebook_Service extends Rop_Services_Abstract {
 
 		$hashtags = $post_details['hashtags'];
 
-		if ( ! empty( $post_format['hashtags_randomize'] ) && $post_format['hashtags_randomize'] ) {
+		if ( ! empty( $post_format['hashtags_randomize'] ) ) {
 			$hashtags = $this->shuffle_hashtags( $hashtags );
 		}
 
@@ -591,9 +601,10 @@ class Rop_Facebook_Service extends Rop_Services_Abstract {
 	 * @since   8.6.4
 	 * @access  private
 	 *
-	 * @param   array $post_details The post details to be published by the service.
+	 * @param   RopPostDetails $post_details The post details to be published by the service.
+	 * @param   string         $hashtags The hashtags to append to the post content.
 	 *
-	 * @return array
+	 * @return FacebookArticle
 	 */
 	private function fb_article_post( $post_details, $hashtags ) {
 
@@ -617,9 +628,10 @@ class Rop_Facebook_Service extends Rop_Services_Abstract {
 	 * @since   8.6.4
 	 * @access  private
 	 *
-	 * @param   array $post_details The post details to be published by the service.
+	 * @param   RopPostDetails $post_details The post details to be published by the service.
+	 * @param   string         $hashtags The hashtags to append to the post content.
 	 *
-	 * @return array
+	 * @return FacebookPhoto|FacebookArticle
 	 */
 	private function fb_image_post( $post_details, $hashtags ) {
 
@@ -652,9 +664,10 @@ class Rop_Facebook_Service extends Rop_Services_Abstract {
 	 * @since   8.6.4
 	 * @access  private
 	 *
-	 * @param   array $post_details The post details to be published by the service.
+	 * @param   RopPostDetails $post_details The post details to be published by the service.
+	 * @param   string         $hashtags The hashtags to append to the post content.
 	 *
-	 * @return array
+	 * @return array{post_data: array{source: string|false, title: string, description: string}, type: 'video'}
 	 */
 	private function fb_video_post( $post_details, $hashtags ) {
 
@@ -679,9 +692,10 @@ class Rop_Facebook_Service extends Rop_Services_Abstract {
 	 * @since   8.6.4
 	 * @access  private
 	 *
-	 * @param   array $post_details The post details to be published by the service.
+	 * @param   RopPostDetails $post_details The post details to be published by the service.
+	 * @param   string         $hashtags The hashtags to append to the post content.
 	 *
-	 * @return array
+	 * @return array{post_data: array{message: string}, type: 'post'}
 	 */
 	private function fb_text_post( $post_details, $hashtags ) {
 
@@ -703,11 +717,11 @@ class Rop_Facebook_Service extends Rop_Services_Abstract {
 	 * @since   8.0.0
 	 * @access  private
 	 *
-	 * @param   array  $new_post The Facebook post format array.
-	 * @param   int    $page_id The Facebook page ID.
-	 * @param   string $token The Facebook page token.
-	 * @param   int    $post_id The post ID.
-	 * @param   string $posting_type Type of posting.
+	 * @param   array<string, mixed>   $new_post The Facebook post format array.
+	 * @param   int                    $page_id The Facebook page ID.
+	 * @param   string                 $token The Facebook page token.
+	 * @param   int                    $post_id The post ID.
+	 * @param   'post'|'photo'|'video' $posting_type Type of posting.
 	 *
 	 * @return bool
 	 */
@@ -857,9 +871,7 @@ class Rop_Facebook_Service extends Rop_Services_Abstract {
 					if ( ! empty( $attachment_url ) ) {
 						$post_data['url'] = $attachment_url; // To use HTTP request, we need image url back.
 					}
-					if ( isset( $post_data['source'] ) ) {
-						unset( $post_data['source'] );
-					}
+					unset( $post_data['source'] );
 
 					// Send the request via http request.
 					$sent_request = $this->remote_post_http( $url, $post_data );
@@ -927,9 +939,7 @@ class Rop_Facebook_Service extends Rop_Services_Abstract {
 							if ( ! empty( $attachment_url ) ) {
 								$post_data['url'] = $attachment_url; // To use HTTP request, we need image url back.
 							}
-							if ( isset( $post_data['source'] ) ) {
-								unset( $post_data['source'] );
-							}
+							unset( $post_data['source'] );
 							// Send the request via http request.
 							$sent_request = $this->remote_post_http( $url, $post_data );
 							$response     = $sent_request['response'];
@@ -986,12 +996,12 @@ class Rop_Facebook_Service extends Rop_Services_Abstract {
 	/**
 	 * Post to FB using cURL module.
 	 *
-	 * @param string $url Facebook link path.
-	 * @param array  $post_data Data to be posted.
+	 * @param string               $url Facebook link path.
+	 * @param array<string, mixed> $post_data Data to be posted.
 	 *
 	 * @since 8.5.0
 	 *
-	 * @return array|mixed|object
+	 * @return mixed Decoded JSON response.
 	 */
 	public function remote_post_curl( $url = '', $post_data = array() ) {
 
@@ -1009,12 +1019,12 @@ class Rop_Facebook_Service extends Rop_Services_Abstract {
 	/**
 	 * Post to FB using the WordPress function.
 	 *
-	 * @param string $url Facebook link path.
-	 * @param array  $post_data Data to be posted.
+	 * @param string               $url Facebook link path.
+	 * @param array<string, mixed> $post_data Data to be posted.
 	 *
 	 * @since 8.5.0
 	 *
-	 * @return array|mixed|object
+	 * @return array{response: ''|array<string, mixed>, body: mixed}
 	 */
 	public function remote_post_http( $url = '', $post_data = array() ) {
 		$response = wp_remote_post(
@@ -1054,7 +1064,7 @@ class Rop_Facebook_Service extends Rop_Services_Abstract {
 	 * @since   8.3.0
 	 * @access  public
 	 *
-	 * @param   array $account_data Facebook pages data.
+	 * @param   array<string, mixed> $account_data Facebook pages data.
 	 *
 	 * @return  bool
 	 */
@@ -1063,13 +1073,25 @@ class Rop_Facebook_Service extends Rop_Services_Abstract {
 			return false;
 		}
 
-		$accounts = array();
+		$the_id = $this->decode_account_payload( $account_data['id'] );
+		if ( false === $the_id || ! is_array( $account_data['pages'] ) ) {
+			return false;
+		}
 
-		$pages_arr = $account_data['pages'];
+		$pages_arr = array();
+		foreach ( $account_data['pages'] as $page ) {
+			$page_data = $this->decode_account_payload( $page );
+			if ( ! is_array( $page_data ) ) {
+				return false;
+			}
+			$pages_arr[] = $page_data;
+		}
+
+		$accounts = array();
 
 		for ( $i = 0; $i < sizeof( $pages_arr ); $i ++ ) {
 
-			$page_data = unserialize( base64_decode( $pages_arr[ $i ] ) );
+			$page_data = $pages_arr[ $i ];
 			// assign default values to variable
 			$page                 = $this->user_default;
 			$page['id']           = $page_data['id'];
@@ -1095,7 +1117,7 @@ class Rop_Facebook_Service extends Rop_Services_Abstract {
 		}
 
 		$this->service = array(
-			'id'                 => unserialize( base64_decode( $account_data['id'] ) ),
+			'id'                 => $the_id,
 			'service'            => $this->service_name,
 			'credentials'        => $this->credentials,
 			'available_accounts' => $accounts,
@@ -1112,9 +1134,11 @@ class Rop_Facebook_Service extends Rop_Services_Abstract {
 	 * @since   8.5.0
 	 * @access  public
 	 *
-	 * @param   array $posting_type The type of post being created.
-	 * @param   array $post_id The post id.
-	 * @param   array $token The access token.
+	 * @param   string $posting_type The type of post being created.
+	 * @param   int    $post_id The post id.
+	 * @param   string $token The access token.
+	 *
+	 * @return false|void False when the scrape request fails.
 	 */
 	public function rop_fb_scrape_url( $posting_type, $post_id, $token ) {
 
@@ -1164,7 +1188,8 @@ class Rop_Facebook_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   8.5.13
 	 * @access  public
-	 * @return mixed
+	 * @param RopAccount $account The account details.
+	 * @return RopAccount
 	 */
 	public function populate_additional_data( $account ) {
 

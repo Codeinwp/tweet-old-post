@@ -11,6 +11,38 @@
 
 /**
  * Class Rop_Post_Format_Model
+ *
+ * The post format options of one account. The keys come from the service defaults in
+ * Rop_Global_Settings; the values are read back from the database, so they stay mixed.
+ *
+ * @phpstan-type RopPostFormat array{
+ *     wpml_language?: mixed,
+ *     post_content: mixed,
+ *     custom_meta_field: mixed,
+ *     maximum_length: mixed,
+ *     custom_text: mixed,
+ *     custom_text_pos: mixed,
+ *     include_link: mixed,
+ *     url_from_meta: mixed,
+ *     url_meta_key: mixed,
+ *     short_url: mixed,
+ *     short_url_service: mixed,
+ *     hashtags: mixed,
+ *     hashtags_length: mixed,
+ *     hashtags_common: mixed,
+ *     hashtags_custom: mixed,
+ *     hashtags_randomize: mixed,
+ *     shortner_credentials: mixed,
+ *     image: mixed,
+ *     utm_campaign_medium: mixed,
+ *     utm_campaign_name: mixed,
+ *     share_link_in_comment?: mixed,
+ *     share_link_text?: mixed,
+ *     x_premium?: mixed,
+ *     keyword_filter?: mixed,
+ *     exclude_keywords?: mixed,
+ *     ...
+ * }
  */
 class Rop_Post_Format_Model extends Rop_Model_Abstract {
 
@@ -19,7 +51,7 @@ class Rop_Post_Format_Model extends Rop_Model_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  private
-	 * @var     array $post_format The post format options array.
+	 * @var     array<string, RopPostFormat> $post_format The post format options array.
 	 */
 	private $post_format = array();
 
@@ -28,7 +60,7 @@ class Rop_Post_Format_Model extends Rop_Model_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  private
-	 * @var     array $defaults The post format default options.
+	 * @var     array<string, mixed> $defaults The post format default options, of one service or of all services.
 	 */
 	private $defaults;
 
@@ -37,7 +69,7 @@ class Rop_Post_Format_Model extends Rop_Model_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  private
-	 * @var     string $service_name The current service name.
+	 * @var     string|false $service_name The current service name, false for all services.
 	 */
 	private $service_name;
 
@@ -47,7 +79,7 @@ class Rop_Post_Format_Model extends Rop_Model_Abstract {
 	 * @since   8.0.0
 	 * @access  public
 	 *
-	 * @param   string|bool $service_name The name of the service. Default false. Returns all.
+	 * @param   string|false $service_name The name of the service. Default false. Returns all.
 	 */
 	public function __construct( $service_name = false ) {
 		parent::__construct();
@@ -64,9 +96,9 @@ class Rop_Post_Format_Model extends Rop_Model_Abstract {
 	 * @since   8.0.0
 	 * @access  public
 	 *
-	 * @param   string $account_id The account ID for which to retrieve options.
+	 * @param   string|false $account_id The account ID for which to retrieve options.
 	 *
-	 * @return array
+	 * @return ($account_id is non-falsy-string ? RopPostFormat|array{} : array<string, RopPostFormat>)
 	 */
 	public function get_post_format( $account_id = false ) {
 		$post_format_from_db = $this->get_post_formats();
@@ -84,7 +116,7 @@ class Rop_Post_Format_Model extends Rop_Model_Abstract {
 	/**
 	 * Return post formats array.
 	 *
-	 * @return array Array of formats.
+	 * @return array<string, RopPostFormat> Array of formats.
 	 */
 	public function get_post_formats() {
 		$services        = new Rop_Services_Model();
@@ -106,8 +138,8 @@ class Rop_Post_Format_Model extends Rop_Model_Abstract {
 	 * @since   8.0.0
 	 * @access  public
 	 *
-	 * @param   string $account_id The account ID for which to add post format.
-	 * @param   array  $data The post format data.
+	 * @param   string               $account_id The account ID for which to add post format.
+	 * @param   array<string, mixed> $data The post format data.
 	 *
 	 * @return void
 	 */
@@ -126,7 +158,7 @@ class Rop_Post_Format_Model extends Rop_Model_Abstract {
 	 *
 	 * @param   string $account_id The account ID for which to update post format.
 	 *
-	 * @return mixed
+	 * @return void
 	 */
 	public function remove_post_format( $account_id ) {
 		unset( $this->post_format[ $account_id ] );

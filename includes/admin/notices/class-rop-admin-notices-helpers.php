@@ -30,7 +30,7 @@ class Rop_Admin_Notices_Helpers {
 		if ( ! empty( $installed_date ) ) {
 			$installed_date = '@' . $installed_date;
 		} else {
-			$installed_date  = '@' . mktime( 0, 0, 0, date( 'm' ), date( 'd' ) - 2, date( 'Y' ) );
+			$installed_date  = '@' . strtotime( 'midnight -2 days' );
 		}
 
 		$installed_date = new DateTime( $installed_date );
@@ -44,6 +44,7 @@ class Rop_Admin_Notices_Helpers {
 	  * Check whether the user has dismissed an admin notice and add the option to the database if they did.
 	  *
 	  * @since    8.7.0
+	  * @return void
 	  */
 	public static function rop_notice_dismissed() {
 
@@ -76,9 +77,10 @@ class Rop_Admin_Notices_Helpers {
 	 /**
 	  * Check whether the user has dismissed an admin notice and add the option to the database if they did.
 	  *
-	  * @param int    $user_id The user ID.
-	  * @param string $notice_id  unique notice ID.
+	  * @param int              $user_id The user ID.
+	  * @param non-empty-string $notice_id  unique notice ID.
 	  * @since    8.7.0
+	  * @return bool
 	  */
 	public static function rop_should_show_notice( $user_id, $notice_id ) {
 

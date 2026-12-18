@@ -22,6 +22,15 @@ use Telegram\Bot\Api;
  *
  * @since   9.1.3
  * @link    https://themeisle.com/
+ *
+ * @phpstan-import-type RopPostDetails from Rop_Post_Format_Helper
+ * @phpstan-import-type RopService from Rop_Services_Abstract
+ * @phpstan-import-type RopShareArgs from Rop_Services_Model
+ * @phpstan-import-type RopAccount from Rop_Services_Abstract
+ *
+ * @phpstan-type TelegramArticle array{chat_id: string, text: non-empty-string, parse_mode: 'HTML'}
+ * @phpstan-type TelegramPhoto array{chat_id: string, caption: string, photo: non-falsy-string}
+ * @phpstan-type TelegramVideo array{chat_id: string, caption: string, video: non-falsy-string}
  */
 class Rop_Telegram_Service extends Rop_Services_Abstract {
 
@@ -30,7 +39,7 @@ class Rop_Telegram_Service extends Rop_Services_Abstract {
 	 *
 	 * @since  9.1.3
 	 * @access protected
-	 * @var    string $service_name The service name.
+	 * @var    'telegram' $service_name The service name.
 	 */
 	protected $service_name = 'telegram';
 
@@ -50,7 +59,7 @@ class Rop_Telegram_Service extends Rop_Services_Abstract {
 	 *
 	 * @since  9.1.3
 	 * @access public
-	 * @return mixed
+	 * @return RopService|null
 	 */
 	public function get_service() {
 		return $this->service;
@@ -73,7 +82,8 @@ class Rop_Telegram_Service extends Rop_Services_Abstract {
 	 * @since  8.0.0
 	 * @access public
 	 *
-	 * @param array $args The credentials array.
+	 * @param array<string, mixed> $args The credentials array.
+	 * @return void
 	 */
 	public function set_credentials( $args ) {
 		$this->credentials = $args;
@@ -86,7 +96,7 @@ class Rop_Telegram_Service extends Rop_Services_Abstract {
 	 *
 	 * @since  9.1.3
 	 * @access protected
-	 * @return mixed
+	 * @return void
 	 */
 	public function request_api_token() {
 	}
@@ -100,7 +110,7 @@ class Rop_Telegram_Service extends Rop_Services_Abstract {
 	 * @param string $token The Telegram Secret token. Default empty.
 	 * @param bool   $async Async request. Default false.
 	 *
-	 * @return Telegram\Bot\Api
+	 * @return Rop_Telegram_Api|null
 	 */
 	public function get_api( $token = '', $async = false ) {
 		if ( null === $this->api ) {
@@ -119,14 +129,14 @@ class Rop_Telegram_Service extends Rop_Services_Abstract {
 	 * @param string $token The Telegram Secret token. Default empty.
 	 * @param bool   $async Async request. Default false.
 	 *
-	 * @return mixed
+	 * @return false|void
 	 */
 	public function set_api( $token = '', $async = false ) {
 		try {
 			if ( empty( $token ) ) {
 				return false;
 			}
-			$this->api = new Rop_Telegram_Api( $token, $this->logger );
+			$this->api = new Rop_Telegram_Api( $token );
 		} catch ( \Exception $e ) {
 			$this->logger->alert_error( 'Can not load Telegram api. Error: ' . $e->getMessage() );
 		}
@@ -139,7 +149,7 @@ class Rop_Telegram_Service extends Rop_Services_Abstract {
 	 *
 	 * @since  9.1.3
 	 * @access public
-	 * @return mixed
+	 * @return void
 	 */
 	public function maybe_authenticate() {
 	}
@@ -148,7 +158,7 @@ class Rop_Telegram_Service extends Rop_Services_Abstract {
 	 * Abstract function, not in Use. Method to authenticate an user based on provided credentials.
 	 * Used in DB upgrade.
 	 *
-	 * @param array $args The arguments for service auth.
+	 * @param array<string, mixed> $args The arguments for service auth.
 	 */
 	public function authenticate( $args = array() ) {
 	}
@@ -160,9 +170,9 @@ class Rop_Telegram_Service extends Rop_Services_Abstract {
 	 * @since   9.1.3
 	 * @access  public
 	 *
-	 * @param   array $data Buffer accounts data.
+	 * @param   array<string, mixed> $data Buffer accounts data.
 	 *
-	 * @throws \Telegram\Bot\Exceptions\TelegramSDKException Telegram API empry response error.
+	 * @throws Exception When the Telegram API response has no bot id.
 	 * @return  bool
 	 */
 	public function add_account_with_app( $data ) {
@@ -213,22 +223,23 @@ class Rop_Telegram_Service extends Rop_Services_Abstract {
 	 * @since  9.1.3
 	 * @access private
 	 *
-	 * @param array $post_details The post details to be published by the service.
-	 * @param array $hashtags Hashtags.
-	 * @param array $args Optional arguments needed by the method.
-	 * @param int   $chat_id The chat id.
+	 * @param RopPostDetails       $post_details The post details to be published by the service.
+	 * @param string               $hashtags Hashtags.
+	 * @param RopShareArgs|array{} $args Optional arguments needed by the method.
+	 * @param string               $chat_id The chat id.
 	 *
-	 * @return array $new_post The post contents
+	 * @return TelegramArticle|TelegramPhoto|TelegramVideo
 	 */
 	private function tlg_media_post( $post_details, $hashtags, $args, $chat_id ) {
 
-		$attachment_url = $post_details['post_image'];
 		// If the post has no image but "Share as image post" is checked
 		// share as an article post.
-		if ( empty( $attachment_url ) ) {
+		if ( empty( $post_details['post_image'] ) ) {
 			$this->logger->info( 'No image set for post, but "Share as Image Post" is checked. Falling back to article post' );
-			return $this->tlg_article_post( $post_details, $hashtags, $args, $owner_id );
+			return $this->tlg_article_post( $post_details, $hashtags, $args, $chat_id );
 		}
+
+		$attachment_url = $post_details['post_image'];
 
 		$new_post = array(
 			'chat_id' => $chat_id,
@@ -250,12 +261,12 @@ class Rop_Telegram_Service extends Rop_Services_Abstract {
 	 * @since  9.1.3
 	 * @access private
 	 *
-	 * @param array  $post_details The post details to be published by the service.
-	 * @param array  $hashtags Hashtags.
-	 * @param array  $args Optional arguments needed by the method.
-	 * @param string $chat_id arguments needed by the method.
+	 * @param RopPostDetails       $post_details The post details to be published by the service.
+	 * @param string               $hashtags Hashtags.
+	 * @param RopShareArgs|array{} $args Optional arguments needed by the method.
+	 * @param string               $chat_id arguments needed by the method.
 	 *
-	 * @return array $new_post The post contents
+	 * @return array{chat_id: string, text: string}
 	 */
 	private function tlg_text_post( $post_details, $hashtags, $args, $chat_id ) {
 
@@ -274,12 +285,12 @@ class Rop_Telegram_Service extends Rop_Services_Abstract {
 	 * @since  9.1.3
 	 * @access private
 	 *
-	 * @param array  $post_details The post details to be published by the service.
-	 * @param array  $hashtags Hashtags.
-	 * @param array  $args arguments needed by the method.
-	 * @param string $chat_id arguments needed by the method.
+	 * @param RopPostDetails       $post_details The post details to be published by the service.
+	 * @param string               $hashtags Hashtags.
+	 * @param RopShareArgs|array{} $args arguments needed by the method.
+	 * @param string               $chat_id arguments needed by the method.
 	 *
-	 * @return object
+	 * @return TelegramArticle
 	 */
 	private function tlg_article_post( $post_details, $hashtags, $args, $chat_id ) {
 
@@ -299,10 +310,10 @@ class Rop_Telegram_Service extends Rop_Services_Abstract {
 	 * @since  9.1.3
 	 * @access public
 	 *
-	 * @param array $post_details The post details to be published by the service.
-	 * @param array $args Optional arguments needed by the method.
+	 * @param RopPostDetails       $post_details The post details to be published by the service.
+	 * @param RopShareArgs|array{} $args Optional arguments needed by the method.
 	 *
-	 * @return mixed
+	 * @return bool|void
 	 */
 	public function share( $post_details, $args = array() ) {
 
@@ -323,7 +334,7 @@ class Rop_Telegram_Service extends Rop_Services_Abstract {
 
 		$hashtags = $post_details['hashtags'];
 
-		if ( ! empty( $post_format['hashtags_randomize'] ) && $post_format['hashtags_randomize'] ) {
+		if ( ! empty( $post_format['hashtags_randomize'] ) ) {
 			$hashtags = $this->shuffle_hashtags( $hashtags );
 		}
 
@@ -384,7 +395,9 @@ class Rop_Telegram_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   9.1.3
 	 * @access  public
-	 * @return mixed
+	 * @template TAccount of RopAccount
+	 * @param TAccount $account The account details.
+	 * @return TAccount
 	 */
 	public function populate_additional_data( $account ) {
 		return $account;

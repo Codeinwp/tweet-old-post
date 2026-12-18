@@ -17,6 +17,11 @@
  *
  * @since   8.0.0
  * @link    https://themeisle.com/
+ *
+ * @phpstan-import-type RopPostDetails from Rop_Post_Format_Helper
+ * @phpstan-import-type RopService from Rop_Services_Abstract
+ * @phpstan-import-type RopShareArgs from Rop_Services_Model
+ * @phpstan-import-type RopAccount from Rop_Services_Abstract
  */
 class Rop_Linkedin_Service extends Rop_Services_Abstract {
 
@@ -32,7 +37,7 @@ class Rop_Linkedin_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  private
-	 * @var     array $user An instance of the current user.
+	 * @var     array<string, mixed> $user An instance of the current user.
 	 */
 	public $user;
 	/**
@@ -40,7 +45,7 @@ class Rop_Linkedin_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  protected
-	 * @var     string $service_name The service name.
+	 * @var     'linkedin' $service_name The service name.
 	 */
 	protected $service_name = 'linkedin';
 	/**
@@ -48,7 +53,7 @@ class Rop_Linkedin_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  protected
-	 * @var     array $scopes The scopes to authorize with LinkedIn.
+	 * @var     list<string> $scopes The scopes to authorize with LinkedIn.
 	 */
 	protected $scopes = array( 'r_liteprofile', 'r_emailaddress', 'w_member_social', 'r_organization_social', 'w_organization_social', 'rw_organization_admin', 'w_share', 'r_basicprofile' );
 
@@ -61,7 +66,7 @@ class Rop_Linkedin_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   8.5.0
 	 * @access  protected
-	 * @var     array $scopes_old The scopes to authorize with LinkedIn.
+	 * @var     list<string> $scopes_old The scopes to authorize with LinkedIn.
 	 */
 	protected $scopes_old = array( 'r_liteprofile', 'r_emailaddress', 'w_member_social' );
 	// Company(organization) sharing scope cannot be used unless app approved for this scope.
@@ -84,7 +89,7 @@ class Rop_Linkedin_Service extends Rop_Services_Abstract {
 	 * This should be invoked by the Factory class
 	 * to register all endpoints at once.
 	 *
-	 * @return mixed
+	 * @return void
 	 * @since   8.0.0
 	 * @access  public
 	 */
@@ -98,7 +103,7 @@ class Rop_Linkedin_Service extends Rop_Services_Abstract {
 	 *
 	 * @codeCoverageIgnore
 	 *
-	 * @return mixed
+	 * @return false|void
 	 * @since   8.0.0
 	 * @access  public
 	 */
@@ -158,7 +163,7 @@ class Rop_Linkedin_Service extends Rop_Services_Abstract {
 	 * @param string $client_id The Client ID. Default empty.
 	 * @param string $client_secret The Client Secret. Default empty.
 	 *
-	 * @return \LinkedIn\Client Client Linkedin.
+	 * @return \LinkedIn\Client|null Client Linkedin.
 	 * @since   8.0.0
 	 * @access  public
 	 */
@@ -176,7 +181,7 @@ class Rop_Linkedin_Service extends Rop_Services_Abstract {
 	 * @param string $client_id The Client ID. Default empty.
 	 * @param string $client_secret The Client Secret. Default empty.
 	 *
-	 * @return mixed
+	 * @return false|void
 	 * @since   8.0.0
 	 * @access  public
 	 */
@@ -196,7 +201,7 @@ class Rop_Linkedin_Service extends Rop_Services_Abstract {
 	 *
 	 * @codeCoverageIgnore
 	 *
-	 * @return mixed
+	 * @return bool
 	 * @since   8.0.0
 	 * @access  public
 	 */
@@ -238,7 +243,9 @@ class Rop_Linkedin_Service extends Rop_Services_Abstract {
 	 *
 	 * @codeCoverageIgnore
 	 *
-	 * @return mixed
+	 * @param array<string, mixed> $args The credentials used for auth.
+	 *
+	 * @return bool
 	 * @since   8.0.0
 	 * @access  public
 	 */
@@ -310,9 +317,10 @@ class Rop_Linkedin_Service extends Rop_Services_Abstract {
 	 *
 	 * @codeCoverageIgnore
 	 *
-	 * @param object $data Response data from LinkedIn.
+	 * @param array<string, mixed> $data Response data from LinkedIn.
+	 * @param object               $api The LinkedIn API client.
 	 *
-	 * @return array
+	 * @return list<RopAccount>
 	 * @since   8.0.0
 	 * @access  public
 	 */
@@ -406,14 +414,14 @@ class Rop_Linkedin_Service extends Rop_Services_Abstract {
 				return $users;
 			}
 
-			$users[] = wp_parse_args(
+			$users[] = array_merge(
+				$this->user_default,
 				array(
 					'id'         => $this->treat_underscore_exception( $company['id'] ),
 					'account'    => $email,
 					'is_company' => true,
 					'user'       => $company['localizedName'],
-				),
-				$this->user_default
+				)
 			);
 
 		}
@@ -424,8 +432,9 @@ class Rop_Linkedin_Service extends Rop_Services_Abstract {
 	/**
 	 * Method to register credentials for the service.
 	 *
-	 * @param array $args The credentials array.
+	 * @param array<string, mixed> $args The credentials array.
 	 *
+	 * @return void
 	 * @since   8.0.0
 	 * @access  public
 	 */
@@ -458,7 +467,7 @@ class Rop_Linkedin_Service extends Rop_Services_Abstract {
 	/**
 	 * Returns information for the current service.
 	 *
-	 * @return mixed
+	 * @return RopService|null
 	 * @since   8.0.0
 	 * @access  public
 	 */
@@ -469,7 +478,7 @@ class Rop_Linkedin_Service extends Rop_Services_Abstract {
 	/**
 	 * Generate the sign in URL.
 	 *
-	 * @param array $data The data from the user.
+	 * @param array<string, mixed> $data The data from the user.
 	 *
 	 * @return mixed
 	 * @since   8.0.0
@@ -501,10 +510,10 @@ class Rop_Linkedin_Service extends Rop_Services_Abstract {
 	/**
 	 * Method for publishing with Linkedin service.
 	 *
-	 * @param array $post_details The post details to be published by the service.
-	 * @param array $args Optional arguments needed by the method.
+	 * @param RopPostDetails       $post_details The post details to be published by the service.
+	 * @param RopShareArgs|array{} $args Optional arguments needed by the method.
 	 *
-	 * @return mixed
+	 * @return bool|void
 	 * @since   8.0.0
 	 * @access  public
 	 */
@@ -540,7 +549,7 @@ class Rop_Linkedin_Service extends Rop_Services_Abstract {
 
 		$hashtags = $post_details['hashtags'];
 
-		if ( ! empty( $post_format['hashtags_randomize'] ) && $post_format['hashtags_randomize'] ) {
+		if ( ! empty( $post_format['hashtags_randomize'] ) ) {
 			$hashtags = $this->shuffle_hashtags( $hashtags );
 		}
 
@@ -677,11 +686,12 @@ class Rop_Linkedin_Service extends Rop_Services_Abstract {
 	/**
 	 * Linkedin article post.
 	 *
-	 * @param array  $post_details The post details to be published by the service.
-	 * @param string $hashtags hashtags list string.
-	 * @param array  $args Arguments needed by the method.
+	 * @param RopPostDetails       $post_details The post details to be published by the service.
+	 * @param string               $hashtags hashtags list string.
+	 * @param RopShareArgs|array{} $args Arguments needed by the method.
+	 * @param string               $token The user token.
 	 *
-	 * @return array
+	 * @return array<string, mixed>
 	 * @since   8.2.3
 	 * @access  private
 	 */
@@ -735,11 +745,11 @@ class Rop_Linkedin_Service extends Rop_Services_Abstract {
 	/**
 	 * Linkedin Text post.
 	 *
-	 * @param array  $post_details The post details to be published by the service.
-	 * @param string $hashtags hashtags list string.
-	 * @param array  $args Arguments needed by the method.
+	 * @param RopPostDetails       $post_details The post details to be published by the service.
+	 * @param string               $hashtags hashtags list string.
+	 * @param RopShareArgs|array{} $args Arguments needed by the method.
 	 *
-	 * @return array
+	 * @return array<string, mixed>
 	 * @since   8.6.0
 	 * @access  private
 	 */
@@ -784,12 +794,12 @@ class Rop_Linkedin_Service extends Rop_Services_Abstract {
 	/**
 	 * Linkedin image post format.
 	 *
-	 * @param array  $post_details The post details to be published by the service.
-	 * @param string $hashtags hashtags list string.
-	 * @param array  $args Arguments needed by the method.
-	 * @param string $token The user token.
+	 * @param RopPostDetails       $post_details The post details to be published by the service.
+	 * @param string               $hashtags hashtags list string.
+	 * @param RopShareArgs|array{} $args Arguments needed by the method.
+	 * @param string               $token The user token.
 	 *
-	 * @return array
+	 * @return array<string, mixed>
 	 * @since   8.2.3
 	 * @access  private
 	 */
@@ -851,7 +861,7 @@ class Rop_Linkedin_Service extends Rop_Services_Abstract {
 	 * This method will load and prepare the account data for LinkedIn user.
 	 * Used in Rest Api.
 	 *
-	 * @param array $accounts_data Linked accounts data.
+	 * @param array<string, mixed> $accounts_data Linked accounts data.
 	 *
 	 * @return  bool
 	 * @since   8.5.0
@@ -868,8 +878,8 @@ class Rop_Linkedin_Service extends Rop_Services_Abstract {
 			return false;
 		}
 
-		$the_id         = unserialize( base64_decode( $accounts_data['id'] ) );
-		$accounts_array = unserialize( base64_decode( $accounts_data['pages'] ) );
+		$the_id         = $this->decode_account_payload( $accounts_data['id'] );
+		$accounts_array = $this->decode_account_payload( $accounts_data['pages'] );
 
 		if ( empty( $the_id ) || ! is_string( $the_id ) || ! is_array( $accounts_array ) ) {
 			$this->logger->alert_error( 'Linkedin Error: received malformed account data, the account was not added.' );
@@ -944,6 +954,8 @@ class Rop_Linkedin_Service extends Rop_Services_Abstract {
 	 * @param mixed $account_data Decoded pages entry.
 	 *
 	 * @return bool
+	 *
+	 * @phpstan-assert-if-true array{id: int|non-empty-string, account: mixed, is_company: mixed, user: mixed, access_token: mixed, img: string|null, ...} $account_data
 	 */
 	private function is_valid_account_entry( $account_data ): bool {
 		if ( ! is_array( $account_data ) || ! isset( $account_data['id'], $account_data['account'], $account_data['is_company'], $account_data['user'], $account_data['access_token'] ) ) {
@@ -983,6 +995,8 @@ class Rop_Linkedin_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   8.5.0
 	 * @access  public
+	 *
+	 * @return void
 	 */
 	public function rop_refresh_linkedin_token_notice() {
 
@@ -1041,7 +1055,8 @@ class Rop_Linkedin_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   8.5.13
 	 * @access  public
-	 * @return mixed
+	 * @param RopAccount $account The account details.
+	 * @return RopAccount
 	 */
 	public function populate_additional_data( $account ) {
 		if ( $account['is_company'] ) {
@@ -1055,11 +1070,11 @@ class Rop_Linkedin_Service extends Rop_Services_Abstract {
 	/**
 	 * Linkedin upload media assets.
 	 *
-	 * @param string $image_url Post image URL.
-	 * @param array  $args Arguments needed by the method.
-	 * @param string $token The user token.
+	 * @param string               $image_url Post image URL.
+	 * @param RopShareArgs|array{} $args Arguments needed by the method.
+	 * @param string               $token The user token.
 	 *
-	 * @return string|bool
+	 * @return array<mixed>|false
 	 */
 	private function linkedin_upload_assets( $image_url, $args, $token ) {
 		if ( empty( $image_url ) ) {

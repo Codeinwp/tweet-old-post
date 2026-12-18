@@ -16,6 +16,41 @@
  *
  * @since   8.0.0
  * @link    https://themeisle.com/
+ *
+ * @phpstan-import-type RopPostDetails from Rop_Post_Format_Helper
+ * @phpstan-import-type RopShareArgs from Rop_Services_Model
+ *
+ * One account of an authenticated service, as stored in its available_accounts list.
+ * The keys come from $user_default; each service adds its own keys, and the stored
+ * values come from the social network APIs, so the shape stays open and the values mixed.
+ *
+ * @phpstan-type RopAccount array{
+ *     id: mixed,
+ *     account?: mixed,
+ *     user?: mixed,
+ *     created?: mixed,
+ *     active?: mixed,
+ *     is_company?: mixed,
+ *     img?: mixed,
+ *     service?: mixed,
+ *     link?: mixed,
+ *     access_token?: mixed,
+ *     account_type?: mixed,
+ *     ...
+ * }
+ *
+ * An authenticated service, as stored in the services option. Each service builds
+ * available_accounts as a list of RopAccount entries, but the stored list is read back
+ * from the database and checked before use, so it stays mixed.
+ *
+ * @phpstan-type RopService array{
+ *     id: mixed,
+ *     service: mixed,
+ *     credentials: mixed,
+ *     available_accounts: mixed,
+ *     public_credentials?: mixed,
+ *     ...
+ * }
  */
 abstract class Rop_Services_Abstract {
 	/**
@@ -31,7 +66,7 @@ abstract class Rop_Services_Abstract {
 	 *
 	 * @access  protected
 	 * @since   8.0.0
-	 * @var array Default account values.
+	 * @var RopAccount Default account values.
 	 */
 	public $user_default = array(
 		'account'    => '',
@@ -49,7 +84,7 @@ abstract class Rop_Services_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  public
-	 * @var     array $service The service details.
+	 * @var     RopService|null $service The service details, null until the service is authenticated.
 	 */
 	protected $service;
 	/**
@@ -73,7 +108,7 @@ abstract class Rop_Services_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  protected
-	 * @var     array $credentials The credentials array used for auth.
+	 * @var     array<string, mixed> $credentials The credentials array used for auth.
 	 */
 	protected $credentials;
 	/**
@@ -120,7 +155,7 @@ abstract class Rop_Services_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  public
-	 * @return mixed
+	 * @return void
 	 */
 	public abstract function init();
 
@@ -131,7 +166,7 @@ abstract class Rop_Services_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  public
-	 * @return mixed
+	 * @return void
 	 */
 	public abstract function expose_endpoints();
 
@@ -149,7 +184,7 @@ abstract class Rop_Services_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  public
-	 * @return mixed
+	 * @return false|void
 	 */
 	public abstract function set_api();
 
@@ -159,8 +194,8 @@ abstract class Rop_Services_Abstract {
 	 *
 	 * @since   8.5.13
 	 * @access  public
-	 * @return mixed
-	 * @param array $account The account details. See $user_default in Services Abstract.
+	 * @return RopAccount
+	 * @param RopAccount $account The account details. See $user_default in Services Abstract.
 	 */
 	public abstract function populate_additional_data( $account );
 
@@ -169,7 +204,7 @@ abstract class Rop_Services_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  public
-	 * @return mixed
+	 * @return false|void
 	 */
 	public function authorize() {
 
@@ -209,7 +244,7 @@ abstract class Rop_Services_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  public
-	 * @return mixed
+	 * @return bool|void
 	 */
 	public abstract function maybe_authenticate();
 
@@ -218,7 +253,7 @@ abstract class Rop_Services_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  public
-	 * @return mixed
+	 * @return RopService|null
 	 */
 	public abstract function get_service();
 
@@ -227,7 +262,9 @@ abstract class Rop_Services_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  public
-	 * @return mixed
+	 * @param array<string, mixed> $args The credentials used for auth.
+	 *
+	 * @return bool|null|void
 	 */
 	public abstract function authenticate( $args );
 
@@ -237,15 +274,17 @@ abstract class Rop_Services_Abstract {
 	 * @since   8.0.0
 	 * @access  public
 	 *
-	 * @param   array $args The credentials array.
+	 * @param   array<string, mixed> $args The credentials array.
+	 *
+	 * @return void
 	 */
 	public abstract function set_credentials( $args );
 
 	/**
 	 * Method for publishing with the service.
 	 *
-	 * @param array $post_details The post details to be published by the service.
-	 * @param array $args Optional arguments needed by the method.
+	 * @param RopPostDetails       $post_details The post details to be published by the service.
+	 * @param RopShareArgs|array{} $args Optional arguments needed by the method: the account to share to.
 	 *
 	 * @return mixed
 	 * @since   8.0.0
@@ -258,7 +297,7 @@ abstract class Rop_Services_Abstract {
 	 *
 	 * @param string $path The endpoint path.
 	 *
-	 * @return mixed
+	 * @return string
 	 * @since   8.0.0
 	 * @access  public
 	 */
@@ -272,7 +311,7 @@ abstract class Rop_Services_Abstract {
 	 * @since   8.0.0
 	 * @access  public
 	 *
-	 * @return array
+	 * @return array<string, RopAccount>
 	 */
 	public function get_service_active_accounts() {
 		$service_details = $this->service;
@@ -333,8 +372,10 @@ abstract class Rop_Services_Abstract {
 	 *
 	 * @access  public
 	 *
-	 * @param string $url API endpoint.
-	 * @param array  $data API data.
+	 * @param string               $url API endpoint.
+	 * @param array<string, mixed> $data API data.
+	 *
+	 * @return void
 	 */
 	public function share_as_first_comment( $url, $data = array() ) {}
 
@@ -352,7 +393,7 @@ abstract class Rop_Services_Abstract {
 	 *
 	 * Apply short url if available.
 	 *
-	 * @param array $post_details The post details to be published by the service.
+	 * @param RopPostDetails $post_details The post details to be published by the service.
 	 *
 	 * @return string
 	 * @since   8.0.0rc
@@ -380,10 +421,13 @@ abstract class Rop_Services_Abstract {
 	/**
 	 * Utility method to check array if has certain keys set and not empty.
 	 *
-	 * @param array $array Array to check.
-	 * @param array $list List of keys to check.
+	 * @param array<mixed> $array Array to check.
+	 * @param list<string> $list List of keys to check.
 	 *
 	 * @return bool Valid or not.
+	 *
+	 * @phpstan-assert-if-true non-empty-array<mixed> $array
+	 * @phpstan-assert-if-true non-empty-list<string> $list
 	 */
 	protected function is_set_not_empty( $array = array(), $list = array() ) {
 		if ( empty( $array ) ) {
@@ -421,6 +465,8 @@ abstract class Rop_Services_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  protected
+	 *
+	 * @return void
 	 */
 	protected function register_endpoint( $path, $callback, $method = 'GET' ) {
 
@@ -449,6 +495,8 @@ abstract class Rop_Services_Abstract {
 	/**
 	 * Facebook legacy redirect url.
 	 *
+	 * @param string $network The network slug to add to the url.
+	 *
 	 * @return string Old legacy url.
 	 */
 	protected function get_legacy_url( $network = '' ) {
@@ -465,7 +513,9 @@ abstract class Rop_Services_Abstract {
 	 *
 	 * @param string $string String to check.
 	 *
-	 * @return string Normalized string.
+	 * @return string|null Normalized string, or null when preg_replace() fails.
+	 *
+	 * @phpstan-pure
 	 */
 	protected function normalize_string( $string ) {
 		return preg_replace( '/[[:^print:]]/', '', $string );
@@ -476,7 +526,9 @@ abstract class Rop_Services_Abstract {
 	 *
 	 * @param string $name Original name.
 	 *
-	 * @return mixed Normalized name.
+	 * @return string Normalized name.
+	 *
+	 * @phpstan-pure
 	 */
 	protected function strip_underscore( $name ) {
 		return str_replace( '_', '---', $name );
@@ -487,7 +539,9 @@ abstract class Rop_Services_Abstract {
 	 *
 	 * @param string $name Safe name.
 	 *
-	 * @return mixed Unsafe name.
+	 * @return string Unsafe name.
+	 *
+	 * @phpstan-pure
 	 */
 	protected function unstrip_underscore( $name ) {
 		return str_replace( '---', '_', $name );
@@ -499,6 +553,8 @@ abstract class Rop_Services_Abstract {
 	 * @param string $data the credential.
 	 *
 	 * @return string Cleaned credential.
+	 *
+	 * @phpstan-pure
 	 */
 	protected function strip_whitespace( $data ) {
 		$data = rtrim( ltrim( $data ) );
@@ -511,7 +567,7 @@ abstract class Rop_Services_Abstract {
 	 *
 	 * @param string $content the content to clean.
 	 *
-	 * @return string The cleaned content.
+	 * @return string|null The cleaned content, or null when preg_replace() fails.
 	 */
 	protected function strip_excess_blank_lines( $content ) {
 		$content = preg_replace( "/([\r\n]{4,}|[\n]{3,}|[\r]{3,})/", "\n\n", $content );
@@ -636,9 +692,9 @@ abstract class Rop_Services_Abstract {
 	 * @since   8.2.3
 	 * @access  public
 	 *
-	 * @param string $response the API error response.
+	 * @param string|array<mixed>|object $response the API error response.
 	 *
-	 * @return string The document link.
+	 * @return void
 	 */
 	protected function rop_get_error_docs( $response ) {
 		if ( is_array( $response ) || is_object( $response ) ) {
@@ -736,7 +792,7 @@ abstract class Rop_Services_Abstract {
 		$known_error  = __( 'This error is a known one: ', 'tweet-old-post' );
 		$instructions = __( ' Please copy and paste the following link in your browser to see the solution: ', 'tweet-old-post' );
 
-		return $this->logger->alert_error( $known_error . $message . $instructions . $link );
+		$this->logger->alert_error( $known_error . $message . $instructions . $link );
 
 	}
 
@@ -746,7 +802,7 @@ abstract class Rop_Services_Abstract {
 	 * This method is only needed for Twitter Service since the other Libraries
 	 * That we use work fine with external image URLS
 	 *
-	 * @param int $image_url The image URL.
+	 * @param string $image_url The image URL.
 	 *
 	 * @return string Path of downloaded external image.
 	 */
@@ -789,10 +845,10 @@ abstract class Rop_Services_Abstract {
 	 *
 	 * Used where file_get_contents might not work with urls, we provide the file path.
 	 *
-	 * @param string $image_url Image url.
-	 * @param array  $mimetype Used to identify the mime type.
+	 * @param string                                              $image_url Image url.
+	 * @param array{ext: string|false, type: string|false}|string $mimetype Used to identify the mime type (wp_check_filetype() result).
 	 *
-	 * @return string Image path.
+	 * @return ($image_url is '' ? '' : string|false) Image path, or false when the attached file of a video is not found.
 	 */
 	protected function get_path_by_url( $image_url, $mimetype = '' ) {
 
@@ -953,7 +1009,9 @@ abstract class Rop_Services_Abstract {
 	 *
 	 * @since 8.5.0
 	 *
-	 * @return boolean
+	 * @return bool
+	 *
+	 * @phpstan-pure
 	 */
 	protected function is_remote_file( $file_path = '' ) {
 		return preg_match( '/^(https?|ftp):\/\/.*/', $file_path ) === 1;
@@ -965,8 +1023,10 @@ abstract class Rop_Services_Abstract {
 	 * @param string $given_id Social media ID.
 	 * @param bool   $reverse replace underscore or put it back.
 	 *
-	 * @return string|string[]
+	 * @return string
 	 * @since 8.5.3
+	 *
+	 * @phpstan-pure
 	 */
 	protected function treat_underscore_exception( $given_id, $reverse = false ) {
 
@@ -984,7 +1044,7 @@ abstract class Rop_Services_Abstract {
 	 *
 	 * @param string $hashtags hashtags list string.
 	 *
-	 * @return string|string[] Randomized string of hashtags
+	 * @return string Randomized string of hashtags
 	 * @since 9.0.2
 	 */
 	protected function shuffle_hashtags( $hashtags ) {
@@ -1004,7 +1064,7 @@ abstract class Rop_Services_Abstract {
 	/**
 	 * Check is valid serialize data.
 	 *
-	 * @param string $data serialize string.
+	 * @param string|array<string> $data serialize string, or a list of them.
 	 * @return bool
 	 */
 	protected function is_valid_serialize_data( $data ) {
@@ -1013,7 +1073,7 @@ abstract class Rop_Services_Abstract {
 			$data = array_map(
 				function( $d ) {
 					$d = base64_decode( $d, true );
-					$d = maybe_unserialize( $d, array( 'allowed_classes' => false ) );
+					$d = false !== $d && is_serialized( $d ) ? unserialize( $d, array( 'allowed_classes' => false ) ) : $d;
 					if ( $d instanceof \__PHP_Incomplete_Class ) {
 						return false;
 					}
@@ -1025,7 +1085,7 @@ abstract class Rop_Services_Abstract {
 			$valid = empty( $data ) ? false : true;
 		} else {
 			$data = base64_decode( $data, true );
-			$data = maybe_unserialize( $data, array( 'allowed_classes' => false ) );
+			$data = false !== $data && is_serialized( $data ) ? unserialize( $data, array( 'allowed_classes' => false ) ) : $data;
 			if ( $data instanceof \__PHP_Incomplete_Class ) {
 				$valid = false;
 			}
@@ -1034,12 +1094,60 @@ abstract class Rop_Services_Abstract {
 	}
 
 	/**
+	 * Decode an account payload from the auth service.
+	 *
+	 * Objects are never built, and a payload that holds one at any depth, or
+	 * that can not be checked to the end, is rejected. So no object can be
+	 * stored in the accounts option and built on the next read.
+	 *
+	 * @param mixed $encoded Base64-encoded serialized value.
+	 * @return mixed The decoded value, or false when the payload is not a string or holds an object.
+	 */
+	protected function decode_account_payload( $encoded ) {
+		if ( ! is_string( $encoded ) ) {
+			return false;
+		}
+
+		$decoded = unserialize( base64_decode( $encoded ), array( 'allowed_classes' => false ) );
+
+		return $this->holds_only_plain_values( $decoded ) ? $decoded : false;
+	}
+
+	/**
+	 * Check that a decoded value holds only scalars, null and arrays, at every depth.
+	 *
+	 * An array that refers to itself never ends, so it hits the depth limit and
+	 * is rejected. Account payloads are never deeper than a few levels.
+	 *
+	 * @param mixed      $value The decoded value.
+	 * @param int<0, 16> $depth How deep the value is.
+	 * @return bool
+	 */
+	private function holds_only_plain_values( $value, $depth = 0 ) {
+		if ( ! is_array( $value ) ) {
+			return null === $value || is_scalar( $value );
+		}
+
+		if ( $depth >= 16 ) {
+			return false;
+		}
+
+		foreach ( $value as $item ) {
+			if ( ! $this->holds_only_plain_values( $item, $depth + 1 ) ) {
+				return false;
+			}
+		}
+
+		return true;
+	}
+
+	/**
 	 * Capture logs on ROP API.
 	 *
 	 * @since   9.1.3
 	 * @access  public
 	 *
-	 * @param array $data API payload data.
+	 * @param array<string, mixed> $data API payload data.
 	 * @return bool
 	 */
 	public function save_logs_on_rop( $data = array() ) {
