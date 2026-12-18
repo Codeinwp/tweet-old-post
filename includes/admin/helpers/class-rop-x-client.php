@@ -218,7 +218,7 @@ class Rop_X_Client {
 						'Authorization' => 'Bearer ' . $this->credentials['access_token'],
 						'Content-Type' => 'application/json',
 					),
-					'body' => null === $body ? null : wp_json_encode( (object) $body ),
+					'body' => null === $body ? '' : (string) wp_json_encode( (object) $body ),
 				)
 			);
 			if ( 401 !== wp_remote_retrieve_response_code( $response ) || $retry || ! $this->refresh() ) {

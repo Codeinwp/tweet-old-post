@@ -109,6 +109,7 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 				return false;
 			}
 			$model = new Rop_Services_Model();
+			// @phpstan-ignore method.alreadyNarrowedType (the call saves the account; its result is not needed)
 			$model->add_authenticated_service( array( $this->get_service_id() => $this->service ) );
 			wp_safe_redirect( admin_url( 'admin.php?page=TweetOldPost' ) );
 			exit;
@@ -271,16 +272,25 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 			}
 			$args['x_user_id'] = $user->id;
 			$this->set_credentials( $args );
-			$this->service = array(
+			$service = array(
 				'id' => $user->id,
 				'service' => 'twitter',
 				'credentials' => $args,
+				'available_accounts' => array(),
 				'public_credentials' => array(),
 			);
-			$user->screen_name = $user->username;
-			$user->default_profile_image = empty( $user->profile_image_url );
-			$user->profile_image_url_https = $user->profile_image_url ?? '';
-			$this->service['available_accounts'] = $this->get_users( $user );
+			// get_users() reads the service id, so it runs after the service is set.
+			$this->service = $service;
+			$service['available_accounts'] = $this->get_users(
+				(object) array(
+					'id' => $user->id,
+					'name' => $user->name,
+					'screen_name' => $user->username,
+					'default_profile_image' => empty( $user->profile_image_url ),
+					'profile_image_url_https' => $user->profile_image_url ?? '',
+				)
+			);
+			$this->service = $service;
 			return true;
 		}
 		if ( ! $this->is_set_not_empty(
@@ -572,7 +582,7 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 	 * @param RopPostDetails $post_details The post details to be published by the service.
 	 * @param object         $api Instance of twitter api wrapper.
 	 *
-	 * @return array{text: string, media?: array{media_ids: non-empty-list<string>}}
+	 * @return array{}|array{text: string, media?: array{media_ids: non-empty-list<string>}} Empty when a GIF or video upload fails.
 	 */
 	private function twitter_media_post( $post_details, $api ) {
 

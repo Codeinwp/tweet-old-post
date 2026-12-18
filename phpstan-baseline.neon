@@ -1609,7 +1609,7 @@ parameters:
 			path: includes/admin/services/class-rop-twitter-service.php
 
 		-
-			message: '#^Parameter \#2 \$api of method Rop_Twitter_Service\:\:twitter_media_post\(\) expects object, Rop_Vendor\\TwitterOAuth\\TwitterOAuth\|null given\.$#'
+			message: '#^Parameter \#2 \$api of method Rop_Twitter_Service\:\:twitter_media_post\(\) expects object, Rop_Vendor\\TwitterOAuth\\TwitterOAuth\|Rop_X_Client\|null given\.$#'
 			identifier: argument.type
 			count: 1
 			path: includes/admin/services/class-rop-twitter-service.php
