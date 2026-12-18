@@ -1064,7 +1064,7 @@ abstract class Rop_Services_Abstract {
 	/**
 	 * Check is valid serialize data.
 	 *
-	 * @param string|array<string> $data serialize string, or a list of them.
+	 * @param string|array<mixed> $data serialize string, or a list of them. A list item that is not a string is not valid.
 	 * @return bool
 	 */
 	protected function is_valid_serialize_data( $data ) {
@@ -1072,6 +1072,9 @@ abstract class Rop_Services_Abstract {
 		if ( is_array( $data ) ) {
 			$data = array_map(
 				function( $d ) {
+					if ( ! is_string( $d ) ) {
+						return false;
+					}
 					$d = base64_decode( $d, true );
 					$d = false !== $d && is_serialized( $d ) ? unserialize( $d, array( 'allowed_classes' => false ) ) : $d;
 					if ( $d instanceof \__PHP_Incomplete_Class ) {

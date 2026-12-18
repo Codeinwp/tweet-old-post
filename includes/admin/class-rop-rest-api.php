@@ -1093,7 +1093,9 @@ class Rop_Rest_Api {
 		$model            = new Rop_Services_Model();
 		$db               = new Rop_Db_Upgrade();
 
-		$facebook_service->add_account_with_app( $data );
+		if ( ! $facebook_service->add_account_with_app( $data ) ) {
+			return $this->rejected_account_response( 'Facebook' );
+		}
 
 		$services[ $facebook_service->get_service_id() ] = $facebook_service->get_service();
 		$active_accounts                                 = array_merge( $active_accounts, $facebook_service->get_service_active_accounts() );
@@ -1145,9 +1147,13 @@ class Rop_Rest_Api {
 		$db              = new Rop_Db_Upgrade();
 
 		if ( ! empty( $data['pages'] ) && ! empty( $data['pages']['credentials']['rop_auth_token'] ) ) {
-			$twitter_service->add_account_from_rop_server( $data );
+			$added = $twitter_service->add_account_from_rop_server( $data );
 		} else {
-			$twitter_service->add_account_with_app( $data );
+			$added = $twitter_service->add_account_with_app( $data );
+		}
+
+		if ( ! $added ) {
+			return $this->rejected_account_response( 'Twitter' );
 		}
 
 		$services[ $twitter_service->get_service_id() ] = $twitter_service->get_service();
@@ -1175,6 +1181,21 @@ class Rop_Rest_Api {
 		} else {
 			update_option( $rop_twitter_via_rs_app_option, 'true' );
 		}
+
+		return $this->response->to_array();
+	}
+
+	/**
+	 * Build the response for an account that the service rejected. Nothing is stored.
+	 *
+	 * @param string $service_name The service name shown in the message.
+	 *
+	 * @return RopRestResponse
+	 */
+	private function rejected_account_response( $service_name ) {
+		$this->response->set_code( '400' )
+					   ->set_message( sprintf( 'Could not add the %s account, the authorization data was invalid.', $service_name ) )
+					   ->set_data( array() );
 
 		return $this->response->to_array();
 	}
@@ -1257,7 +1278,9 @@ class Rop_Rest_Api {
 		$model           = new Rop_Services_Model();
 		$db              = new Rop_Db_Upgrade();
 
-		$tumblr_service->add_account_with_app( $data );
+		if ( ! $tumblr_service->add_account_with_app( $data ) ) {
+			return $this->rejected_account_response( 'Tumblr' );
+		}
 
 		$services[ $tumblr_service->get_service_id() ] = $tumblr_service->get_service();
 		$active_accounts                                = array_merge( $active_accounts, $tumblr_service->get_service_active_accounts() );
@@ -1307,7 +1330,9 @@ class Rop_Rest_Api {
 		$model           = new Rop_Services_Model();
 		$db              = new Rop_Db_Upgrade();
 
-		$gmb_service->add_account_with_app( $data );
+		if ( ! $gmb_service->add_account_with_app( $data ) ) {
+			return $this->rejected_account_response( 'Google My Business' );
+		}
 
 		$services[ $gmb_service->get_service_id() ] = $gmb_service->get_service();
 		$active_accounts                                = array_merge( $active_accounts, $gmb_service->get_service_active_accounts() );
@@ -1349,7 +1374,9 @@ class Rop_Rest_Api {
 		$model           = new Rop_Services_Model();
 		$db              = new Rop_Db_Upgrade();
 
-		$vk_service->add_account_with_app( $data );
+		if ( ! $vk_service->add_account_with_app( $data ) ) {
+			return $this->rejected_account_response( 'VK' );
+		}
 
 		$services[ $vk_service->get_service_id() ] = $vk_service->get_service();
 		$active_accounts                                = array_merge( $active_accounts, $vk_service->get_service_active_accounts() );
@@ -1579,7 +1606,9 @@ class Rop_Rest_Api {
 		$model           = new Rop_Services_Model();
 		$db              = new Rop_Db_Upgrade();
 
-		$md_service->add_account_with_app( $data );
+		if ( ! $md_service->add_account_with_app( $data ) ) {
+			return $this->rejected_account_response( 'Mastodon' );
+		}
 
 		$services[ $md_service->get_service_id() ] = $md_service->get_service();
 		$active_accounts                           = array_merge( $active_accounts, $md_service->get_service_active_accounts() );
@@ -1622,7 +1651,9 @@ class Rop_Rest_Api {
 		$model           = new Rop_Services_Model();
 		$db              = new Rop_Db_Upgrade();
 
-		$bs_service->add_account_with_app( $data );
+		if ( ! $bs_service->add_account_with_app( $data ) ) {
+			return $this->rejected_account_response( 'Bluesky' );
+		}
 
 		$services[ $bs_service->get_service_id() ] = $bs_service->get_service();
 		$active_accounts                           = array_merge( $active_accounts, $bs_service->get_service_active_accounts() );
