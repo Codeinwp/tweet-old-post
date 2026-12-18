@@ -97,5 +97,14 @@
         <testsuite name="notice-dismissal">
             <directory>./tests/test-notice-dismissal.php</directory>
         </testsuite>
+        <testsuite name="serialized-payload">
+            <directory>./tests/test-serialized-payload.php</directory>
+        </testsuite>
+        <testsuite name="telegram-share">
+            <directory>./tests/test-telegram-share.php</directory>
+        </testsuite>
+        <testsuite name="settings-interval">
+            <directory>./tests/test-settings-interval.php</directory>
+        </testsuite>
     </testsuites>
 </phpunit>

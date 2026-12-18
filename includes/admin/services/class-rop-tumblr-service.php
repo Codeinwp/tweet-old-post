@@ -17,6 +17,12 @@
  *
  * @since   8.0.0
  * @link    https://themeisle.com/
+ *
+ * @phpstan-import-type RopPostDetails from Rop_Post_Format_Helper
+ * @phpstan-import-type RopService from Rop_Services_Abstract
+ * @phpstan-import-type RopShareArgs from Rop_Services_Model
+ * @phpstan-import-type RopAccount from Rop_Services_Abstract
+ * @phpstan-type TumblrAppAccount array{id: int|string, account: string, user: string, img: mixed, ...}
  */
 class Rop_Tumblr_Service extends Rop_Services_Abstract {
 
@@ -25,7 +31,7 @@ class Rop_Tumblr_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  protected
-	 * @var     string $service_name The service name.
+	 * @var     'tumblr' $service_name The service name.
 	 */
 	protected $service_name = 'tumblr';
 
@@ -48,7 +54,7 @@ class Rop_Tumblr_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  public
-	 * @return mixed
+	 * @return void
 	 */
 	public function expose_endpoints() {
 		$this->register_endpoint( 'authorize', 'authorize' );
@@ -62,7 +68,7 @@ class Rop_Tumblr_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  public
-	 * @return mixed
+	 * @return false|void
 	 */
 	public function authorize() {
 		if ( ! session_id() ) {
@@ -110,10 +116,10 @@ class Rop_Tumblr_Service extends Rop_Services_Abstract {
 	 * @since   8.0.0
 	 * @access  public
 	 *
-	 * @param   string $consumer_key The Consumer Key. Default empty.
-	 * @param   string $consumer_secret The Consumer Secret. Default empty.
-	 * @param   string $token The Consumer Key. Default NULL.
-	 * @param   string $token_secret The Consumer Secret. Default NULL.
+	 * @param   string      $consumer_key The Consumer Key. Default empty.
+	 * @param   string      $consumer_secret The Consumer Secret. Default empty.
+	 * @param   string|null $token The Consumer Key. Default NULL.
+	 * @param   string|null $token_secret The Consumer Secret. Default NULL.
 	 *
 	 * @return mixed
 	 */
@@ -135,12 +141,12 @@ class Rop_Tumblr_Service extends Rop_Services_Abstract {
 	 * @since   8.0.0
 	 * @access  public
 	 *
-	 * @param   string $consumer_key The Consumer Key. Default empty.
-	 * @param   string $consumer_secret The Consumer Secret. Default empty.
-	 * @param   string $token The Consumer Key. Default NULL.
-	 * @param   string $token_secret The Consumer Secret. Default NULL.
+	 * @param   string      $consumer_key The Consumer Key. Default empty.
+	 * @param   string      $consumer_secret The Consumer Secret. Default empty.
+	 * @param   string|null $token The Consumer Key. Default NULL.
+	 * @param   string|null $token_secret The Consumer Secret. Default NULL.
 	 *
-	 * @return mixed
+	 * @return false|void
 	 */
 	public function set_api( $consumer_key = '', $consumer_secret = '', $token = null, $token_secret = null ) {
 		if ( ! class_exists( 'Tumblr\API\Client' ) ) {
@@ -160,7 +166,7 @@ class Rop_Tumblr_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  public
-	 * @return mixed
+	 * @return bool
 	 */
 	public function maybe_authenticate() {
 		if ( ! session_id() ) {
@@ -201,6 +207,7 @@ class Rop_Tumblr_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  private
+	 * @param array<string, mixed> $args The arguments for service auth.
 	 * @return bool
 	 */
 	public function authenticate( $args ) {
@@ -257,11 +264,11 @@ class Rop_Tumblr_Service extends Rop_Services_Abstract {
 	 * @since   8.0.0
 	 * @access  public
 	 *
-	 * @param   object $data Response data from Tumblr.
+	 * @param   list<object{name: string, title: string}> $data Blogs list from the Tumblr user info response.
 	 *
-	 * @return array
+	 * @return list<RopAccount>
 	 */
-	private function get_users( $data = null ) {
+	private function get_users( $data ) {
 		$users = array();
 
 		foreach ( $data as $page ) {
@@ -269,14 +276,14 @@ class Rop_Tumblr_Service extends Rop_Services_Abstract {
 			if ( isset( $page->name ) ) {
 				$img = 'https://api.tumblr.com/v2/blog/' . $page->name . '.tumblr.com/avatar';
 			}
-			$user_details = wp_parse_args(
+			$user_details = array_merge(
+				$this->user_default,
 				array(
 					'id'      => $page->name,
 					'user'    => $this->normalize_string( $page->title ),
 					'account' => $this->normalize_string( $page->name ),
 					'img'     => $img,
-				),
-				$this->user_default
+				)
 			);
 			$users[]      = $user_details;
 		}
@@ -293,23 +300,23 @@ class Rop_Tumblr_Service extends Rop_Services_Abstract {
 	 * @since   8.5.7
 	 * @access  public
 	 *
-	 * @param   object $data Response data from Tumblr.
+	 * @param   array<TumblrAppAccount> $data Accounts list decoded from the RS app pages data.
 	 *
-	 * @return array
+	 * @return list<RopAccount>
 	 */
-	private function get_users_rs_app( $data = null ) {
+	private function get_users_rs_app( $data ) {
 		$users = array();
 
 		foreach ( $data as $page ) {
 
-			$user_details = wp_parse_args(
+			$user_details = array_merge(
+				$this->user_default,
 				array(
 					'id'      => $page['id'],
 					'user'    => $this->normalize_string( $page['account'] ),
 					'account' => $this->normalize_string( $page['user'] ),
 					'img'     => apply_filters( 'rop_custom_tmblr_avatar', $page['img'] ),
-				),
-				$this->user_default
+				)
 			);
 			$users[]      = $user_details;
 		}
@@ -323,7 +330,8 @@ class Rop_Tumblr_Service extends Rop_Services_Abstract {
 	 * @since   8.0.0
 	 * @access  public
 	 *
-	 * @param   array $args The credentials array.
+	 * @param   array<string, mixed> $args The credentials array.
+	 * @return void
 	 */
 	public function set_credentials( $args ) {
 		$this->credentials = $args;
@@ -334,7 +342,7 @@ class Rop_Tumblr_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  public
-	 * @return mixed
+	 * @return RopService|null
 	 */
 	public function get_service() {
 		return $this->service;
@@ -346,9 +354,9 @@ class Rop_Tumblr_Service extends Rop_Services_Abstract {
 	 * @since   8.0.0
 	 * @access  public
 	 *
-	 * @param   array $data The data from the user.
+	 * @param   array<string, mixed> $data The data from the user.
 	 *
-	 * @return mixed
+	 * @return string
 	 */
 	public function sign_in_url( $data ) {
 		$credentials = $data['credentials'];
@@ -377,7 +385,7 @@ class Rop_Tumblr_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  protected
-	 * @return mixed
+	 * @return ''|array<int|string, mixed>
 	 */
 	public function request_api_token() {
 		if ( ! session_id() ) {
@@ -434,14 +442,14 @@ class Rop_Tumblr_Service extends Rop_Services_Abstract {
 	 *
 	 * Also remove the hashtags from the content since they are not clickable.
 	 *
-	 * @param array $post_details The post details array for the post that is being shared.
-	 * @return string
+	 * @param RopPostDetails $post_details The post details array for the post that is being shared.
+	 * @return string|null
 	 */
 	private function get_custom_share_variation_hashtags( $post_details ) {
 
 		// If there's no variations in the DB for this post bail.
 		if ( empty( $this->has_custom_share_variations( $post_details['post_id'] ) ) ) {
-			return;
+			return null;
 		}
 
 		$content = $post_details['content'];
@@ -461,10 +469,10 @@ class Rop_Tumblr_Service extends Rop_Services_Abstract {
 	 * @since   8.0.0
 	 * @access  public
 	 *
-	 * @param   array $post_details The post details to be published by the service.
-	 * @param   array $args Optional arguments needed by the method.
+	 * @param   RopPostDetails       $post_details The post details to be published by the service.
+	 * @param   RopShareArgs|array{} $args Optional arguments needed by the method.
 	 *
-	 * @return mixed
+	 * @return bool
 	 */
 	public function share( $post_details, $args = array() ) {
 
@@ -493,7 +501,7 @@ class Rop_Tumblr_Service extends Rop_Services_Abstract {
 			$post_details = apply_filters( 'rop_tumblr_custom_post_details', $post_details, $hashtags );
 		}
 
-		if ( ! empty( $post_format['hashtags_randomize'] ) && $post_format['hashtags_randomize'] ) {
+		if ( ! empty( $post_format['hashtags_randomize'] ) ) {
 			$hashtags = $this->shuffle_hashtags( $hashtags );
 		}
 
@@ -650,7 +658,7 @@ class Rop_Tumblr_Service extends Rop_Services_Abstract {
 	 * @since   8.5.7
 	 * @access  public
 	 *
-	 * @param   array $account_data Tumblr pages data.
+	 * @param   array<string, mixed> $account_data Tumblr pages data.
 	 *
 	 * @return  bool
 	 */
@@ -659,8 +667,12 @@ class Rop_Tumblr_Service extends Rop_Services_Abstract {
 			return false;
 		}
 
-		$the_id         = unserialize( base64_decode( $account_data['id'] ) );
-		$accounts_array = unserialize( base64_decode( $account_data['pages'] ) );
+		$the_id         = $this->decode_account_payload( $account_data['id'] );
+		$accounts_array = $this->decode_account_payload( $account_data['pages'] );
+
+		if ( false === $the_id || ! is_array( $accounts_array ) ) {
+			return false;
+		}
 
 		$args = array(
 			'oauth_token'        => $accounts_array[0]['credentials']['oauth_token'],
@@ -709,7 +721,8 @@ class Rop_Tumblr_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   8.5.13
 	 * @access  public
-	 * @return mixed
+	 * @param RopAccount $account The account details.
+	 * @return RopAccount
 	 */
 	public function populate_additional_data( $account ) {
 		$account['link'] = sprintf( 'https://tumblr.com/blog/%s', $account['id'] );

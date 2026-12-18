@@ -17,6 +17,7 @@ class Rop_Admin_Notices {
 	 * Displays an upsell for Revive Network plugin
 	 *
 	 * @since    8.7.0
+	 * @return void
 	 */
 	public function rop_revive_network_nag_delayed() {
 

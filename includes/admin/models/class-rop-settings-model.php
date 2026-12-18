@@ -11,6 +11,42 @@
 
 /**
  * Class Rop_Settings_Model
+ *
+ * The general settings. The keys come from the defaults in Rop_Global_Settings, which the
+ * saved option is merged with; the values come from the database, so they stay mixed.
+ *
+ * @phpstan-type RopSelectedPostType array{value: string, name?: string, selected?: bool, ...}
+ * @phpstan-type RopGeneralSettings array{
+ *     default_interval: mixed,
+ *     min_interval: mixed,
+ *     step_interval: mixed,
+ *     minimum_post_age: mixed,
+ *     maximum_post_age: mixed,
+ *     number_of_posts: mixed,
+ *     more_than_once: mixed,
+ *     available_post_types: mixed,
+ *     selected_post_types: array<int, RopSelectedPostType>,
+ *     available_taxonomies: mixed,
+ *     selected_taxonomies: mixed,
+ *     exclude_taxonomies: mixed,
+ *     keyword_filter: mixed,
+ *     exclude_keywords: mixed,
+ *     available_posts: mixed,
+ *     selected_posts: mixed,
+ *     exclude_posts: mixed,
+ *     ga_tracking: mixed,
+ *     beta_user: mixed,
+ *     remote_check: mixed,
+ *     custom_messages: mixed,
+ *     custom_messages_share_order: mixed,
+ *     instant_share: mixed,
+ *     instant_share_default: mixed,
+ *     start_time: mixed,
+ *     minute_interval: mixed,
+ *     available_shorteners?: mixed,
+ *     update_post_published_date?: mixed,
+ *     ...
+ * }
  */
 class Rop_Settings_Model extends Rop_Model_Abstract {
 
@@ -28,15 +64,15 @@ class Rop_Settings_Model extends Rop_Model_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  private
-	 * @var     array $settings The settings array.
+	 * @var     RopGeneralSettings $settings The normalized settings merged with defaults.
 	 */
-	private $settings = array();
+	private $settings;
 	/**
 	 * Holds the defaults settings data.
 	 *
 	 * @since   8.0.0
 	 * @access  private
-	 * @var     array $settings The settings array.
+	 * @var     RopGeneralSettings|array{} $defaults The defaults settings array, empty until the constructor runs.
 	 */
 	private $defaults = array();
 
@@ -49,7 +85,7 @@ class Rop_Settings_Model extends Rop_Model_Abstract {
 	 *
 	 * @since   ?
 	 * @access  private
-	 * @var     array $shorteners The class defaults for shorteners.
+	 * @var     non-empty-array<non-falsy-string, array{id: non-falsy-string, name: non-falsy-string, active: true, is_free: bool}> $shorteners The class defaults for shorteners.
 	 */
 	private static $shorteners = array(
 		'rviv.ly' => array(
@@ -109,6 +145,8 @@ class Rop_Settings_Model extends Rop_Model_Abstract {
 
 	/**
 	 * Setup settings var.
+	 *
+	 * @return void
 	 */
 	private function setup_settings() {
 		$global_settings = new Rop_Global_Settings();
@@ -121,6 +159,10 @@ class Rop_Settings_Model extends Rop_Model_Abstract {
 
 	/**
 	 * Normalize settings.
+	 *
+	 * @param RopGeneralSettings $settings The settings to normalize.
+	 *
+	 * @return RopGeneralSettings
 	 */
 	private function normalize_settings( $settings ) {
 
@@ -157,7 +199,7 @@ class Rop_Settings_Model extends Rop_Model_Abstract {
 	 *
 	 * @param bool $include_dynamic Either we include the dinamyc settings or not.
 	 *
-	 * @return array
+	 * @return RopGeneralSettings
 	 */
 	public function get_settings( $include_dynamic = false ) {
 		/**
@@ -178,9 +220,11 @@ class Rop_Settings_Model extends Rop_Model_Abstract {
 	/**
 	 * Defines the available taxonomies.
 	 *
+	 * @param array<mixed> $selected_post_types The selected post types.
+	 *
 	 * @since   8.0.0
 	 * @access  public
-	 * @return array
+	 * @return list<array{name: string, value: int, tax: string, selected: bool}>
 	 */
 	public function get_available_taxonomies( $selected_post_types ) {
 		$post_selector = new Rop_Posts_Selector_Model();
@@ -194,7 +238,7 @@ class Rop_Settings_Model extends Rop_Model_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  public
-	 * @return mixed
+	 * @return array<int, RopSelectedPostType>
 	 */
 	public function get_selected_post_types() {
 		return $this->settings['selected_post_types'];
@@ -205,7 +249,7 @@ class Rop_Settings_Model extends Rop_Model_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  public
-	 * @return array
+	 * @return list<array{name: string, value: string, selected: bool}>
 	 */
 	public function get_available_post_types() {
 
@@ -245,7 +289,7 @@ class Rop_Settings_Model extends Rop_Model_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  public
-	 * @return mixed
+	 * @return int
 	 */
 	public function get_minimum_post_age() {
 		return intval( $this->settings['minimum_post_age'] );
@@ -256,7 +300,7 @@ class Rop_Settings_Model extends Rop_Model_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  public
-	 * @return mixed
+	 * @return int
 	 */
 	public function get_maximum_post_age() {
 		return intval( $this->settings['maximum_post_age'] );
@@ -278,7 +322,7 @@ class Rop_Settings_Model extends Rop_Model_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  public
-	 * @return mixed
+	 * @return bool
 	 */
 	public function get_more_than_once() {
 		return (bool) $this->settings['more_than_once'];
@@ -314,7 +358,7 @@ class Rop_Settings_Model extends Rop_Model_Abstract {
 	 *
 	 * @since   9.3.7
 	 * @access  public
-	 * @return  array<int, string>
+	 * @return  list<non-empty-string>
 	 */
 	public function get_keyword_filter() {
 		$raw = isset( $this->settings['keyword_filter'] ) ? $this->settings['keyword_filter'] : '';
@@ -331,7 +375,8 @@ class Rop_Settings_Model extends Rop_Model_Abstract {
 	 * @access  public
 	 *
 	 * @param  mixed $raw The raw comma separated keywords.
-	 * @return array<int, string>
+	 * @return list<non-empty-string>
+	 * @phpstan-pure
 	 */
 	public static function parse_keyword_string( $raw ) {
 		if ( ! is_string( $raw ) || '' === trim( $raw ) ) {
@@ -368,9 +413,10 @@ class Rop_Settings_Model extends Rop_Model_Abstract {
 	 * @since   8.0.4
 	 * @access  public
 	 *
-	 * @param int|array $post_id Post id.
+	 * @param int|string|array<int, int|string> $post_id Post id.
 	 *
 	 * @return bool
+	 * @phpstan-assert-if-true int|numeric-string|array<int, int|string> $post_id
 	 */
 	public function add_excluded_posts( $post_id ) {
 		if ( ! is_numeric( $post_id ) && ! is_array( $post_id ) ) {
@@ -422,13 +468,13 @@ class Rop_Settings_Model extends Rop_Model_Abstract {
 	 * @since   8.0.0
 	 * @access  public
 	 *
-	 * @param   array $data The array data to save.
+	 * @param   array<string, mixed> $data The array data to save.
 	 *
-	 * @return mixed
+	 * @return void
 	 */
 	public function save_settings( $data = array() ) {
 		$data = $this->validate_settings( $data );
-		$data = wp_parse_args( $data, $this->settings );
+		$data = array_merge( $this->settings, $data );
 
 		/**
 		 * Check if we need to update timeline.
@@ -448,11 +494,12 @@ class Rop_Settings_Model extends Rop_Model_Abstract {
 	/**
 	 * Sanitize settings data.
 	 *
-	 * @param array $data Data to validate.
+	 * @param array<string, mixed> $data Data to validate.
 	 *
-	 * @return mixed Sanitized data.
+	 * @return array<string, mixed> Sanitized data.
 	 */
 	private function validate_settings( $data ) {
+		$global_settings = new Rop_Global_Settings();
 
 		// TODO Move Pro related logic to pro plugin
 		if ( isset( $data['default_interval'] ) ) {
@@ -462,7 +509,6 @@ class Rop_Settings_Model extends Rop_Model_Abstract {
 				$data['default_interval'] = 0.1;
 			}
 
-			$global_settings = new Rop_Global_Settings();
 			$is_new_user     = (int) get_option( 'rop_is_new_user', 0 );
 			$min_hours       = $is_new_user ? 12 : 5;
 
@@ -545,7 +591,7 @@ class Rop_Settings_Model extends Rop_Model_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  public
-	 * @return mixed
+	 * @return float
 	 */
 	public function get_interval() {
 		return round( $this->settings['default_interval'], 1 );
@@ -554,9 +600,11 @@ class Rop_Settings_Model extends Rop_Model_Abstract {
 	/**
 	 * Remove post id from excluded list.
 	 *
+	 * @param int|string $post_id The post ID.
+	 *
 	 * @since   8.0.0
 	 * @access  public
-	 * @return mixed
+	 * @return bool
 	 */
 	public function remove_excluded_posts( $post_id ) {
 		if ( ! is_numeric( $post_id ) ) {

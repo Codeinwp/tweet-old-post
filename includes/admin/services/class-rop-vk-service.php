@@ -21,6 +21,11 @@ use \VK\Client\VKApiClient;
  *
  * @since   8.6.0
  * @link    https://themeisle.com/
+ *
+ * @phpstan-import-type RopPostDetails from Rop_Post_Format_Helper
+ * @phpstan-import-type RopService from Rop_Services_Abstract
+ * @phpstan-import-type RopShareArgs from Rop_Services_Model
+ * @phpstan-import-type RopAccount from Rop_Services_Abstract
  */
 class Rop_Vk_Service extends Rop_Services_Abstract {
 
@@ -29,7 +34,7 @@ class Rop_Vk_Service extends Rop_Services_Abstract {
 	 *
 	 * @since  8.6.0
 	 * @access protected
-	 * @var    string $service_name The service name.
+	 * @var    'vk' $service_name The service name.
 	 */
 	protected $service_name = 'vk';
 
@@ -49,7 +54,7 @@ class Rop_Vk_Service extends Rop_Services_Abstract {
 		 *
 		 * @since  8.6.0
 		 * @access public
-		 * @return mixed
+		 * @return RopService|null
 		 */
 	public function get_service() {
 		return $this->service;
@@ -73,7 +78,9 @@ class Rop_Vk_Service extends Rop_Services_Abstract {
 	 * @since  8.0.0
 	 * @access public
 	 *
-	 * @param array $args The credentials array.
+	 * @param array<string, mixed> $args The credentials array.
+	 *
+	 * @return void
 	 */
 	public function set_credentials( $args ) {
 		return;
@@ -86,7 +93,7 @@ class Rop_Vk_Service extends Rop_Services_Abstract {
 	 *
 	 * @since  8.6.0
 	 * @access protected
-	 * @return mixed
+	 * @return void
 	 */
 	public function request_api_token() {
 		return;
@@ -104,7 +111,7 @@ class Rop_Vk_Service extends Rop_Services_Abstract {
 	 * @return null abstract method not used for this service specifically.
 	 */
 	public function get_api( $app_id = '', $secret = '' ) {
-		return;
+		return null;
 	}
 
 	/**
@@ -116,7 +123,7 @@ class Rop_Vk_Service extends Rop_Services_Abstract {
 	 * @param string $app_id The APP ID. Default empty.
 	 * @param string $secret The APP Secret. Default empty.
 	 *
-	 * @return mixed
+	 * @return void
 	 */
 	public function set_api( $app_id = '', $secret = '' ) {
 		return;
@@ -129,7 +136,7 @@ class Rop_Vk_Service extends Rop_Services_Abstract {
 	 *
 	 * @since  8.6.0
 	 * @access public
-	 * @return mixed
+	 * @return void
 	 */
 	public function maybe_authenticate() {
 		return;
@@ -139,12 +146,12 @@ class Rop_Vk_Service extends Rop_Services_Abstract {
 	 * Abstract function, not in Use. Method to authenticate an user based on provided credentials.
 	 * Used in DB upgrade.
 	 *
-	 * @param array $args The arguments for service auth.
+	 * @param array<string, mixed> $args The arguments for service auth.
 	 *
-	 * @return bool
+	 * @return null
 	 */
 	public function authenticate( $args = array() ) {
-		return;
+		return null;
 	}
 
 	/**
@@ -154,7 +161,7 @@ class Rop_Vk_Service extends Rop_Services_Abstract {
 	 * @since   8.6.0
 	 * @access  public
 	 *
-	 * @param   array $accounts_data Buffer accounts data.
+	 * @param   array<string, mixed> $accounts_data Buffer accounts data.
 	 *
 	 * @return  bool
 	 */
@@ -165,8 +172,12 @@ class Rop_Vk_Service extends Rop_Services_Abstract {
 			return false;
 		}
 
-		$the_id       = unserialize( base64_decode( $accounts_data['id'] ) );
-		$accounts_array = unserialize( base64_decode( $accounts_data['pages'] ) );
+		$the_id       = $this->decode_account_payload( $accounts_data['id'] );
+		$accounts_array = $this->decode_account_payload( $accounts_data['pages'] );
+
+		if ( false === $the_id || ! is_array( $accounts_array ) ) {
+			return false;
+		}
 
 		$accounts = array();
 
@@ -210,14 +221,14 @@ class Rop_Vk_Service extends Rop_Services_Abstract {
 	 * @since  8.6.0
 	 * @access private
 	 *
-	 * @param array  $post_details The post details to be published by the service.
-	 * @param array  $hashtags Hashtags.
-	 * @param array  $args Optional arguments needed by the method.
-	 * @param int    $owner_id The owner id.
-	 * @param object $client Instance of the client.
-	 * @param string $access_token The access token.
+	 * @param RopPostDetails       $post_details The post details to be published by the service.
+	 * @param string               $hashtags Hashtags.
+	 * @param RopShareArgs|array{} $args Optional arguments needed by the method.
+	 * @param int                  $owner_id The owner id.
+	 * @param VKApiClient          $client Instance of the client.
+	 * @param string               $access_token The access token.
 	 *
-	 * @return array $new_post The post contents
+	 * @return array<string, mixed>|false $new_post The post contents
 	 */
 	private function vk_media_post( $post_details, $hashtags, $args, $owner_id, $client, $access_token ) {
 
@@ -226,14 +237,14 @@ class Rop_Vk_Service extends Rop_Services_Abstract {
 			return false;
 		}
 
-		$attachment_url = $post_details['post_image'];
-
 		// If the post has no image but "Share as image post" is checked
 		// share as an article post
-		if ( empty( $attachment_url ) ) {
+		if ( empty( $post_details['post_image'] ) ) {
 			$this->logger->info( 'No image set for post, but "Share as Image Post" is checked. Falling back to article post' );
 			return $this->vk_article_post( $post_details, $hashtags, $args, $owner_id );
 		}
+
+		$attachment_url = $post_details['post_image'];
 
 		$passed_image_url_host = parse_url( $attachment_url )['host'];
 		$admin_site_url_host = parse_url( get_site_url() )['host'];
@@ -273,10 +284,10 @@ class Rop_Vk_Service extends Rop_Services_Abstract {
 
 		$ch = '';
 		$ch = curl_init( $upload_url );
-		curl_setopt( $ch, CURLOPT_RETURNTRANSFER, 1 );
-		curl_setopt( $ch, CURLOPT_POST, 1 );
+		curl_setopt( $ch, CURLOPT_RETURNTRANSFER, true );
+		curl_setopt( $ch, CURLOPT_POST, true );
 		curl_setopt( $ch, CURLOPT_POSTFIELDS, $data );
-		curl_setopt( $ch, CURLOPT_HEADER, 0 );
+		curl_setopt( $ch, CURLOPT_HEADER, false );
 
 		$response = json_decode( curl_exec( $ch ), true );
 
@@ -321,15 +332,15 @@ class Rop_Vk_Service extends Rop_Services_Abstract {
 	 * @since  8.6.0
 	 * @access private
 	 *
-	 * @param array  $post_details The post details to be published by the service.
-	 * @param array  $hashtags Hashtags.
-	 * @param string $attachment_path The video attachment URL.
-	 * @param array  $args Optional arguments needed by the method.
-	 * @param int    $owner_id The owner id.
-	 * @param object $client Instance of the client.
-	 * @param string $access_token The access token.
+	 * @param RopPostDetails       $post_details The post details to be published by the service.
+	 * @param string               $hashtags Hashtags.
+	 * @param string               $attachment_path The video attachment URL.
+	 * @param RopShareArgs|array{} $args Optional arguments needed by the method.
+	 * @param int                  $owner_id The owner id.
+	 * @param VKApiClient          $client Instance of the client.
+	 * @param string               $access_token The access token.
 	 *
-	 * @return array $new_post The post contents
+	 * @return array<string, mixed> $new_post The post contents
 	 */
 	private function vk_video_post( $post_details, $hashtags, $attachment_path, $args, $owner_id, $client, $access_token ) {
 
@@ -357,10 +368,10 @@ class Rop_Vk_Service extends Rop_Services_Abstract {
 
 		$ch = '';
 		$ch = curl_init( $upload_url );
-		curl_setopt( $ch, CURLOPT_RETURNTRANSFER, 1 );
-		curl_setopt( $ch, CURLOPT_POST, 1 );
+		curl_setopt( $ch, CURLOPT_RETURNTRANSFER, true );
+		curl_setopt( $ch, CURLOPT_POST, true );
 		curl_setopt( $ch, CURLOPT_POSTFIELDS, $data );
-		curl_setopt( $ch, CURLOPT_HEADER, 0 );
+		curl_setopt( $ch, CURLOPT_HEADER, false );
 
 		$response = json_decode( curl_exec( $ch ), true );
 
@@ -385,12 +396,12 @@ class Rop_Vk_Service extends Rop_Services_Abstract {
 	 * @since  8.6.0
 	 * @access private
 	 *
-	 * @param array $post_details The post details to be published by the service.
-	 * @param array $hashtags Hashtags.
-	 * @param array $args Optional arguments needed by the method.
-	 * @param int   $owner_id The owner id.
+	 * @param RopPostDetails       $post_details The post details to be published by the service.
+	 * @param string               $hashtags Hashtags.
+	 * @param RopShareArgs|array{} $args Optional arguments needed by the method.
+	 * @param int                  $owner_id The owner id.
 	 *
-	 * @return array $new_post The post contents
+	 * @return array{owner_id: int, friends_only: 0, message: string}
 	 */
 	private function vk_text_post( $post_details, $hashtags, $args, $owner_id ) {
 
@@ -410,11 +421,12 @@ class Rop_Vk_Service extends Rop_Services_Abstract {
 	 * @since  8.6.0
 	 * @access private
 	 *
-	 * @param array $post_details The post details to be published by the service.
-	 * @param array $hashtags Hashtags.
-	 * @param array $args Optional arguments needed by the method.
+	 * @param RopPostDetails       $post_details The post details to be published by the service.
+	 * @param string               $hashtags Hashtags.
+	 * @param RopShareArgs|array{} $args Optional arguments needed by the method.
+	 * @param int                  $owner_id The owner id.
 	 *
-	 * @return object
+	 * @return array{owner_id: int, friends_only: 0, message: string, attachments?: string}
 	 */
 	private function vk_article_post( $post_details, $hashtags, $args, $owner_id ) {
 
@@ -438,10 +450,10 @@ class Rop_Vk_Service extends Rop_Services_Abstract {
 	 * @since  8.6.0
 	 * @access public
 	 *
-	 * @param array $post_details The post details to be published by the service.
-	 * @param array $args Optional arguments needed by the method.
+	 * @param RopPostDetails       $post_details The post details to be published by the service.
+	 * @param RopShareArgs|array{} $args Optional arguments needed by the method.
 	 *
-	 * @return mixed
+	 * @return bool
 	 */
 	public function share( $post_details, $args = array() ) {
 
@@ -468,7 +480,7 @@ class Rop_Vk_Service extends Rop_Services_Abstract {
 
 		$hashtags = $post_details['hashtags'];
 
-		if ( ! empty( $post_format['hashtags_randomize'] ) && $post_format['hashtags_randomize'] ) {
+		if ( ! empty( $post_format['hashtags_randomize'] ) ) {
 			$hashtags = $this->shuffle_hashtags( $hashtags );
 		}
 
@@ -554,7 +566,8 @@ class Rop_Vk_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   8.5.13
 	 * @access  public
-	 * @return mixed
+	 * @param RopAccount $account The account details.
+	 * @return RopAccount
 	 */
 	public function populate_additional_data( $account ) {
 		$account['link'] = sprintf( 'https://vk.com/id%s', $account['id'] );

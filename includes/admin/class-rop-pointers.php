@@ -17,6 +17,7 @@ class Rop_Pointers {
 	 *
 	 * @since   8.1.4
 	 * @access  public
+	 * @return void
 	 */
 	public function rop_setup_pointer_support() {
 		wp_enqueue_style( 'wp-pointer' );
@@ -28,6 +29,7 @@ class Rop_Pointers {
 	 *
 	 * @since   8.1.4
 	 * @access  public
+	 * @return void
 	 */
 	public function rop_pointer_button_css() {
 		$side = is_rtl() ? 'right' : 'left';
@@ -50,6 +52,7 @@ class Rop_Pointers {
 	 *
 	 * @since   8.1.4
 	 * @access  public
+	 * @return array{pointers: array<string, array<string, mixed>>}|void Pointers config, or nothing when the pointers were already queued or the plugin is set up.
 	 */
 	public function create_rop_menu_pointer() {
 
@@ -87,6 +90,7 @@ class Rop_Pointers {
 	 *
 	 * @since   8.1.4
 	 * @access  public
+	 * @return array{pointers: array<string, array<string, mixed>>}|void Pointers config, or nothing when the pointers were already queued or the plugin is set up.
 	 */
 	public function create_rop_dashboard_pointers() {
 
@@ -389,6 +393,7 @@ class Rop_Pointers {
 	 *
 	 * @since   8.1.4
 	 * @access  public
+	 * @return void
 	 */
 	public function rop_enqueue_pointers() {
 

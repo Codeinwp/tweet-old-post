@@ -1,5 +1,5 @@
 parameters:
-	level: 6
+	level: 8
 	paths:
 		- %currentWorkingDirectory%/tweet-old-post.php
 		- %currentWorkingDirectory%/class-rop-autoloader.php
@@ -7,6 +7,10 @@ parameters:
 		- %currentWorkingDirectory%/cron-system
 	bootstrapFiles:
 		- %currentWorkingDirectory%/tests/php/static-analysis-stubs/symbols.php
+	# Defined at runtime from options, so their value is not known statically.
+	dynamicConstantNames:
+		- ROP_DEBUG
+		- ROP_CRON_ALTERNATIVE
 includes:
 	- %currentWorkingDirectory%/vendor/szepeviktor/phpstan-wordpress/extension.neon
 	- %currentWorkingDirectory%/phpstan-baseline.neon

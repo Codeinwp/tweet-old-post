@@ -27,7 +27,7 @@ class Rop_Registration_Check {
 	/**
 	 * Defining endpoint namespace.
 	 *
-	 * @var string Endpoint namespace.
+	 * @var non-empty-string Endpoint namespace.
 	 * @since 8.5.5
 	 * @access private
 	 * @static
@@ -37,7 +37,7 @@ class Rop_Registration_Check {
 	/**
 	 * Defined endpoint version.
 	 *
-	 * @var string Endpoint version.
+	 * @var non-empty-string Endpoint version.
 	 * @since 8.5.5
 	 * @access private
 	 * @static
@@ -47,7 +47,7 @@ class Rop_Registration_Check {
 	/**
 	 * Defined endpoint base.
 	 *
-	 * @var string Endpoint base tag.
+	 * @var non-falsy-string Endpoint base tag.
 	 * @since 8.5.5
 	 * @access private
 	 * @static
@@ -61,6 +61,7 @@ class Rop_Registration_Check {
 	 *
 	 * @since 8.5.5
 	 * @access public
+	 * @return void
 	 */
 	public function register_routes() {
 
@@ -92,8 +93,9 @@ class Rop_Registration_Check {
 	 * Retrieves end-point data and responds with json element.
 	 *
 	 * @param WP_REST_Request $request End-point data sent to the endpoint.
+	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
 	 *
-	 * @return void
+	 * @return never
 	 * @since 8.5.5
 	 * @access public
 	 */
@@ -122,7 +124,7 @@ class Rop_Registration_Check {
 	 * Handles the endpoint restriction.
 	 * Here we will validate the client token.
 	 *
-	 * @return bool
+	 * @return true
 	 * @since 8.5.5
 	 * @access public
 	 */
@@ -137,6 +139,7 @@ class Rop_Registration_Check {
 	 *
 	 * @since 8.5.5
 	 * @access public
+	 * @return void
 	 */
 	public function init_rest_api_route() {
 		add_action( 'rest_api_init', array( &$this, 'register_routes' ) );

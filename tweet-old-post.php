@@ -55,6 +55,7 @@ if ( defined( 'PHP_VERSION' ) ) {
  * Shows a notice with a doc link to a fix for sites which have Buffer connected.
  *
  * @since    8.6.2
+ * @return void
  */
 function rop_buffer_present_notice() {
 	?>
@@ -71,6 +72,7 @@ function rop_buffer_present_notice() {
  * Disables ROP if any are found
  *
  * @since    8.6.2
+ * @return void
  */
 function rop_buffer_present() {
 
@@ -101,6 +103,7 @@ add_action( 'init', 'rop_buffer_present', 1 );
  * Shows a notice for sites running PHP less than 5.6.
  *
  * @since    8.1.4
+ * @return void
  */
 function rop_php_notice() {
 	?>
@@ -115,6 +118,7 @@ function rop_php_notice() {
  * Deactivates Revive Old Posts.
  *
  * @since    8.1.4
+ * @return void
  */
 function deactivate_rop() {
 	if ( is_plugin_active( 'tweet-old-post/tweet-old-post.php' ) ) {
@@ -125,6 +129,8 @@ function deactivate_rop() {
 /**
  * The code that runs during plugin activation.
  * This action is documented in includes/class-rop-activator.php
+ *
+ * @return void
  */
 function rop_activation() {
 	Rop_Activator::activate();
@@ -133,6 +139,8 @@ function rop_activation() {
 /**
  * The code that runs during plugin deactivation.
  * This action is documented in includes/class-rop-deactivator.php
+ *
+ * @return void
  */
 function rop_deactivation() {
 	Rop_Deactivator::deactivate();
@@ -149,6 +157,7 @@ register_deactivation_hook( __FILE__, 'rop_deactivation' );
  * not affect the page life cycle.
  *
  * @since    8.0.0
+ * @return void
  */
 function run_rop() {
 

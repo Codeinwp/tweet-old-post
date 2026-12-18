@@ -17,6 +17,13 @@
  *
  * @since   8.0.0
  * @link    https://themeisle.com/
+ *
+ * @phpstan-import-type RopPostDetails from Rop_Post_Format_Helper
+ * @phpstan-import-type RopService from Rop_Services_Abstract
+ * @phpstan-import-type RopShareArgs from Rop_Services_Model
+ * @phpstan-import-type RopAccount from Rop_Services_Abstract
+ *
+ * @phpstan-type PinterestUser object{username: string, first_name: string, last_name: string, image: array{small: mixed, ...}}
  */
 class Rop_Pinterest_Service extends Rop_Services_Abstract {
 
@@ -25,7 +32,7 @@ class Rop_Pinterest_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  private
-	 * @var     array $user An instance of the current user.
+	 * @var     array<string, mixed> $user An instance of the current user.
 	 */
 	public $user;
 	/**
@@ -33,7 +40,7 @@ class Rop_Pinterest_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  protected
-	 * @var     string $service_name The service name.
+	 * @var     'pinterest' $service_name The service name.
 	 */
 	protected $service_name = 'pinterest';
 	/**
@@ -41,7 +48,7 @@ class Rop_Pinterest_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  private
-	 * @var     array $permissions The Pinterest required permissions.
+	 * @var     list<string> $permissions The Pinterest required permissions.
 	 */
 	private $permissions = array( 'read_public', 'write_public' );
 
@@ -76,7 +83,7 @@ class Rop_Pinterest_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  public
-	 * @return mixed
+	 * @return false|void
 	 */
 	public function authorize() {
 		header( 'Content-Type: text/html' );
@@ -110,8 +117,8 @@ class Rop_Pinterest_Service extends Rop_Services_Abstract {
 	 * @since   8.0.0
 	 * @access  protected
 	 *
-	 * @return mixed|void
-	 * @throws Exception Capture all exceptions.
+	 * @return void
+	 * @throws Exception When the OAuth token response has no access token.
 	 */
 	public function request_api_token() {
 		if ( ! session_id() ) {
@@ -160,7 +167,7 @@ class Rop_Pinterest_Service extends Rop_Services_Abstract {
 	 * @param   string $app_id The Pinterest APP ID. Default empty.
 	 * @param   string $secret The Pinterest APP Secret. Default empty.
 	 *
-	 * @return mixed
+	 * @return false|void
 	 */
 	public function set_api( $app_id = '', $secret = '' ) {
 		try {
@@ -181,7 +188,7 @@ class Rop_Pinterest_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  public
-	 * @return mixed
+	 * @return bool
 	 */
 	public function maybe_authenticate() {
 		if ( ! session_id() ) {
@@ -220,7 +227,7 @@ class Rop_Pinterest_Service extends Rop_Services_Abstract {
 	 * Method to authenticate an user based on provided credentials.
 	 * Used in DB upgrade.
 	 *
-	 * @param array $args The arguments for Pinterest service auth.
+	 * @param array<string, mixed> $args The arguments for Pinterest service auth.
 	 *
 	 * @return bool
 	 */
@@ -285,7 +292,8 @@ class Rop_Pinterest_Service extends Rop_Services_Abstract {
 	 * @since   8.0.0
 	 * @access  public
 	 *
-	 * @param   array $args The credentials array.
+	 * @param   array<string, mixed> $args The credentials array.
+	 * @return void
 	 */
 	public function set_credentials( $args ) {
 		$this->credentials = $args;
@@ -297,7 +305,9 @@ class Rop_Pinterest_Service extends Rop_Services_Abstract {
 	 * @param object $api The api object.
 	 * @param object $user The user object.
 	 *
-	 * @return array
+	 * @phpstan-param PinterestUser $user
+	 *
+	 * @return list<RopAccount>
 	 */
 	private function get_boards( $api, $user ) {
 		$user_boards = array();
@@ -338,7 +348,7 @@ class Rop_Pinterest_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  public
-	 * @return mixed
+	 * @return RopService|null
 	 */
 	public function get_service() {
 		return $this->service;
@@ -350,7 +360,7 @@ class Rop_Pinterest_Service extends Rop_Services_Abstract {
 	 * @since   8.0.0
 	 * @access  public
 	 *
-	 * @param   array $data The data from the user.
+	 * @param   array<string, mixed> $data The data from the user.
 	 *
 	 * @return mixed
 	 */
@@ -374,10 +384,10 @@ class Rop_Pinterest_Service extends Rop_Services_Abstract {
 	 * @since   8.0.0
 	 * @access  public
 	 *
-	 * @param   array $post_details The post details to be published by the service.
-	 * @param   array $args Optional arguments needed by the method.
+	 * @param   RopPostDetails       $post_details The post details to be published by the service.
+	 * @param   RopShareArgs|array{} $args Optional arguments needed by the method.
 	 *
-	 * @return mixed
+	 * @return bool
 	 */
 	public function share( $post_details, $args = array() ) {
 
@@ -468,7 +478,7 @@ class Rop_Pinterest_Service extends Rop_Services_Abstract {
 	 * @param int    $image_id Media image ID.
 	 * @param string $requested_size Media image requested size.
 	 *
-	 * @return bool|string
+	 * @return string|false
 	 */
 	function this_image_realpath_to_uploads( $image_id = 0, $requested_size = 'large' ) {
 		if ( empty( $image_id ) ) {
@@ -520,7 +530,7 @@ class Rop_Pinterest_Service extends Rop_Services_Abstract {
 	 * @since 8.5.0
 	 * @param string $image_path Image http url for which to obtain the media ID.
 	 *
-	 * @return bool|int
+	 * @return int<0, max>|false
 	 */
 	public function retrieve_image_id_from_db( $image_path = '' ) {
 		global $wpdb;
@@ -553,7 +563,8 @@ class Rop_Pinterest_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   8.5.13
 	 * @access  public
-	 * @return mixed
+	 * @param RopAccount $account The account details.
+	 * @return RopAccount
 	 */
 	public function populate_additional_data( $account ) {
 		$account['link'] = 'https://pinterest.com';

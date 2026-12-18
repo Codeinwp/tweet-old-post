@@ -11,6 +11,8 @@
 
 /**
  * Class Rop_Queue_Model
+ *
+ * @phpstan-import-type RopPostDetails from Rop_Post_Format_Helper
  */
 class Rop_Queue_Model extends Rop_Model_Abstract {
 
@@ -28,7 +30,7 @@ class Rop_Queue_Model extends Rop_Model_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  private
-	 * @var     string $queue The queue option key.
+	 * @var     'queue' $queue_namespace The queue option key.
 	 */
 	private $queue_namespace = 'queue';
 	/**
@@ -36,7 +38,7 @@ class Rop_Queue_Model extends Rop_Model_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  private
-	 * @var     array $queue The active queue array.
+	 * @var     array<string, array<int, array<int, int>>> $queue The active queue array.
 	 */
 	private $queue;
 	/**
@@ -78,11 +80,11 @@ class Rop_Queue_Model extends Rop_Model_Abstract {
 	/**
 	 * Update a queue object with custom data, passed by the user.
 	 *
-	 * @param string $account_id The account ID.
-	 * @param int    $post_id The post ID referenced.
-	 * @param array  $custom_data The custom data.
+	 * @param string               $account_id The account ID.
+	 * @param int                  $post_id The post ID referenced.
+	 * @param array<string, mixed> $custom_data The custom data.
 	 *
-	 * @return bool
+	 * @return true
 	 * @since   8.0.0
 	 * @access  public
 	 */
@@ -105,7 +107,7 @@ class Rop_Queue_Model extends Rop_Model_Abstract {
 	 * @param string $account_id The account ID.
 	 * @param bool   $refresh Whether to refresh the rop_data property in parent abstract class with new rop_data option value.
 	 *
-	 * @return mixed
+	 * @return bool
 	 * @since   8.0.0
 	 * @access  public
 	 */
@@ -133,7 +135,9 @@ class Rop_Queue_Model extends Rop_Model_Abstract {
 	/**
 	 * Update queue object.
 	 *
-	 * @param array $queue New queue to update.
+	 * @param array<string, array<int, array<int, int>>> $queue New queue to update.
+	 *
+	 * @return void
 	 */
 	public function update_queue( $queue ) {
 		$this->set( $this->queue_namespace, $queue );
@@ -145,6 +149,7 @@ class Rop_Queue_Model extends Rop_Model_Abstract {
 	 *
 	 * @param string $account_id The account ID.
 	 *
+	 * @return void
 	 * @since   8.0.0
 	 * @access  public
 	 */
@@ -187,7 +192,7 @@ class Rop_Queue_Model extends Rop_Model_Abstract {
 	 * Method to retrieve the queue based on the number of timeline events.
 	 * It creates the queue order, refill it in case that we don't have enought elements.
 	 *
-	 * @return array
+	 * @return array<string, array<int, array<int, int>>>
 	 * @since   8.0.0
 	 * @access  public
 	 */
@@ -288,7 +293,7 @@ class Rop_Queue_Model extends Rop_Model_Abstract {
 	/**
 	 * Method to retrieve the queue formatted for display.
 	 *
-	 * @return array
+	 * @return list<array{time: int, post_data: array{time: int, account_id: string, date: string, post_id: int, content: RopPostDetails|array{}}, post_id: int}>
 	 * @since   8.0.0
 	 * @access  public
 	 */
@@ -355,7 +360,7 @@ class Rop_Queue_Model extends Rop_Model_Abstract {
 	 *
 	 * @access  public
 	 *
-	 * @return array
+	 * @return array<string, array<int, array{post: array{int}, custom_instant_share_message: mixed}>>
 	 */
 	public function build_queue_publish_now() {
 		$selector = new Rop_Posts_Selector_Model();
@@ -442,8 +447,8 @@ class Rop_Queue_Model extends Rop_Model_Abstract {
 	/**
 	 * Drop a publish now request without sharing it.
 	 *
-	 * @param int    $post_id The post ID.
-	 * @param string $reason  Why the request was dropped, for the log line.
+	 * @param positive-int $post_id The post ID.
+	 * @param string       $reason  Why the request was dropped, for the log line.
 	 *
 	 * @return void
 	 */
@@ -467,7 +472,7 @@ class Rop_Queue_Model extends Rop_Model_Abstract {
 	/**
 	 * Method to build the queue according to the timeline.
 	 *
-	 * @return array
+	 * @return array<string, array<int, array<string, mixed>>>
 	 * @since   8.0.0
 	 * @access  public
 	 */
@@ -500,7 +505,7 @@ class Rop_Queue_Model extends Rop_Model_Abstract {
 	 * @param integer $post_id A WordPress Post Object.
 	 * @param string  $account_id The account ID.
 	 *
-	 * @return array
+	 * @return RopPostDetails|array{}
 	 * @since   8.0.0
 	 * @access  private
 	 */
@@ -514,6 +519,8 @@ class Rop_Queue_Model extends Rop_Model_Abstract {
 
 	/**
 	 * Method to clear the queue
+	 *
+	 * @param string|false $account_id The account ID to clear, or false to clear all.
 	 *
 	 * @return void
 	 * @since   8.0.0

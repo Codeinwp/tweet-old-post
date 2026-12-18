@@ -17,6 +17,11 @@
  *
  * @since   9.3.0
  * @link    https://themeisle.com/
+ *
+ * @phpstan-import-type RopPostDetails from Rop_Post_Format_Helper
+ * @phpstan-import-type RopService from Rop_Services_Abstract
+ * @phpstan-import-type RopShareArgs from Rop_Services_Model
+ * @phpstan-import-type RopAccount from Rop_Services_Abstract
  */
 class Rop_Bluesky_Service extends Rop_Services_Abstract {
 
@@ -25,7 +30,7 @@ class Rop_Bluesky_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   9.3.0
 	 * @access  protected
-	 * @var     string $service_name The service name.
+	 * @var     'bluesky' $service_name The service name.
 	 */
 	protected $service_name = 'bluesky';
 
@@ -61,7 +66,7 @@ class Rop_Bluesky_Service extends Rop_Services_Abstract {
 	 * @param string $password   The Bluesky app password.
 	 * @param string $refresh_token The refresh token for the API.
 	 *
-	 * @return Rop_Bluesky_Api
+	 * @return Rop_Bluesky_Api|null
 	 */
 	public function get_api( $identifier = '', $password = '', $refresh_token = '' ) {
 		if ( null === $this->api ) {
@@ -81,7 +86,7 @@ class Rop_Bluesky_Service extends Rop_Services_Abstract {
 	 * @param string $password   The Bluesky app password.
 	 * @param string $refresh_token The refresh token for the API.
 	 *
-	 * @return mixed
+	 * @return false|void
 	 */
 	public function set_api( $identifier = '', $password = '', $refresh_token = '' ) {
 		try {
@@ -107,6 +112,7 @@ class Rop_Bluesky_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   9.3.0
 	 * @access  public
+	 * @param array<string, mixed> $args The arguments for service auth.
 	 */
 	public function authenticate( $args = array() ) {}
 
@@ -116,7 +122,8 @@ class Rop_Bluesky_Service extends Rop_Services_Abstract {
 	 * @since   9.3.0
 	 * @access  public
 	 *
-	 * @param   array $args The credentials array.
+	 * @param   array<string, mixed> $args The credentials array.
+	 * @return void
 	 */
 	public function set_credentials( $args ) {
 		$this->credentials = $args;
@@ -127,7 +134,7 @@ class Rop_Bluesky_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   9.3.0
 	 * @access  public
-	 * @return mixed
+	 * @return RopService|null
 	 */
 	public function get_service() {
 		return $this->service;
@@ -140,7 +147,7 @@ class Rop_Bluesky_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   9.3.0
 	 * @access  protected
-	 * @return mixed
+	 * @return void
 	 */
 	public function request_api_token() {}
 
@@ -150,10 +157,10 @@ class Rop_Bluesky_Service extends Rop_Services_Abstract {
 	 * @since   9.3.0
 	 * @access  public
 	 *
-	 * @param   array $post_details The post details to be published by the service.
-	 * @param   array $args Optional arguments needed by the method.
+	 * @param   RopPostDetails       $post_details The post details to be published by the service.
+	 * @param   RopShareArgs|array{} $args Optional arguments needed by the method.
 	 *
-	 * @return mixed
+	 * @return bool
 	 * @throws Exception If there is an error during the sharing process.
 	 */
 	public function share( $post_details, $args = array() ) {
@@ -173,7 +180,7 @@ class Rop_Bluesky_Service extends Rop_Services_Abstract {
 		$post_format         = $model->get_post_format( $post_details['account_id'] );
 		$hashtags            = $post_details['hashtags'];
 
-		if ( ! empty( $post_format['hashtags_randomize'] ) && $post_format['hashtags_randomize'] ) {
+		if ( ! empty( $post_format['hashtags_randomize'] ) ) {
 			$hashtags = $this->shuffle_hashtags( $hashtags );
 		}
 
@@ -264,6 +271,7 @@ class Rop_Bluesky_Service extends Rop_Services_Abstract {
 	 * limit than an image embed, so the filtered limit is capped to it.
 	 *
 	 * @param array<string, mixed> $post_details The post details to be published.
+	 * @phpstan-param RopPostDetails $post_details
 	 * @return int
 	 */
 	private function get_image_byte_limit( array $post_details ): int {
@@ -290,7 +298,7 @@ class Rop_Bluesky_Service extends Rop_Services_Abstract {
 	 * @since   9.3.7
 	 * @access  private
 	 *
-	 * @param   array<string, mixed> $post_details The post details to be published.
+	 * @param   RopPostDetails $post_details The post details to be published.
 	 * @return  string The image URL to upload.
 	 */
 	private function get_blob_safe_image_url( $post_details ) {
@@ -372,7 +380,7 @@ class Rop_Bluesky_Service extends Rop_Services_Abstract {
 	 * @since   8.4.0
 	 * @access  public
 	 *
-	 * @param   array $data Account data.
+	 * @param   array<string, mixed> $data Account data.
 	 *
 	 * @return  bool
 	 * @throws Exception If there is an error during the account creation process.
@@ -433,7 +441,9 @@ class Rop_Bluesky_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   8.5.13
 	 * @access  public
-	 * @return mixed
+	 * @template TAccount of RopAccount
+	 * @param TAccount $account The account details.
+	 * @return TAccount
 	 */
 	public function populate_additional_data( $account ) {
 		return $account;
