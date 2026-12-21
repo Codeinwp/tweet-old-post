@@ -29,6 +29,8 @@ class Test_RopFacebookPageEntry extends WP_UnitTestCase {
 		$response = ( new Rop_Rest_Api() )->api( $request );
 
 		$this->assertSame( '400', $response['code'] );
+		// The sign-in flow shows an error only when success is false.
+		$this->assertFalse( $response['data']['success'] );
 		// Read the raw option: get_authenticated_services() hides an entry without a service name.
 		$data = get_option( 'rop_data', array() );
 		$this->assertEmpty( isset( $data['services'] ) ? $data['services'] : array() );
@@ -69,6 +71,8 @@ class Test_RopFacebookPageEntry extends WP_UnitTestCase {
 		$response = ( new Rop_Rest_Api() )->api( $request );
 
 		$this->assertSame( '400', $response['code'] );
+		// The sign-in flow shows an error only when success is false.
+		$this->assertFalse( $response['data']['success'] );
 		$data = get_option( 'rop_data', array() );
 		$this->assertEmpty( isset( $data['services'] ) ? $data['services'] : array() );
 	}

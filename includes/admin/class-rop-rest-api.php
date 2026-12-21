@@ -1195,7 +1195,7 @@ class Rop_Rest_Api {
 	private function rejected_account_response( $service_name ) {
 		$this->response->set_code( '400' )
 					   ->set_message( sprintf( 'Could not add the %s account, the authorization data was invalid.', $service_name ) )
-					   ->set_data( array() );
+					   ->set_data( array( 'success' => false ) );
 
 		return $this->response->to_array();
 	}
