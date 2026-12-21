@@ -1426,4 +1426,77 @@ class Test_RopPublishNow extends WP_UnitTestCase {
 		$this->assertSame( 'expired', $history[ $account_id ] );
 		$this->assertSame( 'done', get_post_meta( $post_id, 'rop_publish_now_status', true ) );
 	}
+
+	/**
+	 * A share result read inside the lock sees a share another request saved
+	 * after this request cached the post's meta.
+	 */
+	public function test_history_write_reads_meta_saved_by_another_request(): void {
+		global $wpdb;
+		$account_id = Rop_InitAccounts::get_account_id();
+		$extra      = $this->connect_extra_accounts();
+		$post_id    = $this->queue_post();
+		$history    = get_post_meta( $post_id, 'rop_publish_now_history', true );
+		$history[]  = array(
+			'account'   => $extra[0],
+			'service'   => 'twitter',
+			'timestamp' => time(),
+			'status'    => 'queued',
+		);
+		$saved      = array(
+			'rop_publish_now_history'  => $history,
+			'rop_publish_now_accounts' => array( $extra[0] => '' ),
+		);
+		foreach ( $saved as $meta_key => $meta_value ) {
+			$wpdb->update(
+				$wpdb->postmeta,
+				array( 'meta_value' => maybe_serialize( $meta_value ) ),
+				array(
+					'post_id'  => $post_id,
+					'meta_key' => $meta_key,
+				)
+			);
+		}
+
+		( new Rop_Admin() )->update_publish_now_history(
+			$post_id,
+			array(
+				'account'   => $account_id,
+				'service'   => 'twitter',
+				'timestamp' => time(),
+				'status'    => 'success',
+			)
+		);
+
+		$this->assertSame( 'queued', get_post_meta( $post_id, 'rop_publish_now_status', true ) );
+		$this->assertSame( array( $extra[0] ), array_keys( ( new Rop_Queue_Model() )->build_queue_publish_now() ) );
+	}
+
+	/**
+	 * Publishing a scheduled post through REST shares the selection the request saves.
+	 */
+	public function test_rest_publish_of_scheduled_post_shares_the_saved_selection(): void {
+		( new Rop_Admin() )->register_meta();
+		$extra   = $this->connect_extra_accounts();
+		$post_id = self::factory()->post->create(
+			array(
+				'post_status' => 'future',
+				'post_date'   => gmdate( 'Y-m-d H:i:s', time() + DAY_IN_SECONDS ),
+			)
+		);
+		update_post_meta( $post_id, 'rop_publish_now', 'yes' );
+		update_post_meta( $post_id, 'rop_publish_now_accounts', array( Rop_InitAccounts::get_account_id() => '' ) );
+
+		$publish = new WP_REST_Request( 'POST', '/wp/v2/posts/' . $post_id );
+		$publish->set_body_params(
+			array(
+				'status'   => 'publish',
+				'date_gmt' => gmdate( 'Y-m-d H:i:s' ),
+				'meta'     => array( 'rop_publish_now_accounts' => array( $extra[0] => '' ) ),
+			)
+		);
+		$this->assertSame( 200, rest_do_request( $publish )->get_status() );
+
+		$this->assertSame( array( $extra[0] ), array_keys( ( new Rop_Queue_Model() )->build_queue_publish_now() ) );
+	}
 }

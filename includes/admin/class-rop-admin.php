@@ -28,6 +28,13 @@ class Rop_Admin {
 	 * @var array<int, array-key>|null
 	 */
 	private static $instant_share_accounts = null;
+
+	/**
+	 * The post whose REST update saves an instant share selection; 0 outside of one.
+	 *
+	 * @var int
+	 */
+	private static $rest_selection_post = 0;
 	/**
 	 * Allowed screen ids used for assets enqueue.
 	 *
@@ -967,6 +974,11 @@ class Rop_Admin {
 			return;
 		}
 
+		// Core saves this request's selection after the transition; the after-insert hook queues it.
+		if ( self::$rest_selection_post === $post->ID ) {
+			return;
+		}
+
 		$this->maybe_publish_now( $post->ID, true, $new_status );
 	}
 
@@ -986,6 +998,10 @@ class Rop_Admin {
 	 * @return void
 	 */
 	public function maybe_publish_now_after_insert( $post_id, $post, $update, $post_before ) {
+		if ( self::$rest_selection_post === $post_id ) {
+			self::$rest_selection_post = 0;
+		}
+
 		if ( $post_before instanceof WP_Post && 'publish' === $post_before->post_status ) {
 			if ( empty( $_POST['publish_now'] ) ) {
 				return;
@@ -1303,7 +1319,11 @@ class Rop_Admin {
 			$server_owned['rop_publish_now_accounts'] = true;
 		}
 
-		$request->set_param( 'meta', array_diff_key( $meta, $server_owned ) );
+		$meta = array_diff_key( $meta, $server_owned );
+		$request->set_param( 'meta', $meta );
+
+		$selection                 = array_intersect_key( $meta, array_flip( array( 'rop_publish_now', 'rop_publish_now_accounts' ) ) );
+		self::$rest_selection_post = $selection ? $post_id : 0;
 
 		return $response;
 	}

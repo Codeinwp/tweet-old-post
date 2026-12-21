@@ -547,6 +547,9 @@ class Rop_Queue_Model extends Rop_Model_Abstract {
 			return $busy();
 		}
 
+		// Another request may have changed the meta since this request cached it.
+		wp_cache_delete( $post_id, 'post_meta' );
+
 		if ( '1' !== $acquired ) {
 			return $work();
 		}
