@@ -877,6 +877,8 @@ class Test_RopPublishNow extends WP_UnitTestCase {
 		$this->assertTrue( $this->rest_share( $post_id, array( $extra[0] => '' ) )->get_data()['success'] );
 
 		$this->assertSame( array( $extra[0] ), array_keys( ( new Rop_Queue_Model() )->build_queue_publish_now() ) );
+		$history = get_post_meta( $post_id, 'rop_publish_now_history', true );
+		$this->assertSame( 'expired', $history[0]['status'] );
 	}
 
 	/**
@@ -973,12 +975,25 @@ class Test_RopPublishNow extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Hold a post's instant share lock from another database connection, as a concurrent request would.
+	 *
+	 * @param int $post_id The post ID.
+	 *
+	 * @return wpdb The connection holding the lock; close it to release the lock.
+	 */
+	private function hold_share_lock_elsewhere( int $post_id ): wpdb {
+		$other = new wpdb( DB_USER, DB_PASSWORD, DB_NAME, DB_HOST );
+		$other->get_var( $other->prepare( 'SELECT GET_LOCK(%s, 0)', 'rop_publish_now_' . md5( 'wptests_' . $post_id ) ) );
+
+		return $other;
+	}
+
+	/**
 	 * A share is refused, not run unlocked, while another request holds the post.
 	 */
 	public function test_share_is_refused_while_another_request_holds_the_post(): void {
 		$post_id = $this->published_post_ready_for_edit();
-		$other   = new wpdb( DB_USER, DB_PASSWORD, DB_NAME, DB_HOST );
-		$other->get_var( $other->prepare( 'SELECT GET_LOCK(%s, 0)', 'rop_publish_now_' . md5( 'wptests_' . $post_id ) ) );
+		$other   = $this->hold_share_lock_elsewhere( $post_id );
 
 		$response = $this->rest_share( $post_id, array( Rop_InitAccounts::get_account_id() => '' ) );
 		$other->close();
@@ -1070,5 +1085,94 @@ class Test_RopPublishNow extends WP_UnitTestCase {
 		remove_filter( 'query', $count );
 
 		$this->assertSame( 1, $get_locks );
+	}
+
+	/**
+	 * The publish-share ability reports a busy post instead of a generic failure.
+	 */
+	public function test_ability_share_reports_busy_lock(): void {
+		$post_id = $this->published_post_ready_for_edit();
+		$other   = $this->hold_share_lock_elsewhere( $post_id );
+
+		$result = ( new Rop_Abilities() )->publish_share(
+			array(
+				'post_id'    => $post_id,
+				'account_id' => Rop_InitAccounts::get_account_id(),
+			)
+		);
+		$other->close();
+
+		$this->assertWPError( $result );
+		$this->assertSame( 'rop_share_busy', $result->get_error_code() );
+	}
+
+	/**
+	 * A share for another account does not keep an older pending account alive
+	 * past its own cutoff.
+	 */
+	public function test_new_share_does_not_extend_an_older_pending_account(): void {
+		$first   = Rop_InitAccounts::get_account_id();
+		$extra   = $this->connect_extra_accounts();
+		$post_id = $this->queue_post( 23 * HOUR_IN_SECONDS );
+
+		$this->assertTrue( $this->rest_share( $post_id, array( $extra[0] => '' ) )->get_data()['success'] );
+
+		$expiration = static function (): int {
+			return 22 * HOUR_IN_SECONDS;
+		};
+		add_filter( 'rop_publish_now_expiration', $expiration );
+		$queue = ( new Rop_Queue_Model() )->build_queue_publish_now();
+		remove_filter( 'rop_publish_now_expiration', $expiration );
+
+		$this->assertSame( array( $extra[0] ), array_keys( $queue ) );
+		$history = get_post_meta( $post_id, 'rop_publish_now_history', true );
+		$this->assertSame( $first, $history[0]['account'] );
+		$this->assertSame( 'expired', $history[0]['status'] );
+	}
+
+	/**
+	 * A post the cron could not take because a share request held it is taken
+	 * by the next run.
+	 */
+	public function test_busy_post_is_taken_by_the_next_drain(): void {
+		$account_id = Rop_InitAccounts::get_account_id();
+		$post_id    = $this->queue_post();
+		$other      = $this->hold_share_lock_elsewhere( $post_id );
+
+		$this->assertSame( array(), ( new Rop_Queue_Model() )->build_queue_publish_now() );
+		$other->close();
+
+		$this->assertSame( 'queued', get_post_meta( $post_id, 'rop_publish_now_status', true ) );
+		$this->assertArrayHasKey( $account_id, ( new Rop_Queue_Model() )->build_queue_publish_now() );
+	}
+
+	/**
+	 * When an account is shared to again during the cron, the history lists the
+	 * earlier result before the later one, so the newest entry is the latest result.
+	 */
+	public function test_history_lists_results_in_the_order_they_arrive(): void {
+		$account_id = Rop_InitAccounts::get_account_id();
+		$post_id    = $this->queue_post();
+		$admin      = new Rop_Admin();
+		$result     = function ( string $status ) use ( $admin, $post_id, $account_id ): void {
+			$admin->update_publish_now_history(
+				$post_id,
+				array(
+					'account'   => $account_id,
+					'service'   => 'twitter',
+					'timestamp' => time(),
+					'status'    => $status,
+				)
+			);
+		};
+
+		( new Rop_Queue_Model() )->build_queue_publish_now();
+		$this->rest_share( $post_id, array( $account_id => 'Again' ) );
+		$result( 'error' );
+		( new Rop_Queue_Model() )->build_queue_publish_now();
+		$result( 'success' );
+
+		$history = get_post_meta( $post_id, 'rop_publish_now_history', true );
+		$this->assertSame( array( 'error', 'success' ), wp_list_pluck( $history, 'status' ) );
 	}
 }

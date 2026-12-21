@@ -21,6 +21,13 @@
  * @author     ThemeIsle <friends@themeisle.com>
  */
 class Rop_Admin {
+
+	/**
+	 * Accounts the instant share being queued asked for; null outside of one.
+	 *
+	 * @var array<int, array-key>|null
+	 */
+	private static $instant_share_accounts = null;
 	/**
 	 * Allowed screen ids used for assets enqueue.
 	 *
@@ -1078,13 +1085,16 @@ class Rop_Admin {
 			$publish_now_active_accounts_settings = $_POST['publish_now_accounts'];
 
 			$enabled_accounts = self::pending_instant_share_accounts( $post_id );
+			$requested        = array();
 
 			foreach ( $publish_now_active_accounts_settings as $account_id ) {
 				$custom_message = ! empty( $_POST[ $account_id ] ) ? $_POST[ $account_id ] : '';
 				$enabled_accounts[ $account_id ] = $custom_message;
+				$requested[]                     = $account_id;
 			}
 		} else {
 			$enabled_accounts = get_post_meta( $post_id, 'rop_publish_now_accounts', true );
+			$requested        = self::$instant_share_accounts;
 		}
 
 		if ( ! is_array( $enabled_accounts ) ) {
@@ -1106,7 +1116,8 @@ class Rop_Admin {
 			return;
 		}
 
-		foreach ( $enabled as $account_id ) {
+		// Only the accounts asked for now are queued now; the others keep their own expiry.
+		foreach ( array_intersect( $enabled, $requested ?? $enabled ) as $account_id ) {
 			$this->update_publish_now_history(
 				$post_id,
 				array(
@@ -1151,7 +1162,12 @@ class Rop_Admin {
 				update_post_meta( $post_id, 'rop_publish_now_accounts', array_replace( self::pending_instant_share_accounts( $post_id ), $accounts ) );
 
 				// Inside the lock: the action rewrites the pending accounts too.
-				do_action( 'rop_publish_now_instant_share', $post_id, true );
+				self::$instant_share_accounts = array_keys( $accounts );
+				try {
+					do_action( 'rop_publish_now_instant_share', $post_id, true );
+				} finally {
+					self::$instant_share_accounts = null;
+				}
 
 				return true;
 			},
@@ -1164,25 +1180,24 @@ class Rop_Admin {
 	/**
 	 * The accounts a post is still waiting to be shared to.
 	 *
-	 * A selection left from an earlier save is not pending, and neither is a
-	 * share too old to be sent; that one is retired here.
+	 * A selection left from an earlier save is not pending, and neither is an
+	 * account whose request is too old to be sent; those are expired here.
 	 *
 	 * @param int $post_id The post ID.
 	 *
 	 * @return array<array-key, mixed> Custom share messages, keyed by account ID.
 	 */
 	private static function pending_instant_share_accounts( int $post_id ): array {
-		if (
-			$post_id < 1 ||
-			'queued' !== get_post_meta( $post_id, 'rop_publish_now_status', true ) ||
-			( new Rop_Queue_Model() )->retire_expired_publish_now( $post_id )
-		) {
+		if ( $post_id < 1 || 'queued' !== get_post_meta( $post_id, 'rop_publish_now_status', true ) ) {
 			return array();
 		}
 
 		$pending = get_post_meta( $post_id, 'rop_publish_now_accounts', true );
+		if ( ! is_array( $pending ) || array() === $pending ) {
+			return array();
+		}
 
-		return is_array( $pending ) ? $pending : array();
+		return ( new Rop_Queue_Model() )->drop_expired_publish_now_accounts( $post_id, $pending );
 	}
 
 	/**
@@ -1220,11 +1235,17 @@ class Rop_Admin {
 			$history = array();
 		}
 
-		// The account was shared to again after the cron took it: its queued entry belongs to the new request.
-		if ( 'queued' !== $new_item['status'] && self::is_pending_instant_share_account( $post_id, $new_item['account'] ) ) {
+		$index = self::find_queued_history_item( $history, $new_item );
+		if ( null === $index ) {
 			$history[] = $new_item;
 		} else {
-			$history = self::merge_publish_now_history_item( $history, $new_item );
+			$queued            = $history[ $index ];
+			$history[ $index ] = array_merge( $queued, $new_item );
+
+			// Shared to again after the cron took it: the new request's entry goes after this result.
+			if ( 'queued' !== $new_item['status'] && self::is_pending_instant_share_account( $post_id, $new_item['account'] ) ) {
+				$history[] = $queued;
+			}
 		}
 
 		update_post_meta( $post_id, $meta_key, $history );
@@ -1275,14 +1296,14 @@ class Rop_Admin {
 	}
 
 	/**
-	 * Merge an entry into the queued history entry of the same account, or append it.
+	 * Find the queued history entry of the same account.
 	 *
 	 * @param array<array-key, mixed>                                                     $history  The sharing history.
 	 * @param array{account: int|string, service: string, timestamp: int, status: string} $new_item The new item.
 	 *
-	 * @return array<array-key, mixed>
+	 * @return array-key|null The entry's index, or null when the account has none.
 	 */
-	private static function merge_publish_now_history_item( array $history, array $new_item ): array {
+	private static function find_queued_history_item( array $history, array $new_item ) {
 		foreach ( $history as $index => $item ) {
 			if (
 				isset( $item['account'], $item['service'], $item['status'] ) &&
@@ -1290,15 +1311,11 @@ class Rop_Admin {
 				$item['service'] === $new_item['service'] &&
 				$item['status'] === 'queued'
 			) {
-				$history[ $index ] = array_merge( $item, $new_item );
-
-				return $history;
+				return $index;
 			}
 		}
 
-		$history[] = $new_item;
-
-		return $history;
+		return null;
 	}
 
 	/**
