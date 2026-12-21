@@ -1694,7 +1694,10 @@ class Rop_Rest_Api {
 			);
 		}
 
-		Rop_Admin::queue_instant_share( $post_id, $body['rop_publish_now_accounts'] );
+		$queued = Rop_Admin::queue_instant_share( $post_id, $body['rop_publish_now_accounts'] );
+		if ( is_wp_error( $queued ) ) {
+			return $queued;
+		}
 
 		return rest_ensure_response(
 			array(

@@ -1057,10 +1057,27 @@ class Rop_Admin {
 			return;
 		}
 
+		$queue = function () use ( $post_id, $publish ): void {
+			$this->queue_publish_now( $post_id, $publish );
+		};
+
+		// Publishing must not wait on, or be refused by, a slow share request.
+		Rop_Queue_Model::with_publish_now_lock( $post_id, $queue, $queue );
+	}
+
+	/**
+	 * Queue the post's selected accounts for instant sharing.
+	 *
+	 * @param int    $post_id The post ID.
+	 * @param string $publish The publish now choice.
+	 *
+	 * @return void
+	 */
+	private function queue_publish_now( int $post_id, string $publish ): void {
 		if ( isset( $_POST['publish_now_accounts'] ) && ! empty( $_POST['publish_now_accounts'] ) ) {
 			$publish_now_active_accounts_settings = $_POST['publish_now_accounts'];
 
-			$enabled_accounts = array();
+			$enabled_accounts = self::pending_instant_share_accounts( $post_id );
 
 			foreach ( $publish_now_active_accounts_settings as $account_id ) {
 				$custom_message = ! empty( $_POST[ $account_id ] ) ? $_POST[ $account_id ] : '';
@@ -1117,29 +1134,55 @@ class Rop_Admin {
 	 * A share still waiting for the cron keeps its accounts; the new ones are
 	 * added to it, so a second request cannot drop the first.
 	 *
-	 * @param int                     $post_id  The post ID.
+	 * @param positive-int            $post_id  The post ID.
 	 * @param array<array-key, mixed> $accounts Custom share messages, keyed by account ID.
 	 *
-	 * @return void
+	 * @return true|WP_Error
 	 */
-	public static function queue_instant_share( int $post_id, array $accounts ): void {
-		Rop_Queue_Model::with_publish_now_lock(
+	public static function queue_instant_share( int $post_id, array $accounts ) {
+		if ( 'publish' !== get_post_status( $post_id ) ) {
+			return new WP_Error( 'rop_post_not_published', __( 'Only published posts can be shared.', 'tweet-old-post' ), array( 'status' => 400 ) );
+		}
+
+		return Rop_Queue_Model::with_publish_now_lock(
 			$post_id,
-			static function () use ( $post_id, $accounts ): void {
-				$pending = array();
-
-				if ( 'queued' === get_post_meta( $post_id, 'rop_publish_now_status', true ) ) {
-					$pending = get_post_meta( $post_id, 'rop_publish_now_accounts', true );
-					$pending = is_array( $pending ) ? $pending : array();
-				}
-
+			static function () use ( $post_id, $accounts ): bool {
 				update_post_meta( $post_id, 'rop_publish_now', 'yes' );
-				update_post_meta( $post_id, 'rop_publish_now_accounts', array_replace( $pending, $accounts ) );
+				update_post_meta( $post_id, 'rop_publish_now_accounts', array_replace( self::pending_instant_share_accounts( $post_id ), $accounts ) );
 
 				// Inside the lock: the action rewrites the pending accounts too.
 				do_action( 'rop_publish_now_instant_share', $post_id, true );
+
+				return true;
+			},
+			static function (): WP_Error {
+				return new WP_Error( 'rop_share_busy', __( 'Another share of this post is being queued. Please try again in a moment.', 'tweet-old-post' ), array( 'status' => 409 ) );
 			}
 		);
+	}
+
+	/**
+	 * The accounts a post is still waiting to be shared to.
+	 *
+	 * A selection left from an earlier save is not pending, and neither is a
+	 * share too old to be sent; that one is retired here.
+	 *
+	 * @param int $post_id The post ID.
+	 *
+	 * @return array<array-key, mixed> Custom share messages, keyed by account ID.
+	 */
+	private static function pending_instant_share_accounts( int $post_id ): array {
+		if (
+			$post_id < 1 ||
+			'queued' !== get_post_meta( $post_id, 'rop_publish_now_status', true ) ||
+			( new Rop_Queue_Model() )->retire_expired_publish_now( $post_id )
+		) {
+			return array();
+		}
+
+		$pending = get_post_meta( $post_id, 'rop_publish_now_accounts', true );
+
+		return is_array( $pending ) ? $pending : array();
 	}
 
 	/**
@@ -1152,12 +1195,12 @@ class Rop_Admin {
 	 * @return void
 	 */
 	public function update_publish_now_history( $post_id, $new_item ) {
-		Rop_Queue_Model::with_publish_now_lock(
-			$post_id,
-			static function () use ( $post_id, $new_item ): void {
-				self::write_publish_now_history( $post_id, $new_item );
-			}
-		);
+		$write = static function () use ( $post_id, $new_item ): void {
+			self::write_publish_now_history( $post_id, $new_item );
+		};
+
+		// A share result must not be dropped, even if a request holds the lock that long.
+		Rop_Queue_Model::with_publish_now_lock( $post_id, $write, $write );
 	}
 
 	/**
@@ -1177,23 +1220,11 @@ class Rop_Admin {
 			$history = array();
 		}
 
-		$updated = false;
-
-		foreach ( $history as $index => $item ) {
-			if (
-				isset( $item['account'], $item['service'], $item['status'] ) &&
-				$item['account'] === $new_item['account'] &&
-				$item['service'] === $new_item['service'] &&
-				$item['status'] === 'queued'
-			) {
-				$history[ $index ] = array_merge( $item, $new_item );
-				$updated = true;
-				break;
-			}
-		}
-
-		if ( ! $updated ) {
+		// The account was shared to again after the cron took it: its queued entry belongs to the new request.
+		if ( 'queued' !== $new_item['status'] && self::is_pending_instant_share_account( $post_id, $new_item['account'] ) ) {
 			$history[] = $new_item;
+		} else {
+			$history = self::merge_publish_now_history_item( $history, $new_item );
 		}
 
 		update_post_meta( $post_id, $meta_key, $history );
@@ -1205,6 +1236,114 @@ class Rop_Admin {
 		}
 	}
 
+
+	/**
+	 * Keep the instant share state the server owns out of REST post updates.
+	 *
+	 * The block editor saves every registered meta key as it was when the editor
+	 * loaded, which would undo a share queued or sent since. The status and the
+	 * history are written only by the server; the selection is kept while a share
+	 * is pending.
+	 *
+	 * @param mixed                                 $response The result to send, or null to run the callback.
+	 * @param array<string, mixed>                  $handler  The route handler.
+	 * @param WP_REST_Request<array<string, mixed>> $request  The request.
+	 *
+	 * @return mixed
+	 */
+	public function keep_instant_share_state( $response, $handler, $request ) {
+		$meta     = $request->get_param( 'meta' );
+		$post_id  = absint( $request->get_param( 'id' ) );
+		$callback = $handler['callback'] ?? null;
+
+		if ( ! is_array( $meta ) || ! $post_id || ! is_array( $callback ) || ! $callback[0] instanceof WP_REST_Posts_Controller ) {
+			return $response;
+		}
+
+		$server_owned = array(
+			'rop_publish_now_status'  => true,
+			'rop_publish_now_history' => true,
+		);
+		if ( 'queued' === get_post_meta( $post_id, 'rop_publish_now_status', true ) ) {
+			$server_owned['rop_publish_now']          = true;
+			$server_owned['rop_publish_now_accounts'] = true;
+		}
+
+		$request->set_param( 'meta', array_diff_key( $meta, $server_owned ) );
+
+		return $response;
+	}
+
+	/**
+	 * Merge an entry into the queued history entry of the same account, or append it.
+	 *
+	 * @param array<array-key, mixed>                                                     $history  The sharing history.
+	 * @param array{account: int|string, service: string, timestamp: int, status: string} $new_item The new item.
+	 *
+	 * @return array<array-key, mixed>
+	 */
+	private static function merge_publish_now_history_item( array $history, array $new_item ): array {
+		foreach ( $history as $index => $item ) {
+			if (
+				isset( $item['account'], $item['service'], $item['status'] ) &&
+				$item['account'] === $new_item['account'] &&
+				$item['service'] === $new_item['service'] &&
+				$item['status'] === 'queued'
+			) {
+				$history[ $index ] = array_merge( $item, $new_item );
+
+				return $history;
+			}
+		}
+
+		$history[] = $new_item;
+
+		return $history;
+	}
+
+	/**
+	 * Whether a post is waiting to be shared to an account.
+	 *
+	 * @param int        $post_id    The post ID.
+	 * @param int|string $account_id The account ID.
+	 *
+	 * @return bool
+	 */
+	private static function is_pending_instant_share_account( $post_id, $account_id ): bool {
+		$pending = get_post_meta( $post_id, 'rop_publish_now_accounts', true );
+
+		return is_array( $pending ) && array_key_exists( $account_id, $pending );
+	}
+
+	/**
+	 * Record and log a failed instant share for every post of a queue event.
+	 *
+	 * @param array<int, int>                   $post_ids     The event's post IDs.
+	 * @param string                            $account_id   The account ID.
+	 * @param array{service: string}|false|null $account_data The account, or false when it was removed.
+	 * @param Exception                         $exception    The failure.
+	 * @param Rop_Logger                        $logger       The logger.
+	 *
+	 * @return void
+	 */
+	private function record_publish_now_error( array $post_ids, string $account_id, $account_data, Exception $exception, Rop_Logger $logger ): void {
+		// A removed account has no data left; its ID starts with the service name.
+		$service = (string) ( is_array( $account_data ) ? $account_data['service'] : strtok( $account_id, '_' ) );
+
+		$logger->alert_error( sprintf( Rop_I18n::get_labels( 'accounts.service_error' ), $service ) . ' Error: ' . print_r( $exception->getMessage(), true ) );
+
+		foreach ( $post_ids as $post_id ) {
+			$this->update_publish_now_history(
+				$post_id,
+				array(
+					'account'   => $account_id,
+					'service'   => $service,
+					'timestamp' => time(),
+					'status'    => 'error',
+				)
+			);
+		}
+	}
 
 	/**
 	 * The publish now Cron Job for the plugin.
@@ -1290,17 +1429,7 @@ class Rop_Admin {
 						}
 					}
 				} catch ( Exception $exception ) {
-					$this->update_publish_now_history(
-						$post_id,
-						array(
-							'account'   => $account_id,
-							'service'   => $account_data['service'],
-							'timestamp' => time(),
-							'status'    => 'error',
-						)
-					);
-					$error_message = sprintf( Rop_I18n::get_labels( 'accounts.service_error' ), $account_data['service'] );
-					$logger->alert_error( $error_message . ' Error: ' . print_r( $exception->getMessage(), true ) );
+					$this->record_publish_now_error( $post, $account_id, $account_data, $exception, $logger );
 				}
 			}
 		}

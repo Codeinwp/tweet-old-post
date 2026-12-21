@@ -1334,7 +1334,10 @@ class Rop_Abilities {
 		}
 
 		// Same flow as the `tweet-old-post/v8/share/<id>` REST route.
-		Rop_Admin::queue_instant_share( $post_id, array( $account_id => $message ) );
+		$queued = Rop_Admin::queue_instant_share( $post_id, array( $account_id => $message ) );
+		if ( is_wp_error( $queued ) ) {
+			return $queued;
+		}
 
 		if ( 'queued' !== get_post_meta( $post_id, 'rop_publish_now_status', true ) ) {
 			return new WP_Error( 'rop_share_not_queued', __( 'The share could not be queued.', 'tweet-old-post' ), array( 'status' => 500 ) );

@@ -16,6 +16,13 @@
  */
 class Rop_Queue_Model extends Rop_Model_Abstract {
 
+	/**
+	 * Posts whose instant share lock this request holds.
+	 *
+	 * @var array<int, true>
+	 */
+	private static $held_publish_now_locks = array();
+
 
 	/**
 	 * Holds the logger
@@ -371,7 +378,7 @@ class Rop_Queue_Model extends Rop_Model_Abstract {
 			return $normalized_queue;
 		}
 
-		$expiration = apply_filters( 'rop_publish_now_expiration', DAY_IN_SECONDS );
+		$expiration = $this->get_publish_now_expiration();
 
 		$index = 0;
 		foreach ( $posts as $post_id ) {
@@ -379,6 +386,12 @@ class Rop_Queue_Model extends Rop_Model_Abstract {
 				$post_id,
 				function () use ( $post_id, $expiration ) {
 					return $this->claim_publish_now_accounts( $post_id, $expiration );
+				},
+				static function (): array {
+					// A share request holds the post; it stays queued for the next pass.
+					( new Rop_Cron_Helper() )->manage_cron( array( 'action' => 'publish-now' ) );
+
+					return array();
 				}
 			);
 
@@ -435,30 +448,73 @@ class Rop_Queue_Model extends Rop_Model_Abstract {
 	}
 
 	/**
+	 * Retire a queued instant share that is too old to be shared.
+	 *
+	 * @param positive-int $post_id The post ID.
+	 *
+	 * @return bool Whether the entry was retired.
+	 */
+	public function retire_expired_publish_now( int $post_id ): bool {
+		if ( ! $this->is_publish_now_expired( $post_id, $this->get_publish_now_expiration() ) ) {
+			return false;
+		}
+
+		$this->expire_publish_now( $post_id );
+
+		return true;
+	}
+
+	/**
+	 * Maximum age, in seconds, of a publish now queue entry.
+	 *
+	 * @return int
+	 */
+	private function get_publish_now_expiration() {
+		return apply_filters( 'rop_publish_now_expiration', DAY_IN_SECONDS );
+	}
+
+	/**
 	 * Run a change to a post's pending instant share under a per-post database lock.
 	 *
 	 * Share requests and the cron drain both read, then rewrite, the pending accounts;
-	 * the lock keeps them from interleaving. When it cannot be taken, the work runs unlocked.
+	 * the lock keeps them from interleaving. A nested call for the same post reuses
+	 * the lock, since older MySQL versions free it on a second `GET_LOCK()`. Without
+	 * lock support (e.g. SQLite) the work runs unlocked.
 	 *
 	 * @template T
 	 *
 	 * @param int           $post_id The post ID.
 	 * @param callable(): T $work    The work to run.
+	 * @param callable(): T $busy    Runs instead, when another request keeps the lock past the timeout.
 	 *
 	 * @return T
 	 */
-	public static function with_publish_now_lock( int $post_id, callable $work ) {
+	public static function with_publish_now_lock( int $post_id, callable $work, callable $busy ) {
 		global $wpdb;
 
-		$name   = $wpdb->prefix . 'rop_publish_now_' . $post_id;
-		$locked = '1' === $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, %d)', $name, 5 ) );
+		if ( isset( self::$held_publish_now_locks[ $post_id ] ) ) {
+			return $work();
+		}
+
+		// Hashed: MySQL rejects lock names over 64 characters, and the table prefix has no length limit.
+		$name     = 'rop_publish_now_' . md5( $wpdb->prefix . $post_id );
+		$acquired = $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, %d)', $name, 5 ) );
+
+		if ( '0' === $acquired ) {
+			return $busy();
+		}
+
+		if ( '1' !== $acquired ) {
+			return $work();
+		}
+
+		self::$held_publish_now_locks[ $post_id ] = true;
 
 		try {
 			return $work();
 		} finally {
-			if ( $locked ) {
-				$wpdb->query( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $name ) );
-			}
+			unset( self::$held_publish_now_locks[ $post_id ] );
+			$wpdb->query( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $name ) );
 		}
 	}
 
