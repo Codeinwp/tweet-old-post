@@ -678,11 +678,6 @@ parameters:
 			count: 2
 			path: includes/admin/models/class-rop-posts-selector-model.php
 
-		-
-			message: '#^Parameter \#1 \$post_id of function update_post_meta expects int, WP_Post\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: includes/admin/models/class-rop-posts-selector-model.php
 
 		-
 			message: '#^Parameter \#2 \$timestamp of function date expects int, int\|false given\.$#'

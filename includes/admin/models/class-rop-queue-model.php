@@ -385,9 +385,8 @@ class Rop_Queue_Model extends Rop_Model_Abstract {
 				function () use ( $post_id ) {
 					return $this->claim_publish_now_accounts( $post_id );
 				},
-				static function () use ( $post_id ): array {
-					// A share request holds the post: leave it for the next pass, which needs the flag the selector cleared.
-					update_post_meta( $post_id, 'rop_publish_now', 'yes' );
+				static function (): array {
+					// Another request holds the post: the next pass takes it.
 					( new Rop_Cron_Helper() )->manage_cron( array( 'action' => 'publish-now' ) );
 
 					return array();
@@ -425,6 +424,14 @@ class Rop_Queue_Model extends Rop_Model_Abstract {
 	 * @return array<array-key, mixed> Custom messages keyed by account ID; empty when nothing is shared.
 	 */
 	private function claim_publish_now_accounts( $post_id ) {
+		// Another drain took it while this one waited for the lock.
+		if ( 'yes' !== get_post_meta( $post_id, 'rop_publish_now', true ) ) {
+			return array();
+		}
+
+		// update the meta so that when the post loads again after publishing, the checkboxes are cleared.
+		update_post_meta( $post_id, 'rop_publish_now', 'no' );
+
 		$accounts = self::get_stored_publish_now_accounts( $post_id );
 		if ( ! $accounts ) {
 			// NOTE: retire it through the same path as an expired entry. Clearing only the
@@ -601,6 +608,33 @@ class Rop_Queue_Model extends Rop_Model_Abstract {
 		$this->mark_publish_now_expired( $post_id, null );
 
 		$this->logger->info( sprintf( 'Publish now request for post %d %s, skipping.', $post_id, $reason ) );
+	}
+
+	/**
+	 * Close the pending instant share of a post that is no longer published.
+	 *
+	 * Accounts the cron already took keep their queued rows for the results.
+	 *
+	 * @param int $post_id The post ID.
+	 *
+	 * @return void
+	 */
+	public function cancel_pending_publish_now( int $post_id ): void {
+		$accounts = self::get_stored_publish_now_accounts( $post_id );
+		if ( $post_id < 1 || ! $accounts || 'queued' !== get_post_meta( $post_id, 'rop_publish_now_status', true ) ) {
+			return;
+		}
+
+		delete_post_meta( $post_id, 'rop_publish_now_accounts' );
+		update_post_meta( $post_id, 'rop_publish_now', 'no' );
+		$this->mark_publish_now_expired( $post_id, $accounts );
+
+		$history = get_post_meta( $post_id, 'rop_publish_now_history', true );
+		if ( ! in_array( 'queued', wp_list_pluck( is_array( $history ) ? $history : array(), 'status' ), true ) ) {
+			delete_post_meta( $post_id, 'rop_publish_now_status' );
+		}
+
+		$this->logger->info( sprintf( 'Publish now request for post %d was unpublished before it could be shared, skipping.', $post_id ) );
 	}
 
 	/**

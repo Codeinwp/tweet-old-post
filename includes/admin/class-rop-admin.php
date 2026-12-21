@@ -943,6 +943,8 @@ class Rop_Admin {
 	/**
 	 * Handles the transition of post status from 'future' to 'publish'.
 	 * Triggers the "publish now" functionality when a scheduled post is published.
+	 * Closes a pending instant share when the post is unpublished, as only
+	 * published posts are shared.
 	 *
 	 * @param string  $new_status The new status of the post.
 	 * @param string  $old_status The previous status of the post.
@@ -951,6 +953,16 @@ class Rop_Admin {
 	 * @return void
 	 */
 	public function transition_post_status( $new_status, $old_status, $post ) {
+		if ( 'publish' === $old_status && 'publish' !== $new_status ) {
+			Rop_Queue_Model::with_publish_now_lock(
+				$post->ID,
+				static function () use ( $post ): void {
+					( new Rop_Queue_Model() )->cancel_pending_publish_now( $post->ID );
+				}
+			);
+			return;
+		}
+
 		if ( $old_status !== 'future' || $new_status !== 'publish' ) {
 			return;
 		}

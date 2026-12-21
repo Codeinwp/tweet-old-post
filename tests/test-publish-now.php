@@ -1343,4 +1343,87 @@ class Test_RopPublishNow extends WP_UnitTestCase {
 		$this->assertSame( array(), ( new Rop_Queue_Model() )->build_queue_publish_now() );
 		$this->assertNotSame( 'queued', get_post_meta( $post_id, 'rop_publish_now_status', true ) );
 	}
+
+	/**
+	 * A drain that finds the post busy does not switch sharing back on after
+	 * the drain holding the post has taken its accounts.
+	 */
+	public function test_busy_drain_does_not_rearm_a_taken_share(): void {
+		$account_id = Rop_InitAccounts::get_account_id();
+		$post_id    = $this->queue_post();
+		$other      = $this->hold_share_lock_elsewhere( $post_id );
+		$taken      = false;
+		$take       = static function ( $query ) use ( $post_id, &$taken ) {
+			if ( ! $taken && false !== strpos( $query, 'GET_LOCK(' ) ) {
+				$taken = true;
+				// The other drain claims the post while this one waits.
+				update_post_meta( $post_id, 'rop_publish_now', 'no' );
+				delete_post_meta( $post_id, 'rop_publish_now_accounts' );
+			}
+
+			return $query;
+		};
+		add_filter( 'query', $take );
+
+		$queue = ( new Rop_Queue_Model() )->build_queue_publish_now();
+		remove_filter( 'query', $take );
+		$other->close();
+
+		( new Rop_Admin() )->update_publish_now_history(
+			$post_id,
+			array(
+				'account'   => $account_id,
+				'service'   => 'twitter',
+				'timestamp' => time(),
+				'status'    => 'success',
+			)
+		);
+
+		$this->assertSame( array(), $queue );
+		$this->assertSame( 'done', get_post_meta( $post_id, 'rop_publish_now_status', true ) );
+		$this->assertSame( 'no', get_post_meta( $post_id, 'rop_publish_now', true ) );
+	}
+
+	/**
+	 * A share pending when the post is unpublished is closed, so republishing
+	 * with another selection shares that selection and nothing stays queued.
+	 */
+	public function test_unpublishing_closes_the_pending_share(): void {
+		$account_id = Rop_InitAccounts::get_account_id();
+		$extra      = $this->connect_extra_accounts();
+		$post_id    = $this->published_post_ready_for_edit();
+		$this->rest_share( $post_id, array( $account_id => '' ) );
+
+		wp_update_post(
+			array(
+				'ID'          => $post_id,
+				'post_status' => 'draft',
+			)
+		);
+		update_post_meta( $post_id, 'rop_publish_now', 'yes' );
+		update_post_meta( $post_id, 'rop_publish_now_accounts', array( $extra[0] => '' ) );
+		delete_transient( 'rop_maybe_publish_now_' . $post_id );
+		wp_update_post(
+			array(
+				'ID'          => $post_id,
+				'post_status' => 'publish',
+			)
+		);
+
+		$queue = ( new Rop_Queue_Model() )->build_queue_publish_now();
+		$this->assertSame( array( $extra[0] ), array_keys( $queue ) );
+
+		( new Rop_Admin() )->update_publish_now_history(
+			$post_id,
+			array(
+				'account'   => $extra[0],
+				'service'   => 'twitter',
+				'timestamp' => time(),
+				'status'    => 'success',
+			)
+		);
+		$history = wp_list_pluck( get_post_meta( $post_id, 'rop_publish_now_history', true ), 'status', 'account' );
+		$this->assertSame( 'expired', $history[ $account_id ] );
+		$this->assertSame( 'done', get_post_meta( $post_id, 'rop_publish_now_status', true ) );
+	}
 }
