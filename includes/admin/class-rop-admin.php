@@ -1064,12 +1064,12 @@ class Rop_Admin {
 			return;
 		}
 
-		$queue = function () use ( $post_id, $publish ): void {
-			$this->queue_publish_now( $post_id, $publish );
-		};
-
-		// Publishing must not wait on, or be refused by, a slow share request.
-		Rop_Queue_Model::with_publish_now_lock( $post_id, $queue, $queue );
+		Rop_Queue_Model::with_publish_now_lock(
+			$post_id,
+			function () use ( $post_id, $publish ): void {
+				$this->queue_publish_now( $post_id, $publish );
+			}
+		);
 	}
 
 	/**
@@ -1192,7 +1192,7 @@ class Rop_Admin {
 			return array();
 		}
 
-		$pending = self::get_stored_instant_share_accounts( $post_id );
+		$pending = Rop_Queue_Model::get_stored_publish_now_accounts( $post_id );
 		if ( array() === $pending ) {
 			return array();
 		}
@@ -1210,12 +1210,12 @@ class Rop_Admin {
 	 * @return void
 	 */
 	public function update_publish_now_history( $post_id, $new_item ) {
-		$write = static function () use ( $post_id, $new_item ): void {
-			self::write_publish_now_history( $post_id, $new_item );
-		};
-
-		// A share result must not be dropped, even if a request holds the lock that long.
-		Rop_Queue_Model::with_publish_now_lock( $post_id, $write, $write );
+		Rop_Queue_Model::with_publish_now_lock(
+			$post_id,
+			static function () use ( $post_id, $new_item ): void {
+				self::write_publish_now_history( $post_id, $new_item );
+			}
+		);
 	}
 
 	/**
@@ -1263,8 +1263,9 @@ class Rop_Admin {
 	 *
 	 * The block editor saves every registered meta key as it was when the editor
 	 * loaded, which would undo a share queued or sent since. The status and the
-	 * history are written only by the server; the selection is kept while a share
-	 * is pending.
+	 * history are written only by the server. Once the post is published, only the
+	 * share requests set the selection: the post status needs no lock, as no share
+	 * writer changes it.
 	 *
 	 * @param mixed                                 $response The result to send, or null to run the callback.
 	 * @param array<string, mixed>                  $handler  The route handler.
@@ -1285,7 +1286,7 @@ class Rop_Admin {
 			'rop_publish_now_status'  => true,
 			'rop_publish_now_history' => true,
 		);
-		if ( 'queued' === get_post_meta( $post_id, 'rop_publish_now_status', true ) ) {
+		if ( 'publish' === get_post_status( $post_id ) ) {
 			$server_owned['rop_publish_now']          = true;
 			$server_owned['rop_publish_now_accounts'] = true;
 		}
@@ -1327,27 +1328,7 @@ class Rop_Admin {
 	 * @return bool
 	 */
 	private static function is_pending_instant_share_account( $post_id, $account_id ): bool {
-		return array_key_exists( $account_id, self::get_stored_instant_share_accounts( $post_id ) );
-	}
-
-	/**
-	 * The accounts stored for the post's instant share.
-	 *
-	 * Reads only a stored value: once the cron takes the accounts, the meta API
-	 * would return the registered default, every active account.
-	 *
-	 * @param int $post_id The post ID.
-	 *
-	 * @return array<array-key, mixed> Custom share messages, keyed by account ID.
-	 */
-	private static function get_stored_instant_share_accounts( $post_id ): array {
-		if ( ! metadata_exists( 'post', $post_id, 'rop_publish_now_accounts' ) ) {
-			return array();
-		}
-
-		$accounts = get_post_meta( $post_id, 'rop_publish_now_accounts', true );
-
-		return is_array( $accounts ) ? $accounts : array();
+		return array_key_exists( $account_id, Rop_Queue_Model::get_stored_publish_now_accounts( $post_id ) );
 	}
 
 	/**

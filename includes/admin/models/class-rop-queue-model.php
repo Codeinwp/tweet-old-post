@@ -425,8 +425,8 @@ class Rop_Queue_Model extends Rop_Model_Abstract {
 	 * @return array<array-key, mixed> Custom messages keyed by account ID; empty when nothing is shared.
 	 */
 	private function claim_publish_now_accounts( $post_id ) {
-		$accounts = get_post_meta( $post_id, 'rop_publish_now_accounts', true );
-		if ( ! $accounts || ! is_array( $accounts ) ) {
+		$accounts = self::get_stored_publish_now_accounts( $post_id );
+		if ( ! $accounts ) {
 			// NOTE: retire it through the same path as an expired entry. Clearing only the
 			// status would leave `queued` history rows behind, and the editor treats those as
 			// an active share, so it would spin on "Posting to social media…" forever.
@@ -487,22 +487,43 @@ class Rop_Queue_Model extends Rop_Model_Abstract {
 	}
 
 	/**
+	 * The accounts stored for a post's instant share.
+	 *
+	 * Reads only a stored value: without one, the meta API returns the registered
+	 * default, every active account.
+	 *
+	 * @param int $post_id The post ID.
+	 *
+	 * @return array<array-key, mixed> Custom share messages, keyed by account ID.
+	 */
+	public static function get_stored_publish_now_accounts( $post_id ): array {
+		if ( ! metadata_exists( 'post', $post_id, 'rop_publish_now_accounts' ) ) {
+			return array();
+		}
+
+		$accounts = get_post_meta( $post_id, 'rop_publish_now_accounts', true );
+
+		return is_array( $accounts ) ? $accounts : array();
+	}
+
+	/**
 	 * Run a change to a post's pending instant share under a per-post database lock.
 	 *
 	 * Share requests and the cron drain both read, then rewrite, the pending accounts;
 	 * the lock keeps them from interleaving. A nested call for the same post reuses
 	 * the lock, since older MySQL versions free it on a second `GET_LOCK()`. Without
-	 * lock support (e.g. SQLite) the work runs unlocked.
+	 * lock support (e.g. SQLite, where `GET_LOCK()` is a stub) the work runs unlocked.
 	 *
 	 * @template T
 	 *
-	 * @param int           $post_id The post ID.
-	 * @param callable(): T $work    The work to run.
-	 * @param callable(): T $busy    Runs instead, when another request keeps the lock past the timeout.
+	 * @param int                  $post_id The post ID.
+	 * @param callable(): T        $work    The work to run.
+	 * @param (callable(): T)|null $busy    Runs instead, when another request keeps the lock past the timeout;
+	 *                                      null to wait for the lock however long it is held.
 	 *
 	 * @return T
 	 */
-	public static function with_publish_now_lock( int $post_id, callable $work, callable $busy ) {
+	public static function with_publish_now_lock( int $post_id, callable $work, ?callable $busy = null ) {
 		global $wpdb;
 
 		if ( isset( self::$held_publish_now_locks[ $post_id ] ) ) {
@@ -510,8 +531,10 @@ class Rop_Queue_Model extends Rop_Model_Abstract {
 		}
 
 		// Hashed: MySQL rejects lock names over 64 characters, and the table prefix has no length limit.
-		$name     = 'rop_publish_now_' . md5( $wpdb->prefix . $post_id );
-		$acquired = $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, %d)', $name, 5 ) );
+		$name = 'rop_publish_now_' . md5( $wpdb->prefix . $post_id );
+		do {
+			$acquired = $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, %d)', $name, 5 ) );
+		} while ( '0' === $acquired && null === $busy );
 
 		if ( '0' === $acquired ) {
 			return $busy();

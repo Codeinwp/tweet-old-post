@@ -1202,4 +1202,145 @@ class Test_RopPublishNow extends WP_UnitTestCase {
 
 		$this->assertSame( array( 'success', 'queued' ), wp_list_pluck( get_post_meta( $post_id, 'rop_publish_now_history', true ), 'status' ) );
 	}
+
+	/**
+	 * Whether this connection holds the post's instant share lock.
+	 *
+	 * @param int $post_id The post ID.
+	 *
+	 * @return string '1' when held here.
+	 */
+	private function share_lock_is_mine( int $post_id ): string {
+		global $wpdb;
+
+		return (string) $wpdb->get_var( $wpdb->prepare( 'SELECT IS_USED_LOCK(%s) = CONNECTION_ID()', 'rop_publish_now_' . md5( 'wptests_' . $post_id ) ) );
+	}
+
+	/**
+	 * Hold a post's instant share lock from another process for longer than the lock timeout.
+	 *
+	 * @param int $post_id The post ID.
+	 *
+	 * @return resource The process; proc_close() waits until it releases the lock.
+	 */
+	private function hold_share_lock_past_timeout( int $post_id ) {
+		$host    = explode( ':', DB_HOST );
+		$code    = '$db = mysqli_connect( getenv( "H" ), getenv( "U" ), getenv( "P" ), getenv( "N" ), (int) getenv( "O" ) );'
+			. ' mysqli_query( $db, "SELECT GET_LOCK(\'" . getenv( "L" ) . "\', 0)" ); echo "held\n"; sleep( 7 );';
+		$env     = array(
+			'H' => $host[0],
+			'O' => $host[1] ?? '3306',
+			'U' => DB_USER,
+			'P' => DB_PASSWORD,
+			'N' => DB_NAME,
+			'L' => 'rop_publish_now_' . md5( 'wptests_' . $post_id ),
+		);
+		$process = proc_open( array( PHP_BINARY, '-r', $code ), array( 1 => array( 'pipe', 'w' ) ), $pipes, null, $env );
+		$this->assertIsResource( $process );
+		$this->assertSame( "held\n", fgets( $pipes[1] ) );
+
+		return $process;
+	}
+
+	/**
+	 * A share result waits for a slow request to release the post instead of
+	 * being written without the lock.
+	 */
+	public function test_history_write_waits_for_the_post_lock(): void {
+		$post_id = $this->queue_post();
+		$owned   = array();
+		$probe   = function ( $meta_id, $object_id, $meta_key ) use ( $post_id, &$owned ): void {
+			if ( $post_id === $object_id && 'rop_publish_now_history' === $meta_key ) {
+				$owned[] = $this->share_lock_is_mine( $post_id );
+			}
+		};
+		$holder  = $this->hold_share_lock_past_timeout( $post_id );
+		add_action( 'update_post_meta', $probe, 10, 3 );
+
+		( new Rop_Admin() )->update_publish_now_history(
+			$post_id,
+			array(
+				'account'   => Rop_InitAccounts::get_account_id(),
+				'service'   => 'twitter',
+				'timestamp' => time(),
+				'status'    => 'success',
+			)
+		);
+		remove_action( 'update_post_meta', $probe, 10 );
+		proc_close( $holder );
+
+		$this->assertSame( array( '1' ), $owned );
+	}
+
+	/**
+	 * Publishing waits for a slow request to release the post instead of
+	 * queueing the share without the lock.
+	 */
+	public function test_publishing_waits_for_the_post_lock(): void {
+		$post_id = self::factory()->post->create( array( 'post_status' => 'draft' ) );
+		update_post_meta( $post_id, 'rop_publish_now', 'yes' );
+		update_post_meta( $post_id, 'rop_publish_now_accounts', array( Rop_InitAccounts::get_account_id() => '' ) );
+		$owned  = array();
+		$probe  = function ( $object_id, $meta_key ) use ( $post_id, &$owned ): void {
+			if ( $post_id === $object_id && 'rop_publish_now_status' === $meta_key ) {
+				$owned[] = $this->share_lock_is_mine( $post_id );
+			}
+		};
+		$holder = $this->hold_share_lock_past_timeout( $post_id );
+		add_action( 'add_post_meta', $probe, 10, 2 );
+
+		wp_update_post(
+			array(
+				'ID'          => $post_id,
+				'post_status' => 'publish',
+			)
+		);
+		remove_action( 'add_post_meta', $probe, 10 );
+		proc_close( $holder );
+
+		$this->assertSame( array( '1' ), $owned );
+	}
+
+	/**
+	 * An editor save that starts before a share is queued does not undo the share.
+	 */
+	public function test_editor_save_racing_a_share_keeps_the_share(): void {
+		( new Rop_Admin() )->register_meta();
+		$account_id = Rop_InitAccounts::get_account_id();
+		$post_id    = $this->published_post_ready_for_edit();
+		$share      = static function ( $response ) use ( $post_id, $account_id ) {
+			Rop_Admin::queue_instant_share( $post_id, array( $account_id => '' ) );
+
+			return $response;
+		};
+		add_filter( 'rest_request_before_callbacks', $share, 11 );
+
+		$save = new WP_REST_Request( 'POST', '/wp/v2/posts/' . $post_id );
+		$save->set_body_params(
+			array(
+				'meta' => array(
+					'rop_publish_now'          => 'no',
+					'rop_publish_now_accounts' => new stdClass(),
+				),
+			)
+		);
+		$status = rest_do_request( $save )->get_status();
+		remove_filter( 'rest_request_before_callbacks', $share, 11 );
+
+		$this->assertSame( 200, $status );
+		$this->assertArrayHasKey( $account_id, ( new Rop_Queue_Model() )->build_queue_publish_now() );
+	}
+
+	/**
+	 * With the plugin's meta registered, a queued post with no stored accounts is
+	 * retired, not shared to every active account.
+	 */
+	public function test_drain_does_not_share_the_registered_default_accounts(): void {
+		( new Rop_Admin() )->register_meta();
+		$post_id = $this->queue_post();
+		delete_post_meta( $post_id, 'rop_publish_now_accounts' );
+
+		$this->assertSame( array(), ( new Rop_Queue_Model() )->build_queue_publish_now() );
+		$this->assertNotSame( 'queued', get_post_meta( $post_id, 'rop_publish_now_status', true ) );
+	}
 }
