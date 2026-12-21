@@ -1112,6 +1112,37 @@ class Rop_Admin {
 	}
 
 	/**
+	 * Queue an instant share of a published post to the given accounts.
+	 *
+	 * A share still waiting for the cron keeps its accounts; the new ones are
+	 * added to it, so a second request cannot drop the first.
+	 *
+	 * @param int                     $post_id  The post ID.
+	 * @param array<array-key, mixed> $accounts Custom share messages, keyed by account ID.
+	 *
+	 * @return void
+	 */
+	public static function queue_instant_share( int $post_id, array $accounts ): void {
+		Rop_Queue_Model::with_publish_now_lock(
+			$post_id,
+			static function () use ( $post_id, $accounts ): void {
+				$pending = array();
+
+				if ( 'queued' === get_post_meta( $post_id, 'rop_publish_now_status', true ) ) {
+					$pending = get_post_meta( $post_id, 'rop_publish_now_accounts', true );
+					$pending = is_array( $pending ) ? $pending : array();
+				}
+
+				update_post_meta( $post_id, 'rop_publish_now', 'yes' );
+				update_post_meta( $post_id, 'rop_publish_now_accounts', array_replace( $pending, $accounts ) );
+
+				// Inside the lock: the action rewrites the pending accounts too.
+				do_action( 'rop_publish_now_instant_share', $post_id, true );
+			}
+		);
+	}
+
+	/**
 	 * Update the publish now history for a post.
 	 *
 	 * @access  public
@@ -1121,6 +1152,23 @@ class Rop_Admin {
 	 * @return void
 	 */
 	public function update_publish_now_history( $post_id, $new_item ) {
+		Rop_Queue_Model::with_publish_now_lock(
+			$post_id,
+			static function () use ( $post_id, $new_item ): void {
+				self::write_publish_now_history( $post_id, $new_item );
+			}
+		);
+	}
+
+	/**
+	 * Add or update an entry of the publish now history, and mark the share done when nothing is queued.
+	 *
+	 * @param int                                                                         $post_id  The Post ID.
+	 * @param array{account: int|string, service: string, timestamp: int, status: string} $new_item The new item to add to the history.
+	 *
+	 * @return void
+	 */
+	private static function write_publish_now_history( $post_id, $new_item ): void {
 		$meta_key = 'rop_publish_now_history';
 
 		$history = get_post_meta( $post_id, $meta_key, true );

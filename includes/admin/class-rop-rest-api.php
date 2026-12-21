@@ -1694,14 +1694,7 @@ class Rop_Rest_Api {
 			);
 		}
 
-		update_post_meta( $post_id, 'rop_publish_now', 'yes' );
-		update_post_meta( $post_id, 'rop_publish_now_accounts', $body['rop_publish_now_accounts'] );
-
-		do_action(
-			'rop_publish_now_instant_share',
-			$post_id,
-			true,
-		);
+		Rop_Admin::queue_instant_share( $post_id, $body['rop_publish_now_accounts'] );
 
 		return rest_ensure_response(
 			array(

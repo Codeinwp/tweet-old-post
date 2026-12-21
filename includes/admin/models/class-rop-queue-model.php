@@ -375,22 +375,16 @@ class Rop_Queue_Model extends Rop_Model_Abstract {
 
 		$index = 0;
 		foreach ( $posts as $post_id ) {
-			$accounts = get_post_meta( $post_id, 'rop_publish_now_accounts', true );
-			if ( ! $accounts || ! is_array( $accounts ) ) {
-				// NOTE: retire it through the same path as an expired entry. Clearing only the
-				// status would leave `queued` history rows behind, and the editor treats those as
-				// an active share, so it would spin on "Posting to social media…" forever.
-				$this->expire_publish_now( $post_id, 'has no accounts left to share to' );
+			$accounts = self::with_publish_now_lock(
+				$post_id,
+				function () use ( $post_id, $expiration ) {
+					return $this->claim_publish_now_accounts( $post_id, $expiration );
+				}
+			);
+
+			if ( empty( $accounts ) ) {
 				continue;
 			}
-
-			if ( $this->is_publish_now_expired( $post_id, $expiration ) ) {
-				$this->expire_publish_now( $post_id );
-				continue;
-			}
-
-			// delete the meta so that when the post loads again after publishing, the checkboxes are cleared.
-			delete_post_meta( $post_id, 'rop_publish_now_accounts' );
 
 			foreach ( $accounts as $account_id => $custom_instant_share_message ) {
 				$normalized_queue[ $account_id ][ $index ] = array(
@@ -409,6 +403,63 @@ class Rop_Queue_Model extends Rop_Model_Abstract {
 		}
 
 		return $normalized_queue;
+	}
+
+	/**
+	 * Take the accounts a post is queued to share to, retiring the entry when it cannot be shared.
+	 *
+	 * @param positive-int $post_id    The post ID.
+	 * @param int          $expiration Maximum age, in seconds, of a queue entry.
+	 *
+	 * @return array<array-key, mixed> Custom messages keyed by account ID; empty when nothing is shared.
+	 */
+	private function claim_publish_now_accounts( $post_id, $expiration ) {
+		$accounts = get_post_meta( $post_id, 'rop_publish_now_accounts', true );
+		if ( ! $accounts || ! is_array( $accounts ) ) {
+			// NOTE: retire it through the same path as an expired entry. Clearing only the
+			// status would leave `queued` history rows behind, and the editor treats those as
+			// an active share, so it would spin on "Posting to social media…" forever.
+			$this->expire_publish_now( $post_id, 'has no accounts left to share to' );
+			return array();
+		}
+
+		if ( $this->is_publish_now_expired( $post_id, $expiration ) ) {
+			$this->expire_publish_now( $post_id );
+			return array();
+		}
+
+		// delete the meta so that when the post loads again after publishing, the checkboxes are cleared.
+		delete_post_meta( $post_id, 'rop_publish_now_accounts' );
+
+		return $accounts;
+	}
+
+	/**
+	 * Run a change to a post's pending instant share under a per-post database lock.
+	 *
+	 * Share requests and the cron drain both read, then rewrite, the pending accounts;
+	 * the lock keeps them from interleaving. When it cannot be taken, the work runs unlocked.
+	 *
+	 * @template T
+	 *
+	 * @param int           $post_id The post ID.
+	 * @param callable(): T $work    The work to run.
+	 *
+	 * @return T
+	 */
+	public static function with_publish_now_lock( int $post_id, callable $work ) {
+		global $wpdb;
+
+		$name   = $wpdb->prefix . 'rop_publish_now_' . $post_id;
+		$locked = '1' === $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, %d)', $name, 5 ) );
+
+		try {
+			return $work();
+		} finally {
+			if ( $locked ) {
+				$wpdb->query( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $name ) );
+			}
+		}
 	}
 
 	/**

@@ -19,6 +19,13 @@ require_once dirname( __FILE__ ) . '/helpers/class-setup-accounts.php';
 class Test_RopPublishNow extends WP_UnitTestCase {
 
 	/**
+	 * The `rop_data` option before a test connected extra accounts.
+	 *
+	 * @var mixed
+	 */
+	private $rop_data_before = null;
+
+	/**
 	 * Init test accounts.
 	 */
 	public static function setUpBeforeClass(): void {
@@ -31,6 +38,10 @@ class Test_RopPublishNow extends WP_UnitTestCase {
 	}
 
 	public function tearDown(): void {
+		if ( null !== $this->rop_data_before ) {
+			update_option( 'rop_data', $this->rop_data_before, false );
+			$this->rop_data_before = null;
+		}
 		unset( $_POST['publish_now'], $_POST['publish_now_accounts'], $_POST['rop_publish_now_nonce'] );
 		unset( $GLOBALS['post'] );
 		parent::tearDown();
@@ -682,5 +693,177 @@ class Test_RopPublishNow extends WP_UnitTestCase {
 	 */
 	public function test_custom_share_message_keeps_typed_entity_when_shared() {
 		$this->assertStringContainsString( 'Write &lt;b&gt; here', $this->share_variation( 'Write &lt;b&gt; here' ) );
+	}
+
+	/**
+	 * Connect two more active accounts to the test service.
+	 *
+	 * @return array{0: string, 1: string} The new account IDs.
+	 */
+	private function connect_extra_accounts(): array {
+		$this->rop_data_before = get_option( 'rop_data' );
+
+		$service_key = Rop_InitAccounts::ROP_TEST_SERVICE_NAME . '_' . Rop_InitAccounts::ROP_TEST_SERVICE_ID;
+		$defaults    = ( new Rop_Services_Factory() )->build( 'twitter' )->user_default;
+		$accounts    = array();
+		foreach ( array( Rop_InitAccounts::ROP_TEST_ACCOUNT_ID, 'extra1', 'extra2' ) as $id ) {
+			$accounts[] = wp_parse_args(
+				array(
+					'account' => 'test account ' . $id,
+					'user'    => '@' . $id,
+					'id'      => $id,
+					'service' => 'twitter',
+				),
+				$defaults
+			);
+		}
+
+		( new Rop_Services_Model() )->add_authenticated_service(
+			array(
+				$service_key => array(
+					'id'                 => Rop_InitAccounts::ROP_TEST_SERVICE_ID,
+					'service'            => 'twitter',
+					'credentials'        => array(),
+					'public_credentials' => false,
+					'available_accounts' => $accounts,
+				),
+			)
+		);
+
+		return array( $service_key . '_extra1', $service_key . '_extra2' );
+	}
+
+	/**
+	 * Share a published post through the REST share endpoint.
+	 *
+	 * @param int                   $post_id  The post ID.
+	 * @param array<string, string> $accounts Custom messages, keyed by account ID.
+	 *
+	 * @return WP_REST_Response|WP_Error
+	 */
+	private function rest_share( int $post_id, array $accounts ) {
+		$request = new WP_REST_Request( 'POST', '/tweet-old-post/v8/share/' . $post_id );
+		$request->set_param( 'id', $post_id );
+		$request->set_body( wp_json_encode( array( 'rop_publish_now_accounts' => $accounts ) ) );
+
+		return ( new Rop_Rest_Api() )->share( $request );
+	}
+
+	/**
+	 * Two publish-share abilities run before the cron both get shared, and a
+	 * selection left over from an earlier save is not shared with them.
+	 */
+	public function test_successive_ability_shares_keep_earlier_accounts(): void {
+		$first   = Rop_InitAccounts::get_account_id();
+		$extra   = $this->connect_extra_accounts();
+		$post_id = $this->published_post_ready_for_edit();
+		update_post_meta( $post_id, 'rop_publish_now_accounts', array( $extra[1] => '' ) );
+
+		$abilities = new Rop_Abilities();
+		$this->assertSame( 'queued', $abilities->publish_share( array( 'post_id' => $post_id, 'account_id' => $first ) )['status'] );
+		$this->assertSame( 'queued', $abilities->publish_share( array( 'post_id' => $post_id, 'account_id' => $extra[0], 'message' => 'Second' ) )['status'] );
+
+		$queue = ( new Rop_Queue_Model() )->build_queue_publish_now();
+
+		$this->assertEqualsCanonicalizing( array( $first, $extra[0] ), array_keys( $queue ) );
+		$this->assertSame( 'Second', reset( $queue[ $extra[0] ] )['custom_instant_share_message'] );
+	}
+
+	/**
+	 * Two REST shares sent before the cron both get shared.
+	 */
+	public function test_successive_rest_shares_keep_earlier_accounts(): void {
+		$first   = Rop_InitAccounts::get_account_id();
+		$extra   = $this->connect_extra_accounts();
+		$post_id = $this->published_post_ready_for_edit();
+
+		$this->assertTrue( $this->rest_share( $post_id, array( $first => '' ) )->get_data()['success'] );
+		$this->assertTrue( $this->rest_share( $post_id, array( $extra[0] => '' ) )->get_data()['success'] );
+
+		$queue = ( new Rop_Queue_Model() )->build_queue_publish_now();
+
+		$this->assertEqualsCanonicalizing( array( $first, $extra[0] ), array_keys( $queue ) );
+	}
+
+	/**
+	 * Whether the per-post instant share lock is free right now.
+	 *
+	 * @param int $post_id The post ID.
+	 *
+	 * @return string|null '1' when free, '0' when held.
+	 */
+	private function share_lock_is_free( int $post_id ): ?string {
+		global $wpdb;
+
+		return $wpdb->get_var( $wpdb->prepare( 'SELECT IS_FREE_LOCK(%s)', 'wptests_rop_publish_now_' . $post_id ) );
+	}
+
+	/**
+	 * A share request keeps other requests and the cron out of the pending
+	 * accounts until it has queued them, and lets them in afterwards.
+	 */
+	public function test_share_request_holds_the_post_lock_while_queueing(): void {
+		$post_id   = $this->published_post_ready_for_edit();
+		$lock_free = array();
+		$probe     = function () use ( $post_id, &$lock_free ): void {
+			$lock_free[] = $this->share_lock_is_free( $post_id );
+		};
+		add_action( 'rop_publish_now_instant_share', $probe, 0 );
+
+		$this->rest_share( $post_id, array( Rop_InitAccounts::get_account_id() => '' ) );
+		remove_action( 'rop_publish_now_instant_share', $probe, 0 );
+
+		$this->assertSame( array( '0' ), $lock_free );
+		$this->assertSame( '1', $this->share_lock_is_free( $post_id ) );
+	}
+
+	/**
+	 * The cron takes a post's pending accounts under the same lock, so a share
+	 * request landing at that moment is not deleted unseen.
+	 */
+	public function test_cron_drain_takes_pending_accounts_under_the_post_lock(): void {
+		$post_id   = $this->queue_post();
+		$lock_free = array();
+		$probe     = function ( $meta_ids, $object_id, $meta_key ) use ( $post_id, &$lock_free ): void {
+			if ( $post_id === $object_id && 'rop_publish_now_accounts' === $meta_key ) {
+				$lock_free[] = $this->share_lock_is_free( $post_id );
+			}
+		};
+		add_action( 'delete_post_meta', $probe, 10, 3 );
+
+		( new Rop_Queue_Model() )->build_queue_publish_now();
+		remove_action( 'delete_post_meta', $probe, 10 );
+
+		$this->assertSame( array( '0' ), $lock_free );
+		$this->assertSame( '1', $this->share_lock_is_free( $post_id ) );
+	}
+
+	/**
+	 * Recording a share result rewrites the history under the post lock, so a
+	 * share queued meanwhile keeps its queued entry and the post is not marked done.
+	 */
+	public function test_history_update_holds_the_post_lock(): void {
+		$post_id   = $this->queue_post();
+		$lock_free = array();
+		$probe     = function ( $meta_id, $object_id, $meta_key ) use ( $post_id, &$lock_free ): void {
+			if ( $post_id === $object_id && 'rop_publish_now_history' === $meta_key ) {
+				$lock_free[] = $this->share_lock_is_free( $post_id );
+			}
+		};
+		add_action( 'update_post_meta', $probe, 10, 3 );
+
+		( new Rop_Admin() )->update_publish_now_history(
+			$post_id,
+			array(
+				'account'   => Rop_InitAccounts::get_account_id(),
+				'service'   => 'twitter',
+				'timestamp' => time(),
+				'status'    => 'success',
+			)
+		);
+		remove_action( 'update_post_meta', $probe, 10 );
+
+		$this->assertSame( array( '0' ), $lock_free );
+		$this->assertSame( '1', $this->share_lock_is_free( $post_id ) );
 	}
 }
