@@ -1175,4 +1175,31 @@ class Test_RopPublishNow extends WP_UnitTestCase {
 		$history = get_post_meta( $post_id, 'rop_publish_now_history', true );
 		$this->assertSame( array( 'error', 'success' ), wp_list_pluck( $history, 'status' ) );
 	}
+
+	/**
+	 * With the plugin's meta registered, a share that the cron sent is marked
+	 * done, and a new share is not merged with the registered default selection.
+	 */
+	public function test_registered_meta_default_is_not_a_pending_share(): void {
+		( new Rop_Admin() )->register_meta();
+		$account_id = Rop_InitAccounts::get_account_id();
+		$extra      = $this->connect_extra_accounts();
+		$post_id    = $this->queue_post();
+
+		( new Rop_Queue_Model() )->build_queue_publish_now();
+		$this->assertTrue( $this->rest_share( $post_id, array( $extra[0] => '' ) )->get_data()['success'] );
+		$this->assertSame( array( $extra[0] ), array_keys( get_post_meta( $post_id, 'rop_publish_now_accounts', true ) ) );
+
+		( new Rop_Admin() )->update_publish_now_history(
+			$post_id,
+			array(
+				'account'   => $account_id,
+				'service'   => 'twitter',
+				'timestamp' => time(),
+				'status'    => 'success',
+			)
+		);
+
+		$this->assertSame( array( 'success', 'queued' ), wp_list_pluck( get_post_meta( $post_id, 'rop_publish_now_history', true ), 'status' ) );
+	}
 }

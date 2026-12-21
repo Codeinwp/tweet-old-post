@@ -1192,8 +1192,8 @@ class Rop_Admin {
 			return array();
 		}
 
-		$pending = get_post_meta( $post_id, 'rop_publish_now_accounts', true );
-		if ( ! is_array( $pending ) || array() === $pending ) {
+		$pending = self::get_stored_instant_share_accounts( $post_id );
+		if ( array() === $pending ) {
 			return array();
 		}
 
@@ -1327,9 +1327,27 @@ class Rop_Admin {
 	 * @return bool
 	 */
 	private static function is_pending_instant_share_account( $post_id, $account_id ): bool {
-		$pending = get_post_meta( $post_id, 'rop_publish_now_accounts', true );
+		return array_key_exists( $account_id, self::get_stored_instant_share_accounts( $post_id ) );
+	}
 
-		return is_array( $pending ) && array_key_exists( $account_id, $pending );
+	/**
+	 * The accounts stored for the post's instant share.
+	 *
+	 * Reads only a stored value: once the cron takes the accounts, the meta API
+	 * would return the registered default, every active account.
+	 *
+	 * @param int $post_id The post ID.
+	 *
+	 * @return array<array-key, mixed> Custom share messages, keyed by account ID.
+	 */
+	private static function get_stored_instant_share_accounts( $post_id ): array {
+		if ( ! metadata_exists( 'post', $post_id, 'rop_publish_now_accounts' ) ) {
+			return array();
+		}
+
+		$accounts = get_post_meta( $post_id, 'rop_publish_now_accounts', true );
+
+		return is_array( $accounts ) ? $accounts : array();
 	}
 
 	/**
