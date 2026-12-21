@@ -1499,4 +1499,106 @@ class Test_RopPublishNow extends WP_UnitTestCase {
 
 		$this->assertSame( array( $extra[0] ), array_keys( ( new Rop_Queue_Model() )->build_queue_publish_now() ) );
 	}
+
+	/**
+	 * Saving stale values through the classic Custom Fields box does not undo a queued share.
+	 */
+	public function test_custom_fields_save_keeps_the_pending_share(): void {
+		global $wpdb;
+		require_once ABSPATH . 'wp-admin/includes/post.php';
+		$account_id = Rop_InitAccounts::get_account_id();
+		$post_id    = $this->published_post_ready_for_edit();
+		update_post_meta( $post_id, 'rop_publish_now', 'no' );
+		update_post_meta( $post_id, 'rop_publish_now_status', 'done' );
+		$loaded = array();
+		foreach ( array( 'rop_publish_now', 'rop_publish_now_status' ) as $meta_key ) {
+			$meta_id            = (int) $wpdb->get_var( $wpdb->prepare( "SELECT meta_id FROM $wpdb->postmeta WHERE post_id = %d AND meta_key = %s", $post_id, $meta_key ) );
+			$loaded[ $meta_id ] = array(
+				'key'   => $meta_key,
+				'value' => get_post_meta( $post_id, $meta_key, true ),
+			);
+		}
+		$this->rest_share( $post_id, array( $account_id => '' ) );
+
+		$_POST = array(
+			'post_ID'   => $post_id,
+			'post_type' => 'post',
+			'meta'      => $loaded,
+		);
+		edit_post();
+		$_POST = array();
+
+		$this->assertSame( 'queued', get_post_meta( $post_id, 'rop_publish_now_status', true ) );
+		$this->assertArrayHasKey( $account_id, ( new Rop_Queue_Model() )->build_queue_publish_now() );
+	}
+
+	/**
+	 * A REST update that publishes a scheduled post shares its selection even
+	 * when the request fails after the post is published.
+	 */
+	public function test_failed_rest_publish_of_scheduled_post_still_shares(): void {
+		( new Rop_Admin() )->register_meta();
+		register_post_meta(
+			'post',
+			'rop_test_locked',
+			array(
+				'single'        => true,
+				'type'          => 'string',
+				'show_in_rest'  => true,
+				'auth_callback' => '__return_false',
+			)
+		);
+		$extra   = $this->connect_extra_accounts();
+		$post_id = self::factory()->post->create(
+			array(
+				'post_status' => 'future',
+				'post_date'   => gmdate( 'Y-m-d H:i:s', time() + DAY_IN_SECONDS ),
+			)
+		);
+		update_post_meta( $post_id, 'rop_publish_now', 'yes' );
+		update_post_meta( $post_id, 'rop_publish_now_accounts', array( Rop_InitAccounts::get_account_id() => '' ) );
+
+		$publish = new WP_REST_Request( 'POST', '/wp/v2/posts/' . $post_id );
+		$publish->set_body_params(
+			array(
+				'status'   => 'publish',
+				'date_gmt' => gmdate( 'Y-m-d H:i:s' ),
+				'meta'     => array(
+					'rop_test_locked'          => 'x',
+					'rop_publish_now_accounts' => array( $extra[0] => '' ),
+				),
+			)
+		);
+		$status = rest_do_request( $publish )->get_status();
+		unregister_post_meta( 'post', 'rop_test_locked' );
+
+		$this->assertNotSame( 200, $status );
+		$this->assertSame( 'publish', get_post_status( $post_id ) );
+		$this->assertSame( array( $extra[0] ), array_keys( ( new Rop_Queue_Model() )->build_queue_publish_now() ) );
+	}
+
+	/**
+	 * A drain's result fills the entry that drain took, not the entry of a later
+	 * request for the same account that another drain is still sending.
+	 */
+	public function test_result_fills_the_entry_its_drain_took(): void {
+		$account_id = Rop_InitAccounts::get_account_id();
+		$post_id    = $this->queue_post();
+
+		( new Rop_Queue_Model() )->build_queue_publish_now();
+		$this->rest_share( $post_id, array( $account_id => '' ) );
+		( new Rop_Queue_Model() )->build_queue_publish_now();
+		( new Rop_Admin() )->update_publish_now_history(
+			$post_id,
+			array(
+				'account'   => $account_id,
+				'service'   => 'twitter',
+				'timestamp' => time(),
+				'status'    => 'success',
+			)
+		);
+
+		$this->assertSame( array( 'success', 'queued' ), wp_list_pluck( get_post_meta( $post_id, 'rop_publish_now_history', true ), 'status' ) );
+		$this->assertSame( 'queued', get_post_meta( $post_id, 'rop_publish_now_status', true ) );
+	}
 }

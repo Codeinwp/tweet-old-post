@@ -30,11 +30,11 @@ class Rop_Admin {
 	private static $instant_share_accounts = null;
 
 	/**
-	 * The post whose REST update saves an instant share selection; 0 outside of one.
+	 * Instant share meta a REST post update saves, keyed by post ID.
 	 *
-	 * @var int
+	 * @var array<int, array<string, mixed>>
 	 */
-	private static $rest_selection_post = 0;
+	private static $rest_selection = array();
 	/**
 	 * Allowed screen ids used for assets enqueue.
 	 *
@@ -974,11 +974,7 @@ class Rop_Admin {
 			return;
 		}
 
-		// Core saves this request's selection after the transition; the after-insert hook queues it.
-		if ( self::$rest_selection_post === $post->ID ) {
-			return;
-		}
-
+		self::apply_rest_selection( $post->ID );
 		$this->maybe_publish_now( $post->ID, true, $new_status );
 	}
 
@@ -998,9 +994,7 @@ class Rop_Admin {
 	 * @return void
 	 */
 	public function maybe_publish_now_after_insert( $post_id, $post, $update, $post_before ) {
-		if ( self::$rest_selection_post === $post_id ) {
-			self::$rest_selection_post = 0;
-		}
+		unset( self::$rest_selection[ $post_id ] );
 
 		if ( $post_before instanceof WP_Post && 'publish' === $post_before->post_status ) {
 			if ( empty( $_POST['publish_now'] ) ) {
@@ -1269,9 +1263,10 @@ class Rop_Admin {
 		} else {
 			$queued            = $history[ $index ];
 			$history[ $index ] = array_merge( $queued, $new_item );
+			unset( $history[ $index ]['claimed'] );
 
 			// Shared to again after the cron took it: the new request's entry goes after this result.
-			if ( 'queued' !== $new_item['status'] && self::is_pending_instant_share_account( $post_id, $new_item['account'] ) ) {
+			if ( empty( $queued['claimed'] ) && 'queued' !== $new_item['status'] && self::is_pending_instant_share_account( $post_id, $new_item['account'] ) ) {
 				$history[] = $queued;
 			}
 		}
@@ -1322,14 +1317,53 @@ class Rop_Admin {
 		$meta = array_diff_key( $meta, $server_owned );
 		$request->set_param( 'meta', $meta );
 
-		$selection                 = array_intersect_key( $meta, array_flip( array( 'rop_publish_now', 'rop_publish_now_accounts' ) ) );
-		self::$rest_selection_post = $selection ? $post_id : 0;
+		self::$rest_selection[ $post_id ] = array_intersect_key( $meta, array_flip( array( 'rop_publish_now', 'rop_publish_now_accounts' ) ) );
 
 		return $response;
 	}
 
 	/**
+	 * Save the instant share meta of the current REST update before its status change queues the share.
+	 *
+	 * Core saves the meta only after publishing the post, and stops at the first
+	 * invalid value; an invalid value here keeps the stored one.
+	 *
+	 * @param int $post_id The post ID.
+	 *
+	 * @return void
+	 */
+	private static function apply_rest_selection( int $post_id ): void {
+		$registered = get_registered_meta_keys( 'post' );
+
+		foreach ( self::$rest_selection[ $post_id ] ?? array() as $meta_key => $value ) {
+			$args   = $registered[ $meta_key ];
+			$schema = $args['show_in_rest']['schema'] ?? array( 'type' => $args['type'] );
+			if ( current_user_can( 'edit_post_meta', $post_id, $meta_key ) && true === rest_validate_value_from_schema( $value, $schema, $meta_key ) ) {
+				update_post_meta( $post_id, $meta_key, rest_sanitize_value_from_schema( $value, $schema, $meta_key ) );
+			}
+		}
+
+		unset( self::$rest_selection[ $post_id ] );
+	}
+
+	/**
+	 * Keep the instant share meta out of the generic meta writers (the Custom
+	 * Fields box and its admin-ajax update); REST still writes it through `auth_callback`.
+	 *
+	 * @param bool   $protected Whether the key is protected.
+	 * @param string $meta_key  The meta key.
+	 *
+	 * @return bool
+	 */
+	public function protect_instant_share_meta( $protected, $meta_key ) {
+		return $protected || 0 === strpos( $meta_key, 'rop_publish_now' );
+	}
+
+	/**
 	 * Find the queued history entry of the same account.
+	 *
+	 * A new request updates the entry the cron has not taken yet; a result fills
+	 * the entry the cron took first.
 	 *
 	 * @param array<array-key, mixed>                                                     $history  The sharing history.
 	 * @param array{account: int|string, service: string, timestamp: int, status: string} $new_item The new item.
@@ -1337,6 +1371,7 @@ class Rop_Admin {
 	 * @return array-key|null The entry's index, or null when the account has none.
 	 */
 	private static function find_queued_history_item( array $history, array $new_item ) {
+		$found = array();
 		foreach ( $history as $index => $item ) {
 			if (
 				isset( $item['account'], $item['service'], $item['status'] ) &&
@@ -1344,11 +1379,15 @@ class Rop_Admin {
 				$item['service'] === $new_item['service'] &&
 				$item['status'] === 'queued'
 			) {
-				return $index;
+				$found[ empty( $item['claimed'] ) ? 'waiting' : 'claimed' ][] = $index;
 			}
 		}
 
-		return null;
+		if ( 'queued' === $new_item['status'] ) {
+			return $found['waiting'][0] ?? null;
+		}
+
+		return $found['claimed'][0] ?? $found['waiting'][0] ?? null;
 	}
 
 	/**

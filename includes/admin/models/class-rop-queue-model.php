@@ -448,6 +448,7 @@ class Rop_Queue_Model extends Rop_Model_Abstract {
 
 		// delete the meta so that when the post loads again after publishing, the checkboxes are cleared.
 		delete_post_meta( $post_id, 'rop_publish_now_accounts' );
+		$this->mark_publish_now_claimed( $post_id, $accounts );
 
 		return $accounts;
 	}
@@ -644,7 +645,7 @@ class Rop_Queue_Model extends Rop_Model_Abstract {
 	 * Mark queued history entries as expired.
 	 *
 	 * @param int                          $post_id  The post ID.
-	 * @param array<array-key, mixed>|null $accounts Only these accounts, keyed by account ID; null for all of them.
+	 * @param array<array-key, mixed>|null $accounts Only the entries of these accounts the cron has not taken, keyed by account ID; null for all entries.
 	 *
 	 * @return void
 	 */
@@ -657,9 +658,32 @@ class Rop_Queue_Model extends Rop_Model_Abstract {
 		foreach ( $history as $i => $item ) {
 			if (
 				is_array( $item ) && isset( $item['status'] ) && 'queued' === $item['status'] &&
-				( null === $accounts || ( isset( $item['account'] ) && array_key_exists( $item['account'], $accounts ) ) )
+				( null === $accounts || ( empty( $item['claimed'] ) && isset( $item['account'] ) && array_key_exists( $item['account'], $accounts ) ) )
 			) {
 				$history[ $i ]['status'] = 'expired';
+			}
+		}
+		update_post_meta( $post_id, 'rop_publish_now_history', $history );
+	}
+
+	/**
+	 * Mark the queued history entries the cron takes, so their result fills them
+	 * and a new request for the same account gets its own entry.
+	 *
+	 * @param int                     $post_id  The post ID.
+	 * @param array<array-key, mixed> $accounts The accounts taken, keyed by account ID.
+	 *
+	 * @return void
+	 */
+	private function mark_publish_now_claimed( $post_id, array $accounts ): void {
+		$history = get_post_meta( $post_id, 'rop_publish_now_history', true );
+		if ( ! is_array( $history ) ) {
+			return;
+		}
+
+		foreach ( $history as $i => $item ) {
+			if ( is_array( $item ) && 'queued' === ( $item['status'] ?? null ) && isset( $item['account'] ) && array_key_exists( $item['account'], $accounts ) ) {
+				$history[ $i ]['claimed'] = true;
 			}
 		}
 		update_post_meta( $post_id, 'rop_publish_now_history', $history );
