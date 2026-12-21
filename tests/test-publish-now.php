@@ -1656,4 +1656,31 @@ class Test_RopPublishNow extends WP_UnitTestCase {
 		$this->assertSame( 'queued', get_post_meta( $post_id, 'rop_publish_now_status', true ) );
 		$this->assertArrayHasKey( $account_id, ( new Rop_Queue_Model() )->build_queue_publish_now() );
 	}
+
+	/**
+	 * A drain's result fills its own account's entry, not another account's entry of the same drain.
+	 */
+	public function test_result_fills_only_its_own_accounts_entry(): void {
+		$account_id = Rop_InitAccounts::get_account_id();
+		$extra      = $this->connect_extra_accounts();
+		$post_id    = $this->published_post_ready_for_edit();
+		$this->rest_share( $post_id, array( $account_id => '' ) );
+		$this->rest_share( $post_id, array( $extra[0] => '' ) );
+
+		$queue = ( new Rop_Queue_Model() )->build_queue_publish_now();
+		( new Rop_Admin() )->update_publish_now_history(
+			$post_id,
+			array(
+				'account'   => $extra[0],
+				'service'   => 'twitter',
+				'timestamp' => time(),
+				'status'    => 'success',
+				'claim'     => reset( $queue[ $extra[0] ] )['claim'] ?? '',
+			)
+		);
+
+		$history = wp_list_pluck( get_post_meta( $post_id, 'rop_publish_now_history', true ), 'status', 'account' );
+		$this->assertSame( 'queued', $history[ $account_id ] ?? null );
+		$this->assertSame( 'success', $history[ $extra[0] ] );
+	}
 }

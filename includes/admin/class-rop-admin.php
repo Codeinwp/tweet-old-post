@@ -1374,7 +1374,7 @@ class Rop_Admin {
 	 */
 	private static function find_queued_history_item( array $history, array $new_item ) {
 		if ( ! empty( $new_item['claim'] ) ) {
-			return self::find_claimed_history_item( $history, $new_item['claim'] );
+			return self::find_claimed_history_item( $history, $new_item['claim'], $new_item['account'] );
 		}
 
 		$found = array();
@@ -1397,16 +1397,17 @@ class Rop_Admin {
 	}
 
 	/**
-	 * Find the history entry a drain took.
+	 * Find the history entry a drain took for an account.
 	 *
-	 * @param array<array-key, mixed> $history The sharing history.
-	 * @param string                  $claim   The drain's claim.
+	 * @param array<array-key, mixed> $history    The sharing history.
+	 * @param string                  $claim      The drain's claim.
+	 * @param int|string              $account_id The account ID.
 	 *
-	 * @return array-key|null The entry's index, or null when none has this claim.
+	 * @return array-key|null The entry's index, or null when the account has none with this claim.
 	 */
-	private static function find_claimed_history_item( array $history, string $claim ) {
+	private static function find_claimed_history_item( array $history, string $claim, $account_id ) {
 		foreach ( $history as $index => $item ) {
-			if ( is_array( $item ) && ( $item['claimed'] ?? null ) === $claim ) {
+			if ( is_array( $item ) && ( $item['claimed'] ?? null ) === $claim && ( $item['account'] ?? null ) === $account_id ) {
 				return $index;
 			}
 		}
