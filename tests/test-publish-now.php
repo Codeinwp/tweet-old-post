@@ -1585,7 +1585,7 @@ class Test_RopPublishNow extends WP_UnitTestCase {
 		$account_id = Rop_InitAccounts::get_account_id();
 		$post_id    = $this->queue_post();
 
-		( new Rop_Queue_Model() )->build_queue_publish_now();
+		$first = ( new Rop_Queue_Model() )->build_queue_publish_now();
 		$this->rest_share( $post_id, array( $account_id => '' ) );
 		( new Rop_Queue_Model() )->build_queue_publish_now();
 		( new Rop_Admin() )->update_publish_now_history(
@@ -1595,10 +1595,65 @@ class Test_RopPublishNow extends WP_UnitTestCase {
 				'service'   => 'twitter',
 				'timestamp' => time(),
 				'status'    => 'success',
+				'claim'     => reset( $first[ $account_id ] )['claim'] ?? '',
 			)
 		);
 
 		$this->assertSame( array( 'success', 'queued' ), wp_list_pluck( get_post_meta( $post_id, 'rop_publish_now_history', true ), 'status' ) );
 		$this->assertSame( 'queued', get_post_meta( $post_id, 'rop_publish_now_status', true ) );
+	}
+
+	/**
+	 * A drain that never reports does not keep a later share of the same account from completing.
+	 */
+	public function test_share_after_a_drain_that_never_reported_completes(): void {
+		$account_id = Rop_InitAccounts::get_account_id();
+		$post_id    = $this->queue_post();
+
+		( new Rop_Queue_Model() )->build_queue_publish_now();
+		$this->rest_share( $post_id, array( $account_id => '' ) );
+		$queue = ( new Rop_Queue_Model() )->build_queue_publish_now();
+		( new Rop_Admin() )->update_publish_now_history(
+			$post_id,
+			array(
+				'account'   => $account_id,
+				'service'   => 'twitter',
+				'timestamp' => time(),
+				'status'    => 'success',
+				'claim'     => reset( $queue[ $account_id ] )['claim'] ?? '',
+			)
+		);
+
+		$this->assertSame( array( 'expired', 'success' ), wp_list_pluck( get_post_meta( $post_id, 'rop_publish_now_history', true ), 'status' ) );
+		$this->assertSame( 'done', get_post_meta( $post_id, 'rop_publish_now_status', true ) );
+	}
+
+	/**
+	 * Custom fields sent back over XML-RPC do not undo a queued share.
+	 */
+	public function test_xmlrpc_custom_fields_keep_the_pending_share(): void {
+		global $wpdb;
+		require_once ABSPATH . WPINC . '/class-IXR.php';
+		require_once ABSPATH . WPINC . '/class-wp-xmlrpc-server.php';
+		( new Rop_Admin() )->register_meta();
+		$account_id = Rop_InitAccounts::get_account_id();
+		$post_id    = $this->published_post_ready_for_edit();
+		update_post_meta( $post_id, 'rop_publish_now', 'no' );
+		update_post_meta( $post_id, 'rop_publish_now_status', 'done' );
+		update_post_meta( $post_id, 'rop_publish_now_accounts', array() );
+		$loaded = array();
+		foreach ( array( 'rop_publish_now', 'rop_publish_now_status', 'rop_publish_now_accounts' ) as $meta_key ) {
+			$loaded[] = array(
+				'id'    => (int) $wpdb->get_var( $wpdb->prepare( "SELECT meta_id FROM $wpdb->postmeta WHERE post_id = %d AND meta_key = %s", $post_id, $meta_key ) ),
+				'key'   => $meta_key,
+				'value' => get_post_meta( $post_id, $meta_key, true ),
+			);
+		}
+		$this->rest_share( $post_id, array( $account_id => '' ) );
+
+		( new wp_xmlrpc_server() )->set_custom_fields( $post_id, $loaded );
+
+		$this->assertSame( 'queued', get_post_meta( $post_id, 'rop_publish_now_status', true ) );
+		$this->assertArrayHasKey( $account_id, ( new Rop_Queue_Model() )->build_queue_publish_now() );
 	}
 }

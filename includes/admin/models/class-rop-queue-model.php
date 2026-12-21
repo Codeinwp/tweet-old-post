@@ -367,7 +367,7 @@ class Rop_Queue_Model extends Rop_Model_Abstract {
 	 *
 	 * @access  public
 	 *
-	 * @return array<string, array<int, array{post: array{int}, custom_instant_share_message: mixed}>>
+	 * @return array<string, array<int, array{post: array{int}, custom_instant_share_message: mixed, claim: string}>>
 	 */
 	public function build_queue_publish_now() {
 		$selector = new Rop_Posts_Selector_Model();
@@ -380,10 +380,11 @@ class Rop_Queue_Model extends Rop_Model_Abstract {
 
 		$index = 0;
 		foreach ( $posts as $post_id ) {
+			$claim    = wp_generate_uuid4();
 			$accounts = self::with_publish_now_lock(
 				$post_id,
-				function () use ( $post_id ) {
-					return $this->claim_publish_now_accounts( $post_id );
+				function () use ( $post_id, $claim ) {
+					return $this->claim_publish_now_accounts( $post_id, $claim );
 				},
 				static function (): array {
 					// Another request holds the post: the next pass takes it.
@@ -401,6 +402,7 @@ class Rop_Queue_Model extends Rop_Model_Abstract {
 				$normalized_queue[ $account_id ][ $index ] = array(
 					'post'                         => array( $post_id ),
 					'custom_instant_share_message' => $custom_instant_share_message,
+					'claim'                        => $claim,
 				);
 			}
 			$index ++;
@@ -420,10 +422,11 @@ class Rop_Queue_Model extends Rop_Model_Abstract {
 	 * Take the accounts a post is queued to share to, retiring the entry when it cannot be shared.
 	 *
 	 * @param positive-int $post_id The post ID.
+	 * @param string       $claim   Identifies this drain's history entries, for its results.
 	 *
 	 * @return array<array-key, mixed> Custom messages keyed by account ID; empty when nothing is shared.
 	 */
-	private function claim_publish_now_accounts( $post_id ) {
+	private function claim_publish_now_accounts( $post_id, string $claim ) {
 		// Another drain took it while this one waited for the lock.
 		if ( 'yes' !== get_post_meta( $post_id, 'rop_publish_now', true ) ) {
 			return array();
@@ -448,7 +451,7 @@ class Rop_Queue_Model extends Rop_Model_Abstract {
 
 		// delete the meta so that when the post loads again after publishing, the checkboxes are cleared.
 		delete_post_meta( $post_id, 'rop_publish_now_accounts' );
-		$this->mark_publish_now_claimed( $post_id, $accounts );
+		$this->mark_publish_now_claimed( $post_id, $accounts, $claim );
 
 		return $accounts;
 	}
@@ -667,15 +670,19 @@ class Rop_Queue_Model extends Rop_Model_Abstract {
 	}
 
 	/**
-	 * Mark the queued history entries the cron takes, so their result fills them
-	 * and a new request for the same account gets its own entry.
+	 * Mark the queued history entries the cron takes, so only their own result
+	 * fills them and a new request for the same account gets its own entry.
+	 *
+	 * An entry an earlier drain took and never reported is expired; a late
+	 * result still fills it.
 	 *
 	 * @param int                     $post_id  The post ID.
 	 * @param array<array-key, mixed> $accounts The accounts taken, keyed by account ID.
+	 * @param string                  $claim    Identifies this drain's entries.
 	 *
 	 * @return void
 	 */
-	private function mark_publish_now_claimed( $post_id, array $accounts ): void {
+	private function mark_publish_now_claimed( $post_id, array $accounts, string $claim ): void {
 		$history = get_post_meta( $post_id, 'rop_publish_now_history', true );
 		if ( ! is_array( $history ) ) {
 			return;
@@ -683,7 +690,11 @@ class Rop_Queue_Model extends Rop_Model_Abstract {
 
 		foreach ( $history as $i => $item ) {
 			if ( is_array( $item ) && 'queued' === ( $item['status'] ?? null ) && isset( $item['account'] ) && array_key_exists( $item['account'], $accounts ) ) {
-				$history[ $i ]['claimed'] = true;
+				if ( empty( $item['claimed'] ) ) {
+					$history[ $i ]['claimed'] = $claim;
+				} else {
+					$history[ $i ]['status'] = 'expired';
+				}
 			}
 		}
 		update_post_meta( $post_id, 'rop_publish_now_history', $history );

@@ -1226,8 +1226,8 @@ class Rop_Admin {
 	 * Update the publish now history for a post.
 	 *
 	 * @access  public
-	 * @param int                                                                         $post_id The Post ID.
-	 * @param array{account: int|string, service: string, timestamp: int, status: string} $new_item The new item to add to the history.
+	 * @param int                                                                                         $post_id The Post ID.
+	 * @param array{account: int|string, service: string, timestamp: int, status: string, claim?: string} $new_item The new item to add to the history.
 	 *
 	 * @return void
 	 */
@@ -1243,8 +1243,8 @@ class Rop_Admin {
 	/**
 	 * Add or update an entry of the publish now history, and mark the share done when nothing is queued.
 	 *
-	 * @param int                                                                         $post_id  The Post ID.
-	 * @param array{account: int|string, service: string, timestamp: int, status: string} $new_item The new item to add to the history.
+	 * @param int                                                                                         $post_id  The Post ID.
+	 * @param array{account: int|string, service: string, timestamp: int, status: string, claim?: string} $new_item The new item to add to the history.
 	 *
 	 * @return void
 	 */
@@ -1259,11 +1259,12 @@ class Rop_Admin {
 
 		$index = self::find_queued_history_item( $history, $new_item );
 		if ( null === $index ) {
+			unset( $new_item['claim'] );
 			$history[] = $new_item;
 		} else {
 			$queued            = $history[ $index ];
 			$history[ $index ] = array_merge( $queued, $new_item );
-			unset( $history[ $index ]['claimed'] );
+			unset( $history[ $index ]['claimed'], $history[ $index ]['claim'] );
 
 			// Shared to again after the cron took it: the new request's entry goes after this result.
 			if ( empty( $queued['claimed'] ) && 'queued' !== $new_item['status'] && self::is_pending_instant_share_account( $post_id, $new_item['account'] ) ) {
@@ -1317,7 +1318,10 @@ class Rop_Admin {
 		$meta = array_diff_key( $meta, $server_owned );
 		$request->set_param( 'meta', $meta );
 
-		self::$rest_selection[ $post_id ] = array_intersect_key( $meta, array_flip( array( 'rop_publish_now', 'rop_publish_now_accounts' ) ) );
+		$selection = array_intersect_key( $meta, array_flip( array( 'rop_publish_now', 'rop_publish_now_accounts' ) ) );
+		if ( $selection ) {
+			self::$rest_selection[ $post_id ] = $selection;
+		}
 
 		return $response;
 	}
@@ -1342,8 +1346,6 @@ class Rop_Admin {
 				update_post_meta( $post_id, $meta_key, rest_sanitize_value_from_schema( $value, $schema, $meta_key ) );
 			}
 		}
-
-		unset( self::$rest_selection[ $post_id ] );
 	}
 
 	/**
@@ -1363,14 +1365,18 @@ class Rop_Admin {
 	 * Find the queued history entry of the same account.
 	 *
 	 * A new request updates the entry the cron has not taken yet; a result fills
-	 * the entry the cron took first.
+	 * the entry its drain took, or without a claim the entry the cron took first.
 	 *
-	 * @param array<array-key, mixed>                                                     $history  The sharing history.
-	 * @param array{account: int|string, service: string, timestamp: int, status: string} $new_item The new item.
+	 * @param array<array-key, mixed>                                                                     $history  The sharing history.
+	 * @param array{account: int|string, service: string, timestamp: int, status: string, claim?: string} $new_item The new item.
 	 *
 	 * @return array-key|null The entry's index, or null when the account has none.
 	 */
 	private static function find_queued_history_item( array $history, array $new_item ) {
+		if ( ! empty( $new_item['claim'] ) ) {
+			return self::find_claimed_history_item( $history, $new_item['claim'] );
+		}
+
 		$found = array();
 		foreach ( $history as $index => $item ) {
 			if (
@@ -1391,6 +1397,24 @@ class Rop_Admin {
 	}
 
 	/**
+	 * Find the history entry a drain took.
+	 *
+	 * @param array<array-key, mixed> $history The sharing history.
+	 * @param string                  $claim   The drain's claim.
+	 *
+	 * @return array-key|null The entry's index, or null when none has this claim.
+	 */
+	private static function find_claimed_history_item( array $history, string $claim ) {
+		foreach ( $history as $index => $item ) {
+			if ( is_array( $item ) && ( $item['claimed'] ?? null ) === $claim ) {
+				return $index;
+			}
+		}
+
+		return null;
+	}
+
+	/**
 	 * Whether a post is waiting to be shared to an account.
 	 *
 	 * @param int        $post_id    The post ID.
@@ -1407,13 +1431,14 @@ class Rop_Admin {
 	 *
 	 * @param array<int, int>                   $post_ids     The event's post IDs.
 	 * @param string                            $account_id   The account ID.
+	 * @param string                            $claim        The drain's claim on the history entries.
 	 * @param array{service: string}|false|null $account_data The account, or false when it was removed.
 	 * @param Exception                         $exception    The failure.
 	 * @param Rop_Logger                        $logger       The logger.
 	 *
 	 * @return void
 	 */
-	private function record_publish_now_error( array $post_ids, string $account_id, $account_data, Exception $exception, Rop_Logger $logger ): void {
+	private function record_publish_now_error( array $post_ids, string $account_id, string $claim, $account_data, Exception $exception, Rop_Logger $logger ): void {
 		// A removed account has no data left; its ID starts with the service name.
 		$service = (string) ( is_array( $account_data ) ? $account_data['service'] : strtok( $account_id, '_' ) );
 
@@ -1427,6 +1452,7 @@ class Rop_Admin {
 					'service'   => $service,
 					'timestamp' => time(),
 					'status'    => 'error',
+					'claim'     => $claim,
 				)
 			);
 		}
@@ -1501,6 +1527,7 @@ class Rop_Admin {
 									'service'   => $account_data['service'],
 									'timestamp' => time(),
 									'status'    => 'success',
+									'claim'     => $event['claim'],
 								)
 							);
 						} else {
@@ -1511,12 +1538,13 @@ class Rop_Admin {
 									'service'   => $account_data['service'],
 									'timestamp' => time(),
 									'status'    => 'error',
+									'claim'     => $event['claim'],
 								)
 							);
 						}
 					}
 				} catch ( Exception $exception ) {
-					$this->record_publish_now_error( $post, $account_id, $account_data, $exception, $logger );
+					$this->record_publish_now_error( $post, $account_id, $event['claim'], $account_data, $exception, $logger );
 				}
 			}
 		}
@@ -2373,6 +2401,14 @@ class Rop_Admin {
 			return current_user_can( 'edit_posts' );
 		};
 
+		// Only share requests and the cron write these; a REST update has them removed.
+		$auth_server_owned = '__return_false';
+
+		// A published post's selection is set by share requests, or by the REST update that publishes it.
+		$auth_share_selection = static function ( $allowed, $meta_key, $post_id ): bool {
+			return current_user_can( 'edit_posts' ) && ( 'publish' !== get_post_status( $post_id ) || isset( self::$rest_selection[ $post_id ] ) );
+		};
+
 		// JSON-encoded automatically by WP.
 		$sanitize_passthrough = function ( $value ) {
 			return $value;
@@ -2465,7 +2501,7 @@ class Rop_Admin {
 				'type'              => 'string',
 				'default'           => 'initial', // Weird Gutenberg behavior that sends the default before sending the actual value, so we send a default that does not conflict with the actual values.
 				'sanitize_callback' => 'sanitize_text_field',
-				'auth_callback'     => $auth_can_edit_posts,
+				'auth_callback'     => $auth_share_selection,
 				'show_in_rest'      => true,
 			)
 		);
@@ -2482,7 +2518,7 @@ class Rop_Admin {
 				'type'              => 'object',
 				'default'           => $accounts,
 				'sanitize_callback' => $sanitize_passthrough,
-				'auth_callback'     => $auth_can_edit_posts,
+				'auth_callback'     => $auth_share_selection,
 				'show_in_rest'      => array(
 					'schema' => array(
 						'type'                 => 'object',
@@ -2502,7 +2538,7 @@ class Rop_Admin {
 				'type'              => 'array',
 				'default'           => array(),
 				'sanitize_callback' => $sanitize_passthrough,
-				'auth_callback'     => $auth_can_edit_posts,
+				'auth_callback'     => $auth_server_owned,
 				'show_in_rest' => array(
 					'schema' => array(
 						'type'  => 'array',
@@ -2529,7 +2565,7 @@ class Rop_Admin {
 				'type'              => 'string',
 				'default'           => 'pending',
 				'sanitize_callback' => 'sanitize_text_field',
-				'auth_callback'     => $auth_can_edit_posts,
+				'auth_callback'     => $auth_server_owned,
 				'show_in_rest'      => true,
 			)
 		);
