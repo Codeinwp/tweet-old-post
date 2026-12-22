@@ -569,31 +569,18 @@ class Rop_Queue_Model extends Rop_Model_Abstract {
 	}
 
 	/**
-	 * The accounts the post's current share is waiting for, is sending to, or has sent to.
-	 *
-	 * A share runs until nothing is queued. One queued before its start was stored
-	 * counts every earlier success as its own.
+	 * The accounts the post's queued share is waiting for or is sending to.
 	 *
 	 * @param int $post_id The post ID.
 	 *
 	 * @return list<array-key> The account IDs.
 	 */
-	public static function get_current_share_accounts( int $post_id ): array {
-		$history  = get_post_meta( $post_id, 'rop_publish_now_history', true );
-		$started  = (int) get_post_meta( $post_id, 'rop_publish_now_started', true );
-		$accounts = array();
-
-		foreach ( is_array( $history ) ? $history : array() as $item ) {
-			if ( ! isset( $item['account'], $item['status'], $item['timestamp'] ) ) {
-				continue;
-			}
-
-			if ( 'queued' === $item['status'] || ( 'success' === $item['status'] && (int) $item['timestamp'] >= $started ) ) {
-				$accounts[] = $item['account'];
-			}
+	public function get_queued_share_accounts( int $post_id ): array {
+		if ( 'queued' !== get_post_meta( $post_id, 'rop_publish_now_status', true ) ) {
+			return array();
 		}
 
-		return $accounts;
+		return array_keys( self::get_stored_publish_now_accounts( $post_id ) + $this->get_publish_now_queue_times( $post_id ) );
 	}
 
 	/**

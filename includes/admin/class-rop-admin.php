@@ -921,8 +921,12 @@ class Rop_Admin {
 	 * @return void
 	 */
 	public function rop_publish_now_metabox_html() {
+		global $post;
 
 		wp_nonce_field( 'rop_publish_now_nonce', 'rop_publish_now_nonce' );
+		foreach ( ( new Rop_Queue_Model() )->get_queued_share_accounts( $post->ID ) as $account_id ) {
+			printf( '<input type="hidden" name="rop_publish_now_loaded[]" value="%s">', esc_attr( (string) $account_id ) );
+		}
 		include_once ROP_LITE_PATH . '/includes/admin/views/publish_now.php';
 
 		$this->publish_now_upsell();
@@ -997,39 +1001,43 @@ class Rop_Admin {
 		unset( self::$rest_selection[ $post_id ] );
 
 		if ( $post_before instanceof WP_Post && 'publish' === $post_before->post_status ) {
-			if ( empty( $_POST['publish_now'] ) ) {
-				return;
-			}
-
 			// The Classic metabox keeps the box checked while a share is still pending, so every
 			// ordinary save of such a post submits `publish_now`. Re-queueing here would refresh
 			// the history timestamp and let a long-stalled entry escape the expiration cutoff,
 			// so leave a request that is already queued exactly as it is and add only new accounts.
-			if ( 'queued' === get_post_meta( $post_id, 'rop_publish_now_status', true ) ) {
-				$this->queue_added_metabox_accounts( $post_id );
-				return;
+			if ( ! empty( $_POST['publish_now'] ) ) {
+				$this->queue_metabox_accounts( $post_id );
 			}
+			return;
 		}
 
 		$this->maybe_publish_now( $post_id );
 	}
 
 	/**
-	 * Queue the accounts a Classic metabox save adds to a share that is still queued.
+	 * Queue the accounts a Classic metabox save of a published post newly asks for.
 	 *
-	 * The form lists the accounts as they were when it loaded, so one the cron has
-	 * sent since is not a new request.
+	 * The form also submits the accounts that were already queued when it loaded.
+	 * Those are not new requests, whatever became of them since.
 	 *
 	 * @param int $post_id The post ID.
 	 *
 	 * @return void
 	 */
-	private function queue_added_metabox_accounts( int $post_id ): void {
-		$added = array_diff(
-			(array) ( $_POST['publish_now_accounts'] ?? array() ),
-			array_keys( Rop_Queue_Model::get_stored_publish_now_accounts( $post_id ) ),
-			Rop_Queue_Model::get_current_share_accounts( $post_id )
+	private function queue_metabox_accounts( int $post_id ): void {
+		$ticked = (array) ( $_POST['publish_now_accounts'] ?? array() );
+		$queued = array_merge(
+			(array) ( $_POST['rop_publish_now_loaded'] ?? array() ),
+			( new Rop_Queue_Model() )->get_queued_share_accounts( $post_id )
 		);
+
+		// A share box ticked without accounts uses the stored selection.
+		if ( ! $ticked && ! $queued ) {
+			$this->maybe_publish_now( $post_id );
+			return;
+		}
+
+		$added = array_diff( $ticked, $queued );
 		if ( ! $added ) {
 			return;
 		}
@@ -1181,9 +1189,6 @@ class Rop_Admin {
 		// when we make get_post_meta calls but the values are not saved in the database.
 		update_post_meta( $post_id, 'rop_publish_now', $publish );
 		update_post_meta( $post_id, 'rop_publish_now_accounts', $enabled_accounts );
-		if ( 'queued' !== get_post_meta( $post_id, 'rop_publish_now_status', true ) ) {
-			update_post_meta( $post_id, 'rop_publish_now_started', time() );
-		}
 		update_post_meta( $post_id, 'rop_publish_now_status', 'queued' );
 
 		$cron = new Rop_Cron_Helper();

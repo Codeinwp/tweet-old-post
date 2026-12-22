@@ -42,7 +42,7 @@ class Test_RopPublishNow extends WP_UnitTestCase {
 			update_option( 'rop_data', $this->rop_data_before, false );
 			$this->rop_data_before = null;
 		}
-		unset( $_POST['publish_now'], $_POST['publish_now_accounts'], $_POST['rop_publish_now_nonce'] );
+		unset( $_POST['publish_now'], $_POST['publish_now_accounts'], $_POST['rop_publish_now_loaded'], $_POST['rop_publish_now_nonce'] );
 		unset( $GLOBALS['post'] );
 		parent::tearDown();
 	}
@@ -1733,22 +1733,39 @@ class Test_RopPublishNow extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Open a post in the Classic editor.
+	 *
+	 * @param int $post_id The post ID.
+	 *
+	 * @return array<string> The accounts the share box submits as already queued.
+	 */
+	private function load_metabox( int $post_id ): array {
+		$GLOBALS['post'] = get_post( $post_id );
+		ob_start();
+		( new Rop_Admin() )->rop_publish_now_metabox_html();
+		preg_match_all( '/name="rop_publish_now_loaded\[\]" value="([^"]+)"/', (string) ob_get_clean(), $loaded );
+
+		return $loaded[1];
+	}
+
+	/**
 	 * Save a post from the Classic editor with accounts ticked in the share box.
 	 *
 	 * @param int           $post_id  The post ID.
 	 * @param array<string> $accounts The ticked account IDs.
+	 * @param array<string> $loaded   What load_metabox() returned for the form.
 	 */
-	private function save_with_metabox_accounts( int $post_id, array $accounts ): void {
-		$_POST['publish_now']          = '1';
-		$_POST['publish_now_accounts'] = $accounts;
-		delete_transient( 'rop_maybe_publish_now_' . $post_id );
+	private function save_metabox( int $post_id, array $accounts, array $loaded ): void {
+		$_POST['publish_now']            = '1';
+		$_POST['publish_now_accounts']   = $accounts;
+		$_POST['rop_publish_now_loaded'] = $loaded;
 		wp_update_post(
 			array(
 				'ID'         => $post_id,
 				'post_title' => 'Saved from the Classic editor',
 			)
 		);
-		unset( $_POST['publish_now'], $_POST['publish_now_accounts'] );
+		unset( $_POST['publish_now'], $_POST['publish_now_accounts'], $_POST['rop_publish_now_loaded'] );
 	}
 
 	/**
@@ -1786,41 +1803,73 @@ class Test_RopPublishNow extends WP_UnitTestCase {
 				$b     => '',
 			)
 		);
-		$queue = ( new Rop_Queue_Model() )->build_queue_publish_now();
+		$loaded = $this->load_metabox( $post_id );
+		$queue  = ( new Rop_Queue_Model() )->build_queue_publish_now();
 		$this->record_success( $post_id, $first, $queue );
 
-		$this->save_with_metabox_accounts( $post_id, array( $first, $b, $c ) );
+		$this->save_metabox( $post_id, array( $first, $b, $c ), $loaded );
 		$this->assertSame( array( $c ), array_keys( get_post_meta( $post_id, 'rop_publish_now_accounts', true ) ) );
 
 		$this->record_success( $post_id, $b, $queue );
-		$this->save_with_metabox_accounts( $post_id, array( $first, $b ) );
+		$this->save_metabox( $post_id, array( $first, $b ), $loaded );
 		$this->assertSame( array( $c ), array_keys( ( new Rop_Queue_Model() )->build_queue_publish_now() ) );
 	}
 
 	/**
-	 * An account sent by an earlier, finished share can be added to a queued one.
+	 * A Classic form loaded while a share was queued does not repeat the share
+	 * once it is done, and still shares to an account added in the form.
+	 */
+	public function test_metabox_save_after_the_share_is_done_shares_only_new_accounts(): void {
+		$account_id = Rop_InitAccounts::get_account_id();
+		$extra      = $this->connect_extra_accounts();
+		$post_id    = $this->published_post_ready_for_edit();
+		$this->rest_share( $post_id, array( $account_id => '' ) );
+		$loaded = $this->load_metabox( $post_id );
+		$this->record_success( $post_id, $account_id, ( new Rop_Queue_Model() )->build_queue_publish_now() );
+		delete_transient( 'rop_maybe_publish_now_' . $post_id );
+
+		$this->save_metabox( $post_id, array( $account_id ), $loaded );
+		$this->assertSame( 'done', get_post_meta( $post_id, 'rop_publish_now_status', true ) );
+
+		$this->save_metabox( $post_id, array( $account_id, $extra[0] ), $loaded );
+		$this->assertSame( array( $extra[0] ), array_keys( ( new Rop_Queue_Model() )->build_queue_publish_now() ) );
+	}
+
+	/**
+	 * An account sent by a finished share can be added to a queued one, even
+	 * when both happened in the same second.
 	 */
 	public function test_metabox_save_adds_an_account_from_a_finished_share(): void {
 		$account_id = Rop_InitAccounts::get_account_id();
 		$extra      = $this->connect_extra_accounts();
-		$post_id    = $this->published_post_ready_for_edit();
-		update_post_meta(
-			$post_id,
-			'rop_publish_now_history',
+		$post_id    = $this->queue_post();
+		$history    = get_post_meta( $post_id, 'rop_publish_now_history', true );
+		array_unshift(
+			$history,
 			array(
-				array(
-					'account'   => $account_id,
-					'service'   => 'twitter',
-					'timestamp' => time() - HOUR_IN_SECONDS,
-					'status'    => 'success',
-				),
+				'account'   => $extra[0],
+				'service'   => 'twitter',
+				'timestamp' => $history[0]['timestamp'],
+				'status'    => 'success',
 			)
 		);
-		update_post_meta( $post_id, 'rop_publish_now_status', 'done' );
-		$this->rest_share( $post_id, array( $extra[0] => '' ) );
+		update_post_meta( $post_id, 'rop_publish_now_history', $history );
 
-		$this->save_with_metabox_accounts( $post_id, array( $account_id, $extra[0] ) );
+		$this->save_metabox( $post_id, array( $account_id, $extra[0] ), $this->load_metabox( $post_id ) );
 
-		$this->assertSame( array( $extra[0], $account_id ), array_keys( ( new Rop_Queue_Model() )->build_queue_publish_now() ) );
+		$this->assertSame( array( $account_id, $extra[0] ), array_keys( ( new Rop_Queue_Model() )->build_queue_publish_now() ) );
+	}
+
+	/**
+	 * The share box ticked without accounts still shares to the stored selection.
+	 */
+	public function test_metabox_save_without_accounts_uses_the_stored_selection(): void {
+		$account_id = Rop_InitAccounts::get_account_id();
+		$post_id    = $this->published_post_ready_for_edit();
+		update_post_meta( $post_id, 'rop_publish_now_accounts', array( $account_id => '' ) );
+
+		$this->save_metabox( $post_id, array(), $this->load_metabox( $post_id ) );
+
+		$this->assertSame( array( $account_id ), array_keys( ( new Rop_Queue_Model() )->build_queue_publish_now() ) );
 	}
 }
