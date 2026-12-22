@@ -132,6 +132,25 @@ class Rop_Helpers {
 	}
 
 	/**
+	 * Checks a token against the one saved when the site registered to the Cron Service.
+	 *
+	 * @param string $token Token received with the request.
+	 *
+	 * @return bool False when the site has no saved token.
+	 */
+	public static function is_access_token( string $token ): bool {
+		$saved_token = get_option( 'rop_access_token' );
+
+		if ( ! is_string( $saved_token ) ) {
+			return false;
+		}
+
+		$saved_token = trim( $saved_token );
+
+		return '' !== $saved_token && hash_equals( $saved_token, $token );
+	}
+
+	/**
 	 * Create a random string.
 	 *
 	 * @param positive-int $count Default is set to 40.

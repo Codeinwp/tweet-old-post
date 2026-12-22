@@ -53,6 +53,9 @@
         <testsuite name="legacy-auth-cap">
             <directory>./tests/test-legacy-auth-cap.php</directory>
         </testsuite>
+        <testsuite name="remote-cron-auth">
+            <directory>./tests/test-remote-cron-auth.php</directory>
+        </testsuite>
         <testsuite name="bluesky-image">
             <directory>./tests/test-bluesky-image.php</directory>
         </testsuite>
