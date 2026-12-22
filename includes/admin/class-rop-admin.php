@@ -1004,13 +1004,39 @@ class Rop_Admin {
 			// The Classic metabox keeps the box checked while a share is still pending, so every
 			// ordinary save of such a post submits `publish_now`. Re-queueing here would refresh
 			// the history timestamp and let a long-stalled entry escape the expiration cutoff,
-			// so leave a request that is already queued exactly as it is.
+			// so leave a request that is already queued exactly as it is and add only new accounts.
 			if ( 'queued' === get_post_meta( $post_id, 'rop_publish_now_status', true ) ) {
+				$this->queue_added_metabox_accounts( $post_id );
 				return;
 			}
 		}
 
 		$this->maybe_publish_now( $post_id );
+	}
+
+	/**
+	 * Queue the accounts a Classic metabox save adds to a share that is still queued.
+	 *
+	 * @param int $post_id The post ID.
+	 *
+	 * @return void
+	 */
+	private function queue_added_metabox_accounts( int $post_id ): void {
+		$added = array_diff(
+			(array) ( $_POST['publish_now_accounts'] ?? array() ),
+			array_keys( Rop_Queue_Model::get_stored_publish_now_accounts( $post_id ) ),
+			array_keys( ( new Rop_Queue_Model() )->get_publish_now_queue_times( $post_id ) )
+		);
+		if ( ! $added ) {
+			return;
+		}
+
+		self::$instant_share_accounts = $added;
+		try {
+			$this->maybe_publish_now( $post_id, true );
+		} finally {
+			self::$instant_share_accounts = null;
+		}
 	}
 
 	/**
@@ -1104,15 +1130,12 @@ class Rop_Admin {
 	 */
 	private function queue_publish_now( int $post_id, string $publish ): void {
 		if ( isset( $_POST['publish_now_accounts'] ) && ! empty( $_POST['publish_now_accounts'] ) ) {
-			$publish_now_active_accounts_settings = $_POST['publish_now_accounts'];
-
+			$requested        = self::$instant_share_accounts ?? $_POST['publish_now_accounts'];
 			$enabled_accounts = self::pending_instant_share_accounts( $post_id );
-			$requested        = array();
 
-			foreach ( $publish_now_active_accounts_settings as $account_id ) {
+			foreach ( $requested as $account_id ) {
 				$custom_message = ! empty( $_POST[ $account_id ] ) ? $_POST[ $account_id ] : '';
 				$enabled_accounts[ $account_id ] = $custom_message;
-				$requested[]                     = $account_id;
 			}
 		} else {
 			$enabled_accounts = get_post_meta( $post_id, 'rop_publish_now_accounts', true );

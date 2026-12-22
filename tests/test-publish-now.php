@@ -1683,4 +1683,52 @@ class Test_RopPublishNow extends WP_UnitTestCase {
 		$this->assertSame( 'queued', $history[ $account_id ] ?? null );
 		$this->assertSame( 'success', $history[ $extra[0] ] );
 	}
+
+	/**
+	 * A Classic save that adds an account while a share is queued queues that
+	 * account, and leaves the queued one with its own timestamp.
+	 */
+	public function test_metabox_save_adds_an_account_to_a_queued_share(): void {
+		$account_id = Rop_InitAccounts::get_account_id();
+		$extra      = $this->connect_extra_accounts();
+		$post_id    = $this->queue_post( HOUR_IN_SECONDS );
+		$queued_at  = get_post_meta( $post_id, 'rop_publish_now_history', true )[0]['timestamp'];
+
+		$_POST['publish_now']          = '1';
+		$_POST['publish_now_accounts'] = array( $account_id, $extra[0] );
+		wp_update_post(
+			array(
+				'ID'         => $post_id,
+				'post_title' => 'Shared to another account',
+			)
+		);
+
+		$history = get_post_meta( $post_id, 'rop_publish_now_history', true );
+		$this->assertSame( array( $account_id, $extra[0] ), wp_list_pluck( $history, 'account' ) );
+		$this->assertSame( array( 'queued', 'queued' ), wp_list_pluck( $history, 'status' ) );
+		$this->assertSame( $queued_at, $history[0]['timestamp'] );
+		$this->assertSame( array( $account_id, $extra[0] ), array_keys( ( new Rop_Queue_Model() )->build_queue_publish_now() ) );
+	}
+
+	/**
+	 * A Classic save sent while the cron is sharing a post queues only the added
+	 * account, so the account being sent is not shared twice.
+	 */
+	public function test_metabox_save_during_the_drain_queues_only_the_added_account(): void {
+		$account_id = Rop_InitAccounts::get_account_id();
+		$extra      = $this->connect_extra_accounts();
+		$post_id    = $this->queue_post();
+		( new Rop_Queue_Model() )->build_queue_publish_now();
+
+		$_POST['publish_now']          = '1';
+		$_POST['publish_now_accounts'] = array( $account_id, $extra[0] );
+		wp_update_post(
+			array(
+				'ID'         => $post_id,
+				'post_title' => 'Shared to another account',
+			)
+		);
+
+		$this->assertSame( array( $extra[0] ), array_keys( ( new Rop_Queue_Model() )->build_queue_publish_now() ) );
+	}
 }

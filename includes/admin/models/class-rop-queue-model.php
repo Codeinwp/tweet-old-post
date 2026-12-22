@@ -580,7 +580,7 @@ class Rop_Queue_Model extends Rop_Model_Abstract {
 	 *
 	 * @return array<array-key, int> Queue time, keyed by account ID.
 	 */
-	private function get_publish_now_queue_times( $post_id ): array {
+	public function get_publish_now_queue_times( $post_id ): array {
 		$queued_at = array();
 		$history   = get_post_meta( $post_id, 'rop_publish_now_history', true );
 
