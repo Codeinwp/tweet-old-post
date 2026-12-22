@@ -345,6 +345,17 @@ http://revive.social/plugins/revive-old-post
 
 == Changelog ==
 
+##### [Version 9.4.10](https://github.com/Codeinwp/tweet-old-post/compare/v9.4.9...v9.4.10) (2026-12-22)
+
+- Enhanced security
+- Fixed remote cron endpoints to reject invalid tokens without PHP errors
+- Fixed the remote cron endpoints accepting empty access tokens without authentication
+- Preserved earlier pending instant shares
+- Improving compatibility with PHP 8 when adding a Facebook account on pages which entry is not a string was causing a fatal error
+
+
+
+
 ##### [Version 9.4.9](https://github.com/Codeinwp/tweet-old-post/compare/v9.4.8...v9.4.9) (2026-12-16)
 
 - Fixed the license panel showing Expired for future dates.
