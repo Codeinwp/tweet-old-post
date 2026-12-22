@@ -569,6 +569,34 @@ class Rop_Queue_Model extends Rop_Model_Abstract {
 	}
 
 	/**
+	 * The accounts the post's current share is waiting for, is sending to, or has sent to.
+	 *
+	 * A share runs until nothing is queued. One queued before its start was stored
+	 * counts every earlier success as its own.
+	 *
+	 * @param int $post_id The post ID.
+	 *
+	 * @return list<array-key> The account IDs.
+	 */
+	public static function get_current_share_accounts( int $post_id ): array {
+		$history  = get_post_meta( $post_id, 'rop_publish_now_history', true );
+		$started  = (int) get_post_meta( $post_id, 'rop_publish_now_started', true );
+		$accounts = array();
+
+		foreach ( is_array( $history ) ? $history : array() as $item ) {
+			if ( ! isset( $item['account'], $item['status'], $item['timestamp'] ) ) {
+				continue;
+			}
+
+			if ( 'queued' === $item['status'] || ( 'success' === $item['status'] && (int) $item['timestamp'] >= $started ) ) {
+				$accounts[] = $item['account'];
+			}
+		}
+
+		return $accounts;
+	}
+
+	/**
 	 * When each account's pending request was queued.
 	 *
 	 * A stalled cron must not blast months-old queue entries to the accounts
@@ -580,7 +608,7 @@ class Rop_Queue_Model extends Rop_Model_Abstract {
 	 *
 	 * @return array<array-key, int> Queue time, keyed by account ID.
 	 */
-	public function get_publish_now_queue_times( $post_id ): array {
+	private function get_publish_now_queue_times( $post_id ): array {
 		$queued_at = array();
 		$history   = get_post_meta( $post_id, 'rop_publish_now_history', true );
 

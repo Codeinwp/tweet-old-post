@@ -1731,4 +1731,96 @@ class Test_RopPublishNow extends WP_UnitTestCase {
 
 		$this->assertSame( array( $extra[0] ), array_keys( ( new Rop_Queue_Model() )->build_queue_publish_now() ) );
 	}
+
+	/**
+	 * Save a post from the Classic editor with accounts ticked in the share box.
+	 *
+	 * @param int           $post_id  The post ID.
+	 * @param array<string> $accounts The ticked account IDs.
+	 */
+	private function save_with_metabox_accounts( int $post_id, array $accounts ): void {
+		$_POST['publish_now']          = '1';
+		$_POST['publish_now_accounts'] = $accounts;
+		delete_transient( 'rop_maybe_publish_now_' . $post_id );
+		wp_update_post(
+			array(
+				'ID'         => $post_id,
+				'post_title' => 'Saved from the Classic editor',
+			)
+		);
+		unset( $_POST['publish_now'], $_POST['publish_now_accounts'] );
+	}
+
+	/**
+	 * Record a successful share.
+	 *
+	 * @param int                                             $post_id    The post ID.
+	 * @param string                                          $account_id The account ID.
+	 * @param array<string, array<int, array<string, mixed>>> $queue      The drain that sent it.
+	 */
+	private function record_success( int $post_id, string $account_id, array $queue ): void {
+		( new Rop_Admin() )->update_publish_now_history(
+			$post_id,
+			array(
+				'account'   => $account_id,
+				'service'   => 'twitter',
+				'timestamp' => time(),
+				'status'    => 'success',
+				'claim'     => reset( $queue[ $account_id ] )['claim'],
+			)
+		);
+	}
+
+	/**
+	 * A Classic form loaded before the drain does not share again to an account
+	 * the drain already sent, also when another account was queued after that.
+	 */
+	public function test_metabox_save_does_not_repeat_an_account_already_sent(): void {
+		$first         = Rop_InitAccounts::get_account_id();
+		list( $b, $c ) = $this->connect_extra_accounts();
+		$post_id       = $this->published_post_ready_for_edit();
+		$this->rest_share(
+			$post_id,
+			array(
+				$first => '',
+				$b     => '',
+			)
+		);
+		$queue = ( new Rop_Queue_Model() )->build_queue_publish_now();
+		$this->record_success( $post_id, $first, $queue );
+
+		$this->save_with_metabox_accounts( $post_id, array( $first, $b, $c ) );
+		$this->assertSame( array( $c ), array_keys( get_post_meta( $post_id, 'rop_publish_now_accounts', true ) ) );
+
+		$this->record_success( $post_id, $b, $queue );
+		$this->save_with_metabox_accounts( $post_id, array( $first, $b ) );
+		$this->assertSame( array( $c ), array_keys( ( new Rop_Queue_Model() )->build_queue_publish_now() ) );
+	}
+
+	/**
+	 * An account sent by an earlier, finished share can be added to a queued one.
+	 */
+	public function test_metabox_save_adds_an_account_from_a_finished_share(): void {
+		$account_id = Rop_InitAccounts::get_account_id();
+		$extra      = $this->connect_extra_accounts();
+		$post_id    = $this->published_post_ready_for_edit();
+		update_post_meta(
+			$post_id,
+			'rop_publish_now_history',
+			array(
+				array(
+					'account'   => $account_id,
+					'service'   => 'twitter',
+					'timestamp' => time() - HOUR_IN_SECONDS,
+					'status'    => 'success',
+				),
+			)
+		);
+		update_post_meta( $post_id, 'rop_publish_now_status', 'done' );
+		$this->rest_share( $post_id, array( $extra[0] => '' ) );
+
+		$this->save_with_metabox_accounts( $post_id, array( $account_id, $extra[0] ) );
+
+		$this->assertSame( array( $extra[0], $account_id ), array_keys( ( new Rop_Queue_Model() )->build_queue_publish_now() ) );
+	}
 }

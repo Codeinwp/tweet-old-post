@@ -1017,6 +1017,9 @@ class Rop_Admin {
 	/**
 	 * Queue the accounts a Classic metabox save adds to a share that is still queued.
 	 *
+	 * The form lists the accounts as they were when it loaded, so one the cron has
+	 * sent since is not a new request.
+	 *
 	 * @param int $post_id The post ID.
 	 *
 	 * @return void
@@ -1025,7 +1028,7 @@ class Rop_Admin {
 		$added = array_diff(
 			(array) ( $_POST['publish_now_accounts'] ?? array() ),
 			array_keys( Rop_Queue_Model::get_stored_publish_now_accounts( $post_id ) ),
-			array_keys( ( new Rop_Queue_Model() )->get_publish_now_queue_times( $post_id ) )
+			Rop_Queue_Model::get_current_share_accounts( $post_id )
 		);
 		if ( ! $added ) {
 			return;
@@ -1178,6 +1181,9 @@ class Rop_Admin {
 		// when we make get_post_meta calls but the values are not saved in the database.
 		update_post_meta( $post_id, 'rop_publish_now', $publish );
 		update_post_meta( $post_id, 'rop_publish_now_accounts', $enabled_accounts );
+		if ( 'queued' !== get_post_meta( $post_id, 'rop_publish_now_status', true ) ) {
+			update_post_meta( $post_id, 'rop_publish_now_started', time() );
+		}
 		update_post_meta( $post_id, 'rop_publish_now_status', 'queued' );
 
 		$cron = new Rop_Cron_Helper();
