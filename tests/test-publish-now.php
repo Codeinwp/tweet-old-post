@@ -1872,4 +1872,32 @@ class Test_RopPublishNow extends WP_UnitTestCase {
 
 		$this->assertSame( array( $account_id ), array_keys( ( new Rop_Queue_Model() )->build_queue_publish_now() ) );
 	}
+
+	/**
+	 * Unpublishing closes the entry of an account the cron took but never
+	 * reported, so a later share of the post completes.
+	 */
+	public function test_unpublishing_closes_an_entry_the_drain_never_reported(): void {
+		$account_id = Rop_InitAccounts::get_account_id();
+		$extra      = $this->connect_extra_accounts();
+		$post_id    = $this->queue_post();
+		$taken      = ( new Rop_Queue_Model() )->build_queue_publish_now();
+
+		wp_update_post(
+			array(
+				'ID'          => $post_id,
+				'post_status' => 'draft',
+			)
+		);
+		$this->assertSame( array( 'expired' ), wp_list_pluck( get_post_meta( $post_id, 'rop_publish_now_history', true ), 'status' ) );
+
+		wp_publish_post( $post_id );
+		$this->rest_share( $post_id, array( $extra[0] => '' ) );
+		$this->record_success( $post_id, $extra[0], ( new Rop_Queue_Model() )->build_queue_publish_now() );
+		$this->assertSame( 'done', get_post_meta( $post_id, 'rop_publish_now_status', true ) );
+
+		// The first drain was only slow.
+		$this->record_success( $post_id, $account_id, $taken );
+		$this->assertSame( array( 'success', 'success' ), wp_list_pluck( get_post_meta( $post_id, 'rop_publish_now_history', true ), 'status' ) );
+	}
 }

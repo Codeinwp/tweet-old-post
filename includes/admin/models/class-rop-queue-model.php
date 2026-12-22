@@ -633,30 +633,22 @@ class Rop_Queue_Model extends Rop_Model_Abstract {
 	}
 
 	/**
-	 * Close the pending instant share of a post that is no longer published.
+	 * Close the queued instant share of a post that is no longer published.
 	 *
-	 * Accounts the cron already took keep their queued rows for the results.
+	 * This includes the accounts the cron already took, as it may never report
+	 * them; a late result still fills its entry.
 	 *
 	 * @param int $post_id The post ID.
 	 *
 	 * @return void
 	 */
 	public function cancel_pending_publish_now( int $post_id ): void {
-		$accounts = self::get_stored_publish_now_accounts( $post_id );
-		if ( $post_id < 1 || ! $accounts || 'queued' !== get_post_meta( $post_id, 'rop_publish_now_status', true ) ) {
+		if ( $post_id < 1 || 'queued' !== get_post_meta( $post_id, 'rop_publish_now_status', true ) ) {
 			return;
 		}
 
-		delete_post_meta( $post_id, 'rop_publish_now_accounts' );
 		update_post_meta( $post_id, 'rop_publish_now', 'no' );
-		$this->mark_publish_now_expired( $post_id, $accounts );
-
-		$history = get_post_meta( $post_id, 'rop_publish_now_history', true );
-		if ( ! in_array( 'queued', wp_list_pluck( is_array( $history ) ? $history : array(), 'status' ), true ) ) {
-			delete_post_meta( $post_id, 'rop_publish_now_status' );
-		}
-
-		$this->logger->info( sprintf( 'Publish now request for post %d was unpublished before it could be shared, skipping.', $post_id ) );
+		$this->expire_publish_now( $post_id, 'was unpublished before it could be shared' );
 	}
 
 	/**
