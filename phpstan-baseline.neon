@@ -37,12 +37,6 @@ parameters:
 			path: cron-system/rest-endpoints/class-rop-debug-ping.php
 
 		-
-			message: '#^Parameter \#1 \$str of function trim expects string, array\<mixed\>\|string given\.$#'
-			identifier: argument.type
-			count: 1
-			path: cron-system/rest-endpoints/class-rop-system-base.php
-
-		-
 			message: '#^Cannot access offset ''host'' on array\{scheme\?\: string, host\?\: string, port\?\: int\<0, 65535\>, user\?\: string, pass\?\: string, path\?\: string, query\?\: string, fragment\?\: string\}\|false\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 1
