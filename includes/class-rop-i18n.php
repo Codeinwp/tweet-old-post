@@ -28,14 +28,14 @@ class Rop_I18n {
 	/**
 	 * Setup upsell link.
 	 *
-	 * @var string Upsell link.
+	 * @var non-empty-string Upsell link.
 	 */
 	const UPSELL_LINK = 'https://revive.social/plugins/revive-old-post/';
 
 	/**
 	 * Revive Social docs URL.
 	 *
-	 * @var string Docs URL.
+	 * @var non-empty-string Docs URL.
 	 */
 	const DOCS_URL = 'https://docs.revive.social/';
 
@@ -62,6 +62,7 @@ class Rop_I18n {
 	 * Load the plugin text domain for translation.
 	 *
 	 * @since    8.0.0
+	 * @return void
 	 */
 	public function load_plugin_textdomain() {
 
@@ -77,9 +78,9 @@ class Rop_I18n {
 	/**
 	 * Localize service labels.
 	 *
-	 * @param array $services Services available.
+	 * @param array<string, mixed> $services Services available.
 	 *
-	 * @return mixed Services localized.
+	 * @return array<string, mixed> Services localized.
 	 */
 	public function load_service_locals( $services ) {
 		$services['facebook']['credentials']['secret']['description'] = Rop_I18n::get_labels( 'accounts.fb_app_secret_title' );
@@ -96,7 +97,8 @@ class Rop_I18n {
 	 *
 	 * @param string $key Access key.
 	 *
-	 * @return array|mixed|string String localized
+	 * @return mixed String localized
+	 * @phpstan-return ($key is '' ? array<string, array<string, mixed>> : mixed)
 	 */
 	public static function get_labels( $key = '' ) {
 		$tw_new_name = __( 'X (Twitter)', 'tweet-old-post' );
@@ -108,6 +110,15 @@ class Rop_I18n {
 				'show_own_keys_config'       => __( 'Use my own API keys', 'tweet-old-post' ),
 				'tw_app_signin_tooltip'      => sprintf( __( 'Due to the %1$s changes in network limits, we cannot guarantee stable sharing using this mode. We recommend using your own API keys.', 'tweet-old-post' ), $tw_new_name ),
 				'tw_new_name'                => $tw_new_name,
+				'tw_auth_type'               => __( 'Authentication type', 'tweet-old-post' ),
+				'tw_auth_oauth2'             => __( 'OAuth 2.0: Client ID and Client Secret (recommended)', 'tweet-old-post' ),
+				'tw_auth_oauth1'             => __( 'OAuth 1.0a: API Key and API Secret (older apps only)', 'tweet-old-post' ),
+				'tw_auth_oauth1_notice'      => sprintf(
+					/* translators: %s: the date X stops OAuth 1.0a, in the site date format. */
+					__( 'X stops OAuth 1.0a on %s. Accounts connected this way must reconnect with OAuth 2.0 before then.', 'tweet-old-post' ),
+					date_i18n( get_option( 'date_format' ), gmmktime( 0, 0, 0, 3, 31, 2027 ) )
+				),
+				'callback_url'               => __( 'Callback URL:', 'tweet-old-post' ),
 				'fb_app_signin_btn'          => __( 'Sign in to Facebook', 'tweet-old-post' ),
 				'tw_app_signin_btn'          => __( 'Sign in to X', 'tweet-old-post' ),
 				'li_app_signin_btn'          => __( 'Sign in to LinkedIn', 'tweet-old-post' ),
@@ -115,7 +126,6 @@ class Rop_I18n {
 				'gmb_app_signin_btn'         => __( 'Sign in to Google My Business', 'tweet-old-post' ),
 				'vk_app_signin_btn'          => __( 'Sign in to Vkontake', 'tweet-old-post' ),
 				'app_option_signin'          => __( 'Or', 'tweet-old-post' ),
-				'service_popup_title'        => __( 'Service Credentials', 'tweet-old-post' ),
 				'sign_in_btn'                => __( 'Sign In', 'tweet-old-post' ),
 				'field_required'             => __( 'This field is required', 'tweet-old-post' ),
 				'at'                         => __( 'at', 'tweet-old-post' ),
@@ -588,7 +598,7 @@ Reload the page and try again. If the problem continues, contact support with th
 	/**
 	 * Get the labels for the frontend (e.g. dashboard).
 	 *
-	 * @return array Localized labels.
+	 * @return array<string, mixed> Localized labels.
 	 */
 	public static function get_labels_frontend() {
 		$labels = self::get_labels();

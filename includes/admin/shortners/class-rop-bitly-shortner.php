@@ -22,7 +22,7 @@ class Rop_Bitly_Shortner extends Rop_Url_Shortner_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  public
-	 * @return mixed
+	 * @return void
 	 */
 	public function init() {
 		$this->service_name = 'bit.ly';
@@ -36,7 +36,8 @@ class Rop_Bitly_Shortner extends Rop_Url_Shortner_Abstract {
 	 *
 	 * @since   ?
 	 * @access  public
-	 * @return mixed
+	 * @param   array<string, mixed> $credentials The credentials to filter.
+	 * @return array<string, mixed>
 	 */
 	public function filter_credentials( $credentials ) {
 		// if the keys are the same, no sweat.

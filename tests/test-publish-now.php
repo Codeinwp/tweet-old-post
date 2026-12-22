@@ -19,6 +19,13 @@ require_once dirname( __FILE__ ) . '/helpers/class-setup-accounts.php';
 class Test_RopPublishNow extends WP_UnitTestCase {
 
 	/**
+	 * The `rop_data` option before a test connected extra accounts.
+	 *
+	 * @var mixed
+	 */
+	private $rop_data_before = null;
+
+	/**
 	 * Init test accounts.
 	 */
 	public static function setUpBeforeClass(): void {
@@ -31,7 +38,11 @@ class Test_RopPublishNow extends WP_UnitTestCase {
 	}
 
 	public function tearDown(): void {
-		unset( $_POST['publish_now'], $_POST['publish_now_accounts'], $_POST['rop_publish_now_nonce'] );
+		if ( null !== $this->rop_data_before ) {
+			update_option( 'rop_data', $this->rop_data_before, false );
+			$this->rop_data_before = null;
+		}
+		unset( $_POST['publish_now'], $_POST['publish_now_accounts'], $_POST['rop_publish_now_loaded'], $_POST['rop_publish_now_nonce'] );
 		unset( $GLOBALS['post'] );
 		parent::tearDown();
 	}
@@ -682,5 +693,1211 @@ class Test_RopPublishNow extends WP_UnitTestCase {
 	 */
 	public function test_custom_share_message_keeps_typed_entity_when_shared() {
 		$this->assertStringContainsString( 'Write &lt;b&gt; here', $this->share_variation( 'Write &lt;b&gt; here' ) );
+	}
+
+	/**
+	 * Connect two more active accounts to the test service.
+	 *
+	 * @return array{0: string, 1: string} The new account IDs.
+	 */
+	private function connect_extra_accounts(): array {
+		$this->rop_data_before = get_option( 'rop_data' );
+
+		$service_key = Rop_InitAccounts::ROP_TEST_SERVICE_NAME . '_' . Rop_InitAccounts::ROP_TEST_SERVICE_ID;
+		$defaults    = ( new Rop_Services_Factory() )->build( 'twitter' )->user_default;
+		$accounts    = array();
+		foreach ( array( Rop_InitAccounts::ROP_TEST_ACCOUNT_ID, 'extra1', 'extra2' ) as $id ) {
+			$accounts[] = wp_parse_args(
+				array(
+					'account' => 'test account ' . $id,
+					'user'    => '@' . $id,
+					'id'      => $id,
+					'service' => 'twitter',
+				),
+				$defaults
+			);
+		}
+
+		( new Rop_Services_Model() )->add_authenticated_service(
+			array(
+				$service_key => array(
+					'id'                 => Rop_InitAccounts::ROP_TEST_SERVICE_ID,
+					'service'            => 'twitter',
+					'credentials'        => array(),
+					'public_credentials' => false,
+					'available_accounts' => $accounts,
+				),
+			)
+		);
+
+		return array( $service_key . '_extra1', $service_key . '_extra2' );
+	}
+
+	/**
+	 * Share a published post through the REST share endpoint.
+	 *
+	 * @param int                   $post_id  The post ID.
+	 * @param array<string, string> $accounts Custom messages, keyed by account ID.
+	 *
+	 * @return WP_REST_Response|WP_Error
+	 */
+	private function rest_share( int $post_id, array $accounts ) {
+		$request = new WP_REST_Request( 'POST', '/tweet-old-post/v8/share/' . $post_id );
+		$request->set_param( 'id', $post_id );
+		$request->set_body( wp_json_encode( array( 'rop_publish_now_accounts' => $accounts ) ) );
+
+		return ( new Rop_Rest_Api() )->share( $request );
+	}
+
+	/**
+	 * Two publish-share abilities run before the cron both get shared, and a
+	 * selection left over from an earlier save is not shared with them.
+	 */
+	public function test_successive_ability_shares_keep_earlier_accounts(): void {
+		$first   = Rop_InitAccounts::get_account_id();
+		$extra   = $this->connect_extra_accounts();
+		$post_id = $this->published_post_ready_for_edit();
+		update_post_meta( $post_id, 'rop_publish_now_accounts', array( $extra[1] => '' ) );
+
+		$abilities = new Rop_Abilities();
+		$this->assertSame( 'queued', $abilities->publish_share( array( 'post_id' => $post_id, 'account_id' => $first ) )['status'] );
+		$this->assertSame( 'queued', $abilities->publish_share( array( 'post_id' => $post_id, 'account_id' => $extra[0], 'message' => 'Second' ) )['status'] );
+
+		$queue = ( new Rop_Queue_Model() )->build_queue_publish_now();
+
+		$this->assertEqualsCanonicalizing( array( $first, $extra[0] ), array_keys( $queue ) );
+		$this->assertSame( 'Second', reset( $queue[ $extra[0] ] )['custom_instant_share_message'] );
+	}
+
+	/**
+	 * Two REST shares sent before the cron both get shared.
+	 */
+	public function test_successive_rest_shares_keep_earlier_accounts(): void {
+		$first   = Rop_InitAccounts::get_account_id();
+		$extra   = $this->connect_extra_accounts();
+		$post_id = $this->published_post_ready_for_edit();
+
+		$this->assertTrue( $this->rest_share( $post_id, array( $first => '' ) )->get_data()['success'] );
+		$this->assertTrue( $this->rest_share( $post_id, array( $extra[0] => '' ) )->get_data()['success'] );
+
+		$queue = ( new Rop_Queue_Model() )->build_queue_publish_now();
+
+		$this->assertEqualsCanonicalizing( array( $first, $extra[0] ), array_keys( $queue ) );
+	}
+
+	/**
+	 * Whether the per-post instant share lock is free right now.
+	 *
+	 * @param int $post_id The post ID.
+	 *
+	 * @return string|null '1' when free, '0' when held.
+	 */
+	private function share_lock_is_free( int $post_id ): ?string {
+		global $wpdb;
+
+		return $wpdb->get_var( $wpdb->prepare( 'SELECT IS_FREE_LOCK(%s)', 'rop_publish_now_' . md5( 'wptests_' . $post_id ) ) );
+	}
+
+	/**
+	 * A share request keeps other requests and the cron out of the pending
+	 * accounts until it has queued them, and lets them in afterwards.
+	 */
+	public function test_share_request_holds_the_post_lock_while_queueing(): void {
+		$post_id   = $this->published_post_ready_for_edit();
+		$lock_free = array();
+		$probe     = function () use ( $post_id, &$lock_free ): void {
+			$lock_free[] = $this->share_lock_is_free( $post_id );
+		};
+		add_action( 'rop_publish_now_instant_share', $probe, 0 );
+
+		$this->rest_share( $post_id, array( Rop_InitAccounts::get_account_id() => '' ) );
+		remove_action( 'rop_publish_now_instant_share', $probe, 0 );
+
+		$this->assertSame( array( '0' ), $lock_free );
+		$this->assertSame( '1', $this->share_lock_is_free( $post_id ) );
+	}
+
+	/**
+	 * The cron takes a post's pending accounts under the same lock, so a share
+	 * request landing at that moment is not deleted unseen.
+	 */
+	public function test_cron_drain_takes_pending_accounts_under_the_post_lock(): void {
+		$post_id   = $this->queue_post();
+		$lock_free = array();
+		$probe     = function ( $meta_ids, $object_id, $meta_key ) use ( $post_id, &$lock_free ): void {
+			if ( $post_id === $object_id && 'rop_publish_now_accounts' === $meta_key ) {
+				$lock_free[] = $this->share_lock_is_free( $post_id );
+			}
+		};
+		add_action( 'delete_post_meta', $probe, 10, 3 );
+
+		( new Rop_Queue_Model() )->build_queue_publish_now();
+		remove_action( 'delete_post_meta', $probe, 10 );
+
+		$this->assertSame( array( '0' ), $lock_free );
+		$this->assertSame( '1', $this->share_lock_is_free( $post_id ) );
+	}
+
+	/**
+	 * Recording a share result rewrites the history under the post lock, so a
+	 * share queued meanwhile keeps its queued entry and the post is not marked done.
+	 */
+	public function test_history_update_holds_the_post_lock(): void {
+		$post_id   = $this->queue_post();
+		$lock_free = array();
+		$probe     = function ( $meta_id, $object_id, $meta_key ) use ( $post_id, &$lock_free ): void {
+			if ( $post_id === $object_id && 'rop_publish_now_history' === $meta_key ) {
+				$lock_free[] = $this->share_lock_is_free( $post_id );
+			}
+		};
+		add_action( 'update_post_meta', $probe, 10, 3 );
+
+		( new Rop_Admin() )->update_publish_now_history(
+			$post_id,
+			array(
+				'account'   => Rop_InitAccounts::get_account_id(),
+				'service'   => 'twitter',
+				'timestamp' => time(),
+				'status'    => 'success',
+			)
+		);
+		remove_action( 'update_post_meta', $probe, 10 );
+
+		$this->assertSame( array( '0' ), $lock_free );
+		$this->assertSame( '1', $this->share_lock_is_free( $post_id ) );
+	}
+
+	/**
+	 * A share sent after the earlier one expired does not bring it back.
+	 */
+	public function test_new_share_does_not_revive_an_expired_share(): void {
+		$extra   = $this->connect_extra_accounts();
+		$post_id = $this->queue_post( 2 * DAY_IN_SECONDS );
+
+		$this->assertTrue( $this->rest_share( $post_id, array( $extra[0] => '' ) )->get_data()['success'] );
+
+		$this->assertSame( array( $extra[0] ), array_keys( ( new Rop_Queue_Model() )->build_queue_publish_now() ) );
+		$history = get_post_meta( $post_id, 'rop_publish_now_history', true );
+		$this->assertSame( 'expired', $history[0]['status'] );
+	}
+
+	/**
+	 * An account removed before the cron runs gets an error result, and the
+	 * other accounts of the run still get theirs.
+	 */
+	public function test_drain_records_a_result_for_a_removed_account(): void {
+		$account_id = Rop_InitAccounts::get_account_id();
+		$removed    = 'twitter_removed_1';
+		$post_id    = self::factory()->post->create( array( 'post_status' => 'publish' ) );
+		$queued     = array();
+		foreach ( array( $removed, $account_id ) as $id ) {
+			$queued[] = array(
+				'account'   => $id,
+				'service'   => 'twitter',
+				'timestamp' => time(),
+				'status'    => 'queued',
+			);
+		}
+		update_post_meta( $post_id, 'rop_publish_now', 'yes' );
+		update_post_meta( $post_id, 'rop_publish_now_status', 'queued' );
+		update_post_meta( $post_id, 'rop_publish_now_accounts', array( $removed => '', $account_id => '' ) );
+		update_post_meta( $post_id, 'rop_publish_now_history', $queued );
+		add_filter( 'pre_http_request', array( $this, 'block_http' ) );
+
+		( new Rop_Admin() )->rop_cron_job_publish_now();
+		remove_filter( 'pre_http_request', array( $this, 'block_http' ) );
+
+		$history = get_post_meta( $post_id, 'rop_publish_now_history', true );
+		$this->assertSame( 'error', $history[0]['status'] );
+		$this->assertNotSame( 'queued', $history[1]['status'] );
+		$this->assertSame( 'done', get_post_meta( $post_id, 'rop_publish_now_status', true ) );
+	}
+
+	/**
+	 * Answer outgoing requests without the network.
+	 *
+	 * @return WP_Error
+	 */
+	public function block_http(): WP_Error {
+		return new WP_Error( 'http_blocked', 'Blocked in tests.' );
+	}
+
+	/**
+	 * An account shared to again while the cron is sending its earlier share
+	 * is shared again by the next run.
+	 */
+	public function test_share_sent_during_the_drain_is_shared_by_the_next_run(): void {
+		$account_id = Rop_InitAccounts::get_account_id();
+		$post_id    = $this->queue_post();
+		( new Rop_Queue_Model() )->build_queue_publish_now();
+
+		$this->assertTrue( $this->rest_share( $post_id, array( $account_id => 'Again' ) )->get_data()['success'] );
+		( new Rop_Admin() )->update_publish_now_history(
+			$post_id,
+			array(
+				'account'   => $account_id,
+				'service'   => 'twitter',
+				'timestamp' => time(),
+				'status'    => 'success',
+			)
+		);
+
+		$queue = ( new Rop_Queue_Model() )->build_queue_publish_now();
+		$this->assertArrayHasKey( $account_id, $queue );
+		$this->assertSame( 'Again', reset( $queue[ $account_id ] )['custom_instant_share_message'] );
+	}
+
+	/**
+	 * Saving the post from an editor opened before a share does not undo the share.
+	 */
+	public function test_editor_save_with_stale_meta_keeps_the_pending_share(): void {
+		( new Rop_Admin() )->register_meta();
+		$account_id = Rop_InitAccounts::get_account_id();
+		$post_id    = $this->queue_post();
+
+		$save = new WP_REST_Request( 'POST', '/wp/v2/posts/' . $post_id );
+		$save->set_body_params(
+			array(
+				'title' => 'Edited',
+				'meta'  => array(
+					'rop_publish_now'          => 'no',
+					'rop_publish_now_accounts' => new stdClass(),
+					'rop_publish_now_status'   => 'pending',
+					'rop_publish_now_history'  => array(),
+				),
+			)
+		);
+		$this->assertSame( 200, rest_do_request( $save )->get_status() );
+
+		$this->assertSame( 'Edited', get_the_title( $post_id ) );
+		$this->assertSame( 'queued', get_post_meta( $post_id, 'rop_publish_now_status', true ) );
+		$this->assertArrayHasKey( $account_id, ( new Rop_Queue_Model() )->build_queue_publish_now() );
+	}
+
+	/**
+	 * Hold a post's instant share lock from another database connection, as a concurrent request would.
+	 *
+	 * @param int $post_id The post ID.
+	 *
+	 * @return wpdb The connection holding the lock; close it to release the lock.
+	 */
+	private function hold_share_lock_elsewhere( int $post_id ): wpdb {
+		$other = new wpdb( DB_USER, DB_PASSWORD, DB_NAME, DB_HOST );
+		$other->get_var( $other->prepare( 'SELECT GET_LOCK(%s, 0)', 'rop_publish_now_' . md5( 'wptests_' . $post_id ) ) );
+
+		return $other;
+	}
+
+	/**
+	 * A share is refused, not run unlocked, while another request holds the post.
+	 */
+	public function test_share_is_refused_while_another_request_holds_the_post(): void {
+		$post_id = $this->published_post_ready_for_edit();
+		$other   = $this->hold_share_lock_elsewhere( $post_id );
+
+		$response = $this->rest_share( $post_id, array( Rop_InitAccounts::get_account_id() => '' ) );
+		$other->close();
+
+		$this->assertWPError( $response );
+		$this->assertSame( 'rop_share_busy', $response->get_error_code() );
+		$this->assertNotSame( 'queued', get_post_meta( $post_id, 'rop_publish_now_status', true ) );
+	}
+
+	/**
+	 * The lock still works when the table prefix is long.
+	 */
+	public function test_lock_is_taken_with_a_long_table_prefix(): void {
+		global $wpdb;
+
+		$prefix      = $wpdb->prefix;
+		$long_prefix = str_repeat( 'p', 60 );
+		$wpdb->prefix = $long_prefix;
+		try {
+			$lock_free = Rop_Queue_Model::with_publish_now_lock(
+				7,
+				function () use ( $wpdb, $long_prefix ) {
+					return $wpdb->get_var( $wpdb->prepare( 'SELECT IS_FREE_LOCK(%s)', 'rop_publish_now_' . md5( $long_prefix . '7' ) ) );
+				},
+				'__return_null'
+			);
+		} finally {
+			$wpdb->prefix = $prefix;
+		}
+
+		$this->assertSame( '0', $lock_free );
+	}
+
+	/**
+	 * A share to an unpublished post is refused instead of reported as shared.
+	 */
+	public function test_rest_share_refuses_an_unpublished_post(): void {
+		$post_id = self::factory()->post->create( array( 'post_status' => 'draft' ) );
+
+		$response = $this->rest_share( $post_id, array( Rop_InitAccounts::get_account_id() => '' ) );
+
+		$this->assertWPError( $response );
+		$this->assertSame( 400, $response->get_error_data()['status'] );
+	}
+
+	/**
+	 * Publishing a post queues its share under the post lock.
+	 */
+	public function test_publishing_queues_the_share_under_the_post_lock(): void {
+		$post_id = self::factory()->post->create( array( 'post_status' => 'draft' ) );
+		update_post_meta( $post_id, 'rop_publish_now', 'yes' );
+		update_post_meta( $post_id, 'rop_publish_now_accounts', array( Rop_InitAccounts::get_account_id() => '' ) );
+		$lock_free = array();
+		$probe     = function ( $object_id, $meta_key ) use ( $post_id, &$lock_free ): void {
+			if ( $post_id === $object_id && 'rop_publish_now_status' === $meta_key ) {
+				$lock_free[] = $this->share_lock_is_free( $post_id );
+			}
+		};
+		add_action( 'add_post_meta', $probe, 10, 2 );
+
+		wp_update_post(
+			array(
+				'ID'          => $post_id,
+				'post_status' => 'publish',
+			)
+		);
+		remove_action( 'add_post_meta', $probe, 10 );
+
+		$this->assertSame( array( '0' ), $lock_free );
+	}
+
+	/**
+	 * Recording history while a share is queued reuses the share's lock instead
+	 * of taking it again, which older MySQL versions would free early.
+	 */
+	public function test_nested_history_write_reuses_the_share_lock(): void {
+		$post_id   = $this->published_post_ready_for_edit();
+		$get_locks = 0;
+		$count     = function ( $query ) use ( &$get_locks ) {
+			if ( false !== strpos( $query, 'GET_LOCK(' ) ) {
+				++$get_locks;
+			}
+
+			return $query;
+		};
+		add_filter( 'query', $count );
+
+		$this->rest_share( $post_id, array( Rop_InitAccounts::get_account_id() => '' ) );
+		remove_filter( 'query', $count );
+
+		$this->assertSame( 1, $get_locks );
+	}
+
+	/**
+	 * The publish-share ability reports a busy post instead of a generic failure.
+	 */
+	public function test_ability_share_reports_busy_lock(): void {
+		$post_id = $this->published_post_ready_for_edit();
+		$other   = $this->hold_share_lock_elsewhere( $post_id );
+
+		$result = ( new Rop_Abilities() )->publish_share(
+			array(
+				'post_id'    => $post_id,
+				'account_id' => Rop_InitAccounts::get_account_id(),
+			)
+		);
+		$other->close();
+
+		$this->assertWPError( $result );
+		$this->assertSame( 'rop_share_busy', $result->get_error_code() );
+	}
+
+	/**
+	 * A share for another account does not keep an older pending account alive
+	 * past its own cutoff.
+	 */
+	public function test_new_share_does_not_extend_an_older_pending_account(): void {
+		$first   = Rop_InitAccounts::get_account_id();
+		$extra   = $this->connect_extra_accounts();
+		$post_id = $this->queue_post( 23 * HOUR_IN_SECONDS );
+
+		$this->assertTrue( $this->rest_share( $post_id, array( $extra[0] => '' ) )->get_data()['success'] );
+
+		$expiration = static function (): int {
+			return 22 * HOUR_IN_SECONDS;
+		};
+		add_filter( 'rop_publish_now_expiration', $expiration );
+		$queue = ( new Rop_Queue_Model() )->build_queue_publish_now();
+		remove_filter( 'rop_publish_now_expiration', $expiration );
+
+		$this->assertSame( array( $extra[0] ), array_keys( $queue ) );
+		$history = get_post_meta( $post_id, 'rop_publish_now_history', true );
+		$this->assertSame( $first, $history[0]['account'] );
+		$this->assertSame( 'expired', $history[0]['status'] );
+	}
+
+	/**
+	 * A post the cron could not take because a share request held it is taken
+	 * by the next run.
+	 */
+	public function test_busy_post_is_taken_by_the_next_drain(): void {
+		$account_id = Rop_InitAccounts::get_account_id();
+		$post_id    = $this->queue_post();
+		$other      = $this->hold_share_lock_elsewhere( $post_id );
+
+		$this->assertSame( array(), ( new Rop_Queue_Model() )->build_queue_publish_now() );
+		$other->close();
+
+		$this->assertSame( 'queued', get_post_meta( $post_id, 'rop_publish_now_status', true ) );
+		$this->assertArrayHasKey( $account_id, ( new Rop_Queue_Model() )->build_queue_publish_now() );
+	}
+
+	/**
+	 * When an account is shared to again during the cron, the history lists the
+	 * earlier result before the later one, so the newest entry is the latest result.
+	 */
+	public function test_history_lists_results_in_the_order_they_arrive(): void {
+		$account_id = Rop_InitAccounts::get_account_id();
+		$post_id    = $this->queue_post();
+		$admin      = new Rop_Admin();
+		$result     = function ( string $status ) use ( $admin, $post_id, $account_id ): void {
+			$admin->update_publish_now_history(
+				$post_id,
+				array(
+					'account'   => $account_id,
+					'service'   => 'twitter',
+					'timestamp' => time(),
+					'status'    => $status,
+				)
+			);
+		};
+
+		( new Rop_Queue_Model() )->build_queue_publish_now();
+		$this->rest_share( $post_id, array( $account_id => 'Again' ) );
+		$result( 'error' );
+		( new Rop_Queue_Model() )->build_queue_publish_now();
+		$result( 'success' );
+
+		$history = get_post_meta( $post_id, 'rop_publish_now_history', true );
+		$this->assertSame( array( 'error', 'success' ), wp_list_pluck( $history, 'status' ) );
+	}
+
+	/**
+	 * With the plugin's meta registered, a share that the cron sent is marked
+	 * done, and a new share is not merged with the registered default selection.
+	 */
+	public function test_registered_meta_default_is_not_a_pending_share(): void {
+		( new Rop_Admin() )->register_meta();
+		$account_id = Rop_InitAccounts::get_account_id();
+		$extra      = $this->connect_extra_accounts();
+		$post_id    = $this->queue_post();
+
+		( new Rop_Queue_Model() )->build_queue_publish_now();
+		$this->assertTrue( $this->rest_share( $post_id, array( $extra[0] => '' ) )->get_data()['success'] );
+		$this->assertSame( array( $extra[0] ), array_keys( get_post_meta( $post_id, 'rop_publish_now_accounts', true ) ) );
+
+		( new Rop_Admin() )->update_publish_now_history(
+			$post_id,
+			array(
+				'account'   => $account_id,
+				'service'   => 'twitter',
+				'timestamp' => time(),
+				'status'    => 'success',
+			)
+		);
+
+		$this->assertSame( array( 'success', 'queued' ), wp_list_pluck( get_post_meta( $post_id, 'rop_publish_now_history', true ), 'status' ) );
+	}
+
+	/**
+	 * Whether this connection holds the post's instant share lock.
+	 *
+	 * @param int $post_id The post ID.
+	 *
+	 * @return string '1' when held here.
+	 */
+	private function share_lock_is_mine( int $post_id ): string {
+		global $wpdb;
+
+		return (string) $wpdb->get_var( $wpdb->prepare( 'SELECT IS_USED_LOCK(%s) = CONNECTION_ID()', 'rop_publish_now_' . md5( 'wptests_' . $post_id ) ) );
+	}
+
+	/**
+	 * Hold a post's instant share lock from another process for longer than the lock timeout.
+	 *
+	 * @param int $post_id The post ID.
+	 *
+	 * @return resource The process; proc_close() waits until it releases the lock.
+	 */
+	private function hold_share_lock_past_timeout( int $post_id ) {
+		$host    = explode( ':', DB_HOST );
+		$code    = '$db = mysqli_connect( getenv( "H" ), getenv( "U" ), getenv( "P" ), getenv( "N" ), (int) getenv( "O" ) );'
+			. ' mysqli_query( $db, "SELECT GET_LOCK(\'" . getenv( "L" ) . "\', 0)" ); echo "held\n"; sleep( 7 );';
+		$env     = array(
+			'H' => $host[0],
+			'O' => $host[1] ?? '3306',
+			'U' => DB_USER,
+			'P' => DB_PASSWORD,
+			'N' => DB_NAME,
+			'L' => 'rop_publish_now_' . md5( 'wptests_' . $post_id ),
+		);
+		$process = proc_open( array( PHP_BINARY, '-r', $code ), array( 1 => array( 'pipe', 'w' ) ), $pipes, null, $env );
+		$this->assertIsResource( $process );
+		$this->assertSame( "held\n", fgets( $pipes[1] ) );
+
+		return $process;
+	}
+
+	/**
+	 * A share result waits for a slow request to release the post instead of
+	 * being written without the lock.
+	 */
+	public function test_history_write_waits_for_the_post_lock(): void {
+		$post_id = $this->queue_post();
+		$owned   = array();
+		$probe   = function ( $meta_id, $object_id, $meta_key ) use ( $post_id, &$owned ): void {
+			if ( $post_id === $object_id && 'rop_publish_now_history' === $meta_key ) {
+				$owned[] = $this->share_lock_is_mine( $post_id );
+			}
+		};
+		$holder  = $this->hold_share_lock_past_timeout( $post_id );
+		add_action( 'update_post_meta', $probe, 10, 3 );
+
+		( new Rop_Admin() )->update_publish_now_history(
+			$post_id,
+			array(
+				'account'   => Rop_InitAccounts::get_account_id(),
+				'service'   => 'twitter',
+				'timestamp' => time(),
+				'status'    => 'success',
+			)
+		);
+		remove_action( 'update_post_meta', $probe, 10 );
+		proc_close( $holder );
+
+		$this->assertSame( array( '1' ), $owned );
+	}
+
+	/**
+	 * Publishing waits for a slow request to release the post instead of
+	 * queueing the share without the lock.
+	 */
+	public function test_publishing_waits_for_the_post_lock(): void {
+		$post_id = self::factory()->post->create( array( 'post_status' => 'draft' ) );
+		update_post_meta( $post_id, 'rop_publish_now', 'yes' );
+		update_post_meta( $post_id, 'rop_publish_now_accounts', array( Rop_InitAccounts::get_account_id() => '' ) );
+		$owned  = array();
+		$probe  = function ( $object_id, $meta_key ) use ( $post_id, &$owned ): void {
+			if ( $post_id === $object_id && 'rop_publish_now_status' === $meta_key ) {
+				$owned[] = $this->share_lock_is_mine( $post_id );
+			}
+		};
+		$holder = $this->hold_share_lock_past_timeout( $post_id );
+		add_action( 'add_post_meta', $probe, 10, 2 );
+
+		wp_update_post(
+			array(
+				'ID'          => $post_id,
+				'post_status' => 'publish',
+			)
+		);
+		remove_action( 'add_post_meta', $probe, 10 );
+		proc_close( $holder );
+
+		$this->assertSame( array( '1' ), $owned );
+	}
+
+	/**
+	 * An editor save that starts before a share is queued does not undo the share.
+	 */
+	public function test_editor_save_racing_a_share_keeps_the_share(): void {
+		( new Rop_Admin() )->register_meta();
+		$account_id = Rop_InitAccounts::get_account_id();
+		$post_id    = $this->published_post_ready_for_edit();
+		$share      = static function ( $response ) use ( $post_id, $account_id ) {
+			Rop_Admin::queue_instant_share( $post_id, array( $account_id => '' ) );
+
+			return $response;
+		};
+		add_filter( 'rest_request_before_callbacks', $share, 11 );
+
+		$save = new WP_REST_Request( 'POST', '/wp/v2/posts/' . $post_id );
+		$save->set_body_params(
+			array(
+				'meta' => array(
+					'rop_publish_now'          => 'no',
+					'rop_publish_now_accounts' => new stdClass(),
+				),
+			)
+		);
+		$status = rest_do_request( $save )->get_status();
+		remove_filter( 'rest_request_before_callbacks', $share, 11 );
+
+		$this->assertSame( 200, $status );
+		$this->assertArrayHasKey( $account_id, ( new Rop_Queue_Model() )->build_queue_publish_now() );
+	}
+
+	/**
+	 * With the plugin's meta registered, a queued post with no stored accounts is
+	 * retired, not shared to every active account.
+	 */
+	public function test_drain_does_not_share_the_registered_default_accounts(): void {
+		( new Rop_Admin() )->register_meta();
+		$post_id = $this->queue_post();
+		delete_post_meta( $post_id, 'rop_publish_now_accounts' );
+
+		$this->assertSame( array(), ( new Rop_Queue_Model() )->build_queue_publish_now() );
+		$this->assertNotSame( 'queued', get_post_meta( $post_id, 'rop_publish_now_status', true ) );
+	}
+
+	/**
+	 * A drain that finds the post busy does not switch sharing back on after
+	 * the drain holding the post has taken its accounts.
+	 */
+	public function test_busy_drain_does_not_rearm_a_taken_share(): void {
+		$account_id = Rop_InitAccounts::get_account_id();
+		$post_id    = $this->queue_post();
+		$other      = $this->hold_share_lock_elsewhere( $post_id );
+		$taken      = false;
+		$take       = static function ( $query ) use ( $post_id, &$taken ) {
+			if ( ! $taken && false !== strpos( $query, 'GET_LOCK(' ) ) {
+				$taken = true;
+				// The other drain claims the post while this one waits.
+				update_post_meta( $post_id, 'rop_publish_now', 'no' );
+				delete_post_meta( $post_id, 'rop_publish_now_accounts' );
+			}
+
+			return $query;
+		};
+		add_filter( 'query', $take );
+
+		$queue = ( new Rop_Queue_Model() )->build_queue_publish_now();
+		remove_filter( 'query', $take );
+		$other->close();
+
+		( new Rop_Admin() )->update_publish_now_history(
+			$post_id,
+			array(
+				'account'   => $account_id,
+				'service'   => 'twitter',
+				'timestamp' => time(),
+				'status'    => 'success',
+			)
+		);
+
+		$this->assertSame( array(), $queue );
+		$this->assertSame( 'done', get_post_meta( $post_id, 'rop_publish_now_status', true ) );
+		$this->assertSame( 'no', get_post_meta( $post_id, 'rop_publish_now', true ) );
+	}
+
+	/**
+	 * A share pending when the post is unpublished is closed, so republishing
+	 * with another selection shares that selection and nothing stays queued.
+	 */
+	public function test_unpublishing_closes_the_pending_share(): void {
+		$account_id = Rop_InitAccounts::get_account_id();
+		$extra      = $this->connect_extra_accounts();
+		$post_id    = $this->published_post_ready_for_edit();
+		$this->rest_share( $post_id, array( $account_id => '' ) );
+
+		wp_update_post(
+			array(
+				'ID'          => $post_id,
+				'post_status' => 'draft',
+			)
+		);
+		update_post_meta( $post_id, 'rop_publish_now', 'yes' );
+		update_post_meta( $post_id, 'rop_publish_now_accounts', array( $extra[0] => '' ) );
+		delete_transient( 'rop_maybe_publish_now_' . $post_id );
+		wp_update_post(
+			array(
+				'ID'          => $post_id,
+				'post_status' => 'publish',
+			)
+		);
+
+		$queue = ( new Rop_Queue_Model() )->build_queue_publish_now();
+		$this->assertSame( array( $extra[0] ), array_keys( $queue ) );
+
+		( new Rop_Admin() )->update_publish_now_history(
+			$post_id,
+			array(
+				'account'   => $extra[0],
+				'service'   => 'twitter',
+				'timestamp' => time(),
+				'status'    => 'success',
+			)
+		);
+		$history = wp_list_pluck( get_post_meta( $post_id, 'rop_publish_now_history', true ), 'status', 'account' );
+		$this->assertSame( 'expired', $history[ $account_id ] );
+		$this->assertSame( 'done', get_post_meta( $post_id, 'rop_publish_now_status', true ) );
+	}
+
+	/**
+	 * A share result read inside the lock sees a share another request saved
+	 * after this request cached the post's meta.
+	 */
+	public function test_history_write_reads_meta_saved_by_another_request(): void {
+		global $wpdb;
+		$account_id = Rop_InitAccounts::get_account_id();
+		$extra      = $this->connect_extra_accounts();
+		$post_id    = $this->queue_post();
+		$history    = get_post_meta( $post_id, 'rop_publish_now_history', true );
+		$history[]  = array(
+			'account'   => $extra[0],
+			'service'   => 'twitter',
+			'timestamp' => time(),
+			'status'    => 'queued',
+		);
+		$saved      = array(
+			'rop_publish_now_history'  => $history,
+			'rop_publish_now_accounts' => array( $extra[0] => '' ),
+		);
+		foreach ( $saved as $meta_key => $meta_value ) {
+			$wpdb->update(
+				$wpdb->postmeta,
+				array( 'meta_value' => maybe_serialize( $meta_value ) ),
+				array(
+					'post_id'  => $post_id,
+					'meta_key' => $meta_key,
+				)
+			);
+		}
+
+		( new Rop_Admin() )->update_publish_now_history(
+			$post_id,
+			array(
+				'account'   => $account_id,
+				'service'   => 'twitter',
+				'timestamp' => time(),
+				'status'    => 'success',
+			)
+		);
+
+		$this->assertSame( 'queued', get_post_meta( $post_id, 'rop_publish_now_status', true ) );
+		$this->assertSame( array( $extra[0] ), array_keys( ( new Rop_Queue_Model() )->build_queue_publish_now() ) );
+	}
+
+	/**
+	 * Publishing a scheduled post through REST shares the selection the request saves.
+	 */
+	public function test_rest_publish_of_scheduled_post_shares_the_saved_selection(): void {
+		( new Rop_Admin() )->register_meta();
+		$extra   = $this->connect_extra_accounts();
+		$post_id = self::factory()->post->create(
+			array(
+				'post_status' => 'future',
+				'post_date'   => gmdate( 'Y-m-d H:i:s', time() + DAY_IN_SECONDS ),
+			)
+		);
+		update_post_meta( $post_id, 'rop_publish_now', 'yes' );
+		update_post_meta( $post_id, 'rop_publish_now_accounts', array( Rop_InitAccounts::get_account_id() => '' ) );
+
+		$publish = new WP_REST_Request( 'POST', '/wp/v2/posts/' . $post_id );
+		$publish->set_body_params(
+			array(
+				'status'   => 'publish',
+				'date_gmt' => gmdate( 'Y-m-d H:i:s' ),
+				'meta'     => array( 'rop_publish_now_accounts' => array( $extra[0] => '' ) ),
+			)
+		);
+		$this->assertSame( 200, rest_do_request( $publish )->get_status() );
+
+		$this->assertSame( array( $extra[0] ), array_keys( ( new Rop_Queue_Model() )->build_queue_publish_now() ) );
+	}
+
+	/**
+	 * Saving stale values through the classic Custom Fields box does not undo a queued share.
+	 */
+	public function test_custom_fields_save_keeps_the_pending_share(): void {
+		global $wpdb;
+		require_once ABSPATH . 'wp-admin/includes/post.php';
+		$account_id = Rop_InitAccounts::get_account_id();
+		$post_id    = $this->published_post_ready_for_edit();
+		update_post_meta( $post_id, 'rop_publish_now', 'no' );
+		update_post_meta( $post_id, 'rop_publish_now_status', 'done' );
+		$loaded = array();
+		foreach ( array( 'rop_publish_now', 'rop_publish_now_status' ) as $meta_key ) {
+			$meta_id            = (int) $wpdb->get_var( $wpdb->prepare( "SELECT meta_id FROM $wpdb->postmeta WHERE post_id = %d AND meta_key = %s", $post_id, $meta_key ) );
+			$loaded[ $meta_id ] = array(
+				'key'   => $meta_key,
+				'value' => get_post_meta( $post_id, $meta_key, true ),
+			);
+		}
+		$this->rest_share( $post_id, array( $account_id => '' ) );
+
+		$_POST = array(
+			'post_ID'   => $post_id,
+			'post_type' => 'post',
+			'meta'      => $loaded,
+		);
+		edit_post();
+		$_POST = array();
+
+		$this->assertSame( 'queued', get_post_meta( $post_id, 'rop_publish_now_status', true ) );
+		$this->assertArrayHasKey( $account_id, ( new Rop_Queue_Model() )->build_queue_publish_now() );
+	}
+
+	/**
+	 * A REST update that publishes a scheduled post shares its selection even
+	 * when the request fails after the post is published.
+	 */
+	public function test_failed_rest_publish_of_scheduled_post_still_shares(): void {
+		( new Rop_Admin() )->register_meta();
+		register_post_meta(
+			'post',
+			'rop_test_locked',
+			array(
+				'single'        => true,
+				'type'          => 'string',
+				'show_in_rest'  => true,
+				'auth_callback' => '__return_false',
+			)
+		);
+		$extra   = $this->connect_extra_accounts();
+		$post_id = self::factory()->post->create(
+			array(
+				'post_status' => 'future',
+				'post_date'   => gmdate( 'Y-m-d H:i:s', time() + DAY_IN_SECONDS ),
+			)
+		);
+		update_post_meta( $post_id, 'rop_publish_now', 'yes' );
+		update_post_meta( $post_id, 'rop_publish_now_accounts', array( Rop_InitAccounts::get_account_id() => '' ) );
+
+		$publish = new WP_REST_Request( 'POST', '/wp/v2/posts/' . $post_id );
+		$publish->set_body_params(
+			array(
+				'status'   => 'publish',
+				'date_gmt' => gmdate( 'Y-m-d H:i:s' ),
+				'meta'     => array(
+					'rop_test_locked'          => 'x',
+					'rop_publish_now_accounts' => array( $extra[0] => '' ),
+				),
+			)
+		);
+		$status = rest_do_request( $publish )->get_status();
+		unregister_post_meta( 'post', 'rop_test_locked' );
+
+		$this->assertNotSame( 200, $status );
+		$this->assertSame( 'publish', get_post_status( $post_id ) );
+		$this->assertSame( array( $extra[0] ), array_keys( ( new Rop_Queue_Model() )->build_queue_publish_now() ) );
+	}
+
+	/**
+	 * A drain's result fills the entry that drain took, not the entry of a later
+	 * request for the same account that another drain is still sending.
+	 */
+	public function test_result_fills_the_entry_its_drain_took(): void {
+		$account_id = Rop_InitAccounts::get_account_id();
+		$post_id    = $this->queue_post();
+
+		$first = ( new Rop_Queue_Model() )->build_queue_publish_now();
+		$this->rest_share( $post_id, array( $account_id => '' ) );
+		( new Rop_Queue_Model() )->build_queue_publish_now();
+		( new Rop_Admin() )->update_publish_now_history(
+			$post_id,
+			array(
+				'account'   => $account_id,
+				'service'   => 'twitter',
+				'timestamp' => time(),
+				'status'    => 'success',
+				'claim'     => reset( $first[ $account_id ] )['claim'] ?? '',
+			)
+		);
+
+		$this->assertSame( array( 'success', 'queued' ), wp_list_pluck( get_post_meta( $post_id, 'rop_publish_now_history', true ), 'status' ) );
+		$this->assertSame( 'queued', get_post_meta( $post_id, 'rop_publish_now_status', true ) );
+	}
+
+	/**
+	 * A drain that never reports does not keep a later share of the same account from completing.
+	 */
+	public function test_share_after_a_drain_that_never_reported_completes(): void {
+		$account_id = Rop_InitAccounts::get_account_id();
+		$post_id    = $this->queue_post();
+
+		( new Rop_Queue_Model() )->build_queue_publish_now();
+		$this->rest_share( $post_id, array( $account_id => '' ) );
+		$queue = ( new Rop_Queue_Model() )->build_queue_publish_now();
+		( new Rop_Admin() )->update_publish_now_history(
+			$post_id,
+			array(
+				'account'   => $account_id,
+				'service'   => 'twitter',
+				'timestamp' => time(),
+				'status'    => 'success',
+				'claim'     => reset( $queue[ $account_id ] )['claim'] ?? '',
+			)
+		);
+
+		$this->assertSame( array( 'expired', 'success' ), wp_list_pluck( get_post_meta( $post_id, 'rop_publish_now_history', true ), 'status' ) );
+		$this->assertSame( 'done', get_post_meta( $post_id, 'rop_publish_now_status', true ) );
+	}
+
+	/**
+	 * Custom fields sent back over XML-RPC do not undo a queued share.
+	 */
+	public function test_xmlrpc_custom_fields_keep_the_pending_share(): void {
+		global $wpdb;
+		require_once ABSPATH . WPINC . '/class-IXR.php';
+		require_once ABSPATH . WPINC . '/class-wp-xmlrpc-server.php';
+		( new Rop_Admin() )->register_meta();
+		$account_id = Rop_InitAccounts::get_account_id();
+		$post_id    = $this->published_post_ready_for_edit();
+		update_post_meta( $post_id, 'rop_publish_now', 'no' );
+		update_post_meta( $post_id, 'rop_publish_now_status', 'done' );
+		update_post_meta( $post_id, 'rop_publish_now_accounts', array() );
+		$loaded = array();
+		foreach ( array( 'rop_publish_now', 'rop_publish_now_status', 'rop_publish_now_accounts' ) as $meta_key ) {
+			$loaded[] = array(
+				'id'    => (int) $wpdb->get_var( $wpdb->prepare( "SELECT meta_id FROM $wpdb->postmeta WHERE post_id = %d AND meta_key = %s", $post_id, $meta_key ) ),
+				'key'   => $meta_key,
+				'value' => get_post_meta( $post_id, $meta_key, true ),
+			);
+		}
+		$this->rest_share( $post_id, array( $account_id => '' ) );
+
+		( new wp_xmlrpc_server() )->set_custom_fields( $post_id, $loaded );
+
+		$this->assertSame( 'queued', get_post_meta( $post_id, 'rop_publish_now_status', true ) );
+		$this->assertArrayHasKey( $account_id, ( new Rop_Queue_Model() )->build_queue_publish_now() );
+	}
+
+	/**
+	 * A drain's result fills its own account's entry, not another account's entry of the same drain.
+	 */
+	public function test_result_fills_only_its_own_accounts_entry(): void {
+		$account_id = Rop_InitAccounts::get_account_id();
+		$extra      = $this->connect_extra_accounts();
+		$post_id    = $this->published_post_ready_for_edit();
+		$this->rest_share( $post_id, array( $account_id => '' ) );
+		$this->rest_share( $post_id, array( $extra[0] => '' ) );
+
+		$queue = ( new Rop_Queue_Model() )->build_queue_publish_now();
+		( new Rop_Admin() )->update_publish_now_history(
+			$post_id,
+			array(
+				'account'   => $extra[0],
+				'service'   => 'twitter',
+				'timestamp' => time(),
+				'status'    => 'success',
+				'claim'     => reset( $queue[ $extra[0] ] )['claim'] ?? '',
+			)
+		);
+
+		$history = wp_list_pluck( get_post_meta( $post_id, 'rop_publish_now_history', true ), 'status', 'account' );
+		$this->assertSame( 'queued', $history[ $account_id ] ?? null );
+		$this->assertSame( 'success', $history[ $extra[0] ] );
+	}
+
+	/**
+	 * A Classic save that adds an account while a share is queued queues that
+	 * account, and leaves the queued one with its own timestamp.
+	 */
+	public function test_metabox_save_adds_an_account_to_a_queued_share(): void {
+		$account_id = Rop_InitAccounts::get_account_id();
+		$extra      = $this->connect_extra_accounts();
+		$post_id    = $this->queue_post( HOUR_IN_SECONDS );
+		$queued_at  = get_post_meta( $post_id, 'rop_publish_now_history', true )[0]['timestamp'];
+
+		$_POST['publish_now']          = '1';
+		$_POST['publish_now_accounts'] = array( $account_id, $extra[0] );
+		wp_update_post(
+			array(
+				'ID'         => $post_id,
+				'post_title' => 'Shared to another account',
+			)
+		);
+
+		$history = get_post_meta( $post_id, 'rop_publish_now_history', true );
+		$this->assertSame( array( $account_id, $extra[0] ), wp_list_pluck( $history, 'account' ) );
+		$this->assertSame( array( 'queued', 'queued' ), wp_list_pluck( $history, 'status' ) );
+		$this->assertSame( $queued_at, $history[0]['timestamp'] );
+		$this->assertSame( array( $account_id, $extra[0] ), array_keys( ( new Rop_Queue_Model() )->build_queue_publish_now() ) );
+	}
+
+	/**
+	 * A Classic save sent while the cron is sharing a post queues only the added
+	 * account, so the account being sent is not shared twice.
+	 */
+	public function test_metabox_save_during_the_drain_queues_only_the_added_account(): void {
+		$account_id = Rop_InitAccounts::get_account_id();
+		$extra      = $this->connect_extra_accounts();
+		$post_id    = $this->queue_post();
+		( new Rop_Queue_Model() )->build_queue_publish_now();
+
+		$_POST['publish_now']          = '1';
+		$_POST['publish_now_accounts'] = array( $account_id, $extra[0] );
+		wp_update_post(
+			array(
+				'ID'         => $post_id,
+				'post_title' => 'Shared to another account',
+			)
+		);
+
+		$this->assertSame( array( $extra[0] ), array_keys( ( new Rop_Queue_Model() )->build_queue_publish_now() ) );
+	}
+
+	/**
+	 * Open a post in the Classic editor.
+	 *
+	 * @param int $post_id The post ID.
+	 *
+	 * @return array<string> The accounts the share box submits as already queued.
+	 */
+	private function load_metabox( int $post_id ): array {
+		$GLOBALS['post'] = get_post( $post_id );
+		ob_start();
+		( new Rop_Admin() )->rop_publish_now_metabox_html();
+		preg_match_all( '/name="rop_publish_now_loaded\[\]" value="([^"]+)"/', (string) ob_get_clean(), $loaded );
+
+		return $loaded[1];
+	}
+
+	/**
+	 * Save a post from the Classic editor with accounts ticked in the share box.
+	 *
+	 * @param int           $post_id  The post ID.
+	 * @param array<string> $accounts The ticked account IDs.
+	 * @param array<string> $loaded   What load_metabox() returned for the form.
+	 */
+	private function save_metabox( int $post_id, array $accounts, array $loaded ): void {
+		$_POST['publish_now']            = '1';
+		$_POST['publish_now_accounts']   = $accounts;
+		$_POST['rop_publish_now_loaded'] = $loaded;
+		wp_update_post(
+			array(
+				'ID'         => $post_id,
+				'post_title' => 'Saved from the Classic editor',
+			)
+		);
+		unset( $_POST['publish_now'], $_POST['publish_now_accounts'], $_POST['rop_publish_now_loaded'] );
+	}
+
+	/**
+	 * Record a successful share.
+	 *
+	 * @param int                                             $post_id    The post ID.
+	 * @param string                                          $account_id The account ID.
+	 * @param array<string, array<int, array<string, mixed>>> $queue      The drain that sent it.
+	 */
+	private function record_success( int $post_id, string $account_id, array $queue ): void {
+		( new Rop_Admin() )->update_publish_now_history(
+			$post_id,
+			array(
+				'account'   => $account_id,
+				'service'   => 'twitter',
+				'timestamp' => time(),
+				'status'    => 'success',
+				'claim'     => reset( $queue[ $account_id ] )['claim'],
+			)
+		);
+	}
+
+	/**
+	 * A Classic form loaded before the drain does not share again to an account
+	 * the drain already sent, also when another account was queued after that.
+	 */
+	public function test_metabox_save_does_not_repeat_an_account_already_sent(): void {
+		$first         = Rop_InitAccounts::get_account_id();
+		list( $b, $c ) = $this->connect_extra_accounts();
+		$post_id       = $this->published_post_ready_for_edit();
+		$this->rest_share(
+			$post_id,
+			array(
+				$first => '',
+				$b     => '',
+			)
+		);
+		$loaded = $this->load_metabox( $post_id );
+		$queue  = ( new Rop_Queue_Model() )->build_queue_publish_now();
+		$this->record_success( $post_id, $first, $queue );
+
+		$this->save_metabox( $post_id, array( $first, $b, $c ), $loaded );
+		$this->assertSame( array( $c ), array_keys( get_post_meta( $post_id, 'rop_publish_now_accounts', true ) ) );
+
+		$this->record_success( $post_id, $b, $queue );
+		$this->save_metabox( $post_id, array( $first, $b ), $loaded );
+		$this->assertSame( array( $c ), array_keys( ( new Rop_Queue_Model() )->build_queue_publish_now() ) );
+	}
+
+	/**
+	 * A Classic form loaded while a share was queued does not repeat the share
+	 * once it is done, and still shares to an account added in the form.
+	 */
+	public function test_metabox_save_after_the_share_is_done_shares_only_new_accounts(): void {
+		$account_id = Rop_InitAccounts::get_account_id();
+		$extra      = $this->connect_extra_accounts();
+		$post_id    = $this->published_post_ready_for_edit();
+		$this->rest_share( $post_id, array( $account_id => '' ) );
+		$loaded = $this->load_metabox( $post_id );
+		$this->record_success( $post_id, $account_id, ( new Rop_Queue_Model() )->build_queue_publish_now() );
+		delete_transient( 'rop_maybe_publish_now_' . $post_id );
+
+		$this->save_metabox( $post_id, array( $account_id ), $loaded );
+		$this->assertSame( 'done', get_post_meta( $post_id, 'rop_publish_now_status', true ) );
+
+		$this->save_metabox( $post_id, array( $account_id, $extra[0] ), $loaded );
+		$this->assertSame( array( $extra[0] ), array_keys( ( new Rop_Queue_Model() )->build_queue_publish_now() ) );
+	}
+
+	/**
+	 * An account sent by a finished share can be added to a queued one, even
+	 * when both happened in the same second.
+	 */
+	public function test_metabox_save_adds_an_account_from_a_finished_share(): void {
+		$account_id = Rop_InitAccounts::get_account_id();
+		$extra      = $this->connect_extra_accounts();
+		$post_id    = $this->queue_post();
+		$history    = get_post_meta( $post_id, 'rop_publish_now_history', true );
+		array_unshift(
+			$history,
+			array(
+				'account'   => $extra[0],
+				'service'   => 'twitter',
+				'timestamp' => $history[0]['timestamp'],
+				'status'    => 'success',
+			)
+		);
+		update_post_meta( $post_id, 'rop_publish_now_history', $history );
+
+		$this->save_metabox( $post_id, array( $account_id, $extra[0] ), $this->load_metabox( $post_id ) );
+
+		$this->assertSame( array( $account_id, $extra[0] ), array_keys( ( new Rop_Queue_Model() )->build_queue_publish_now() ) );
+	}
+
+	/**
+	 * The share box ticked without accounts still shares to the stored selection.
+	 */
+	public function test_metabox_save_without_accounts_uses_the_stored_selection(): void {
+		$account_id = Rop_InitAccounts::get_account_id();
+		$post_id    = $this->published_post_ready_for_edit();
+		update_post_meta( $post_id, 'rop_publish_now_accounts', array( $account_id => '' ) );
+
+		$this->save_metabox( $post_id, array(), $this->load_metabox( $post_id ) );
+
+		$this->assertSame( array( $account_id ), array_keys( ( new Rop_Queue_Model() )->build_queue_publish_now() ) );
+	}
+
+	/**
+	 * Unpublishing closes the entry of an account the cron took but never
+	 * reported, so a later share of the post completes.
+	 */
+	public function test_unpublishing_closes_an_entry_the_drain_never_reported(): void {
+		$account_id = Rop_InitAccounts::get_account_id();
+		$extra      = $this->connect_extra_accounts();
+		$post_id    = $this->queue_post();
+		$taken      = ( new Rop_Queue_Model() )->build_queue_publish_now();
+
+		wp_update_post(
+			array(
+				'ID'          => $post_id,
+				'post_status' => 'draft',
+			)
+		);
+		$this->assertSame( array( 'expired' ), wp_list_pluck( get_post_meta( $post_id, 'rop_publish_now_history', true ), 'status' ) );
+
+		wp_publish_post( $post_id );
+		$this->rest_share( $post_id, array( $extra[0] => '' ) );
+		$this->record_success( $post_id, $extra[0], ( new Rop_Queue_Model() )->build_queue_publish_now() );
+		$this->assertSame( 'done', get_post_meta( $post_id, 'rop_publish_now_status', true ) );
+
+		// The first drain was only slow.
+		$this->record_success( $post_id, $account_id, $taken );
+		$this->assertSame( array( 'success', 'success' ), wp_list_pluck( get_post_meta( $post_id, 'rop_publish_now_history', true ), 'status' ) );
 	}
 }

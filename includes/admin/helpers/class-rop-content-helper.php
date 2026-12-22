@@ -89,6 +89,8 @@ class Rop_Content_Helper {
 	 *
 	 * @param   bool   $use Flag to specify if ellipse should be used. Default true.
 	 * @param   string $ellipse A string to use as ellipse. Default '...'.
+	 *
+	 * @return void
 	 */
 	public function use_ellipse( $use = true, $ellipse = '...' ) {
 		$this->end_ellipse = $use;
@@ -101,8 +103,8 @@ class Rop_Content_Helper {
 	 * @since   8.0.0
 	 * @access  public
 	 *
-	 * @param   string   $string The text to process.
-	 * @param   bool|int $new_length Optional. Param for specifying a new desired maximum length. Default false.
+	 * @param   string    $string The text to process.
+	 * @param   int|false $new_length Optional. Param for specifying a new desired maximum length. Default false.
 	 *
 	 * @return string
 	 */
@@ -150,7 +152,7 @@ class Rop_Content_Helper {
 	 * @param  string $string The regular text in the Tweet.
 	 * @param  string $hashtag The hashtag to include in $string, if possible.
 	 *
-	 * @return mixed  The new $string or false if the $string doesn't contain the $hashtag
+	 * @return string|false The new $string or false if the $string doesn't contain the $hashtag
 	 */
 	public function mark_hashtags( $string, $hashtag ) {
 		$location = stripos( $string, ' ' . $hashtag . ' ' );

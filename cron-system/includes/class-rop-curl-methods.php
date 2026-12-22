@@ -17,6 +17,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * Class Rop_Curl_Methods
  *
+ * @phpstan-type RopCronPath ':activate_account:'|':disable_account:'|':register_account:'|':share_time:'|':delete_account:'
+ * @phpstan-type RopCronRequest array{type?: string, request_path?: RopCronPath|'', time_to_share?: string, remove_location?: string}
+ *
  * @package RopCronSystem\Curl_Helpers
  * @since 8.5.5
  */
@@ -40,7 +43,7 @@ class Rop_Curl_Methods {
 	/**
 	 * Possible requests to the cron server.
 	 *
-	 * @var array Fixed server paths that can be called.
+	 * @var non-empty-array<RopCronPath, non-empty-string> Fixed server paths that can be called.
 	 * @since 8.5.5
 	 */
 	private $server_paths = array(
@@ -89,9 +92,9 @@ class Rop_Curl_Methods {
 	/**
 	 * Handles the cURL init action.
 	 *
-	 * @param array $args cURL request type and which action to call on the server.
+	 * @param RopCronRequest $args cURL request type and which action to call on the server.
 	 *
-	 * @return bool
+	 * @return bool|string
 	 * @access public
 	 * @since 8.5.5
 	 */
@@ -143,7 +146,7 @@ class Rop_Curl_Methods {
 					$this->server_url = self::SERVER_URL . $this->server_paths[ $args['request_path'] ];
 					$this->connection = curl_init( $this->server_url );
 
-					if ( isset( $args['time_to_share'] ) && ! empty( $args['time_to_share'] ) ) {
+					if ( ! empty( $args['time_to_share'] ) ) {
 						$post_fields = array( 'next_ping' => $args['time_to_share'] );
 
 					}
@@ -161,8 +164,8 @@ class Rop_Curl_Methods {
 	/**
 	 * Handles the API calls of type POST.
 	 *
-	 * @param array  $post_arguments Post arguments array.
-	 * @param string $path_action Action type.
+	 * @param array{next_ping?: non-falsy-string} $post_arguments Post arguments array.
+	 * @param RopCronPath|''                      $path_action Action type.
 	 *
 	 * @return bool|string
 	 * @access private
@@ -171,7 +174,7 @@ class Rop_Curl_Methods {
 	private function request_type_post( $post_arguments = array(), $path_action = '' ) {
 
 		curl_setopt( $this->connection, CURLOPT_RETURNTRANSFER, true );
-		curl_setopt( $this->connection, CURLOPT_SSL_VERIFYHOST, false );
+		curl_setopt( $this->connection, CURLOPT_SSL_VERIFYHOST, 0 );
 		curl_setopt( $this->connection, CURLOPT_SSL_VERIFYPEER, false );
 		curl_setopt( $this->connection, CURLOPT_POST, true );
 		curl_setopt( $this->connection, CURLOPT_ENCODING, '' );
@@ -281,7 +284,7 @@ class Rop_Curl_Methods {
 	 * Handles the registration to ROP server.
 	 * If callback exists, it will try to use it.
 	 *
-	 * @param array $callback_param Original request type parameters..
+	 * @param RopCronRequest $callback_param Original request type parameters..
 	 *
 	 * @return mixed
 	 * @access private
@@ -289,7 +292,7 @@ class Rop_Curl_Methods {
 	 */
 	private function register_to_top_server( $callback_param = array() ) {
 		curl_setopt( $this->connection, CURLOPT_RETURNTRANSFER, true );
-		curl_setopt( $this->connection, CURLOPT_SSL_VERIFYHOST, false );
+		curl_setopt( $this->connection, CURLOPT_SSL_VERIFYHOST, 0 );
 		curl_setopt( $this->connection, CURLOPT_SSL_VERIFYPEER, false );
 		curl_setopt( $this->connection, CURLOPT_POST, true );
 		curl_setopt( $this->connection, CURLOPT_FAILONERROR, true );
@@ -477,7 +480,7 @@ class Rop_Curl_Methods {
 		);
 
 		// Save the token to the database.
-		update_option( 'rop_access_token', $created_token, 'no' );
+		update_option( 'rop_access_token', $created_token, false );
 
 		$url_encode_data = http_build_query( $account_data );
 

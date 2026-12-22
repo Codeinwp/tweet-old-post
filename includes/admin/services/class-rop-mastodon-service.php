@@ -17,6 +17,11 @@
  *
  * @since   9.1.3
  * @link    https://themeisle.com/
+ *
+ * @phpstan-import-type RopPostDetails from Rop_Post_Format_Helper
+ * @phpstan-import-type RopService from Rop_Services_Abstract
+ * @phpstan-import-type RopShareArgs from Rop_Services_Model
+ * @phpstan-import-type RopAccount from Rop_Services_Abstract
  */
 class Rop_Mastodon_Service extends Rop_Services_Abstract {
 
@@ -25,7 +30,7 @@ class Rop_Mastodon_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   9.1.3
 	 * @access  protected
-	 * @var     string $service_name The service name.
+	 * @var     'mastodon' $service_name The service name.
 	 */
 	protected $service_name = 'mastodon';
 
@@ -46,24 +51,6 @@ class Rop_Mastodon_Service extends Rop_Services_Abstract {
 	 * @var     string $scopes API scopes.
 	 */
 	private $scopes = '';
-
-	/**
-	 * Holds the Mastodon APP Consumer Key.
-	 *
-	 * @since   9.1.3
-	 * @access  private
-	 * @var     string $consumer_key The Mastodon APP Consumer Key.
-	 */
-	private $consumer_key = '';
-
-	/**
-	 * Holds the Mastodon APP Consumer Secret.
-	 *
-	 * @since   9.1.3
-	 * @access  private
-	 * @var     string $consumer_secret The Mastodon APP Consumer Secret.
-	 */
-	private $consumer_secret = '';
 
 
 	/**
@@ -98,6 +85,7 @@ class Rop_Mastodon_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   9.1.3
 	 * @access  public
+	 * @return false|void
 	 */
 	public function authorize() {
 		header( 'Content-Type: text/html' );
@@ -138,7 +126,7 @@ class Rop_Mastodon_Service extends Rop_Services_Abstract {
 	 * @return null abstract method not used for this service specifically.
 	 */
 	public function get_api( $app_id = '', $secret = '' ) {
-		return;
+		return null;
 	}
 
 	/**
@@ -150,7 +138,7 @@ class Rop_Mastodon_Service extends Rop_Services_Abstract {
 	 * @param string $app_id The APP ID. Default empty.
 	 * @param string $secret The APP Secret. Default empty.
 	 *
-	 * @return mixed
+	 * @return void
 	 */
 	public function set_api( $app_id = '', $secret = '' ) {
 		return;
@@ -198,6 +186,7 @@ class Rop_Mastodon_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   9.1.3
 	 * @access  public
+	 * @param array<string, mixed> $args The arguments for service auth.
 	 * @return bool
 	 */
 	public function authenticate( $args = array() ) {
@@ -213,10 +202,8 @@ class Rop_Mastodon_Service extends Rop_Services_Abstract {
 		) ) {
 			return false;
 		}
-		$this->consumer_secret = $args['consumer_secret'];
-		$this->consumer_key    = $args['consumer_key'];
-		$this->domain          = $args['domain'];
-		$oauth_token           = $args['oauth_token'];
+		$this->domain = $args['domain'];
+		$oauth_token  = $args['oauth_token'];
 
 		$this->set_credentials(
 			array_intersect_key(
@@ -253,7 +240,7 @@ class Rop_Mastodon_Service extends Rop_Services_Abstract {
 	/**
 	 * Get user account data.
 	 *
-	 * @return false|object
+	 * @return false|\stdClass
 	 */
 	public function get_user_accounts() {
 		if ( empty( $this->credentials['oauth_token'] ) || empty( $this->credentials['domain'] ) ) {
@@ -278,7 +265,7 @@ class Rop_Mastodon_Service extends Rop_Services_Abstract {
 		$this->logger->info( 'Mastodon accounts verify credentials API response: ' . print_r( $response, true ) );
 		$response = json_decode( $response );
 
-		if ( ! isset( $response->id ) ) {
+		if ( ! ( $response instanceof \stdClass ) || ! isset( $response->id ) ) {
 			$this->logger->alert_error( 'Mastodon accounts verify credentials API Error: ' . print_r( $response, true ) );
 			return false;
 		}
@@ -291,7 +278,8 @@ class Rop_Mastodon_Service extends Rop_Services_Abstract {
 	 * @since   9.1.3
 	 * @access  public
 	 *
-	 * @param   array $args The credentials array.
+	 * @param   array<string, mixed> $args The credentials array.
+	 * @return void
 	 */
 	public function set_credentials( $args ) {
 		$this->credentials = $args;
@@ -305,11 +293,11 @@ class Rop_Mastodon_Service extends Rop_Services_Abstract {
 	 * @since   9.1.3
 	 * @access  public
 	 *
-	 * @param   object $data Response data from Mastodon.
+	 * @param   \stdClass $data Response data from Mastodon.
 	 *
-	 * @return array
+	 * @return non-empty-array<string, RopAccount>
 	 */
-	private function get_users( $data = null ) {
+	private function get_users( $data ) {
 		// assign default values to variable.
 		$user = $this->user_default;
 
@@ -344,7 +332,7 @@ class Rop_Mastodon_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   9.1.3
 	 * @access  public
-	 * @return mixed
+	 * @return RopService|null
 	 */
 	public function get_service() {
 		return $this->service;
@@ -353,14 +341,14 @@ class Rop_Mastodon_Service extends Rop_Services_Abstract {
 	/**
 	 * Generate the sign in URL.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedFormalParameter)
+	 * @SuppressWarnings("PHPMD.UnusedFormalParameter")
 	 *
 	 * @since   9.1.3
 	 * @access  public
 	 *
-	 * @param   array $data The data from the user.
+	 * @param   array<string, mixed> $data The data from the user.
 	 *
-	 * @return mixed
+	 * @return string
 	 */
 	public function sign_in_url( $data ) {
 		$credentials = $data['credentials'];
@@ -388,7 +376,7 @@ class Rop_Mastodon_Service extends Rop_Services_Abstract {
 	 *
 	 * @param string $domain Domain.
 	 * @param string $path Base path.
-	 * @return string
+	 * @return non-empty-string
 	 */
 	private function get_api_endpoint( $domain, $path ) {
 		if ( ! wp_parse_url( $domain, PHP_URL_HOST ) ) {
@@ -406,7 +394,7 @@ class Rop_Mastodon_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   9.1.3
 	 * @access  protected
-	 * @return mixed
+	 * @return string|false
 	 */
 	public function request_api_token() {
 		if ( ! session_id() ) {
@@ -457,7 +445,7 @@ class Rop_Mastodon_Service extends Rop_Services_Abstract {
 	 * an Initialization Vector (IV) based on a SHA-256 hash of the salt.
 	 *
 	 * @param string $str The string to encrypt.
-	 * @return string The encrypted string in base64 format, or an empty string if input is empty.
+	 * @return string|false The encrypted string in base64 format, or an empty string if input is empty.
 	 */
 	private function str_encrypt( $str = '' ) {
 		if ( empty( $str ) ) {
@@ -475,7 +463,7 @@ class Rop_Mastodon_Service extends Rop_Services_Abstract {
 	 * from a SHA-256 hash of the salt.
 	 *
 	 * @param string $str The encrypted string in base64 format.
-	 * @return string The decrypted plain text string, or an empty string if input is empty or decryption fails.
+	 * @return string|false The decrypted plain text string, or an empty string if input is empty or decryption fails.
 	 */
 	private function str_decrypt( $str = '' ) {
 		if ( empty( $str ) ) {
@@ -543,7 +531,7 @@ class Rop_Mastodon_Service extends Rop_Services_Abstract {
 	/**
 	 * Create oauth url.
 	 *
-	 * @return string
+	 * @return string|false
 	 */
 	private function get_oauth_url() {
 		if ( ! session_id() ) {
@@ -576,9 +564,9 @@ class Rop_Mastodon_Service extends Rop_Services_Abstract {
 	 * @since  8.7.0
 	 * @access private
 	 *
-	 * @param array $post_details The post details to be published by the service.
+	 * @param RopPostDetails $post_details The post details to be published by the service.
 	 *
-	 * @return array
+	 * @return array{status: string|null, visibility: 'public'}
 	 */
 	private function mastodon_article_post( $post_details ) {
 
@@ -596,9 +584,9 @@ class Rop_Mastodon_Service extends Rop_Services_Abstract {
 	 * @since  8.7.0
 	 * @access private
 	 *
-	 * @param array $post_details The post details to be published by the service.
+	 * @param RopPostDetails $post_details The post details to be published by the service.
 	 *
-	 * @return array
+	 * @return array{status: string|null, visibility: 'public'}
 	 */
 	private function mastodon_text_post( $post_details ) {
 
@@ -613,19 +601,20 @@ class Rop_Mastodon_Service extends Rop_Services_Abstract {
 	 * @since  9.1.3
 	 * @access private
 	 *
-	 * @param array $post_details The post details to be published by the service.
+	 * @param RopPostDetails $post_details The post details to be published by the service.
 	 *
-	 * @return array $new_post The post contents
+	 * @return array{status: string|null, visibility: 'public', media_ids?: array{int|string}} $new_post The post contents
 	 */
 	private function mastodon_media_post( $post_details ) {
 
-		$attachment_url = $post_details['post_image'];
 		// If the post has no image but "Share as image post" is checked
 		// share as an article post.
-		if ( empty( $attachment_url ) ) {
+		if ( empty( $post_details['post_image'] ) ) {
 			$this->logger->info( 'No image set for post, but "Share as Image Post" is checked. Falling back to article post' );
 			return $this->mastodon_article_post( $post_details );
 		}
+
+		$attachment_url = $post_details['post_image'];
 
 		$passed_image_url_host = parse_url( $attachment_url )['host'];
 		$admin_site_url_host   = parse_url( get_site_url() )['host'];
@@ -657,7 +646,7 @@ class Rop_Mastodon_Service extends Rop_Services_Abstract {
 	 * Media upload to Mastodon
 	 *
 	 * @param string $media_path Media path.
-	 * @return int
+	 * @return int|string The media ID, a string in the Mastodon API, or 0 when the upload fails.
 	 */
 	private function upload_media( $media_path ) {
 		if ( empty( $media_path ) ) {
@@ -677,7 +666,7 @@ class Rop_Mastodon_Service extends Rop_Services_Abstract {
 
 		$base_name = basename( $media_path );
 		$file_info = wp_check_filetype( $media_path );
-		$type      = isset( $file_info['type'] ) ? $file_info['type'] : '';
+		$type      = $file_info['type'];
 
 		$file_data = $wp_filesystem->get_contents( $media_path );
 		$api_url   = $this->get_api_endpoint( $this->credentials['domain'], 'api/v2/media' );
@@ -764,10 +753,10 @@ class Rop_Mastodon_Service extends Rop_Services_Abstract {
 	 * @since   9.1.3
 	 * @access  public
 	 *
-	 * @param   array $post_details The post details to be published by the service.
-	 * @param   array $args Optional arguments needed by the method.
+	 * @param   RopPostDetails       $post_details The post details to be published by the service.
+	 * @param   RopShareArgs|array{} $args Optional arguments needed by the method.
 	 *
-	 * @return mixed
+	 * @return bool
 	 */
 	public function share( $post_details, $args = array() ) {
 
@@ -814,7 +803,7 @@ class Rop_Mastodon_Service extends Rop_Services_Abstract {
 
 		$hashtags = $post_details['hashtags'];
 
-		if ( ! empty( $post_format['hashtags_randomize'] ) && $post_format['hashtags_randomize'] ) {
+		if ( ! empty( $post_format['hashtags_randomize'] ) ) {
 			$hashtags = $this->shuffle_hashtags( $hashtags );
 		}
 
@@ -878,7 +867,7 @@ class Rop_Mastodon_Service extends Rop_Services_Abstract {
 	 * @since   8.4.0
 	 * @access  public
 	 *
-	 * @param   array $account_data Mastodon pages data.
+	 * @param   array<string, mixed> $account_data Mastodon pages data.
 	 *
 	 * @return  bool
 	 */
@@ -935,7 +924,9 @@ class Rop_Mastodon_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   8.5.13
 	 * @access  public
-	 * @return mixed
+	 * @template TAccount of RopAccount
+	 * @param TAccount $account The account details.
+	 * @return TAccount
 	 */
 	public function populate_additional_data( $account ) {
 		return $account;
@@ -944,7 +935,7 @@ class Rop_Mastodon_Service extends Rop_Services_Abstract {
 	/**
 	 * Share new post.
 	 *
-	 * @param array $new_post Post data.
+	 * @param array<string, mixed> $new_post Post data.
 	 *
 	 * @return false|object
 	 */

@@ -11,8 +11,17 @@
 
 /**
  * Class Rop_Queue_Model
+ *
+ * @phpstan-import-type RopPostDetails from Rop_Post_Format_Helper
  */
 class Rop_Queue_Model extends Rop_Model_Abstract {
+
+	/**
+	 * Posts whose instant share lock this request holds.
+	 *
+	 * @var array<int, true>
+	 */
+	private static $held_publish_now_locks = array();
 
 
 	/**
@@ -28,7 +37,7 @@ class Rop_Queue_Model extends Rop_Model_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  private
-	 * @var     string $queue The queue option key.
+	 * @var     'queue' $queue_namespace The queue option key.
 	 */
 	private $queue_namespace = 'queue';
 	/**
@@ -36,7 +45,7 @@ class Rop_Queue_Model extends Rop_Model_Abstract {
 	 *
 	 * @since   8.0.0
 	 * @access  private
-	 * @var     array $queue The active queue array.
+	 * @var     array<string, array<int, array<int, int>>> $queue The active queue array.
 	 */
 	private $queue;
 	/**
@@ -78,11 +87,11 @@ class Rop_Queue_Model extends Rop_Model_Abstract {
 	/**
 	 * Update a queue object with custom data, passed by the user.
 	 *
-	 * @param string $account_id The account ID.
-	 * @param int    $post_id The post ID referenced.
-	 * @param array  $custom_data The custom data.
+	 * @param string               $account_id The account ID.
+	 * @param int                  $post_id The post ID referenced.
+	 * @param array<string, mixed> $custom_data The custom data.
 	 *
-	 * @return bool
+	 * @return true
 	 * @since   8.0.0
 	 * @access  public
 	 */
@@ -105,7 +114,7 @@ class Rop_Queue_Model extends Rop_Model_Abstract {
 	 * @param string $account_id The account ID.
 	 * @param bool   $refresh Whether to refresh the rop_data property in parent abstract class with new rop_data option value.
 	 *
-	 * @return mixed
+	 * @return bool
 	 * @since   8.0.0
 	 * @access  public
 	 */
@@ -133,7 +142,9 @@ class Rop_Queue_Model extends Rop_Model_Abstract {
 	/**
 	 * Update queue object.
 	 *
-	 * @param array $queue New queue to update.
+	 * @param array<string, array<int, array<int, int>>> $queue New queue to update.
+	 *
+	 * @return void
 	 */
 	public function update_queue( $queue ) {
 		$this->set( $this->queue_namespace, $queue );
@@ -145,6 +156,7 @@ class Rop_Queue_Model extends Rop_Model_Abstract {
 	 *
 	 * @param string $account_id The account ID.
 	 *
+	 * @return void
 	 * @since   8.0.0
 	 * @access  public
 	 */
@@ -187,7 +199,7 @@ class Rop_Queue_Model extends Rop_Model_Abstract {
 	 * Method to retrieve the queue based on the number of timeline events.
 	 * It creates the queue order, refill it in case that we don't have enought elements.
 	 *
-	 * @return array
+	 * @return array<string, array<int, array<int, int>>>
 	 * @since   8.0.0
 	 * @access  public
 	 */
@@ -288,7 +300,7 @@ class Rop_Queue_Model extends Rop_Model_Abstract {
 	/**
 	 * Method to retrieve the queue formatted for display.
 	 *
-	 * @return array
+	 * @return list<array{time: int, post_data: array{time: int, account_id: string, date: string, post_id: int, content: RopPostDetails|array{}}, post_id: int}>
 	 * @since   8.0.0
 	 * @access  public
 	 */
@@ -355,7 +367,7 @@ class Rop_Queue_Model extends Rop_Model_Abstract {
 	 *
 	 * @access  public
 	 *
-	 * @return array
+	 * @return array<string, array<int, array{post: array{int}, custom_instant_share_message: mixed, claim: string}>>
 	 */
 	public function build_queue_publish_now() {
 		$selector = new Rop_Posts_Selector_Model();
@@ -366,31 +378,31 @@ class Rop_Queue_Model extends Rop_Model_Abstract {
 			return $normalized_queue;
 		}
 
-		$expiration = apply_filters( 'rop_publish_now_expiration', DAY_IN_SECONDS );
-
 		$index = 0;
 		foreach ( $posts as $post_id ) {
-			$accounts = get_post_meta( $post_id, 'rop_publish_now_accounts', true );
-			if ( ! $accounts || ! is_array( $accounts ) ) {
-				// NOTE: retire it through the same path as an expired entry. Clearing only the
-				// status would leave `queued` history rows behind, and the editor treats those as
-				// an active share, so it would spin on "Posting to social media…" forever.
-				$this->expire_publish_now( $post_id, 'has no accounts left to share to' );
+			$claim    = wp_generate_uuid4();
+			$accounts = self::with_publish_now_lock(
+				$post_id,
+				function () use ( $post_id, $claim ) {
+					return $this->claim_publish_now_accounts( $post_id, $claim );
+				},
+				static function (): array {
+					// Another request holds the post: the next pass takes it.
+					( new Rop_Cron_Helper() )->manage_cron( array( 'action' => 'publish-now' ) );
+
+					return array();
+				}
+			);
+
+			if ( empty( $accounts ) ) {
 				continue;
 			}
-
-			if ( $this->is_publish_now_expired( $post_id, $expiration ) ) {
-				$this->expire_publish_now( $post_id );
-				continue;
-			}
-
-			// delete the meta so that when the post loads again after publishing, the checkboxes are cleared.
-			delete_post_meta( $post_id, 'rop_publish_now_accounts' );
 
 			foreach ( $accounts as $account_id => $custom_instant_share_message ) {
 				$normalized_queue[ $account_id ][ $index ] = array(
 					'post'                         => array( $post_id ),
 					'custom_instant_share_message' => $custom_instant_share_message,
+					'claim'                        => $claim,
 				);
 			}
 			$index ++;
@@ -407,43 +419,207 @@ class Rop_Queue_Model extends Rop_Model_Abstract {
 	}
 
 	/**
-	 * Check whether a publish now request is too old to still be shared.
+	 * Take the accounts a post is queued to share to, retiring the entry when it cannot be shared.
 	 *
-	 * A stalled cron must not blast months-old queue entries to the accounts
-	 * once it recovers. The queue time is the newest "queued" entry in the
-	 * sharing history; entries without one predate the history meta and are
-	 * stale by definition.
+	 * @param positive-int $post_id The post ID.
+	 * @param string       $claim   Identifies this drain's history entries, for its results.
+	 *
+	 * @return array<array-key, mixed> Custom messages keyed by account ID; empty when nothing is shared.
+	 */
+	private function claim_publish_now_accounts( $post_id, string $claim ) {
+		// Another drain took it while this one waited for the lock.
+		if ( 'yes' !== get_post_meta( $post_id, 'rop_publish_now', true ) ) {
+			return array();
+		}
+
+		// update the meta so that when the post loads again after publishing, the checkboxes are cleared.
+		update_post_meta( $post_id, 'rop_publish_now', 'no' );
+
+		$accounts = self::get_stored_publish_now_accounts( $post_id );
+		if ( ! $accounts ) {
+			// NOTE: retire it through the same path as an expired entry. Clearing only the
+			// status would leave `queued` history rows behind, and the editor treats those as
+			// an active share, so it would spin on "Posting to social media…" forever.
+			$this->expire_publish_now( $post_id, 'has no accounts left to share to' );
+			return array();
+		}
+
+		$accounts = $this->drop_expired_publish_now_accounts( $post_id, $accounts );
+		if ( empty( $accounts ) ) {
+			return array();
+		}
+
+		// delete the meta so that when the post loads again after publishing, the checkboxes are cleared.
+		delete_post_meta( $post_id, 'rop_publish_now_accounts' );
+		$this->mark_publish_now_claimed( $post_id, $accounts, $claim );
+
+		return $accounts;
+	}
+
+	/**
+	 * Drop the pending accounts whose own request is too old to be shared.
+	 *
+	 * Each account expires at its own cutoff, so a later request for another
+	 * account cannot extend it. The entry is retired when no account is left.
+	 *
+	 * @param positive-int            $post_id  The post ID.
+	 * @param array<array-key, mixed> $accounts Pending custom messages, keyed by account ID.
+	 *
+	 * @return array<array-key, mixed> The accounts that can still be shared.
+	 */
+	public function drop_expired_publish_now_accounts( int $post_id, array $accounts ): array {
+		$queued_at = $this->get_publish_now_queue_times( $post_id );
+		$cutoff    = time() - $this->get_publish_now_expiration();
+		$fresh     = array_filter(
+			$accounts,
+			static function ( $account_id ) use ( $queued_at, $cutoff ): bool {
+				return isset( $queued_at[ $account_id ] ) && $queued_at[ $account_id ] >= $cutoff;
+			},
+			ARRAY_FILTER_USE_KEY
+		);
+
+		if ( empty( $fresh ) ) {
+			$this->expire_publish_now( $post_id );
+		} elseif ( count( $fresh ) < count( $accounts ) ) {
+			$this->mark_publish_now_expired( $post_id, array_diff_key( $accounts, $fresh ) );
+			$this->logger->info( sprintf( 'Publish now request for post %d expired for some accounts before it could be shared, skipping them.', $post_id ) );
+		}
+
+		return $fresh;
+	}
+
+	/**
+	 * Maximum age, in seconds, of a publish now queue entry.
+	 *
+	 * @return int
+	 */
+	private function get_publish_now_expiration() {
+		return apply_filters( 'rop_publish_now_expiration', DAY_IN_SECONDS );
+	}
+
+	/**
+	 * The accounts stored for a post's instant share.
+	 *
+	 * Reads only a stored value: without one, the meta API returns the registered
+	 * default, every active account.
 	 *
 	 * @param int $post_id The post ID.
-	 * @param int $expiration Maximum age, in seconds, of a queue entry.
 	 *
-	 * @return bool
+	 * @return array<array-key, mixed> Custom share messages, keyed by account ID.
 	 */
-	private function is_publish_now_expired( $post_id, $expiration ) {
-		$queued_at = 0;
+	public static function get_stored_publish_now_accounts( $post_id ): array {
+		if ( ! metadata_exists( 'post', $post_id, 'rop_publish_now_accounts' ) ) {
+			return array();
+		}
+
+		$accounts = get_post_meta( $post_id, 'rop_publish_now_accounts', true );
+
+		return is_array( $accounts ) ? $accounts : array();
+	}
+
+	/**
+	 * Run a change to a post's pending instant share under a per-post database lock.
+	 *
+	 * Share requests and the cron drain both read, then rewrite, the pending accounts;
+	 * the lock keeps them from interleaving. A nested call for the same post reuses
+	 * the lock, since older MySQL versions free it on a second `GET_LOCK()`. Without
+	 * lock support (e.g. SQLite, where `GET_LOCK()` is a stub) the work runs unlocked.
+	 *
+	 * @template T
+	 *
+	 * @param int                  $post_id The post ID.
+	 * @param callable(): T        $work    The work to run.
+	 * @param (callable(): T)|null $busy    Runs instead, when another request keeps the lock past the timeout;
+	 *                                      null to wait for the lock however long it is held.
+	 *
+	 * @return T
+	 */
+	public static function with_publish_now_lock( int $post_id, callable $work, ?callable $busy = null ) {
+		global $wpdb;
+
+		if ( isset( self::$held_publish_now_locks[ $post_id ] ) ) {
+			return $work();
+		}
+
+		// Hashed: MySQL rejects lock names over 64 characters, and the table prefix has no length limit.
+		$name = 'rop_publish_now_' . md5( $wpdb->prefix . $post_id );
+		do {
+			$acquired = $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, %d)', $name, 5 ) );
+		} while ( '0' === $acquired && null === $busy );
+
+		if ( '0' === $acquired ) {
+			return $busy();
+		}
+
+		// Another request may have changed the meta since this request cached it.
+		wp_cache_delete( $post_id, 'post_meta' );
+
+		if ( '1' !== $acquired ) {
+			return $work();
+		}
+
+		self::$held_publish_now_locks[ $post_id ] = true;
+
+		try {
+			return $work();
+		} finally {
+			unset( self::$held_publish_now_locks[ $post_id ] );
+			$wpdb->query( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $name ) );
+		}
+	}
+
+	/**
+	 * The accounts the post's queued share is waiting for or is sending to.
+	 *
+	 * @param int $post_id The post ID.
+	 *
+	 * @return list<array-key> The account IDs.
+	 */
+	public function get_queued_share_accounts( int $post_id ): array {
+		if ( 'queued' !== get_post_meta( $post_id, 'rop_publish_now_status', true ) ) {
+			return array();
+		}
+
+		return array_keys( self::get_stored_publish_now_accounts( $post_id ) + $this->get_publish_now_queue_times( $post_id ) );
+	}
+
+	/**
+	 * When each account's pending request was queued.
+	 *
+	 * A stalled cron must not blast months-old queue entries to the accounts
+	 * once it recovers. An account's queue time is its newest "queued" entry in
+	 * the sharing history; accounts without one predate the history meta and
+	 * are stale by definition.
+	 *
+	 * @param int $post_id The post ID.
+	 *
+	 * @return array<array-key, int> Queue time, keyed by account ID.
+	 */
+	private function get_publish_now_queue_times( $post_id ): array {
+		$queued_at = array();
 		$history   = get_post_meta( $post_id, 'rop_publish_now_history', true );
 
 		if ( is_array( $history ) ) {
 			foreach ( $history as $item ) {
 				if (
 					is_array( $item ) &&
-					isset( $item['status'], $item['timestamp'] ) &&
+					isset( $item['account'], $item['status'], $item['timestamp'] ) &&
 					'queued' === $item['status'] &&
 					is_numeric( $item['timestamp'] )
 				) {
-					$queued_at = max( $queued_at, (int) $item['timestamp'] );
+					$queued_at[ $item['account'] ] = max( $queued_at[ $item['account'] ] ?? 0, (int) $item['timestamp'] );
 				}
 			}
 		}
 
-		return ( time() - $queued_at ) > $expiration;
+		return $queued_at;
 	}
 
 	/**
 	 * Drop a publish now request without sharing it.
 	 *
-	 * @param int    $post_id The post ID.
-	 * @param string $reason  Why the request was dropped, for the log line.
+	 * @param positive-int $post_id The post ID.
+	 * @param string       $reason  Why the request was dropped, for the log line.
 	 *
 	 * @return void
 	 */
@@ -451,23 +627,90 @@ class Rop_Queue_Model extends Rop_Model_Abstract {
 		delete_post_meta( $post_id, 'rop_publish_now_accounts' );
 		delete_post_meta( $post_id, 'rop_publish_now_status' );
 
-		$history = get_post_meta( $post_id, 'rop_publish_now_history', true );
-		if ( is_array( $history ) ) {
-			foreach ( $history as $i => $item ) {
-				if ( is_array( $item ) && isset( $item['status'] ) && 'queued' === $item['status'] ) {
-					$history[ $i ]['status'] = 'expired';
-				}
-			}
-			update_post_meta( $post_id, 'rop_publish_now_history', $history );
-		}
+		$this->mark_publish_now_expired( $post_id, null );
 
 		$this->logger->info( sprintf( 'Publish now request for post %d %s, skipping.', $post_id, $reason ) );
 	}
 
 	/**
+	 * Close the queued instant share of a post that is no longer published.
+	 *
+	 * This includes the accounts the cron already took, as it may never report
+	 * them; a late result still fills its entry.
+	 *
+	 * @param int $post_id The post ID.
+	 *
+	 * @return void
+	 */
+	public function cancel_pending_publish_now( int $post_id ): void {
+		if ( $post_id < 1 || 'queued' !== get_post_meta( $post_id, 'rop_publish_now_status', true ) ) {
+			return;
+		}
+
+		update_post_meta( $post_id, 'rop_publish_now', 'no' );
+		$this->expire_publish_now( $post_id, 'was unpublished before it could be shared' );
+	}
+
+	/**
+	 * Mark queued history entries as expired.
+	 *
+	 * @param int                          $post_id  The post ID.
+	 * @param array<array-key, mixed>|null $accounts Only the entries of these accounts the cron has not taken, keyed by account ID; null for all entries.
+	 *
+	 * @return void
+	 */
+	private function mark_publish_now_expired( $post_id, ?array $accounts ): void {
+		$history = get_post_meta( $post_id, 'rop_publish_now_history', true );
+		if ( ! is_array( $history ) ) {
+			return;
+		}
+
+		foreach ( $history as $i => $item ) {
+			if (
+				is_array( $item ) && isset( $item['status'] ) && 'queued' === $item['status'] &&
+				( null === $accounts || ( empty( $item['claimed'] ) && isset( $item['account'] ) && array_key_exists( $item['account'], $accounts ) ) )
+			) {
+				$history[ $i ]['status'] = 'expired';
+			}
+		}
+		update_post_meta( $post_id, 'rop_publish_now_history', $history );
+	}
+
+	/**
+	 * Mark the queued history entries the cron takes, so only their own result
+	 * fills them and a new request for the same account gets its own entry.
+	 *
+	 * An entry an earlier drain took and never reported is expired; a late
+	 * result still fills it.
+	 *
+	 * @param int                     $post_id  The post ID.
+	 * @param array<array-key, mixed> $accounts The accounts taken, keyed by account ID.
+	 * @param string                  $claim    Identifies this drain's entries.
+	 *
+	 * @return void
+	 */
+	private function mark_publish_now_claimed( $post_id, array $accounts, string $claim ): void {
+		$history = get_post_meta( $post_id, 'rop_publish_now_history', true );
+		if ( ! is_array( $history ) ) {
+			return;
+		}
+
+		foreach ( $history as $i => $item ) {
+			if ( is_array( $item ) && 'queued' === ( $item['status'] ?? null ) && isset( $item['account'] ) && array_key_exists( $item['account'], $accounts ) ) {
+				if ( empty( $item['claimed'] ) ) {
+					$history[ $i ]['claimed'] = $claim;
+				} else {
+					$history[ $i ]['status'] = 'expired';
+				}
+			}
+		}
+		update_post_meta( $post_id, 'rop_publish_now_history', $history );
+	}
+
+	/**
 	 * Method to build the queue according to the timeline.
 	 *
-	 * @return array
+	 * @return array<string, array<int, array<string, mixed>>>
 	 * @since   8.0.0
 	 * @access  public
 	 */
@@ -500,7 +743,7 @@ class Rop_Queue_Model extends Rop_Model_Abstract {
 	 * @param integer $post_id A WordPress Post Object.
 	 * @param string  $account_id The account ID.
 	 *
-	 * @return array
+	 * @return RopPostDetails|array{}
 	 * @since   8.0.0
 	 * @access  private
 	 */
@@ -514,6 +757,8 @@ class Rop_Queue_Model extends Rop_Model_Abstract {
 
 	/**
 	 * Method to clear the queue
+	 *
+	 * @param string|false $account_id The account ID to clear, or false to clear all.
 	 *
 	 * @return void
 	 * @since   8.0.0

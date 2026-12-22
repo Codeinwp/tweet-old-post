@@ -4,6 +4,7 @@ namespace RopCronSystem\Endpoint_Cron_Base;
 
 use Rop_Exception_Handler;
 use Rop_Logger;
+use RopCronSystem\ROP_Helpers\Rop_Helpers;
 use WP_REST_Controller;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -51,7 +52,7 @@ class Rop_System_Base extends WP_REST_Controller {
 	 *
 	 * @param string $token_data Encoded string containing the auth information.
 	 *
-	 * @return bool|string
+	 * @return false|string
 	 * @since 8.5.5
 	 * @access protected
 	 */
@@ -67,7 +68,7 @@ class Rop_System_Base extends WP_REST_Controller {
 		// Create the array which contains user data.
 		parse_str( $decode_data, $token_holder );
 
-		if ( ! is_array( $token_holder ) || ! isset( $token_holder['token'] ) ) {
+		if ( ! isset( $token_holder['token'] ) || ! is_string( $token_holder['token'] ) ) {
 			return false;
 		}
 
@@ -93,8 +94,6 @@ class Rop_System_Base extends WP_REST_Controller {
 			return false;
 		}
 
-		$saved_token = get_option( 'rop_access_token' );
-
-		return trim( $token ) === trim( $saved_token );
+		return Rop_Helpers::is_access_token( trim( $token ) );
 	}
 }

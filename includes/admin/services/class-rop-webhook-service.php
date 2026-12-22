@@ -17,6 +17,11 @@
  *
  * @since   9.1.0
  * @link    https://themeisle.com/
+ *
+ * @phpstan-import-type RopPostDetails from Rop_Post_Format_Helper
+ * @phpstan-import-type RopService from Rop_Services_Abstract
+ * @phpstan-import-type RopShareArgs from Rop_Services_Model
+ * @phpstan-import-type RopAccount from Rop_Services_Abstract
  */
 class Rop_Webhook_Service extends Rop_Services_Abstract {
 
@@ -25,7 +30,7 @@ class Rop_Webhook_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   9.1.0
 	 * @access  protected
-	 * @var     string $service_name The service name.
+	 * @var     'webhook' $service_name The service name.
 	 */
 	protected $service_name = 'webhook';
 
@@ -47,7 +52,8 @@ class Rop_Webhook_Service extends Rop_Services_Abstract {
 	 * @since   9.1.0
 	 * @access  public
 	 *
-	 * @param   array $args The credentials array.
+	 * @param   array<string, mixed> $args The credentials array.
+	 * @return void
 	 */
 	public function set_credentials( $args ) {
 		$this->credentials = $args;
@@ -58,7 +64,7 @@ class Rop_Webhook_Service extends Rop_Services_Abstract {
 	 *
 	 * @since   9.1.0
 	 * @access  public
-	 * @return mixed
+	 * @return RopService|null
 	 */
 	public function get_service() {
 		return $this->service;
@@ -70,10 +76,10 @@ class Rop_Webhook_Service extends Rop_Services_Abstract {
 	 * @since   9.1.0
 	 * @access  public
 	 *
-	 * @param   array $post_details The post details to be published by the service.
-	 * @param   array $args Optional arguments needed by the method.
+	 * @param   RopPostDetails       $post_details The post details to be published by the service.
+	 * @param   RopShareArgs|array{} $args Optional arguments needed by the method.
 	 *
-	 * @return mixed
+	 * @return bool
 	 */
 	public function share( $post_details, $args = array() ) {
 		$log_account_used = '[' . ( isset( $this->credentials['user'] ) ? $this->credentials['user'] : ( isset( $this->credentials['display_name'] ) ? $this->credentials['display_name'] : '' ) ) . '] ';
@@ -110,7 +116,7 @@ class Rop_Webhook_Service extends Rop_Services_Abstract {
 			$headers = array_filter(
 				$headers,
 				function( $header ) {
-					return $header !== false && is_array( $header );
+					return $header !== false;
 				}
 			);
 		}
@@ -176,7 +182,7 @@ class Rop_Webhook_Service extends Rop_Services_Abstract {
 	 * @since   9.1.0
 	 * @access  public
 	 *
-	 * @param   array $data The webhook data.
+	 * @param   array<string, mixed> $data The webhook data.
 	 *
 	 * @return  bool
 	 */
@@ -228,7 +234,7 @@ class Rop_Webhook_Service extends Rop_Services_Abstract {
 	 *
 	 * @since 9.1.0
 	 * @access public
-	 * @return mixed The API object.
+	 * @return void
 	 */
 	public function get_api() {
 	}
@@ -248,8 +254,9 @@ class Rop_Webhook_Service extends Rop_Services_Abstract {
 	 *
 	 * @since 9.1.0
 	 * @access public
-	 * @param mixed $account The account data.
-	 * @return mixed The populated account data.
+	 * @template TAccount of RopAccount
+	 * @param TAccount $account The account data.
+	 * @return TAccount The populated account data.
 	 */
 	public function populate_additional_data( $account ) {
 		return $account;
@@ -270,7 +277,7 @@ class Rop_Webhook_Service extends Rop_Services_Abstract {
 	 *
 	 * @since 9.1.0
 	 * @access public
-	 * @param mixed $args The arguments for authentication.
+	 * @param array<string, mixed> $args The arguments for authentication.
 	 * @return void
 	 */
 	public function authenticate( $args ) {
@@ -281,7 +288,7 @@ class Rop_Webhook_Service extends Rop_Services_Abstract {
 	 *
 	 * @since 9.1.0
 	 * @access public
-	 * @return mixed The API token.
+	 * @return void
 	 */
 	public function request_api_token() {
 	}

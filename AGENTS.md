@@ -32,7 +32,7 @@ npm run format             # ESLint auto-fix
 # Testing
 composer run test                    # PHPUnit (all suites)
 ./vendor/bin/phpunit tests/test-content.php  # Single test file
-composer run phpstan                 # Static analysis (level 6)
+composer run phpstan                 # Static analysis (level 8)
 
 # E2E Testing (requires wp-env)
 npm run wp-env start                 # Start WordPress environment
@@ -101,7 +101,7 @@ Social network authentication goes through `ROP_AUTH_APP_URL` (`https://app.revi
 - **PHP:** WordPress-Core via PHPCS (`phpcs.xml`) with many naming convention rules relaxed — camelCase variables/methods are allowed throughout the codebase
 - **JS (Vue):** `plugin:vue/recommended` with babel-eslint parser
 - **JS (React):** `@wordpress/eslint-plugin/recommended` with text domain enforced as `tweet-old-post`
-- **Static Analysis:** PHPStan level 6 with WordPress extension and baseline (`phpstan-baseline.neon`)
+- **Static Analysis:** PHPStan level 8 with WordPress extension and baseline (`phpstan-baseline.neon`)
 
 ## Testing Structure
 

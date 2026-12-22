@@ -14,7 +14,11 @@
             <directory>./tests/test-logger.php</directory>
         </testsuite>
         <testsuite name="accounts">
+            <file>./tests/test-twitter-oauth2.php</file>
             <directory>./tests/test-accounts.php</directory>
+        </testsuite>
+        <testsuite name="facebook-page-entry">
+            <directory>./tests/test-facebook-page-entry.php</directory>
         </testsuite>
         <testsuite name="linkedin-account-payload">
             <directory>./tests/test-linkedin-account-payload.php</directory>
@@ -51,6 +55,9 @@
         </testsuite>
         <testsuite name="legacy-auth-cap">
             <directory>./tests/test-legacy-auth-cap.php</directory>
+        </testsuite>
+        <testsuite name="remote-cron-auth">
+            <directory>./tests/test-remote-cron-auth.php</directory>
         </testsuite>
         <testsuite name="bluesky-image">
             <directory>./tests/test-bluesky-image.php</directory>
@@ -96,6 +103,15 @@
         </testsuite>
         <testsuite name="notice-dismissal">
             <directory>./tests/test-notice-dismissal.php</directory>
+        </testsuite>
+        <testsuite name="serialized-payload">
+            <directory>./tests/test-serialized-payload.php</directory>
+        </testsuite>
+        <testsuite name="telegram-share">
+            <directory>./tests/test-telegram-share.php</directory>
+        </testsuite>
+        <testsuite name="settings-interval">
+            <directory>./tests/test-settings-interval.php</directory>
         </testsuite>
     </testsuites>
 </phpunit>

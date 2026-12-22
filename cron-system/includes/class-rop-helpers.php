@@ -26,7 +26,7 @@ class Rop_Helpers {
 	 * Extracts the next time to share from the database.
 	 * The next time to share does not matter for which social media it belongs.s
 	 *
-	 * @return bool|int|mixed Unix timestamp with the next time to share
+	 * @return int|false Next timestamp, zero if all times have passed, or false for an empty queue.
 	 * @access public
 	 * @static
 	 * @since 8.5.5
@@ -43,31 +43,29 @@ class Rop_Helpers {
 			return false;
 		}
 
-		if ( is_array( $cron_datetime ) && ! empty( $cron_datetime ) ) {
-			$time_list = array();
-			// extract all future date-times from all social media types.
-			foreach ( $cron_datetime as $social => $unix_timestamps ) {
-				foreach ( $unix_timestamps as $future_date ) {
-					if ( ! empty( $future_date ) && ! in_array( $future_date, $time_list, true ) ) {
-						$time_list[] = $future_date;
-					}
+		$time_list = array();
+		// extract all future date-times from all social media types.
+		foreach ( $cron_datetime as $social => $unix_timestamps ) {
+			foreach ( $unix_timestamps as $future_date ) {
+				if ( ! empty( $future_date ) && ! in_array( $future_date, $time_list, true ) ) {
+					$time_list[] = $future_date;
 				}
 			}
+		}
 
-			if ( empty( $time_list ) ) {
-				return false;
-			}
+		if ( empty( $time_list ) ) {
+			return false;
+		}
 
-			$current_time = current_time( 'timestamp' ); // phpcs:ignore
-			// This function sorts an array. Elements will be arranged from lowest to highest when this function has completed.
-			sort( $time_list, SORT_NUMERIC );
+		$current_time = current_time( 'timestamp' ); // phpcs:ignore
+		// This function sorts an array. Elements will be arranged from lowest to highest when this function has completed.
+		sort( $time_list, SORT_NUMERIC );
 
-			foreach ( $time_list as $future_time ) {
-				// we need to make sure the next time to share is a future time.
-				if ( (int) $future_time > $current_time ) {
-					$next_time_to_share = $future_time;
-					break;
-				}
+		foreach ( $time_list as $future_time ) {
+			// we need to make sure the next time to share is a future time.
+			if ( (int) $future_time > $current_time ) {
+				$next_time_to_share = $future_time;
+				break;
 			}
 		}
 
@@ -77,7 +75,7 @@ class Rop_Helpers {
 	/**
 	 * Extracts the date change from general settings.
 	 *
-	 * @return bool|mixed|void
+	 * @return int|float|non-empty-string|false
 	 * @access public
 	 * @static
 	 * @since 8.5.5
@@ -102,7 +100,7 @@ class Rop_Helpers {
 	/**
 	 * Returns array with the request headers.
 	 *
-	 * @return array|false
+	 * @return array<string, mixed>
 	 * @since 8.5.5
 	 * @access public
 	 * @static
@@ -134,9 +132,28 @@ class Rop_Helpers {
 	}
 
 	/**
+	 * Checks a token against the one saved when the site registered to the Cron Service.
+	 *
+	 * @param string $token Token received with the request.
+	 *
+	 * @return bool False when the site has no saved token.
+	 */
+	public static function is_access_token( string $token ): bool {
+		$saved_token = get_option( 'rop_access_token' );
+
+		if ( ! is_string( $saved_token ) ) {
+			return false;
+		}
+
+		$saved_token = trim( $saved_token );
+
+		return '' !== $saved_token && hash_equals( $saved_token, $token );
+	}
+
+	/**
 	 * Create a random string.
 	 *
-	 * @param int $count Default is set to 40.
+	 * @param positive-int $count Default is set to 40.
 	 *
 	 * @return false|string
 	 */
@@ -164,8 +181,8 @@ class Rop_Helpers {
 	/**
 	 * Function used to create custom requests to the Cron Server.
 	 *
-	 * @param string $url Server endpoint.
-	 * @param array  $post_arguments Parameters sent over to server end-point.
+	 * @param string                    $url Server endpoint.
+	 * @param array{next_ping?: string} $post_arguments Parameters sent over to server end-point.
 	 *
 	 * @return bool|string
 	 */
@@ -188,7 +205,7 @@ class Rop_Helpers {
 
 		$connection = curl_init( $url );
 		curl_setopt( $connection, CURLOPT_RETURNTRANSFER, true );
-		curl_setopt( $connection, CURLOPT_SSL_VERIFYHOST, false );
+		curl_setopt( $connection, CURLOPT_SSL_VERIFYHOST, 0 );
 		curl_setopt( $connection, CURLOPT_SSL_VERIFYPEER, false );
 		curl_setopt( $connection, CURLOPT_POST, true );
 
