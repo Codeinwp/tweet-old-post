@@ -262,6 +262,9 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 	public function authenticate( $args = array() ) {
 
 		if ( 'oauth2' === ( $args['auth_type'] ?? '' ) ) {
+			if ( empty( $args['access_token'] ) || ! is_string( $args['access_token'] ) ) {
+				return false;
+			}
 			$response = wp_remote_get(
 				'https://api.x.com/2/users/me?user.fields=profile_image_url',
 				array( 'headers' => array( 'Authorization' => 'Bearer ' . $args['access_token'] ), 'redirection' => 0 )
@@ -988,9 +991,12 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 			return false;
 		}
 		$the_id       = $account_data['id'];
-		$account_data = $account_data['pages'];
+		$account_data = $account_data['pages'] ?? null;
 		if ( 'oauth2' === ( $account_data['credentials']['auth_type'] ?? '' ) ) {
 			return $this->authenticate( $account_data['credentials'] );
+		}
+		if ( ! isset( $account_data['credentials']['oauth_token'], $account_data['credentials']['oauth_token_secret'], $account_data['credentials']['consumer_key'], $account_data['credentials']['consumer_secret'] ) ) {
+			return false;
 		}
 
 		$this->set_api( $account_data['credentials']['oauth_token'], $account_data['credentials']['oauth_token_secret'], $account_data['credentials']['consumer_key'], $account_data['credentials']['consumer_secret'] );
@@ -1057,7 +1063,10 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 			return false;
 		}
 		$the_id       = $account_data['id'];
-		$account_data = $account_data['pages'];
+		$account_data = $account_data['pages'] ?? null;
+		if ( ! self::is_account_id( $the_id ) || ! $this->is_complete_page_list( array( $account_data ), array( 'id', 'credentials' ) ) ) {
+			return false;
+		}
 
 		$this->service = array(
 			'id'                 => $the_id,

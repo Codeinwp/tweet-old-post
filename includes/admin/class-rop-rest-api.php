@@ -263,6 +263,10 @@ class Rop_Rest_Api {
 	 * @return array<string, mixed>
 	 */
 	private function save_schedule( $data ) {
+		if ( empty( $data['account_id'] ) || ! is_string( $data['account_id'] ) ) {
+			return $this->invalid_account_id_response();
+		}
+
 		$pro_api = new Rop_Pro_Api();
 
 		$cron_status = filter_var( get_option( 'rop_is_sharing_cron_active', 'no' ), FILTER_VALIDATE_BOOLEAN );
@@ -293,6 +297,10 @@ class Rop_Rest_Api {
 	 * @return RopRestResponse
 	 */
 	private function reset_schedule( $data ) {
+		if ( empty( $data['account_id'] ) || ! is_string( $data['account_id'] ) ) {
+			return $this->invalid_account_id_response();
+		}
+
 		$schedules = new Rop_Scheduler_Model();
 		$schedules->remove_schedule( $data['account_id'] );
 		$this->response->set_code( '201' )
@@ -377,6 +385,10 @@ class Rop_Rest_Api {
 	 * @return RopRestResponse
 	 */
 	private function save_post_format( $data ) {
+		if ( empty( $data['account_id'] ) || ! is_string( $data['account_id'] ) ) {
+			return $this->invalid_account_id_response();
+		}
+
 		$post_format = new Rop_Post_Format_Model( $data['service'] );
 		$sh_factory  = new Rop_Shortner_Factory();
 		$this->response->set_code( '500' );
@@ -450,6 +462,10 @@ class Rop_Rest_Api {
 	 * @return RopRestResponse
 	 */
 	private function reset_post_format( $data ) {
+		if ( empty( $data['account_id'] ) || ! is_string( $data['account_id'] ) ) {
+			return $this->invalid_account_id_response();
+		}
+
 		$post_format = new Rop_Post_Format_Model();
 		$post_format->remove_post_format( $data['account_id'] );
 		$this->response->set_code( '201' );
@@ -787,6 +803,19 @@ class Rop_Rest_Api {
 	}
 
 	/**
+	 * Build the response for a request whose account id can not be part of a stored key. Nothing is changed.
+	 *
+	 * @return RopRestResponse
+	 */
+	private function invalid_account_id_response() {
+		$this->response->set_code( '400' )
+					   ->set_message( 'The account id is not valid.' )
+					   ->set_data( array() );
+
+		return $this->response->to_array();
+	}
+
+	/**
 	 * API method called to update active accounts.
 	 *
 	 * @SuppressWarnings("PHPMD.UnusedPrivateMethod") As it is called dynamically.
@@ -801,8 +830,13 @@ class Rop_Rest_Api {
 	private function update_active_accounts( $data ) {
 		$new_active = array();
 		foreach ( $data['to_be_activated'] as $account ) {
-			$id           = $data['service'] . '_' . $data['service_id'] . '_' . $account['id'];
-			$new_active[] = $id;
+			$id_parts = array( $data['service'] ?? null, $data['service_id'] ?? null, $account['id'] ?? null );
+			foreach ( $id_parts as $id_part ) {
+				if ( ! Rop_Services_Abstract::is_account_id( $id_part ) ) {
+					return $this->invalid_account_id_response();
+				}
+			}
+			$new_active[] = implode( '_', $id_parts );
 		}
 		$model = new Rop_Services_Model();
 		$this->response->set_code( '200' )
@@ -824,6 +858,10 @@ class Rop_Rest_Api {
 	 * @return RopRestResponse
 	 */
 	private function toggle_account( $data ) {
+		if ( empty( $data['account_id'] ) || ! is_string( $data['account_id'] ) ) {
+			return $this->invalid_account_id_response();
+		}
+
 		$model = new Rop_Services_Model();
 		if ( $data['state'] === 'active' ) {
 			$model->add_active_accounts( $data['account_id'] );
@@ -844,6 +882,10 @@ class Rop_Rest_Api {
 	 * @return RopRestResponse Data received.
 	 */
 	private function remove_account( $data ) {
+		if ( empty( $data['account_id'] ) || ! is_string( $data['account_id'] ) ) {
+			return $this->invalid_account_id_response();
+		}
+
 		$this->response->set_code( '200' )
 					   ->set_data( $data );
 
@@ -900,12 +942,18 @@ class Rop_Rest_Api {
 	 *
 	 * @param   array<string, mixed> $data Data passed from the AJAX call.
 	 *
-	 * @return array<string, array<string, mixed>>
+	 * @return array<string, array<string, mixed>>|RopRestResponse
 	 */
 	private function remove_service( $data ) {
+		// Older versions could store a service with an empty id, so an empty string is allowed here.
+		$id = $data['id'] ?? null;
+		if ( ( '' !== $id && ! Rop_Services_Abstract::is_account_id( $id ) ) || empty( $data['service'] ) || ! is_string( $data['service'] ) ) {
+			return $this->invalid_account_id_response();
+		}
+
 		$model = new Rop_Services_Model();
 
-		return $model->delete_authenticated_service( $data['id'], $data['service'] );
+		return $model->delete_authenticated_service( $id, $data['service'] );
 	}
 
 	/**
@@ -1505,6 +1553,18 @@ class Rop_Rest_Api {
 	 * @return RopRestResponse
 	 */
 	private function edit_account_webhook( $data ) {
+		foreach ( array( 'service_id', 'full_id' ) as $key ) {
+			if ( empty( $data[ $key ] ) || ! is_string( $data[ $key ] ) ) {
+				return $this->invalid_account_id_response();
+			}
+		}
+
+		// The three ids must name the same webhook, or the edit replaces the stored id and the webhook is no longer active.
+		$id = $data['id'] ?? null;
+		if ( ! Rop_Services_Abstract::is_account_id( $id ) || 'webhook_' . $id !== $data['service_id'] || 0 !== strpos( $data['full_id'], $data['service_id'] . '_' ) ) {
+			return $this->invalid_account_id_response();
+		}
+
 		$webhook_service = new Rop_Webhook_Service();
 		$model           = new Rop_Services_Model();
 
@@ -1515,7 +1575,7 @@ class Rop_Rest_Api {
 			return $this->response->to_array();
 		}
 
-		$service_id             = ! empty( $data['service_id'] ) ? $data['service_id'] : '';
+		$service_id             = $data['service_id'];
 		$authenticated_services = $model->get_authenticated_services();
 
 		if ( ! isset( $authenticated_services[ $service_id ] ) ) {
@@ -1529,7 +1589,7 @@ class Rop_Rest_Api {
 
 		$model->update_authenticated_services( $authenticated_services );
 
-		if ( ! empty( $data['active'] ) && ! empty( $data['full_id'] ) ) {
+		if ( ! empty( $data['active'] ) ) {
 			$model->add_active_accounts( array( $data['full_id'] ) );
 		}
 

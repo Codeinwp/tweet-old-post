@@ -44,6 +44,12 @@
         <testsuite name="selector">
             <directory>./tests/test-selector.php</directory>
         </testsuite>
+        <testsuite name="facebook-account-shape">
+            <directory>./tests/test-facebook-account-shape.php</directory>
+        </testsuite>
+        <testsuite name="account-id-shape">
+            <directory>./tests/test-account-id-shape.php</directory>
+        </testsuite>
         <testsuite name="selector-taxonomies">
             <directory>./tests/test-selector-taxonomies.php</directory>
         </testsuite>
