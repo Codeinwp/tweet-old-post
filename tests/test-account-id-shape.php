@@ -167,4 +167,71 @@ class Test_RopAccountIdShape extends WP_UnitTestCase {
 		$this->assertSame( '200', $response['code'] );
 		$this->assertSame( array( $account_id ), array_keys( ( new Rop_Services_Model() )->get_active_accounts() ) );
 	}
+
+	/**
+	 * Account requests with an id that can not name a saved account.
+	 *
+	 * @return array<string, array{string, array<string, mixed>}>
+	 */
+	public function unusable_request_ids(): array {
+		$bulk    = array( 'service' => 'twitter', 'service_id' => '1', 'to_be_activated' => array( array( 'id' => '1' ), array( 'id' => '2' ) ) );
+		$webhook = array( 'id' => 'hook', 'url' => 'https://example.com/hook', 'service_id' => 'twitter_1', 'full_id' => 'twitter_1_1', 'active' => true );
+		return array(
+			'remove_account array'                 => array( 'remove_account', array( 'account_id' => array( 'x' ) ) ),
+			'remove_account true'                  => array( 'remove_account', array( 'account_id' => true ) ),
+			'toggle_account integer'               => array( 'toggle_account', array( 'account_id' => 5, 'state' => 'active' ) ),
+			'toggle_account on array'              => array( 'toggle_account', array( 'account_id' => array( 'x' ), 'state' => 'active' ) ),
+			'toggle_account off array'             => array( 'toggle_account', array( 'account_id' => array( 'x' ), 'state' => 'inactive' ) ),
+			'update_active_accounts service array' => array( 'update_active_accounts', array_merge( $bulk, array( 'service' => array( 'x' ) ) ) ),
+			'update_active_accounts service_id array' => array( 'update_active_accounts', array_merge( $bulk, array( 'service_id' => array( 'x' ) ) ) ),
+			'update_active_accounts second id array' => array( 'update_active_accounts', array_merge( $bulk, array( 'to_be_activated' => array( array( 'id' => '2' ), array( 'id' => array( 'y' ) ) ) ) ) ),
+			'update_active_accounts account not an array' => array( 'update_active_accounts', array_merge( $bulk, array( 'to_be_activated' => array( 'y' ) ) ) ),
+			'edit_account_webhook full_id array'   => array( 'edit_account_webhook', array_merge( $webhook, array( 'full_id' => array( 'x' ) ) ) ),
+			'edit_account_webhook service_id array' => array( 'edit_account_webhook', array_merge( $webhook, array( 'service_id' => array( 'x' ) ) ) ),
+		);
+	}
+
+	/**
+	 * A request with an unusable id gets a 400 response, and the saved accounts do not change.
+	 *
+	 * @dataProvider unusable_request_ids
+	 *
+	 * @param string               $route The REST API method.
+	 * @param array<string, mixed> $body  The request body.
+	 */
+	public function test_rejects_an_unusable_request_id( string $route, array $body ): void {
+		$this->send( 'add_account_tw', self::x_body( '1', '1' ) );
+		$before = get_option( 'rop_data' );
+		$this->assertSame( array( 'twitter_1_1' ), array_keys( $before['active_accounts'] ) );
+
+		$response = $this->send( $route, $body );
+
+		$this->assertSame( '400', $response['code'] );
+		$this->assertSame( $before, get_option( 'rop_data' ) );
+	}
+
+	/**
+	 * An account can be turned off, turned on in both ways, and removed with a usable id.
+	 */
+	public function test_accepts_usable_request_ids(): void {
+		$this->send( 'add_account_tw', self::x_body( '1', '1' ) );
+		$active = static function () {
+			return array_keys( ( new Rop_Services_Model() )->get_active_accounts() );
+		};
+
+		$this->send( 'toggle_account', array( 'account_id' => 'twitter_1_1', 'state' => 'inactive' ) );
+		$this->assertSame( array(), $active() );
+
+		$this->send( 'toggle_account', array( 'account_id' => 'twitter_1_1', 'state' => 'active' ) );
+		$this->assertSame( array( 'twitter_1_1' ), $active() );
+
+		$this->send( 'toggle_account', array( 'account_id' => 'twitter_1_1', 'state' => 'inactive' ) );
+		$this->send( 'update_active_accounts', array( 'service' => 'twitter', 'service_id' => 1, 'to_be_activated' => array( array( 'id' => 1 ) ) ) );
+		$this->assertSame( array( 'twitter_1_1' ), $active() );
+
+		$response = $this->send( 'remove_account', array( 'account_id' => 'twitter_1_1' ) );
+		$this->assertSame( '200', $response['code'] );
+		$services = ( new Rop_Services_Model() )->get_authenticated_services();
+		$this->assertArrayNotHasKey( 'twitter_1_1', $services['twitter_1']['available_accounts'] ?? array() );
+	}
 }

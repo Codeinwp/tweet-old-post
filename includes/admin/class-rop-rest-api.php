@@ -787,6 +787,19 @@ class Rop_Rest_Api {
 	}
 
 	/**
+	 * Build the response for a request whose account id can not be part of a stored key. Nothing is changed.
+	 *
+	 * @return RopRestResponse
+	 */
+	private function invalid_account_id_response() {
+		$this->response->set_code( '400' )
+					   ->set_message( 'The account id is not valid.' )
+					   ->set_data( array() );
+
+		return $this->response->to_array();
+	}
+
+	/**
 	 * API method called to update active accounts.
 	 *
 	 * @SuppressWarnings("PHPMD.UnusedPrivateMethod") As it is called dynamically.
@@ -801,8 +814,13 @@ class Rop_Rest_Api {
 	private function update_active_accounts( $data ) {
 		$new_active = array();
 		foreach ( $data['to_be_activated'] as $account ) {
-			$id           = $data['service'] . '_' . $data['service_id'] . '_' . $account['id'];
-			$new_active[] = $id;
+			$id_parts = array( $data['service'] ?? null, $data['service_id'] ?? null, $account['id'] ?? null );
+			foreach ( $id_parts as $id_part ) {
+				if ( ! Rop_Services_Abstract::is_account_id( $id_part ) ) {
+					return $this->invalid_account_id_response();
+				}
+			}
+			$new_active[] = implode( '_', $id_parts );
 		}
 		$model = new Rop_Services_Model();
 		$this->response->set_code( '200' )
@@ -824,6 +842,10 @@ class Rop_Rest_Api {
 	 * @return RopRestResponse
 	 */
 	private function toggle_account( $data ) {
+		if ( empty( $data['account_id'] ) || ! is_string( $data['account_id'] ) ) {
+			return $this->invalid_account_id_response();
+		}
+
 		$model = new Rop_Services_Model();
 		if ( $data['state'] === 'active' ) {
 			$model->add_active_accounts( $data['account_id'] );
@@ -844,6 +866,10 @@ class Rop_Rest_Api {
 	 * @return RopRestResponse Data received.
 	 */
 	private function remove_account( $data ) {
+		if ( empty( $data['account_id'] ) || ! is_string( $data['account_id'] ) ) {
+			return $this->invalid_account_id_response();
+		}
+
 		$this->response->set_code( '200' )
 					   ->set_data( $data );
 
@@ -1505,6 +1531,12 @@ class Rop_Rest_Api {
 	 * @return RopRestResponse
 	 */
 	private function edit_account_webhook( $data ) {
+		foreach ( array( 'service_id', 'full_id' ) as $key ) {
+			if ( ! empty( $data[ $key ] ) && ! is_string( $data[ $key ] ) ) {
+				return $this->invalid_account_id_response();
+			}
+		}
+
 		$webhook_service = new Rop_Webhook_Service();
 		$model           = new Rop_Services_Model();
 
