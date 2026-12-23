@@ -123,7 +123,7 @@ q2 -17 -1.5 -33t-13.5 -30q-16 -22 -41 -32q-17 -7 -35.5 -6.5t-35.5 7.5q-28 12 -43
     </div>
 
     <div
-      class="modal"
+      class="modal rop-credentials-modal"
       :class="modalActiveClass"
     >
       <div class="modal-overlay" />
@@ -253,7 +253,35 @@ q2 -17 -1.5 -33t-13.5 -30q-16 -22 -41 -32q-17 -7 -35.5 -6.5t-35.5 7.5q-28 12 -43
               v-if="(!isFacebook && !isLinkedIn && !isGmb && !isTumblr && !isVk) || (isTumblr && !isAllowedTumblr)"
             >
               <div
-                v-for="( field, id ) in modal.data"
+                v-if="isTwitter"
+                class="form-group rop-auth-type"
+              >
+                <label class="form-label">{{ labels.tw_auth_type }}</label>
+                <label class="form-radio">
+                  <input
+                    v-model="twitterAuth"
+                    type="radio"
+                    value="oauth2"
+                  >
+                  <i class="form-icon" /> {{ labels.tw_auth_oauth2 }}
+                </label>
+                <label class="form-radio">
+                  <input
+                    v-model="twitterAuth"
+                    type="radio"
+                    value="oauth1"
+                  >
+                  <i class="form-icon" /> {{ labels.tw_auth_oauth1 }}
+                </label>
+                <div
+                  v-if="'oauth1' === twitterAuth"
+                  class="toast toast-warning"
+                >
+                  {{ labels.tw_auth_oauth1_notice }}
+                </div>
+              </div>
+              <div
+                v-for="( field, id ) in visibleFields"
                 :key="id"
                 class="form-group"
               >
@@ -265,15 +293,20 @@ q2 -17 -1.5 -33t-13.5 -30q-16 -22 -41 -32q-17 -7 -35.5 -6.5t-35.5 7.5q-28 12 -43
                   :id="field.id"
                   v-model="field.value"
                   :class="[ 'form-input', field.error ? ' is-error' : '' ]"
-                  type="text"
+                  :type="isTwitter && ( id === 'client_secret' || id === 'consumer_secret' ) ? 'password' : 'text'"
+                  :dir="isTwitter ? 'ltr' : null"
                   :placeholder="field.name"
                 >
                 <small
                   v-if="field.error"
                   class="text-error"
                 >{{ labels.field_required }}</small>
-                <p class="text-gray uppercase">
-                  {{ field.description }}
+                <p class="text-gray">
+                  <span>{{ field.description }}</span>
+                  <span
+                    v-if="field.callback"
+                    class="d-block"
+                  >{{ labels.callback_url }} <code dir="ltr">{{ field.callback }}</code></span>
                 </p>
               </div>
             </div>
@@ -346,6 +379,7 @@ export default {
   components: {Tooltip, WebhookHeaders},
   data: function () {
     return {
+      twitterAuth: 'oauth2',
       modal: {
         isOpen: false,
         serviceName: '',
@@ -407,6 +441,15 @@ export default {
     },
     services: function () {
       return this.$store.state.availableServices
+    },
+    // X keeps both credential sets in one schema; show only the chosen one.
+    visibleFields: function () {
+      if ( ! this.isTwitter ) {
+        return this.modal.data;
+      }
+      return Object.fromEntries(
+        Object.entries( this.modal.data ).filter( ( [ , field ] ) => ! field.auth || field.auth === this.twitterAuth )
+      );
     },
     modalActiveClass: function () {
       return {
@@ -691,7 +734,7 @@ export default {
     closeModal: function () {
       let credentials = {}
       let valid = true;
-      for (const index of Object.keys(this.modal.data)) {
+      for (const index of Object.keys(this.visibleFields)) {
         credentials[index] = ''
         if ('value' in this.modal.data[index] && '' !== this.modal.data[index].value) {
           credentials[index] = this.modal.data[index].value
@@ -1085,6 +1128,40 @@ export default {
 }
 #rop-sign-in-area .btn:not( .btn-secondary ) {
   border:none;
+}
+
+#rop_core .rop-credentials-modal.active .modal-container{
+  max-width: 560px;
+  width: calc(100% - 2rem);
+  // Follow the page direction, so RTL admins get right-aligned text.
+  text-align: start;
+  // Spectre's .float-right is !important; mirror the close button in RTL.
+  .modal-header .btn-clear {
+    float: inline-end !important;
+  }
+  .modal-footer {
+    text-align: end;
+  }
+  .modal-footer .pull-left {
+    float: inline-start;
+    text-align: start;
+  }
+  code {
+    word-break: break-all;
+  }
+  // WP admin notice colors: dark amber text on a pale background, about 8:1 contrast.
+  // Spectre pins the radio icon to the left; anchor it to the start side instead.
+  .rop-auth-type .form-radio .form-icon {
+    left: auto;
+    inset-inline-start: 0;
+  }
+  .rop-auth-type .toast-warning {
+    margin-block-start: 0.4rem;
+    background: #fcf9e8;
+    border: 0;
+    border-inline-start: 4px solid #dba617;
+    color: #4a3b00;
+  }
 }
 
 #rop_core .rop-upsell-modal .modal-container{

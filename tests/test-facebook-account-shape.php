@@ -90,7 +90,8 @@ class Test_RopFacebookAccountShape extends WP_UnitTestCase {
 		$response = $this->add_account( $id, $pages );
 
 		$this->assertSame( '400', $response['code'] );
-		$this->assertSame( array(), $response['data'] );
+		// The sign-in flow shows an error only when success is false.
+		$this->assertSame( array( 'success' => false ), $response['data'] );
 		// Read the raw option: get_authenticated_services() hides an entry without a service name.
 		$data = get_option( 'rop_data', array() );
 		$this->assertEmpty( isset( $data['services'] ) ? $data['services'] : array() );

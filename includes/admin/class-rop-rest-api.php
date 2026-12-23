@@ -1221,7 +1221,7 @@ class Rop_Rest_Api {
 	private function rejected_account_response( $service_name ) {
 		$this->response->set_code( '400' )
 					   ->set_message( sprintf( 'Could not add the %s account, the authorization data was invalid.', $service_name ) )
-					   ->set_data( array() );
+					   ->set_data( array( 'success' => false ) );
 
 		return $this->response->to_array();
 	}
@@ -1757,14 +1757,10 @@ class Rop_Rest_Api {
 			);
 		}
 
-		update_post_meta( $post_id, 'rop_publish_now', 'yes' );
-		update_post_meta( $post_id, 'rop_publish_now_accounts', $body['rop_publish_now_accounts'] );
-
-		do_action(
-			'rop_publish_now_instant_share',
-			$post_id,
-			true,
-		);
+		$queued = Rop_Admin::queue_instant_share( $post_id, $body['rop_publish_now_accounts'] );
+		if ( is_wp_error( $queued ) ) {
+			return $queued;
+		}
 
 		return rest_ensure_response(
 			array(

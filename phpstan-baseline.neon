@@ -37,12 +37,6 @@ parameters:
 			path: cron-system/rest-endpoints/class-rop-debug-ping.php
 
 		-
-			message: '#^Parameter \#1 \$str of function trim expects string, array\<mixed\>\|string given\.$#'
-			identifier: argument.type
-			count: 1
-			path: cron-system/rest-endpoints/class-rop-system-base.php
-
-		-
 			message: '#^Cannot access offset ''host'' on array\{scheme\?\: string, host\?\: string, port\?\: int\<0, 65535\>, user\?\: string, pass\?\: string, path\?\: string, query\?\: string, fragment\?\: string\}\|false\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 1
@@ -165,7 +159,7 @@ parameters:
 		-
 			message: '#^Cannot access offset ''service'' on array\{id\: mixed, service\: mixed, credentials\: mixed, access_token\?\: mixed, user\: mixed, is_company\: mixed, account_type\: mixed, \.\.\.\}\|false\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
-			count: 9
+			count: 7
 			path: includes/admin/class-rop-admin.php
 
 		-
@@ -261,12 +255,6 @@ parameters:
 		-
 			message: '#^Unreachable statement \- code above always terminates\.$#'
 			identifier: deadCode.unreachable
-			count: 1
-			path: includes/admin/class-rop-admin.php
-
-		-
-			message: '#^Variable \$post_id might not be defined\.$#'
-			identifier: variable.undefined
 			count: 1
 			path: includes/admin/class-rop-admin.php
 
@@ -684,11 +672,6 @@ parameters:
 			count: 2
 			path: includes/admin/models/class-rop-posts-selector-model.php
 
-		-
-			message: '#^Parameter \#1 \$post_id of function update_post_meta expects int, WP_Post\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: includes/admin/models/class-rop-posts-selector-model.php
 
 		-
 			message: '#^Parameter \#2 \$timestamp of function date expects int, int\|false given\.$#'
@@ -1603,7 +1586,7 @@ parameters:
 			path: includes/admin/services/class-rop-twitter-service.php
 
 		-
-			message: '#^Parameter \#2 \$api of method Rop_Twitter_Service\:\:twitter_media_post\(\) expects object, Rop_Vendor\\TwitterOAuth\\TwitterOAuth\|null given\.$#'
+			message: '#^Parameter \#2 \$api of method Rop_Twitter_Service\:\:twitter_media_post\(\) expects object, Rop_Vendor\\TwitterOAuth\\TwitterOAuth\|Rop_X_Client\|null given\.$#'
 			identifier: argument.type
 			count: 1
 			path: includes/admin/services/class-rop-twitter-service.php

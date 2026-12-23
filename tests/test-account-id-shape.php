@@ -169,6 +169,32 @@ class Test_RopAccountIdShape extends WP_UnitTestCase {
 	}
 
 	/**
+	 * An X account that signs in with OAuth 2.0 has no OAuth 1.0a tokens, and is stored.
+	 */
+	public function test_stores_an_x_account_with_oauth2_credentials(): void {
+		add_filter(
+			'pre_http_request',
+			static function () {
+				return array(
+					'response' => array( 'code' => 200 ),
+					'body'     => '{"data":{"id":"34","name":"Test","username":"test"}}',
+				);
+			}
+		);
+
+		$response = $this->send(
+			'add_account_tw',
+			array(
+				'id'    => '34',
+				'pages' => array( 'credentials' => array( 'auth_type' => 'oauth2', 'access_token' => 'token' ) ),
+			)
+		);
+
+		$this->assertSame( '200', $response['code'] );
+		$this->assertSame( array( 'twitter_34_34' ), array_keys( ( new Rop_Services_Model() )->get_active_accounts() ) );
+	}
+
+	/**
 	 * Account requests with an id that can not name a saved account.
 	 *
 	 * @return array<string, array{string, array<string, mixed>}>

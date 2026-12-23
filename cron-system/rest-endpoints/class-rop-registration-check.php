@@ -79,7 +79,7 @@ class Rop_Registration_Check {
 						'validate_callback' => function ( $parameter, $request, $key ) {
 							// If test_parameter does not contain allowed parameter, we validate it as false
 
-							return ! empty( $parameter );
+							return is_string( $parameter ) && ! empty( $parameter );
 						},
 						'required'          => true,
 					),
@@ -103,14 +103,13 @@ class Rop_Registration_Check {
 		$key = $request->get_param( 'registration_key' );
 
 		$decoded_key = base64_decode( $key );
-		$saved_token = get_option( 'rop_access_token' );
 
 		$return_data = array(
 			'success' => false,
 			'message' => 'Registration is not valid',
 		);
 
-		if ( $decoded_key === $saved_token ) {
+		if ( Rop_Helpers::is_access_token( $decoded_key ) ) {
 			$return_data = array(
 				'success' => true,
 				'message' => 'Registration is valid',

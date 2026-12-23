@@ -21,6 +21,20 @@
  * @author     ThemeIsle <friends@themeisle.com>
  */
 class Rop_Admin {
+
+	/**
+	 * Accounts the instant share being queued asked for; null outside of one.
+	 *
+	 * @var array<int, array-key>|null
+	 */
+	private static $instant_share_accounts = null;
+
+	/**
+	 * Instant share meta a REST post update saves, keyed by post ID.
+	 *
+	 * @var array<int, array<string, mixed>>
+	 */
+	private static $rest_selection = array();
 	/**
 	 * Allowed screen ids used for assets enqueue.
 	 *
@@ -591,7 +605,7 @@ class Rop_Admin {
 		$state   = sanitize_text_field( isset( $_GET['state'] ) ? $_GET['state'] : '' );
 		$network = sanitize_text_field( isset( $_GET['network'] ) ? $_GET['network'] : '' );
 		/**
-		 * For twitter we don't have code/state params.
+		 * Legacy Twitter callbacks use a token and verifier.
 		 */
 		if ( ( empty( $code ) && empty( $state ) ) && $network !== 'twitter' ) {
 			return;
@@ -600,9 +614,9 @@ class Rop_Admin {
 		$oauth_token    = sanitize_text_field( isset( $_GET['oauth_token'] ) ? $_GET['oauth_token'] : '' );
 		$oauth_verifier = sanitize_text_field( isset( $_GET['oauth_verifier'] ) ? $_GET['oauth_verifier'] : '' );
 		/**
-		 * For twitter we don't have code/state params.
+		 * Legacy Twitter callbacks use a token and verifier.
 		 */
-		if ( ( empty( $oauth_token ) || empty( $oauth_verifier ) ) && $network === 'twitter' ) {
+		if ( ( empty( $oauth_token ) || empty( $oauth_verifier ) ) && $network === 'twitter' && ( empty( $code ) || empty( $state ) ) ) {
 			return;
 		}
 
@@ -907,8 +921,12 @@ class Rop_Admin {
 	 * @return void
 	 */
 	public function rop_publish_now_metabox_html() {
+		global $post;
 
 		wp_nonce_field( 'rop_publish_now_nonce', 'rop_publish_now_nonce' );
+		foreach ( ( new Rop_Queue_Model() )->get_queued_share_accounts( $post->ID ) as $account_id ) {
+			printf( '<input type="hidden" name="rop_publish_now_loaded[]" value="%s">', esc_attr( (string) $account_id ) );
+		}
 		include_once ROP_LITE_PATH . '/includes/admin/views/publish_now.php';
 
 		$this->publish_now_upsell();
@@ -936,6 +954,8 @@ class Rop_Admin {
 	/**
 	 * Handles the transition of post status from 'future' to 'publish'.
 	 * Triggers the "publish now" functionality when a scheduled post is published.
+	 * Closes a pending instant share when the post is unpublished, as only
+	 * published posts are shared.
 	 *
 	 * @param string  $new_status The new status of the post.
 	 * @param string  $old_status The previous status of the post.
@@ -944,10 +964,21 @@ class Rop_Admin {
 	 * @return void
 	 */
 	public function transition_post_status( $new_status, $old_status, $post ) {
+		if ( 'publish' === $old_status && 'publish' !== $new_status ) {
+			Rop_Queue_Model::with_publish_now_lock(
+				$post->ID,
+				static function () use ( $post ): void {
+					( new Rop_Queue_Model() )->cancel_pending_publish_now( $post->ID );
+				}
+			);
+			return;
+		}
+
 		if ( $old_status !== 'future' || $new_status !== 'publish' ) {
 			return;
 		}
 
+		self::apply_rest_selection( $post->ID );
 		$this->maybe_publish_now( $post->ID, true, $new_status );
 	}
 
@@ -967,21 +998,56 @@ class Rop_Admin {
 	 * @return void
 	 */
 	public function maybe_publish_now_after_insert( $post_id, $post, $update, $post_before ) {
-		if ( $post_before instanceof WP_Post && 'publish' === $post_before->post_status ) {
-			if ( empty( $_POST['publish_now'] ) ) {
-				return;
-			}
+		unset( self::$rest_selection[ $post_id ] );
 
+		if ( $post_before instanceof WP_Post && 'publish' === $post_before->post_status ) {
 			// The Classic metabox keeps the box checked while a share is still pending, so every
 			// ordinary save of such a post submits `publish_now`. Re-queueing here would refresh
 			// the history timestamp and let a long-stalled entry escape the expiration cutoff,
-			// so leave a request that is already queued exactly as it is.
-			if ( 'queued' === get_post_meta( $post_id, 'rop_publish_now_status', true ) ) {
-				return;
+			// so leave a request that is already queued exactly as it is and add only new accounts.
+			if ( ! empty( $_POST['publish_now'] ) ) {
+				$this->queue_metabox_accounts( $post_id );
 			}
+			return;
 		}
 
 		$this->maybe_publish_now( $post_id );
+	}
+
+	/**
+	 * Queue the accounts a Classic metabox save of a published post newly asks for.
+	 *
+	 * The form also submits the accounts that were already queued when it loaded.
+	 * Those are not new requests, whatever became of them since.
+	 *
+	 * @param int $post_id The post ID.
+	 *
+	 * @return void
+	 */
+	private function queue_metabox_accounts( int $post_id ): void {
+		$ticked = (array) ( $_POST['publish_now_accounts'] ?? array() );
+		$queued = array_merge(
+			(array) ( $_POST['rop_publish_now_loaded'] ?? array() ),
+			( new Rop_Queue_Model() )->get_queued_share_accounts( $post_id )
+		);
+
+		// A share box ticked without accounts uses the stored selection.
+		if ( ! $ticked && ! $queued ) {
+			$this->maybe_publish_now( $post_id );
+			return;
+		}
+
+		$added = array_diff( $ticked, $queued );
+		if ( ! $added ) {
+			return;
+		}
+
+		self::$instant_share_accounts = $added;
+		try {
+			$this->maybe_publish_now( $post_id, true );
+		} finally {
+			self::$instant_share_accounts = null;
+		}
 	}
 
 	/**
@@ -1057,17 +1123,34 @@ class Rop_Admin {
 			return;
 		}
 
+		Rop_Queue_Model::with_publish_now_lock(
+			$post_id,
+			function () use ( $post_id, $publish ): void {
+				$this->queue_publish_now( $post_id, $publish );
+			}
+		);
+	}
+
+	/**
+	 * Queue the post's selected accounts for instant sharing.
+	 *
+	 * @param int    $post_id The post ID.
+	 * @param string $publish The publish now choice.
+	 *
+	 * @return void
+	 */
+	private function queue_publish_now( int $post_id, string $publish ): void {
 		if ( isset( $_POST['publish_now_accounts'] ) && ! empty( $_POST['publish_now_accounts'] ) ) {
-			$publish_now_active_accounts_settings = $_POST['publish_now_accounts'];
+			$requested        = self::$instant_share_accounts ?? $_POST['publish_now_accounts'];
+			$enabled_accounts = self::pending_instant_share_accounts( $post_id );
 
-			$enabled_accounts = array();
-
-			foreach ( $publish_now_active_accounts_settings as $account_id ) {
+			foreach ( $requested as $account_id ) {
 				$custom_message = ! empty( $_POST[ $account_id ] ) ? $_POST[ $account_id ] : '';
 				$enabled_accounts[ $account_id ] = $custom_message;
 			}
 		} else {
 			$enabled_accounts = get_post_meta( $post_id, 'rop_publish_now_accounts', true );
+			$requested        = self::$instant_share_accounts;
 		}
 
 		if ( ! is_array( $enabled_accounts ) ) {
@@ -1089,7 +1172,8 @@ class Rop_Admin {
 			return;
 		}
 
-		foreach ( $enabled as $account_id ) {
+		// Only the accounts asked for now are queued now; the others keep their own expiry.
+		foreach ( array_intersect( $enabled, $requested ?? $enabled ) as $account_id ) {
 			$this->update_publish_now_history(
 				$post_id,
 				array(
@@ -1112,15 +1196,93 @@ class Rop_Admin {
 	}
 
 	/**
+	 * Queue an instant share of a published post to the given accounts.
+	 *
+	 * A share still waiting for the cron keeps its accounts; the new ones are
+	 * added to it, so a second request cannot drop the first.
+	 *
+	 * @param positive-int            $post_id  The post ID.
+	 * @param array<array-key, mixed> $accounts Custom share messages, keyed by account ID.
+	 *
+	 * @return true|WP_Error
+	 */
+	public static function queue_instant_share( int $post_id, array $accounts ) {
+		if ( 'publish' !== get_post_status( $post_id ) ) {
+			return new WP_Error( 'rop_post_not_published', __( 'Only published posts can be shared.', 'tweet-old-post' ), array( 'status' => 400 ) );
+		}
+
+		return Rop_Queue_Model::with_publish_now_lock(
+			$post_id,
+			static function () use ( $post_id, $accounts ): bool {
+				update_post_meta( $post_id, 'rop_publish_now', 'yes' );
+				update_post_meta( $post_id, 'rop_publish_now_accounts', array_replace( self::pending_instant_share_accounts( $post_id ), $accounts ) );
+
+				// Inside the lock: the action rewrites the pending accounts too.
+				self::$instant_share_accounts = array_keys( $accounts );
+				try {
+					do_action( 'rop_publish_now_instant_share', $post_id, true );
+				} finally {
+					self::$instant_share_accounts = null;
+				}
+
+				return true;
+			},
+			static function (): WP_Error {
+				return new WP_Error( 'rop_share_busy', __( 'Another share of this post is being queued. Please try again in a moment.', 'tweet-old-post' ), array( 'status' => 409 ) );
+			}
+		);
+	}
+
+	/**
+	 * The accounts a post is still waiting to be shared to.
+	 *
+	 * A selection left from an earlier save is not pending, and neither is an
+	 * account whose request is too old to be sent; those are expired here.
+	 *
+	 * @param int $post_id The post ID.
+	 *
+	 * @return array<array-key, mixed> Custom share messages, keyed by account ID.
+	 */
+	private static function pending_instant_share_accounts( int $post_id ): array {
+		if ( $post_id < 1 || 'queued' !== get_post_meta( $post_id, 'rop_publish_now_status', true ) ) {
+			return array();
+		}
+
+		$pending = Rop_Queue_Model::get_stored_publish_now_accounts( $post_id );
+		if ( array() === $pending ) {
+			return array();
+		}
+
+		return ( new Rop_Queue_Model() )->drop_expired_publish_now_accounts( $post_id, $pending );
+	}
+
+	/**
 	 * Update the publish now history for a post.
 	 *
 	 * @access  public
-	 * @param int                                                                         $post_id The Post ID.
-	 * @param array{account: int|string, service: string, timestamp: int, status: string} $new_item The new item to add to the history.
+	 * @param int                                                                                         $post_id The Post ID.
+	 * @param array{account: int|string, service: string, timestamp: int, status: string, claim?: string} $new_item The new item to add to the history.
 	 *
 	 * @return void
 	 */
 	public function update_publish_now_history( $post_id, $new_item ) {
+		Rop_Queue_Model::with_publish_now_lock(
+			$post_id,
+			static function () use ( $post_id, $new_item ): void {
+				self::write_publish_now_history( $post_id, $new_item );
+			}
+		);
+	}
+
+	/**
+	 * Add or update an entry of the publish now history, and mark the share done when nothing is queued.
+	 *
+	 * @param int                                                                                         $post_id  The Post ID.
+	 * @param array{account: int|string, service: string, timestamp: int, status: string, claim?: string} $new_item The new item to add to the history.
+	 *
+	 * @return void
+	 */
+	private static function write_publish_now_history( $post_id, $new_item ): void {
 		$meta_key = 'rop_publish_now_history';
 
 		$history = get_post_meta( $post_id, $meta_key, true );
@@ -1129,23 +1291,19 @@ class Rop_Admin {
 			$history = array();
 		}
 
-		$updated = false;
-
-		foreach ( $history as $index => $item ) {
-			if (
-				isset( $item['account'], $item['service'], $item['status'] ) &&
-				$item['account'] === $new_item['account'] &&
-				$item['service'] === $new_item['service'] &&
-				$item['status'] === 'queued'
-			) {
-				$history[ $index ] = array_merge( $item, $new_item );
-				$updated = true;
-				break;
-			}
-		}
-
-		if ( ! $updated ) {
+		$index = self::find_queued_history_item( $history, $new_item );
+		if ( null === $index ) {
+			unset( $new_item['claim'] );
 			$history[] = $new_item;
+		} else {
+			$queued            = $history[ $index ];
+			$history[ $index ] = array_merge( $queued, $new_item );
+			unset( $history[ $index ]['claimed'], $history[ $index ]['claim'] );
+
+			// Shared to again after the cron took it: the new request's entry goes after this result.
+			if ( empty( $queued['claimed'] ) && 'queued' !== $new_item['status'] && self::is_pending_instant_share_account( $post_id, $new_item['account'] ) ) {
+				$history[] = $queued;
+			}
 		}
 
 		update_post_meta( $post_id, $meta_key, $history );
@@ -1157,6 +1315,183 @@ class Rop_Admin {
 		}
 	}
 
+
+	/**
+	 * Keep the instant share state the server owns out of REST post updates.
+	 *
+	 * The block editor saves every registered meta key as it was when the editor
+	 * loaded, which would undo a share queued or sent since. The status and the
+	 * history are written only by the server. Once the post is published, only the
+	 * share requests set the selection: the post status needs no lock, as no share
+	 * writer changes it.
+	 *
+	 * @param mixed                                 $response The result to send, or null to run the callback.
+	 * @param array<string, mixed>                  $handler  The route handler.
+	 * @param WP_REST_Request<array<string, mixed>> $request  The request.
+	 *
+	 * @return mixed
+	 */
+	public function keep_instant_share_state( $response, $handler, $request ) {
+		$meta     = $request->get_param( 'meta' );
+		$post_id  = absint( $request->get_param( 'id' ) );
+		$callback = $handler['callback'] ?? null;
+
+		if ( ! is_array( $meta ) || ! $post_id || ! is_array( $callback ) || ! $callback[0] instanceof WP_REST_Posts_Controller ) {
+			return $response;
+		}
+
+		$server_owned = array(
+			'rop_publish_now_status'  => true,
+			'rop_publish_now_history' => true,
+		);
+		if ( 'publish' === get_post_status( $post_id ) ) {
+			$server_owned['rop_publish_now']          = true;
+			$server_owned['rop_publish_now_accounts'] = true;
+		}
+
+		$meta = array_diff_key( $meta, $server_owned );
+		$request->set_param( 'meta', $meta );
+
+		$selection = array_intersect_key( $meta, array_flip( array( 'rop_publish_now', 'rop_publish_now_accounts' ) ) );
+		if ( $selection ) {
+			self::$rest_selection[ $post_id ] = $selection;
+		}
+
+		return $response;
+	}
+
+	/**
+	 * Save the instant share meta of the current REST update before its status change queues the share.
+	 *
+	 * Core saves the meta only after publishing the post, and stops at the first
+	 * invalid value; an invalid value here keeps the stored one.
+	 *
+	 * @param int $post_id The post ID.
+	 *
+	 * @return void
+	 */
+	private static function apply_rest_selection( int $post_id ): void {
+		$registered = get_registered_meta_keys( 'post' );
+
+		foreach ( self::$rest_selection[ $post_id ] ?? array() as $meta_key => $value ) {
+			$args   = $registered[ $meta_key ];
+			$schema = $args['show_in_rest']['schema'] ?? array( 'type' => $args['type'] );
+			if ( current_user_can( 'edit_post_meta', $post_id, $meta_key ) && true === rest_validate_value_from_schema( $value, $schema, $meta_key ) ) {
+				update_post_meta( $post_id, $meta_key, rest_sanitize_value_from_schema( $value, $schema, $meta_key ) );
+			}
+		}
+	}
+
+	/**
+	 * Keep the instant share meta out of the generic meta writers (the Custom
+	 * Fields box and its admin-ajax update); REST still writes it through `auth_callback`.
+	 *
+	 * @param bool   $protected Whether the key is protected.
+	 * @param string $meta_key  The meta key.
+	 *
+	 * @return bool
+	 */
+	public function protect_instant_share_meta( $protected, $meta_key ) {
+		return $protected || 0 === strpos( $meta_key, 'rop_publish_now' );
+	}
+
+	/**
+	 * Find the queued history entry of the same account.
+	 *
+	 * A new request updates the entry the cron has not taken yet; a result fills
+	 * the entry its drain took, or without a claim the entry the cron took first.
+	 *
+	 * @param array<array-key, mixed>                                                                     $history  The sharing history.
+	 * @param array{account: int|string, service: string, timestamp: int, status: string, claim?: string} $new_item The new item.
+	 *
+	 * @return array-key|null The entry's index, or null when the account has none.
+	 */
+	private static function find_queued_history_item( array $history, array $new_item ) {
+		if ( ! empty( $new_item['claim'] ) ) {
+			return self::find_claimed_history_item( $history, $new_item['claim'], $new_item['account'] );
+		}
+
+		$found = array();
+		foreach ( $history as $index => $item ) {
+			if (
+				isset( $item['account'], $item['service'], $item['status'] ) &&
+				$item['account'] === $new_item['account'] &&
+				$item['service'] === $new_item['service'] &&
+				$item['status'] === 'queued'
+			) {
+				$found[ empty( $item['claimed'] ) ? 'waiting' : 'claimed' ][] = $index;
+			}
+		}
+
+		if ( 'queued' === $new_item['status'] ) {
+			return $found['waiting'][0] ?? null;
+		}
+
+		return $found['claimed'][0] ?? $found['waiting'][0] ?? null;
+	}
+
+	/**
+	 * Find the history entry a drain took for an account.
+	 *
+	 * @param array<array-key, mixed> $history    The sharing history.
+	 * @param string                  $claim      The drain's claim.
+	 * @param int|string              $account_id The account ID.
+	 *
+	 * @return array-key|null The entry's index, or null when the account has none with this claim.
+	 */
+	private static function find_claimed_history_item( array $history, string $claim, $account_id ) {
+		foreach ( $history as $index => $item ) {
+			if ( is_array( $item ) && ( $item['claimed'] ?? null ) === $claim && ( $item['account'] ?? null ) === $account_id ) {
+				return $index;
+			}
+		}
+
+		return null;
+	}
+
+	/**
+	 * Whether a post is waiting to be shared to an account.
+	 *
+	 * @param int        $post_id    The post ID.
+	 * @param int|string $account_id The account ID.
+	 *
+	 * @return bool
+	 */
+	private static function is_pending_instant_share_account( $post_id, $account_id ): bool {
+		return array_key_exists( $account_id, Rop_Queue_Model::get_stored_publish_now_accounts( $post_id ) );
+	}
+
+	/**
+	 * Record and log a failed instant share for every post of a queue event.
+	 *
+	 * @param array<int, int>                   $post_ids     The event's post IDs.
+	 * @param string                            $account_id   The account ID.
+	 * @param string                            $claim        The drain's claim on the history entries.
+	 * @param array{service: string}|false|null $account_data The account, or false when it was removed.
+	 * @param Exception                         $exception    The failure.
+	 * @param Rop_Logger                        $logger       The logger.
+	 *
+	 * @return void
+	 */
+	private function record_publish_now_error( array $post_ids, string $account_id, string $claim, $account_data, Exception $exception, Rop_Logger $logger ): void {
+		// A removed account has no data left; its ID starts with the service name.
+		$service = (string) ( is_array( $account_data ) ? $account_data['service'] : strtok( $account_id, '_' ) );
+
+		$logger->alert_error( sprintf( Rop_I18n::get_labels( 'accounts.service_error' ), $service ) . ' Error: ' . print_r( $exception->getMessage(), true ) );
+
+		foreach ( $post_ids as $post_id ) {
+			$this->update_publish_now_history(
+				$post_id,
+				array(
+					'account'   => $account_id,
+					'service'   => $service,
+					'timestamp' => time(),
+					'status'    => 'error',
+					'claim'     => $claim,
+				)
+			);
+		}
+	}
 
 	/**
 	 * The publish now Cron Job for the plugin.
@@ -1227,6 +1562,7 @@ class Rop_Admin {
 									'service'   => $account_data['service'],
 									'timestamp' => time(),
 									'status'    => 'success',
+									'claim'     => $event['claim'],
 								)
 							);
 						} else {
@@ -1237,22 +1573,13 @@ class Rop_Admin {
 									'service'   => $account_data['service'],
 									'timestamp' => time(),
 									'status'    => 'error',
+									'claim'     => $event['claim'],
 								)
 							);
 						}
 					}
 				} catch ( Exception $exception ) {
-					$this->update_publish_now_history(
-						$post_id,
-						array(
-							'account'   => $account_id,
-							'service'   => $account_data['service'],
-							'timestamp' => time(),
-							'status'    => 'error',
-						)
-					);
-					$error_message = sprintf( Rop_I18n::get_labels( 'accounts.service_error' ), $account_data['service'] );
-					$logger->alert_error( $error_message . ' Error: ' . print_r( $exception->getMessage(), true ) );
+					$this->record_publish_now_error( $post, $account_id, $event['claim'], $account_data, $exception, $logger );
 				}
 			}
 		}
@@ -2109,6 +2436,14 @@ class Rop_Admin {
 			return current_user_can( 'edit_posts' );
 		};
 
+		// Only share requests and the cron write these; a REST update has them removed.
+		$auth_server_owned = '__return_false';
+
+		// A published post's selection is set by share requests, or by the REST update that publishes it.
+		$auth_share_selection = static function ( $allowed, $meta_key, $post_id ): bool {
+			return current_user_can( 'edit_posts' ) && ( 'publish' !== get_post_status( $post_id ) || isset( self::$rest_selection[ $post_id ] ) );
+		};
+
 		// JSON-encoded automatically by WP.
 		$sanitize_passthrough = function ( $value ) {
 			return $value;
@@ -2201,7 +2536,7 @@ class Rop_Admin {
 				'type'              => 'string',
 				'default'           => 'initial', // Weird Gutenberg behavior that sends the default before sending the actual value, so we send a default that does not conflict with the actual values.
 				'sanitize_callback' => 'sanitize_text_field',
-				'auth_callback'     => $auth_can_edit_posts,
+				'auth_callback'     => $auth_share_selection,
 				'show_in_rest'      => true,
 			)
 		);
@@ -2218,7 +2553,7 @@ class Rop_Admin {
 				'type'              => 'object',
 				'default'           => $accounts,
 				'sanitize_callback' => $sanitize_passthrough,
-				'auth_callback'     => $auth_can_edit_posts,
+				'auth_callback'     => $auth_share_selection,
 				'show_in_rest'      => array(
 					'schema' => array(
 						'type'                 => 'object',
@@ -2238,7 +2573,7 @@ class Rop_Admin {
 				'type'              => 'array',
 				'default'           => array(),
 				'sanitize_callback' => $sanitize_passthrough,
-				'auth_callback'     => $auth_can_edit_posts,
+				'auth_callback'     => $auth_server_owned,
 				'show_in_rest' => array(
 					'schema' => array(
 						'type'  => 'array',
@@ -2265,7 +2600,7 @@ class Rop_Admin {
 				'type'              => 'string',
 				'default'           => 'pending',
 				'sanitize_callback' => 'sanitize_text_field',
-				'auth_callback'     => $auth_can_edit_posts,
+				'auth_callback'     => $auth_server_owned,
 				'show_in_rest'      => true,
 			)
 		);

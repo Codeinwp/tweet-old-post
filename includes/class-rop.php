@@ -68,7 +68,7 @@ class Rop {
 	public function __construct() {
 
 		$this->plugin_name = 'rop';
-		$this->version     = '9.4.8';
+		$this->version     = '9.4.10';
 
 		$this->load_dependencies();
 		$this->set_locale();
@@ -171,6 +171,8 @@ class Rop {
 		$this->loader->add_action( 'transition_post_status', $plugin_admin, 'transition_post_status', 10, 3 );
 		$this->loader->add_action( 'rop_publish_now_instant_share', $plugin_admin, 'maybe_publish_now', 10, 2 );
 		$this->loader->add_filter( 'rop_publish_now_attributes', $plugin_admin, 'publish_now_attributes' );
+		$this->loader->add_filter( 'rest_request_before_callbacks', $plugin_admin, 'keep_instant_share_state', 10, 3 );
+		$this->loader->add_filter( 'is_protected_meta', $plugin_admin, 'protect_instant_share_meta', 10, 2 );
 
 		$this->loader->add_action( 'wp_loaded', $this, 'register_service_api_endpoints', 1 );
 
