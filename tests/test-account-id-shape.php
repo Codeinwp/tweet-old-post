@@ -120,6 +120,10 @@ class Test_RopAccountIdShape extends WP_UnitTestCase {
 	 *
 	 * @testWith [["x"]]
 	 *           [true]
+	 *           [null]
+	 *           [""]
+	 *           [[]]
+	 *           [false]
 	 *
 	 * @param mixed $id The webhook id.
 	 */
@@ -161,6 +165,7 @@ class Test_RopAccountIdShape extends WP_UnitTestCase {
 			'x integer ids'      => array( 'add_account_tw', self::x_body( 12, 34 ), 'twitter_12_34' ),
 			'x string ids'       => array( 'add_account_tw', self::x_body( '12', '34' ), 'twitter_12_34' ),
 			'webhook with an id' => array( 'add_account_webhook', array( 'id' => 'hook', 'url' => 'https://example.com/hook' ), 'webhook_hook_bd3e42731ab5f9a285c8aa64442b8f9a' ),
+			'webhook with id 0'  => array( 'add_account_webhook', array( 'id' => 0, 'url' => 'https://example.com/hook' ), 'webhook_0_bd3e42731ab5f9a285c8aa64442b8f9a' ),
 		);
 	}
 
