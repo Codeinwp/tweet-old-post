@@ -14,7 +14,11 @@
             <directory>./tests/test-logger.php</directory>
         </testsuite>
         <testsuite name="accounts">
+            <file>./tests/test-twitter-oauth2.php</file>
             <directory>./tests/test-accounts.php</directory>
+        </testsuite>
+        <testsuite name="facebook-page-entry">
+            <directory>./tests/test-facebook-page-entry.php</directory>
         </testsuite>
         <testsuite name="linkedin-account-payload">
             <directory>./tests/test-linkedin-account-payload.php</directory>
@@ -54,6 +58,9 @@
         </testsuite>
         <testsuite name="legacy-auth-cap">
             <directory>./tests/test-legacy-auth-cap.php</directory>
+        </testsuite>
+        <testsuite name="remote-cron-auth">
+            <directory>./tests/test-remote-cron-auth.php</directory>
         </testsuite>
         <testsuite name="bluesky-image">
             <directory>./tests/test-bluesky-image.php</directory>

@@ -1093,7 +1093,9 @@ class Rop_Rest_Api {
 		$model            = new Rop_Services_Model();
 		$db               = new Rop_Db_Upgrade();
 
-		$facebook_service->add_account_with_app( $data );
+		if ( ! $facebook_service->add_account_with_app( $data ) ) {
+			return $this->rejected_account_response( 'Facebook' );
+		}
 
 		$services[ $facebook_service->get_service_id() ] = $facebook_service->get_service();
 		$active_accounts                                 = array_merge( $active_accounts, $facebook_service->get_service_active_accounts() );
@@ -1145,9 +1147,13 @@ class Rop_Rest_Api {
 		$db              = new Rop_Db_Upgrade();
 
 		if ( ! empty( $data['pages'] ) && ! empty( $data['pages']['credentials']['rop_auth_token'] ) ) {
-			$twitter_service->add_account_from_rop_server( $data );
+			$added = $twitter_service->add_account_from_rop_server( $data );
 		} else {
-			$twitter_service->add_account_with_app( $data );
+			$added = $twitter_service->add_account_with_app( $data );
+		}
+
+		if ( ! $added ) {
+			return $this->rejected_account_response( 'Twitter' );
 		}
 
 		$services[ $twitter_service->get_service_id() ] = $twitter_service->get_service();
@@ -1189,7 +1195,7 @@ class Rop_Rest_Api {
 	private function rejected_account_response( $service_name ) {
 		$this->response->set_code( '400' )
 					   ->set_message( sprintf( 'Could not add the %s account, the authorization data was invalid.', $service_name ) )
-					   ->set_data( array() );
+					   ->set_data( array( 'success' => false ) );
 
 		return $this->response->to_array();
 	}
@@ -1600,7 +1606,9 @@ class Rop_Rest_Api {
 		$model           = new Rop_Services_Model();
 		$db              = new Rop_Db_Upgrade();
 
-		$md_service->add_account_with_app( $data );
+		if ( ! $md_service->add_account_with_app( $data ) ) {
+			return $this->rejected_account_response( 'Mastodon' );
+		}
 
 		$services[ $md_service->get_service_id() ] = $md_service->get_service();
 		$active_accounts                           = array_merge( $active_accounts, $md_service->get_service_active_accounts() );
@@ -1643,7 +1651,9 @@ class Rop_Rest_Api {
 		$model           = new Rop_Services_Model();
 		$db              = new Rop_Db_Upgrade();
 
-		$bs_service->add_account_with_app( $data );
+		if ( ! $bs_service->add_account_with_app( $data ) ) {
+			return $this->rejected_account_response( 'Bluesky' );
+		}
 
 		$services[ $bs_service->get_service_id() ] = $bs_service->get_service();
 		$active_accounts                           = array_merge( $active_accounts, $bs_service->get_service_active_accounts() );
@@ -1715,14 +1725,10 @@ class Rop_Rest_Api {
 			);
 		}
 
-		update_post_meta( $post_id, 'rop_publish_now', 'yes' );
-		update_post_meta( $post_id, 'rop_publish_now_accounts', $body['rop_publish_now_accounts'] );
-
-		do_action(
-			'rop_publish_now_instant_share',
-			$post_id,
-			true,
-		);
+		$queued = Rop_Admin::queue_instant_share( $post_id, $body['rop_publish_now_accounts'] );
+		if ( is_wp_error( $queued ) ) {
+			return $queued;
+		}
 
 		return rest_ensure_response(
 			array(

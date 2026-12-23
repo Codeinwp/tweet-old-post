@@ -505,7 +505,8 @@ abstract class Rop_Services_Abstract {
 			$url = add_query_arg( array( 'network' => $network ), $url );
 		}
 
-		return str_replace( ':80', '', $url );
+		// Remove only the default port :80, not :80 inside :8080.
+		return (string) preg_replace( '#^(https?://[^/:]+):80(?=/|$)#', '$1', $url );
 	}
 
 	/**

@@ -99,16 +99,7 @@ class Rop_Global_Settings {
 		'twitter'   => array(
 			'active'           => true,
 			'name'             => 'Twitter',
-			'credentials'      => array(
-				'consumer_key'    => array(
-					'name'        => 'API Key',
-					'description' => 'Your X (Twitter) application api key',
-				),
-				'consumer_secret' => array(
-					'name'        => 'API secret key',
-					'description' => 'Your X (Twitter) application api secret',
-				),
-			),
+			'credentials'      => array(),
 			'two_step_sign_in' => true,
 			'allowed_accounts' => 1,
 			'allowed_comment'  => false,
@@ -736,6 +727,42 @@ class Rop_Global_Settings {
 	}
 
 	/**
+	 * The X credential fields of the sign-in modal.
+	 *
+	 * Built on demand: the labels are translated, and instance() runs before init.
+	 *
+	 * @return array<string,array<string,string>>
+	 */
+	private static function x_credentials() {
+		$x_callback = ( new Rop_Twitter_Service() )->callback_url();
+		// ponytail: the 'auth' key picks the field set in the sign-in modal; drop the oauth1 fields after March 31, 2027.
+		return array(
+			'client_id' => array(
+				'auth' => 'oauth2',
+				'name' => __( 'Client ID', 'tweet-old-post' ),
+				'description' => __( 'Create an OAuth 2.0 Web App in your X developer account.', 'tweet-old-post' ),
+				'callback' => $x_callback,
+			),
+			'client_secret' => array(
+				'auth' => 'oauth2',
+				'name' => __( 'Client Secret', 'tweet-old-post' ),
+				'description' => __( 'Enter the OAuth 2.0 Client Secret from your X app.', 'tweet-old-post' ),
+			),
+			'consumer_key' => array(
+				'auth' => 'oauth1',
+				'name' => __( 'API Key', 'tweet-old-post' ),
+				'description' => __( 'The API Key (Consumer Key) of your X app.', 'tweet-old-post' ),
+				'callback' => $x_callback,
+			),
+			'consumer_secret' => array(
+				'auth' => 'oauth1',
+				'name' => __( 'API Secret', 'tweet-old-post' ),
+				'description' => __( 'The API Secret (Consumer Secret) of your X app.', 'tweet-old-post' ),
+			),
+		);
+	}
+
+	/**
 	 * Method to retrieve instance of services.
 	 *
 	 * @since   8.0.0
@@ -743,10 +770,9 @@ class Rop_Global_Settings {
 	 * @return array<string, array<string, mixed>>
 	 */
 	public function get_available_services() {
-		$available_services = apply_filters(
-			'rop_available_services',
-			self::instance()->services_defaults
-		);
+		$defaults = self::instance()->services_defaults;
+		$defaults['twitter']['credentials'] = self::x_credentials();
+		$available_services = apply_filters( 'rop_available_services', $defaults );
 		/**
 		 * Don't show credentials popup if the service is already authenticated.
 		 */
