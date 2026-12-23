@@ -73,9 +73,9 @@ class Rop_Api_Response {
 	 *
 	 * @since   8.0.0
 	 * @access  private
-	 * @var     list<'200'|'201'|'400'|'401'|'403'|'500'> $allowed_status_codes The allowed status codes for the response.
+	 * @var     list<'200'|'201'|'400'|'401'|'403'|'422'|'500'> $allowed_status_codes The allowed status codes for the response.
 	 */
-	private $allowed_status_codes = array( '200', '201', '400', '401', '403', '500' );
+	private $allowed_status_codes = array( '200', '201', '400', '401', '403', '422', '500' );
 
 	/**
 	 * Rop_Api_Response constructor.
@@ -117,6 +117,7 @@ class Rop_Api_Response {
 					break;
 				case '400':
 				case '401':
+				case '422':
 					$this->title  = 'Oho! Something happened';
 					$this->status = 'warning';
 					break;

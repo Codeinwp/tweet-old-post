@@ -262,6 +262,9 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 	public function authenticate( $args = array() ) {
 
 		if ( 'oauth2' === ( $args['auth_type'] ?? '' ) ) {
+			if ( empty( $args['access_token'] ) || ! is_string( $args['access_token'] ) ) {
+				return false;
+			}
 			$response = wp_remote_get(
 				'https://api.x.com/2/users/me?user.fields=profile_image_url',
 				array( 'headers' => array( 'Authorization' => 'Bearer ' . $args['access_token'] ), 'redirection' => 0 )

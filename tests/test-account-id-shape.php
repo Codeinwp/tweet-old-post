@@ -92,6 +92,8 @@ class Test_RopAccountIdShape extends WP_UnitTestCase {
 			$cases[ "add_account_tw page id $label" ]    = array( 'add_account_tw', self::x_body( '1', $id ) );
 		}
 		$cases['add_account_tw without pages']       = array( 'add_account_tw', array( 'id' => '1' ) );
+		$cases['add_account_tw oauth2 without token'] = array( 'add_account_tw', array( 'id' => '1', 'pages' => array( 'credentials' => array( 'auth_type' => 'oauth2' ) ) ) );
+		$cases['add_account_tw oauth2 array token']   = array( 'add_account_tw', array( 'id' => '1', 'pages' => array( 'credentials' => array( 'auth_type' => 'oauth2', 'access_token' => array( 'x' ) ) ) ) );
 		$cases['add_account_mastodon without pages'] = array( 'add_account_mastodon', array( 'id' => '1' ) );
 		$cases['add_account_bluesky without login']  = array( 'add_account_bluesky', array( 'id' => '1' ) );
 
@@ -124,7 +126,7 @@ class Test_RopAccountIdShape extends WP_UnitTestCase {
 	public function test_rejects_a_webhook_with_an_unusable_id( $id ): void {
 		$response = $this->send( 'add_account_webhook', array( 'id' => $id, 'url' => 'https://example.com/hook' ) );
 
-		$this->assertNotSame( '200', $response['code'] );
+		$this->assertSame( '422', $response['code'] );
 		$this->assert_no_stored_service();
 	}
 
@@ -134,7 +136,7 @@ class Test_RopAccountIdShape extends WP_UnitTestCase {
 	public function test_rejects_a_webhook_with_an_array_url(): void {
 		$response = $this->send( 'add_account_webhook', array( 'id' => 'hook', 'url' => array( 'x' ) ) );
 
-		$this->assertNotSame( '200', $response['code'] );
+		$this->assertSame( '422', $response['code'] );
 		$this->assert_no_stored_service();
 	}
 
@@ -213,7 +215,7 @@ class Test_RopAccountIdShape extends WP_UnitTestCase {
 		$bulk    = array( 'service' => 'twitter', 'service_id' => '1', 'to_be_activated' => array( array( 'id' => '1' ), array( 'id' => '2' ) ) );
 		$format  = array( 'post_content' => 'post_title', 'maximum_length' => 100, 'hashtags' => 'no-hashtags', 'short_url_service' => 'wp_short_url' );
 		$webhook = array( 'id' => 'hook', 'url' => 'https://example.com/hook', 'service_id' => 'twitter_1', 'full_id' => 'twitter_1_1', 'active' => true );
-		return array(
+		$cases   = array(
 			'remove_account array'                 => array( 'remove_account', array( 'account_id' => array( 'x' ) ) ),
 			'remove_account true'                  => array( 'remove_account', array( 'account_id' => true ) ),
 			'toggle_account integer'               => array( 'toggle_account', array( 'account_id' => 5, 'state' => 'active' ) ),
@@ -233,6 +235,12 @@ class Test_RopAccountIdShape extends WP_UnitTestCase {
 			'remove_service service array'         => array( 'remove_service', array( 'service' => array( 'x' ), 'id' => '1' ) ),
 			'edit_account_webhook service_id array' => array( 'edit_account_webhook', array_merge( $webhook, array( 'service_id' => array( 'x' ) ) ) ),
 		);
+		foreach ( array( 'empty array' => array(), 'false' => false, 'null' => null, 'empty string' => '', 'zero' => 0 ) as $label => $id ) {
+			$cases[ "edit_account_webhook full_id $label" ]    = array( 'edit_account_webhook', array_merge( $webhook, array( 'full_id' => $id ) ) );
+			$cases[ "edit_account_webhook service_id $label" ] = array( 'edit_account_webhook', array_merge( $webhook, array( 'service_id' => $id ) ) );
+		}
+
+		return $cases;
 	}
 
 	/**

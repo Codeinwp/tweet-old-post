@@ -1552,7 +1552,7 @@ class Rop_Rest_Api {
 	 */
 	private function edit_account_webhook( $data ) {
 		foreach ( array( 'service_id', 'full_id' ) as $key ) {
-			if ( ! empty( $data[ $key ] ) && ! is_string( $data[ $key ] ) ) {
+			if ( empty( $data[ $key ] ) || ! is_string( $data[ $key ] ) ) {
 				return $this->invalid_account_id_response();
 			}
 		}
@@ -1567,7 +1567,7 @@ class Rop_Rest_Api {
 			return $this->response->to_array();
 		}
 
-		$service_id             = ! empty( $data['service_id'] ) ? $data['service_id'] : '';
+		$service_id             = $data['service_id'];
 		$authenticated_services = $model->get_authenticated_services();
 
 		if ( ! isset( $authenticated_services[ $service_id ] ) ) {
@@ -1581,7 +1581,7 @@ class Rop_Rest_Api {
 
 		$model->update_authenticated_services( $authenticated_services );
 
-		if ( ! empty( $data['active'] ) && ! empty( $data['full_id'] ) ) {
+		if ( ! empty( $data['active'] ) ) {
 			$model->add_active_accounts( array( $data['full_id'] ) );
 		}
 
