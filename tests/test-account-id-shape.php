@@ -129,6 +129,16 @@ class Test_RopAccountIdShape extends WP_UnitTestCase {
 	}
 
 	/**
+	 * A webhook with a url that is not a string is rejected and nothing is stored.
+	 */
+	public function test_rejects_a_webhook_with_an_array_url(): void {
+		$response = $this->send( 'add_account_webhook', array( 'id' => 'hook', 'url' => array( 'x' ) ) );
+
+		$this->assertNotSame( '200', $response['code'] );
+		$this->assert_no_stored_service();
+	}
+
+	/**
 	 * Assert on the raw option: get_authenticated_services() hides an entry without a service name.
 	 */
 	private function assert_no_stored_service(): void {
@@ -201,6 +211,7 @@ class Test_RopAccountIdShape extends WP_UnitTestCase {
 	 */
 	public function unusable_request_ids(): array {
 		$bulk    = array( 'service' => 'twitter', 'service_id' => '1', 'to_be_activated' => array( array( 'id' => '1' ), array( 'id' => '2' ) ) );
+		$format  = array( 'post_content' => 'post_title', 'maximum_length' => 100, 'hashtags' => 'no-hashtags', 'short_url_service' => 'wp_short_url' );
 		$webhook = array( 'id' => 'hook', 'url' => 'https://example.com/hook', 'service_id' => 'twitter_1', 'full_id' => 'twitter_1_1', 'active' => true );
 		return array(
 			'remove_account array'                 => array( 'remove_account', array( 'account_id' => array( 'x' ) ) ),
@@ -213,6 +224,13 @@ class Test_RopAccountIdShape extends WP_UnitTestCase {
 			'update_active_accounts second id array' => array( 'update_active_accounts', array_merge( $bulk, array( 'to_be_activated' => array( array( 'id' => '2' ), array( 'id' => array( 'y' ) ) ) ) ) ),
 			'update_active_accounts account not an array' => array( 'update_active_accounts', array_merge( $bulk, array( 'to_be_activated' => array( 'y' ) ) ) ),
 			'edit_account_webhook full_id array'   => array( 'edit_account_webhook', array_merge( $webhook, array( 'full_id' => array( 'x' ) ) ) ),
+			'save_schedule array'                  => array( 'save_schedule', array( 'account_id' => array( 'x' ), 'data' => array() ) ),
+			'reset_schedule array'                 => array( 'reset_schedule', array( 'account_id' => array( 'x' ) ) ),
+			'save_post_format array'               => array( 'save_post_format', array( 'service' => 'twitter', 'account_id' => array( 'x' ), 'data' => $format ) ),
+			'save_post_format empty string'        => array( 'save_post_format', array( 'service' => 'twitter', 'account_id' => '', 'data' => $format ) ),
+			'reset_post_format array'              => array( 'reset_post_format', array( 'account_id' => array( 'x' ) ) ),
+			'remove_service id array'              => array( 'remove_service', array( 'service' => 'twitter', 'id' => array( 'x' ) ) ),
+			'remove_service service array'         => array( 'remove_service', array( 'service' => array( 'x' ), 'id' => '1' ) ),
 			'edit_account_webhook service_id array' => array( 'edit_account_webhook', array_merge( $webhook, array( 'service_id' => array( 'x' ) ) ) ),
 		);
 	}
@@ -237,7 +255,7 @@ class Test_RopAccountIdShape extends WP_UnitTestCase {
 	}
 
 	/**
-	 * An account can be turned off, turned on in both ways, and removed with a usable id.
+	 * Each account request still works with a usable id.
 	 */
 	public function test_accepts_usable_request_ids(): void {
 		$this->send( 'add_account_tw', self::x_body( '1', '1' ) );
@@ -255,9 +273,20 @@ class Test_RopAccountIdShape extends WP_UnitTestCase {
 		$this->send( 'update_active_accounts', array( 'service' => 'twitter', 'service_id' => 1, 'to_be_activated' => array( array( 'id' => 1 ) ) ) );
 		$this->assertSame( array( 'twitter_1_1' ), $active() );
 
+		$format = array( 'post_content' => 'post_title', 'maximum_length' => 100, 'hashtags' => 'no-hashtags', 'short_url_service' => 'wp_short_url' );
+		$saved  = $this->send( 'save_post_format', array( 'service' => 'twitter', 'account_id' => 'twitter_1_1', 'data' => $format ) );
+		$this->assertSame( 100, $saved['data']['twitter_1_1']['maximum_length'] );
+		$reset = $this->send( 'reset_post_format', array( 'account_id' => 'twitter_1_1' ) );
+		$this->assertSame( '201', $reset['code'] );
+		$this->assertNotSame( 100, $reset['data']['twitter_1_1']['maximum_length'] );
+		$this->assertSame( '201', $this->send( 'reset_schedule', array( 'account_id' => 'twitter_1_1' ) )['code'] );
+
 		$response = $this->send( 'remove_account', array( 'account_id' => 'twitter_1_1' ) );
 		$this->assertSame( '200', $response['code'] );
 		$services = ( new Rop_Services_Model() )->get_authenticated_services();
 		$this->assertArrayNotHasKey( 'twitter_1_1', $services['twitter_1']['available_accounts'] ?? array() );
+
+		$this->send( 'add_account_tw', self::x_body( '1', '1' ) );
+		$this->assertSame( array(), $this->send( 'remove_service', array( 'service' => 'twitter', 'id' => 1 ) ) );
 	}
 }

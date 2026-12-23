@@ -263,6 +263,10 @@ class Rop_Rest_Api {
 	 * @return array<string, mixed>
 	 */
 	private function save_schedule( $data ) {
+		if ( empty( $data['account_id'] ) || ! is_string( $data['account_id'] ) ) {
+			return $this->invalid_account_id_response();
+		}
+
 		$pro_api = new Rop_Pro_Api();
 
 		$cron_status = filter_var( get_option( 'rop_is_sharing_cron_active', 'no' ), FILTER_VALIDATE_BOOLEAN );
@@ -293,6 +297,10 @@ class Rop_Rest_Api {
 	 * @return RopRestResponse
 	 */
 	private function reset_schedule( $data ) {
+		if ( empty( $data['account_id'] ) || ! is_string( $data['account_id'] ) ) {
+			return $this->invalid_account_id_response();
+		}
+
 		$schedules = new Rop_Scheduler_Model();
 		$schedules->remove_schedule( $data['account_id'] );
 		$this->response->set_code( '201' )
@@ -377,6 +385,10 @@ class Rop_Rest_Api {
 	 * @return RopRestResponse
 	 */
 	private function save_post_format( $data ) {
+		if ( empty( $data['account_id'] ) || ! is_string( $data['account_id'] ) ) {
+			return $this->invalid_account_id_response();
+		}
+
 		$post_format = new Rop_Post_Format_Model( $data['service'] );
 		$sh_factory  = new Rop_Shortner_Factory();
 		$this->response->set_code( '500' );
@@ -450,6 +462,10 @@ class Rop_Rest_Api {
 	 * @return RopRestResponse
 	 */
 	private function reset_post_format( $data ) {
+		if ( empty( $data['account_id'] ) || ! is_string( $data['account_id'] ) ) {
+			return $this->invalid_account_id_response();
+		}
+
 		$post_format = new Rop_Post_Format_Model();
 		$post_format->remove_post_format( $data['account_id'] );
 		$this->response->set_code( '201' );
@@ -926,9 +942,13 @@ class Rop_Rest_Api {
 	 *
 	 * @param   array<string, mixed> $data Data passed from the AJAX call.
 	 *
-	 * @return array<string, array<string, mixed>>
+	 * @return array<string, array<string, mixed>>|RopRestResponse
 	 */
 	private function remove_service( $data ) {
+		if ( ! Rop_Services_Abstract::is_account_id( $data['id'] ?? null ) || empty( $data['service'] ) || ! is_string( $data['service'] ) ) {
+			return $this->invalid_account_id_response();
+		}
+
 		$model = new Rop_Services_Model();
 
 		return $model->delete_authenticated_service( $data['id'], $data['service'] );

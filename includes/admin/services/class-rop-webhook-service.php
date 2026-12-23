@@ -187,7 +187,7 @@ class Rop_Webhook_Service extends Rop_Services_Abstract {
 	 * @return  bool
 	 */
 	public function add_webhook( $data ) {
-		if ( empty( $data['url'] ) ) {
+		if ( empty( $data['url'] ) || ! is_string( $data['url'] ) ) {
 			return false;
 		}
 		if ( ! empty( $data['id'] ) && ! self::is_account_id( $data['id'] ) ) {
