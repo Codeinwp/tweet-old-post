@@ -873,7 +873,10 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 			return false;
 		}
 		$the_id       = $account_data['id'];
-		$account_data = $account_data['pages'];
+		$account_data = $account_data['pages'] ?? null;
+		if ( ! isset( $account_data['credentials']['oauth_token'], $account_data['credentials']['oauth_token_secret'], $account_data['credentials']['consumer_key'], $account_data['credentials']['consumer_secret'] ) ) {
+			return false;
+		}
 
 		$this->set_api( $account_data['credentials']['oauth_token'], $account_data['credentials']['oauth_token_secret'], $account_data['credentials']['consumer_key'], $account_data['credentials']['consumer_secret'] );
 		$api = $this->get_api();
@@ -939,7 +942,10 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 			return false;
 		}
 		$the_id       = $account_data['id'];
-		$account_data = $account_data['pages'];
+		$account_data = $account_data['pages'] ?? null;
+		if ( ! self::is_account_id( $the_id ) || ! $this->is_complete_page_list( array( $account_data ), array( 'id', 'credentials' ) ) ) {
+			return false;
+		}
 
 		$this->service = array(
 			'id'                 => $the_id,

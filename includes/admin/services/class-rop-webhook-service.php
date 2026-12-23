@@ -190,6 +190,9 @@ class Rop_Webhook_Service extends Rop_Services_Abstract {
 		if ( empty( $data['url'] ) ) {
 			return false;
 		}
+		if ( ! empty( $data['id'] ) && ! self::is_account_id( $data['id'] ) ) {
+			return false;
+		}
 
 		$id           = empty( $data['id'] ) ? hash( 'sha1', $data['url'] . time() ) : $data['id'];
 		$display_name = ! empty( $data['display_name'] ) ? $data['display_name'] : 'Webhook';

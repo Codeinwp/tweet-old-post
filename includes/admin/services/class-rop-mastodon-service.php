@@ -876,7 +876,10 @@ class Rop_Mastodon_Service extends Rop_Services_Abstract {
 			return false;
 		}
 		$the_id       = $account_data['id'];
-		$account_data = $account_data['pages'];
+		$account_data = $account_data['pages'] ?? null;
+		if ( ! isset( $account_data['credentials']['oauth_token'], $account_data['credentials']['domain'], $account_data['credentials']['consumer_key'], $account_data['credentials']['consumer_secret'] ) ) {
+			return false;
+		}
 
 		$args = array(
 			'oauth_token'     => $account_data['credentials']['oauth_token'],

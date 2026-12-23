@@ -1147,9 +1147,13 @@ class Rop_Rest_Api {
 		$db              = new Rop_Db_Upgrade();
 
 		if ( ! empty( $data['pages'] ) && ! empty( $data['pages']['credentials']['rop_auth_token'] ) ) {
-			$twitter_service->add_account_from_rop_server( $data );
+			$added = $twitter_service->add_account_from_rop_server( $data );
 		} else {
-			$twitter_service->add_account_with_app( $data );
+			$added = $twitter_service->add_account_with_app( $data );
+		}
+
+		if ( ! $added ) {
+			return $this->rejected_account_response( 'Twitter' );
 		}
 
 		$services[ $twitter_service->get_service_id() ] = $twitter_service->get_service();
@@ -1602,7 +1606,9 @@ class Rop_Rest_Api {
 		$model           = new Rop_Services_Model();
 		$db              = new Rop_Db_Upgrade();
 
-		$md_service->add_account_with_app( $data );
+		if ( ! $md_service->add_account_with_app( $data ) ) {
+			return $this->rejected_account_response( 'Mastodon' );
+		}
 
 		$services[ $md_service->get_service_id() ] = $md_service->get_service();
 		$active_accounts                           = array_merge( $active_accounts, $md_service->get_service_active_accounts() );
@@ -1645,7 +1651,9 @@ class Rop_Rest_Api {
 		$model           = new Rop_Services_Model();
 		$db              = new Rop_Db_Upgrade();
 
-		$bs_service->add_account_with_app( $data );
+		if ( ! $bs_service->add_account_with_app( $data ) ) {
+			return $this->rejected_account_response( 'Bluesky' );
+		}
 
 		$services[ $bs_service->get_service_id() ] = $bs_service->get_service();
 		$active_accounts                           = array_merge( $active_accounts, $bs_service->get_service_active_accounts() );
