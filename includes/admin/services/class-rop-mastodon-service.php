@@ -265,7 +265,7 @@ class Rop_Mastodon_Service extends Rop_Services_Abstract {
 		$this->logger->info( 'Mastodon accounts verify credentials API response: ' . print_r( $response, true ) );
 		$response = json_decode( $response );
 
-		if ( ! ( $response instanceof \stdClass ) || ! isset( $response->id ) ) {
+		if ( ! ( $response instanceof \stdClass ) || ! self::is_account_id( $response->id ?? null ) ) {
 			$this->logger->alert_error( 'Mastodon accounts verify credentials API Error: ' . print_r( $response, true ) );
 			return false;
 		}

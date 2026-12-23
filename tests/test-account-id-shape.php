@@ -212,6 +212,70 @@ class Test_RopAccountIdShape extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Add a Mastodon account whose server answers with the given account id.
+	 *
+	 * @param mixed $id The account id in the server response.
+	 * @return mixed The API response.
+	 */
+	private function add_mastodon_account( $id ) {
+		add_filter(
+			'pre_http_request',
+			static function () use ( $id ) {
+				return array(
+					'response' => array( 'code' => 200 ),
+					'body'     => wp_json_encode( array( 'id' => $id, 'display_name' => 'Test', 'username' => 'test', 'url' => 'https://mastodon.example/@test' ) ),
+				);
+			}
+		);
+
+		$credentials = array( 'oauth_token' => 'token', 'domain' => 'https://mastodon.example', 'consumer_key' => 'key', 'consumer_secret' => 'secret' );
+		return $this->send( 'add_account_mastodon', array( 'id' => '1', 'pages' => array( 'credentials' => $credentials ) ) );
+	}
+
+	/**
+	 * A Mastodon account is rejected when the server answers with an id that is not usable.
+	 *
+	 * @testWith [""]
+	 *           [["x"]]
+	 *           [true]
+	 *
+	 * @param mixed $id The account id in the server response.
+	 */
+	public function test_rejects_a_mastodon_account_with_an_unusable_server_id( $id ): void {
+		$response = $this->add_mastodon_account( $id );
+
+		$this->assertSame( '400', $response['code'] );
+		$this->assert_no_stored_service();
+	}
+
+	/**
+	 * A Mastodon account is stored when the server answers with a usable id.
+	 */
+	public function test_stores_a_mastodon_account(): void {
+		$response = $this->add_mastodon_account( '34' );
+
+		$this->assertSame( '200', $response['code'] );
+		$this->assertSame( array( 'mastodon_34_34' ), array_keys( ( new Rop_Services_Model() )->get_active_accounts() ) );
+	}
+
+	/**
+	 * A service that an older version stored with an empty id can still be removed.
+	 */
+	public function test_removes_a_stored_service_with_an_empty_id(): void {
+		$this->send( 'add_account_tw', self::x_body( '1', '1' ) );
+		$account = array( 'id' => '5', 'user' => 'Page', 'account' => 'Page', 'service' => 'facebook', 'img' => '', 'created' => '', 'active' => true, 'access_token' => 'token' );
+		( new Rop_Services_Model() )->add_authenticated_service(
+			array( 'facebook_' => array( 'id' => '', 'service' => 'facebook', 'credentials' => array(), 'available_accounts' => array( 'facebook__5' => $account ) ) )
+		);
+		$this->assertArrayHasKey( 'facebook_', ( new Rop_Services_Model() )->get_authenticated_services() );
+
+		$this->send( 'remove_service', array( 'service' => 'facebook', 'id' => '' ) );
+
+		$this->assertSame( array( 'twitter_1' ), array_keys( ( new Rop_Services_Model() )->get_authenticated_services() ) );
+		$this->assertSame( array( 'twitter_1_1' ), array_keys( ( new Rop_Services_Model() )->get_active_accounts() ) );
+	}
+
+	/**
 	 * Account requests with an id that can not name a saved account.
 	 *
 	 * @return array<string, array{string, array<string, mixed>}>

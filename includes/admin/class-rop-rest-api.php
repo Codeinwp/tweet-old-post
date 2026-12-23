@@ -945,13 +945,15 @@ class Rop_Rest_Api {
 	 * @return array<string, array<string, mixed>>|RopRestResponse
 	 */
 	private function remove_service( $data ) {
-		if ( ! Rop_Services_Abstract::is_account_id( $data['id'] ?? null ) || empty( $data['service'] ) || ! is_string( $data['service'] ) ) {
+		// Older versions could store a service with an empty id, so an empty string is allowed here.
+		$id = $data['id'] ?? null;
+		if ( ( '' !== $id && ! Rop_Services_Abstract::is_account_id( $id ) ) || empty( $data['service'] ) || ! is_string( $data['service'] ) ) {
 			return $this->invalid_account_id_response();
 		}
 
 		$model = new Rop_Services_Model();
 
-		return $model->delete_authenticated_service( $data['id'], $data['service'] );
+		return $model->delete_authenticated_service( $id, $data['service'] );
 	}
 
 	/**
