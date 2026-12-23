@@ -29,6 +29,9 @@
         <testsuite name="scheduler">
             <directory>./tests/test-scheduler.php</directory>
         </testsuite>
+        <testsuite name="account-page-list">
+            <directory>./tests/test-account-page-list.php</directory>
+        </testsuite>
         <testsuite name="content">
             <directory>./tests/test-content.php</directory>
         </testsuite>
