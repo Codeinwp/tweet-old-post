@@ -1557,6 +1557,12 @@ class Rop_Rest_Api {
 			}
 		}
 
+		// The three ids must name the same webhook, or the edit replaces the stored id and the webhook is no longer active.
+		$id = $data['id'] ?? null;
+		if ( ! Rop_Services_Abstract::is_account_id( $id ) || 'webhook_' . $id !== $data['service_id'] || 0 !== strpos( $data['full_id'], $data['service_id'] . '_' ) ) {
+			return $this->invalid_account_id_response();
+		}
+
 		$webhook_service = new Rop_Webhook_Service();
 		$model           = new Rop_Services_Model();
 

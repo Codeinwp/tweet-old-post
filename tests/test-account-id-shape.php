@@ -214,7 +214,7 @@ class Test_RopAccountIdShape extends WP_UnitTestCase {
 	public function unusable_request_ids(): array {
 		$bulk    = array( 'service' => 'twitter', 'service_id' => '1', 'to_be_activated' => array( array( 'id' => '1' ), array( 'id' => '2' ) ) );
 		$format  = array( 'post_content' => 'post_title', 'maximum_length' => 100, 'hashtags' => 'no-hashtags', 'short_url_service' => 'wp_short_url' );
-		$webhook = array( 'id' => 'hook', 'url' => 'https://example.com/hook', 'service_id' => 'twitter_1', 'full_id' => 'twitter_1_1', 'active' => true );
+		$webhook = array( 'id' => 'hook', 'url' => 'https://example.com/hook', 'service_id' => 'webhook_hook', 'full_id' => 'webhook_hook_bd3e42731ab5f9a285c8aa64442b8f9a', 'active' => true, 'display_name' => 'Edited' );
 		$cases   = array(
 			'remove_account array'                 => array( 'remove_account', array( 'account_id' => array( 'x' ) ) ),
 			'remove_account true'                  => array( 'remove_account', array( 'account_id' => true ) ),
@@ -237,8 +237,14 @@ class Test_RopAccountIdShape extends WP_UnitTestCase {
 		);
 		foreach ( array( 'empty array' => array(), 'false' => false, 'null' => null, 'empty string' => '', 'zero' => 0 ) as $label => $id ) {
 			$cases[ "edit_account_webhook full_id $label" ]    = array( 'edit_account_webhook', array_merge( $webhook, array( 'full_id' => $id ) ) );
+			$cases[ "edit_account_webhook id $label" ]         = array( 'edit_account_webhook', array_merge( $webhook, array( 'id' => $id ) ) );
 			$cases[ "edit_account_webhook service_id $label" ] = array( 'edit_account_webhook', array_merge( $webhook, array( 'service_id' => $id ) ) );
 		}
+
+		$cases['edit_account_webhook another id']      = array( 'edit_account_webhook', array_merge( $webhook, array( 'id' => 'other' ) ) );
+		$cases['edit_account_webhook another full_id'] = array( 'edit_account_webhook', array_merge( $webhook, array( 'full_id' => 'webhook_other_1' ) ) );
+		unset( $webhook['id'] );
+		$cases['edit_account_webhook without id'] = array( 'edit_account_webhook', $webhook );
 
 		return $cases;
 	}
@@ -253,8 +259,9 @@ class Test_RopAccountIdShape extends WP_UnitTestCase {
 	 */
 	public function test_rejects_an_unusable_request_id( string $route, array $body ): void {
 		$this->send( 'add_account_tw', self::x_body( '1', '1' ) );
+		$this->send( 'add_account_webhook', array( 'id' => 'hook', 'url' => 'https://example.com/hook' ) );
 		$before = get_option( 'rop_data' );
-		$this->assertSame( array( 'twitter_1_1' ), array_keys( $before['active_accounts'] ) );
+		$this->assertSame( array( 'twitter_1_1', 'webhook_hook_bd3e42731ab5f9a285c8aa64442b8f9a' ), array_keys( $before['active_accounts'] ) );
 
 		$response = $this->send( $route, $body );
 
