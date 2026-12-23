@@ -1010,12 +1010,6 @@ parameters:
 			path: includes/admin/services/class-rop-gmb-service.php
 
 		-
-			message: '#^Variable \$account_data might not be defined\.$#'
-			identifier: variable.undefined
-			count: 4
-			path: includes/admin/services/class-rop-gmb-service.php
-
-		-
 			message: '#^Call to an undefined method object\:\:api\(\)\.$#'
 			identifier: method.notFound
 			count: 1
@@ -1660,12 +1654,6 @@ parameters:
 		-
 			message: '#^Strict comparison using \!\=\= between int\<0, max\>\|false and true will always evaluate to true\.$#'
 			identifier: notIdentical.alwaysTrue
-			count: 1
-			path: includes/admin/services/class-rop-vk-service.php
-
-		-
-			message: '#^Variable \$account_data might not be defined\.$#'
-			identifier: variable.undefined
 			count: 1
 			path: includes/admin/services/class-rop-vk-service.php
 
