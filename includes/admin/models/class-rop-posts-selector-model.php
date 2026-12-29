@@ -721,6 +721,20 @@ class Rop_Posts_Selector_Model extends Rop_Model_Abstract {
 	}
 
 	/**
+	 * Check whether the user excluded a post from sharing, or banned it for the account.
+	 *
+	 * @param int    $post_id    The post ID to check.
+	 * @param string $account_id The account ID, or empty to check only the excluded posts.
+	 *
+	 * @return bool
+	 */
+	private function is_excluded_or_blocked( int $post_id, string $account_id ): bool {
+		$excluded = array_merge( $this->get_excluded_posts(), $this->blocked[ $account_id ] ?? array() );
+
+		return in_array( $post_id, wp_parse_id_list( $excluded ), true );
+	}
+
+	/**
 	 * Check whether a post has reached the minimum post age setting.
 	 *
 	 * @param WP_Post $post The post to check.
@@ -783,9 +797,11 @@ class Rop_Posts_Selector_Model extends Rop_Model_Abstract {
 	public function is_post_eligible( $post_id, $account_id = '' ) {
 		$post = get_post( $post_id );
 
-		// The filters may have been saved since the sharing job started.
+		// Settings saved during the sharing job apply. The stored buffer does not: it already lists the due posts.
 		$this->forget_cached_option( $this->namespace );
-		$this->settings = new Rop_Settings_Model();
+		$stored         = new self();
+		$this->settings = $stored->settings;
+		$this->blocked  = $stored->blocked;
 
 		if ( ! $post instanceof WP_Post ) {
 			$eligible = false;
@@ -799,6 +815,7 @@ class Rop_Posts_Selector_Model extends Rop_Model_Abstract {
 			$eligible = in_array( $post->post_status, $allowed_statuses, true )
 				&& $this->is_post_within_maximum_age( $post_id )
 				&& $this->has_reached_minimum_age( $post )
+				&& ! $this->is_excluded_or_blocked( $post->ID, $account_id )
 				&& ( empty( $account_id ) || $this->matches_account_filters( $post_id, $account_id ) );
 		}
 

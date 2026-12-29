@@ -196,20 +196,32 @@ class Test_RopPostFormatQueue extends WP_UnitTestCase {
 	}
 
 	/**
-	 * General settings saved while the sharing job runs apply to its next share, and are kept.
+	 * Settings that exclude a post while the sharing job runs apply to its next share, and are kept.
+	 *
+	 * @param 'keyword filter'|'excluded post'|'banned post' $setting The setting that excludes the post.
+	 *
+	 * @testWith ["keyword filter"]
+	 *           ["excluded post"]
+	 *           ["banned post"]
 	 */
-	public function test_general_settings_saved_during_the_run_apply(): void {
+	public function test_settings_saved_during_the_run_apply( string $setting ): void {
 		$queued_post = $this->queued_posts( self::ACCOUNT )[0];
 		$this->make_first_event_due();
-		$narrowed                     = get_option( 'rop_data' );
-		$narrowed['general_settings'] = array(
-			'keyword_filter'   => get_the_title( $queued_post ),
-			'exclude_keywords' => true,
+		$settings = array(
+			'keyword filter' => array(
+				'general_settings' => array(
+					'keyword_filter'   => get_the_title( $queued_post ),
+					'exclude_keywords' => true,
+				),
+			),
+			'excluded post'  => array( 'general_settings' => array( 'selected_posts' => array( array( 'value' => $queued_post ) ) ) ),
+			'banned post'    => array( 'posts_blocked' => array( self::ACCOUNT => array( $queued_post ) ) ),
 		);
-		$this->save_in_another_request( 'rop_set_key_rop_events_timeline', 'rop_data', $narrowed );
+		$saved    = $settings[ $setting ];
+		$this->save_in_another_request( 'rop_set_key_rop_events_timeline', 'rop_data', array_merge( get_option( 'rop_data' ), $saved ) );
 
 		$this->assertSame( array(), $this->run_sharing_job() );
-		$this->assertSame( $narrowed['general_settings'], get_option( 'rop_data' )['general_settings'] );
+		$this->assertSame( $saved, array_intersect_key( get_option( 'rop_data' ), $saved ) );
 	}
 
 	/**
