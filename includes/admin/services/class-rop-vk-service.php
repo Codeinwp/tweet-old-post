@@ -175,7 +175,7 @@ class Rop_Vk_Service extends Rop_Services_Abstract {
 		$the_id       = $this->decode_account_payload( $accounts_data['id'] );
 		$accounts_array = $this->decode_account_payload( $accounts_data['pages'] ?? null );
 
-		if ( false === $the_id || ! $this->is_complete_page_list( $accounts_array, array( 'id', 'img', 'account', 'user', 'is_company' ) ) ) {
+		if ( ! self::is_account_id( $the_id ) || ! $this->is_complete_page_list( $accounts_array, array( 'id', 'img', 'account', 'user', 'is_company' ) ) ) {
 			return false;
 		}
 

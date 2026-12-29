@@ -265,7 +265,7 @@ class Rop_Mastodon_Service extends Rop_Services_Abstract {
 		$this->logger->info( 'Mastodon accounts verify credentials API response: ' . print_r( $response, true ) );
 		$response = json_decode( $response );
 
-		if ( ! ( $response instanceof \stdClass ) || ! isset( $response->id ) ) {
+		if ( ! ( $response instanceof \stdClass ) || ! self::is_account_id( $response->id ?? null ) ) {
 			$this->logger->alert_error( 'Mastodon accounts verify credentials API Error: ' . print_r( $response, true ) );
 			return false;
 		}
@@ -876,7 +876,10 @@ class Rop_Mastodon_Service extends Rop_Services_Abstract {
 			return false;
 		}
 		$the_id       = $account_data['id'];
-		$account_data = $account_data['pages'];
+		$account_data = $account_data['pages'] ?? null;
+		if ( ! isset( $account_data['credentials']['oauth_token'], $account_data['credentials']['domain'], $account_data['credentials']['consumer_key'], $account_data['credentials']['consumer_secret'] ) ) {
+			return false;
+		}
 
 		$args = array(
 			'oauth_token'     => $account_data['credentials']['oauth_token'],

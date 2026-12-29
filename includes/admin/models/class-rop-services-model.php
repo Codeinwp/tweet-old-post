@@ -449,8 +449,8 @@ class Rop_Services_Model extends Rop_Model_Abstract {
 	/**
 	 * Remove a service from DB.
 	 *
-	 * @param string $service_id The service ID.
-	 * @param string $service The service name.
+	 * @param int|string $service_id The service ID.
+	 * @param string     $service The service name.
 	 *
 	 * @return array<string, RopService|array{}>
 	 * @since   8.0.0

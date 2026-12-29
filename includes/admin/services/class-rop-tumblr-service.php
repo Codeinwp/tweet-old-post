@@ -692,7 +692,7 @@ class Rop_Tumblr_Service extends Rop_Services_Abstract {
 		$the_id         = $this->decode_account_payload( $account_data['id'] );
 		$accounts_array = $this->decode_account_payload( $account_data['pages'] ?? null );
 
-		if ( false === $the_id || ! $this->is_tumblr_page_list( $accounts_array ) ) {
+		if ( ! self::is_account_id( $the_id ) || ! $this->is_tumblr_page_list( $accounts_array ) ) {
 			return false;
 		}
 

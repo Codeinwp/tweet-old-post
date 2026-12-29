@@ -1146,9 +1146,22 @@ abstract class Rop_Services_Abstract {
 	}
 
 	/**
+	 * Check that an id can be part of a stored key: a non-empty string or an integer.
+	 *
+	 * @param mixed $id The id.
+	 * @return bool
+	 *
+	 * @phpstan-assert-if-true non-empty-string|int $id
+	 */
+	public static function is_account_id( $id ) {
+		return is_int( $id ) || ( is_string( $id ) && '' !== $id );
+	}
+
+	/**
 	 * Check that a decoded page list holds at least one page, and that every page has the given keys.
 	 *
 	 * A key may hold null. The services read each key, so a missing key gives a broken account.
+	 * The page id is part of the stored account key, so it must also be a usable id.
 	 *
 	 * @param mixed        $pages The decoded page list.
 	 * @param list<string> $keys  The keys every page must have.
@@ -1169,6 +1182,9 @@ abstract class Rop_Services_Abstract {
 				if ( ! array_key_exists( $key, $page ) ) {
 					return false;
 				}
+			}
+			if ( in_array( 'id', $keys, true ) && ! self::is_account_id( $page['id'] ) ) {
+				return false;
 			}
 		}
 
