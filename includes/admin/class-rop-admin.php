@@ -1611,7 +1611,6 @@ class Rop_Admin {
 		$logger          = new Rop_Logger();
 		$service_factory = new Rop_Services_Factory();
 		$posts_selector_model = new Rop_Posts_Selector_Model();
-		$refresh_rop_data = false;
 		$revive_network_active = false;
 
 		if ( class_exists( 'Revive_Network_Rop_Post_Helper' ) ) {
@@ -1623,22 +1622,14 @@ class Rop_Admin {
 
 		foreach ( $queue_stack as $account => $events ) {
 
-			if ( strpos( json_encode( $queue_stack ), 'gmb_' ) !== false ) {
-				$refresh_rop_data = true;
-			}
-
 			foreach ( $events as $index => $event ) {
 				/**
 				 * Trigger share if we have an event in the past, and the timestamp of that event is in the last 15mins.
 				 */
 				if ( $event['time'] <= Rop_Scheduler_Model::get_current_time() ) {
 					$posts = $event['posts'];
-					// If current account is not Google My Business, but GMB is active, refresh options data in instance; in case GMB updated it's options(access token)
-					if ( $refresh_rop_data && ( strpos( $account, 'gmb_' ) === false ) ) {
-						$queue->remove_from_queue( $event['time'], $account, true );
-					} else {
-						$queue->remove_from_queue( $event['time'], $account );
-					}
+					// Refresh the options data, so settings or access tokens saved during the run are not overwritten.
+					$queue->remove_from_queue( $event['time'], $account, true );
 
 					if ( ( Rop_Scheduler_Model::get_current_time() - $event['time'] ) < ( 15 * MINUTE_IN_SECONDS ) ) {
 						$account_data = $services_model->find_account( $account );
@@ -1654,7 +1645,7 @@ class Rop_Admin {
 									continue;
 								}
 
-								if ( ! $posts_selector_model->is_post_eligible( $post ) ) {
+								if ( ! $posts_selector_model->is_post_eligible( $post, $account ) ) {
 									$logger->info( ucfirst( $account_data['service'] ) . ': ' . Rop_I18n::get_labels( 'sharing.post_not_eligible' ), array( 'extra' => array( 'post_id' => $post ) ) );
 									continue;
 								}
@@ -1702,7 +1693,7 @@ class Rop_Admin {
 									}
 								}
 
-								$posts_selector_model->update_buffer( $account, $post_data['post_id'] );
+								$posts_selector_model->update_buffer( $account, $post_data['post_id'], true );
 
 								if ( $response === true ) {
 									update_option( 'rop_last_post_shared', $post_shared );
