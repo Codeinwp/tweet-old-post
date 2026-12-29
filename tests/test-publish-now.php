@@ -1501,6 +1501,84 @@ class Test_RopPublishNow extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Create a post through REST.
+	 *
+	 * @param string               $status The post status.
+	 * @param array<string, mixed> $meta   The meta to save with it.
+	 *
+	 * @return WP_REST_Response
+	 */
+	private function rest_create_post( string $status, array $meta ): WP_REST_Response {
+		$create = new WP_REST_Request( 'POST', '/wp/v2/posts' );
+		$create->set_body_params(
+			array(
+				'title'   => 'REST test',
+				'content' => 'x',
+				'status'  => $status,
+				'meta'    => $meta,
+			)
+		);
+
+		return rest_do_request( $create );
+	}
+
+	/**
+	 * Creating a published post through REST queues the share it asks for, and
+	 * leaves the selection closed to other writers afterwards.
+	 */
+	public function test_rest_create_of_published_post_queues_the_share(): void {
+		( new Rop_Admin() )->register_meta();
+
+		$response = $this->rest_create_post( 'publish', array( 'rop_publish_now' => 'yes' ) );
+
+		$this->assertSame( 201, $response->get_status() );
+		$post_id = $response->get_data()['id'];
+		$this->assertSame( 'yes', get_post_meta( $post_id, 'rop_publish_now', true ) );
+		$this->assertSame( 'queued', get_post_meta( $post_id, 'rop_publish_now_status', true ) );
+		$this->assertArrayHasKey( Rop_InitAccounts::get_account_id(), ( new Rop_Queue_Model() )->build_queue_publish_now() );
+		$this->assertFalse( current_user_can( 'edit_post_meta', $post_id, 'rop_publish_now' ) );
+	}
+
+	/**
+	 * Creating a published post through REST shares only to the accounts it names.
+	 */
+	public function test_rest_create_of_published_post_shares_to_the_named_accounts(): void {
+		( new Rop_Admin() )->register_meta();
+		$extra = $this->connect_extra_accounts();
+
+		$response = $this->rest_create_post(
+			'publish',
+			array(
+				'rop_publish_now'          => 'yes',
+				'rop_publish_now_accounts' => array( $extra[0] => '' ),
+			)
+		);
+
+		$this->assertSame( 201, $response->get_status() );
+		$this->assertSame( array( $extra[0] ), array_keys( ( new Rop_Queue_Model() )->build_queue_publish_now() ) );
+	}
+
+	/**
+	 * Share status and history sent with a new post are ignored, not refused.
+	 */
+	public function test_rest_create_ignores_share_status_and_history(): void {
+		( new Rop_Admin() )->register_meta();
+
+		$response = $this->rest_create_post(
+			'draft',
+			array(
+				'rop_publish_now_status'  => 'done',
+				'rop_publish_now_history' => array(),
+			)
+		);
+
+		$this->assertSame( 201, $response->get_status() );
+		$post_id = $response->get_data()['id'];
+		$this->assertFalse( metadata_exists( 'post', $post_id, 'rop_publish_now_status' ) );
+		$this->assertFalse( metadata_exists( 'post', $post_id, 'rop_publish_now_history' ) );
+	}
+
+	/**
 	 * Saving stale values through the classic Custom Fields box does not undo a queued share.
 	 */
 	public function test_custom_fields_save_keeps_the_pending_share(): void {

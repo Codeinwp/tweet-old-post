@@ -30,7 +30,7 @@ class Rop_Admin {
 	private static $instant_share_accounts = null;
 
 	/**
-	 * Instant share meta a REST post update saves, keyed by post ID.
+	 * Instant share meta a REST post request saves, keyed by post ID.
 	 *
 	 * @var array<int, array<string, mixed>>
 	 */
@@ -1317,7 +1317,7 @@ class Rop_Admin {
 
 
 	/**
-	 * Keep the instant share state the server owns out of REST post updates.
+	 * Keep the instant share state the server owns out of REST post requests.
 	 *
 	 * The block editor saves every registered meta key as it was when the editor
 	 * loaded, which would undo a share queued or sent since. The status and the
@@ -1336,7 +1336,7 @@ class Rop_Admin {
 		$post_id  = absint( $request->get_param( 'id' ) );
 		$callback = $handler['callback'] ?? null;
 
-		if ( ! is_array( $meta ) || ! $post_id || ! is_array( $callback ) || ! $callback[0] instanceof WP_REST_Posts_Controller ) {
+		if ( ! is_array( $meta ) || ! is_array( $callback ) || ! $callback[0] instanceof WP_REST_Posts_Controller ) {
 			return $response;
 		}
 
@@ -1344,7 +1344,7 @@ class Rop_Admin {
 			'rop_publish_now_status'  => true,
 			'rop_publish_now_history' => true,
 		);
-		if ( 'publish' === get_post_status( $post_id ) ) {
+		if ( $post_id && 'publish' === get_post_status( $post_id ) ) {
 			$server_owned['rop_publish_now']          = true;
 			$server_owned['rop_publish_now_accounts'] = true;
 		}
@@ -1352,12 +1352,57 @@ class Rop_Admin {
 		$meta = array_diff_key( $meta, $server_owned );
 		$request->set_param( 'meta', $meta );
 
+		// A new post has no ID yet; keep_created_post_selection() handles it.
+		if ( $post_id ) {
+			self::keep_rest_selection( $post_id, $meta );
+		}
+
+		return $response;
+	}
+
+	/**
+	 * Watch the REST requests that create posts of a type.
+	 *
+	 * @param string $post_type The registered post type.
+	 *
+	 * @return void
+	 */
+	public function watch_created_posts( $post_type ): void {
+		add_action( 'rest_insert_' . $post_type, array( $this, 'keep_created_post_selection' ), 10, 3 );
+	}
+
+	/**
+	 * Let the REST request that creates a post save its instant share selection.
+	 *
+	 * Core saves the meta after inserting the post, which may already be published.
+	 *
+	 * @param WP_Post                               $post     The inserted or updated post.
+	 * @param WP_REST_Request<array<string, mixed>> $request  The request.
+	 * @param bool                                  $creating Whether the request creates the post.
+	 *
+	 * @return void
+	 */
+	public function keep_created_post_selection( $post, $request, $creating ): void {
+		$meta = $request->get_param( 'meta' );
+
+		if ( $creating && is_array( $meta ) ) {
+			self::keep_rest_selection( $post->ID, $meta );
+		}
+	}
+
+	/**
+	 * Remember the instant share selection a REST request saves for a post.
+	 *
+	 * @param int                  $post_id The post ID.
+	 * @param array<string, mixed> $meta    The meta of the request.
+	 *
+	 * @return void
+	 */
+	private static function keep_rest_selection( int $post_id, array $meta ): void {
 		$selection = array_intersect_key( $meta, array_flip( array( 'rop_publish_now', 'rop_publish_now_accounts' ) ) );
 		if ( $selection ) {
 			self::$rest_selection[ $post_id ] = $selection;
 		}
-
-		return $response;
 	}
 
 	/**
@@ -2427,10 +2472,10 @@ class Rop_Admin {
 			return current_user_can( 'edit_posts' );
 		};
 
-		// Only share requests and the cron write these; a REST update has them removed.
+		// Only share requests and the cron write these; a REST request has them removed.
 		$auth_server_owned = '__return_false';
 
-		// A published post's selection is set by share requests, or by the REST update that publishes it.
+		// A published post's selection is set by share requests, or by the REST request that publishes it.
 		$auth_share_selection = static function ( $allowed, $meta_key, $post_id ): bool {
 			return current_user_can( 'edit_posts' ) && ( 'publish' !== get_post_status( $post_id ) || isset( self::$rest_selection[ $post_id ] ) );
 		};
