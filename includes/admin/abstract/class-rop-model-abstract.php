@@ -87,7 +87,8 @@ abstract class Rop_Model_Abstract {
 		}
 
 		if ( $refresh ) {
-				  $this->data = get_option( 'rop_data' );
+			$this->forget_cached_option( 'rop_data' );
+			$this->data = get_option( 'rop_data', array() );
 		}
 
 		$this->data[ $key ] = apply_filters( 'rop_set_key_' . $key, $value );
@@ -95,6 +96,18 @@ abstract class Rop_Model_Abstract {
 		return update_option( $this->namespace, $this->data, false );
 	}
 
+	/**
+	 * Make the next read of an option return what other requests have saved since this one cached it.
+	 *
+	 * @param non-falsy-string $option The option name.
+	 *
+	 * @return void
+	 */
+	protected function forget_cached_option( string $option ): void {
+		wp_cache_delete( $option, 'options' );
+		// Holds the option instead when it is autoloaded.
+		wp_cache_delete( 'alloptions', 'options' );
+	}
 
 	/**
 	 * This method will treat the exception that may exist in Linkedin service account key.

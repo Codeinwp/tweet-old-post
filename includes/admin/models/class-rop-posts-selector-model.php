@@ -433,7 +433,7 @@ class Rop_Posts_Selector_Model extends Rop_Model_Abstract {
 	private function matches_account_filters( $post_id, $account_id ) {
 		$tax_queries = $this->apply_post_format_filters( $this->get_filter_post_format( $account_id ) );
 		$args        = $this->build_query_args( $this->build_post_types(), $tax_queries, array() );
-		// Age limits are checked by is_post_eligible(), with a different boundary.
+		// is_post_eligible() checks the age limits.
 		unset( $args['date_query'] );
 		$args['post__in'] = array( $post_id );
 
@@ -702,11 +702,11 @@ class Rop_Posts_Selector_Model extends Rop_Model_Abstract {
 				),
 			);
 		}
-		$min_age = $this->settings->get_minimum_post_age();
-		if ( ! empty( $min_age ) ) {
-			$args['date_query'][]['before'] = date( 'Y-m-d', strtotime( '-' . $this->settings->get_minimum_post_age() . ' days' ) );
+		$min_age_date = $this->get_post_age_date( $this->settings->get_minimum_post_age() );
+		if ( ! empty( $min_age_date ) ) {
+			$args['date_query'][]['before'] = $min_age_date;
 		}
-		$max_age_date = $this->get_maximum_post_age_date();
+		$max_age_date = $this->get_post_age_date( $this->settings->get_maximum_post_age() );
 		if ( ! empty( $max_age_date ) ) {
 			$args['date_query'][]['after'] = $max_age_date;
 		}
@@ -721,18 +721,32 @@ class Rop_Posts_Selector_Model extends Rop_Model_Abstract {
 	}
 
 	/**
-	 * Utility method to get the maximum post age date.
+	 * Check whether a post has reached the minimum post age setting.
 	 *
-	 * @return ''|non-falsy-string The boundary date in `Y-m-d` format, or an empty string when no maximum age is set.
+	 * @param WP_Post $post The post to check.
+	 *
+	 * @return bool True when no minimum age is set or the post is old enough.
+	 */
+	private function has_reached_minimum_age( WP_Post $post ): bool {
+		$min_age_date = $this->get_post_age_date( $this->settings->get_minimum_post_age() );
+
+		return empty( $min_age_date ) || strtotime( $post->post_date ) < strtotime( $min_age_date );
+	}
+
+	/**
+	 * Utility method to get the boundary date of a post age limit.
+	 *
+	 * @param int $age_limit The limit in days, or 0 when it is not set.
+	 *
+	 * @return ''|non-falsy-string The boundary date in `Y-m-d` format, or an empty string when there is no limit.
 	 * @access  private
 	 */
-	private function get_maximum_post_age_date() {
-		$max_age = $this->settings->get_maximum_post_age();
-		if ( empty( $max_age ) ) {
+	private function get_post_age_date( int $age_limit ) {
+		if ( empty( $age_limit ) ) {
 			return '';
 		}
 
-		return date( 'Y-m-d', strtotime( '-' . $max_age . ' days' ) );
+		return date( 'Y-m-d', strtotime( '-' . $age_limit . ' days' ) );
 	}
 
 	/**
@@ -744,7 +758,7 @@ class Rop_Posts_Selector_Model extends Rop_Model_Abstract {
 	 * @access  public
 	 */
 	public function is_post_within_maximum_age( $post_id ) {
-		$max_age_date = $this->get_maximum_post_age_date();
+		$max_age_date = $this->get_post_age_date( $this->settings->get_maximum_post_age() );
 		if ( empty( $max_age_date ) ) {
 			return true;
 		}
@@ -769,6 +783,10 @@ class Rop_Posts_Selector_Model extends Rop_Model_Abstract {
 	public function is_post_eligible( $post_id, $account_id = '' ) {
 		$post = get_post( $post_id );
 
+		// The filters may have been saved since the sharing job started.
+		$this->forget_cached_option( $this->namespace );
+		$this->settings = new Rop_Settings_Model();
+
 		if ( ! $post instanceof WP_Post ) {
 			$eligible = false;
 		} else {
@@ -780,6 +798,7 @@ class Rop_Posts_Selector_Model extends Rop_Model_Abstract {
 
 			$eligible = in_array( $post->post_status, $allowed_statuses, true )
 				&& $this->is_post_within_maximum_age( $post_id )
+				&& $this->has_reached_minimum_age( $post )
 				&& ( empty( $account_id ) || $this->matches_account_filters( $post_id, $account_id ) );
 		}
 

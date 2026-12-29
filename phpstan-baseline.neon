@@ -199,12 +199,6 @@ parameters:
 			path: includes/admin/class-rop-admin.php
 
 		-
-			message: '#^Parameter \#1 \$haystack of function strpos expects string, string\|false given\.$#'
-			identifier: argument.type
-			count: 1
-			path: includes/admin/class-rop-admin.php
-
-		-
 			message: '#^Parameter \#1 \$post of function get_post_type expects int\|WP_Post\|null, int\|string given\.$#'
 			identifier: argument.type
 			count: 1
@@ -670,7 +664,7 @@ parameters:
 		-
 			message: '#^Parameter \#2 \$timestamp of function date expects int, int\|false given\.$#'
 			identifier: argument.type
-			count: 2
+			count: 1
 			path: includes/admin/models/class-rop-posts-selector-model.php
 
 		-

@@ -108,7 +108,7 @@ class Test_RopSelectorTaxonomies extends WP_UnitTestCase {
 		define( 'ICL_SITEPRESS_VERSION', '5.0.0' );
 		$this->load_wpml_stub();
 		$this->save_french_account();
-		$post_id   = self::factory()->post->create();
+		$post_id   = self::factory()->post->create( array( 'post_date' => gmdate( 'Y-m-d H:i:s', strtotime( '-2 months' ) ) ) );
 		$languages = $this->record_language_switches();
 
 		$this->assertTrue( ( new Rop_Posts_Selector_Model() )->is_post_eligible( $post_id, 'twitter_1_2' ) );

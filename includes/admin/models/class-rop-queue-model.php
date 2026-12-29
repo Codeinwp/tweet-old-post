@@ -33,6 +33,11 @@ class Rop_Queue_Model extends Rop_Model_Abstract {
 	 */
 	protected $logger;
 	/**
+	 * How often to retry clearing an account while other requests save the queue.
+	 */
+	const CLEAR_ATTEMPTS = 10;
+
+	/**
 	 * Holds the queue namespace.
 	 *
 	 * @since   8.0.0
@@ -772,16 +777,54 @@ class Rop_Queue_Model extends Rop_Model_Abstract {
 	 * @access  public
 	 */
 	public function clear_queue( $account_id = false ) {
-		if ( empty( $account_id ) ) {
-			$this->queue = array();
-		} else {
-			// Another request may have saved other accounts' queues since this model was loaded.
-			wp_cache_delete( $this->namespace, 'options' );
-			$this->data = get_option( $this->namespace, array() );
-			$this->load_queue();
-			$this->queue[ $account_id ] = array();
+		if ( ! empty( $account_id ) ) {
+			$this->clear_account_queue( $account_id );
+			return;
 		}
+
+		$this->queue = array();
 		$this->set( 'queue', $this->queue );
+	}
+
+	/**
+	 * Empty one account's queue, keeping what other requests save for the other accounts.
+	 *
+	 * The write only succeeds on the value it was based on; otherwise it starts again from the new one.
+	 *
+	 * @param string $account_id The account ID.
+	 *
+	 * @return void
+	 */
+	private function clear_account_queue( string $account_id ): void {
+		global $wpdb;
+
+		for ( $attempt = 0; $attempt < self::CLEAR_ATTEMPTS; $attempt++ ) {
+			$stored     = (string) $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", $this->namespace ) );
+			$data       = maybe_unserialize( $stored );
+			$this->data = is_array( $data ) ? $data : array();
+			$this->load_queue();
+			if ( empty( $this->queue[ $account_id ] ) ) {
+				break;
+			}
+
+			$this->queue[ $account_id ] = array();
+
+			$this->data[ $this->queue_namespace ] = apply_filters( 'rop_set_key_' . $this->queue_namespace, $this->queue );
+
+			$updated = $wpdb->update(
+				$wpdb->options,
+				array( 'option_value' => maybe_serialize( $this->data ) ),
+				array(
+					'option_name'  => $this->namespace,
+					'option_value' => $stored,
+				)
+			);
+			if ( 0 !== $updated ) {
+				break;
+			}
+		}
+
+		$this->forget_cached_option( $this->namespace );
 	}
 
 	/**

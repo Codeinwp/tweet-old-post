@@ -163,6 +163,7 @@ class Test_RopPostFormatQueue extends WP_UnitTestCase {
 				),
 				array( 'post_title' => 'An outdated post' ),
 			),
+			'minimum age'     => array( array(), array( 'post_date' => gmdate( 'Y-m-d H:i:s' ) ) ),
 		);
 	}
 
@@ -177,6 +178,38 @@ class Test_RopPostFormatQueue extends WP_UnitTestCase {
 		$loaded_before->clear_queue( self::ACCOUNT );
 
 		$this->assertSame( $this->category_posts[0], $this->queued_posts( self::OTHER_ACCOUNT )[0] );
+	}
+
+	/**
+	 * Clearing one account keeps what another request saves for the other account during the clear.
+	 */
+	public function test_clearing_an_account_keeps_queue_saved_during_the_clear(): void {
+		$this->assertNotEmpty( $this->queued_posts( self::ACCOUNT ) );
+		$expected                                 = get_option( 'rop_queue' );
+		$expected['queue'][ self::OTHER_ACCOUNT ] = array( array( $this->category_posts[0] ) );
+		$this->save_in_another_request( 'rop_set_key_queue', 'rop_queue', $expected );
+
+		( new Rop_Queue_Model() )->clear_queue( self::ACCOUNT );
+
+		$expected['queue'][ self::ACCOUNT ] = array();
+		$this->assertSame( $expected, get_option( 'rop_queue' ) );
+	}
+
+	/**
+	 * General settings saved while the sharing job runs apply to its next share, and are kept.
+	 */
+	public function test_general_settings_saved_during_the_run_apply(): void {
+		$queued_post = $this->queued_posts( self::ACCOUNT )[0];
+		$this->make_first_event_due();
+		$narrowed                     = get_option( 'rop_data' );
+		$narrowed['general_settings'] = array(
+			'keyword_filter'   => get_the_title( $queued_post ),
+			'exclude_keywords' => true,
+		);
+		$this->save_in_another_request( 'rop_set_key_rop_events_timeline', 'rop_data', $narrowed );
+
+		$this->assertSame( array(), $this->run_sharing_job() );
+		$this->assertSame( $narrowed['general_settings'], get_option( 'rop_data' )['general_settings'] );
 	}
 
 	/**
@@ -257,16 +290,50 @@ class Test_RopPostFormatQueue extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Make the account's first event due, run the sharing job, and stop it before the network request.
+	 * Save an option as another request would, unseen by this one's cache, when a hook first runs.
+	 *
+	 * @param string               $hook   The filter to save on.
+	 * @param string               $option The option name.
+	 * @param array<string, mixed> $value  The option value.
+	 */
+	private function save_in_another_request( string $hook, string $option, array $value ): void {
+		$save = static function ( $filtered ) use ( &$save, $hook, $option, $value ) {
+			global $wpdb;
+			remove_filter( $hook, $save );
+			$wpdb->update( $wpdb->options, array( 'option_value' => serialize( $value ) ), array( 'option_name' => $option ) );
+
+			return $filtered;
+		};
+		add_filter( $hook, $save );
+	}
+
+	/**
+	 * Make the account's first event due and run the sharing job.
 	 *
 	 * @return list<int> Posts that reached sharing.
 	 */
 	private function run_due_share(): array {
+		$this->make_first_event_due();
+
+		return $this->run_sharing_job();
+	}
+
+	/**
+	 * Move the account's first event to a minute ago.
+	 */
+	private function make_first_event_due(): void {
 		$scheduler = new Rop_Scheduler_Model();
 		$events    = $scheduler->get_upcoming_events( self::ACCOUNT );
 		$events[0] = Rop_Scheduler_Model::get_current_time() - MINUTE_IN_SECONDS;
 		$scheduler->update_timeline( $events, self::ACCOUNT );
+	}
 
+	/**
+	 * Run the sharing job, and stop it before the network request.
+	 *
+	 * @return list<int> Posts that reached sharing.
+	 */
+	private function run_sharing_job(): array {
 		$shared = array();
 		add_action(
 			'rop_before_prepare_post',
