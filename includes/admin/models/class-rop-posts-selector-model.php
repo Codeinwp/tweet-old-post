@@ -15,6 +15,7 @@
  * @phpstan-type TaxQueryClause array{relation: 'AND'|'OR', taxonomy: mixed, terms: mixed, include_children: true, operator: 'IN'|'NOT IN'}
  *
  * @phpstan-import-type RopSelectedPostType from Rop_Settings_Model
+ * @phpstan-import-type RopPostFormat from Rop_Post_Format_Model
  */
 class Rop_Posts_Selector_Model extends Rop_Model_Abstract {
 
@@ -350,50 +351,14 @@ class Rop_Posts_Selector_Model extends Rop_Model_Abstract {
 	 * @see Rop_Queue_Model::get_queue For how this function is getting used
 	 */
 	public function select( $account_id = false ) {
-		$post_types      = $this->build_post_types();
-		$global_settings = new Rop_Global_Settings();
+		$post_types  = $this->build_post_types();
+		$post_format = $this->get_filter_post_format( $account_id );
+		$tax_queries = $this->apply_post_format_filters( $post_format );
 
-		// Reset per-account overrides so they never leak between accounts.
-		$this->post_format_keyword_override = null;
-
-		// Taxonomy: Post Format new option
-		if ( $global_settings->license_type() > 0 && $global_settings->license_type() !== 7 && ! empty( $account_id ) ) {
-			$parts             = explode( '_', $account_id );
-			$service           = $parts[0];
-			$post_format_model = new Rop_Post_Format_Model( $service );
-			$post_format       = $post_format_model->get_post_format( $account_id );
-
-			if ( ( function_exists( 'icl_object_id' ) || class_exists( 'TRP_Translate_Press' ) ) && ! empty( $post_format['wpml_language'] ) ) {
-				$wpml_current_lang = $this->get_current_language();
-				// changes the language of global query to use the specfied language for the account.
-				$this->switch_language( $post_format['wpml_language'] );
-			}
-
-			$custom_data = array();
-			if ( isset( $post_format['taxonomy_filter'] ) && ! empty( $post_format['taxonomy_filter'] ) ) {
-
-				$custom_data['taxonomies'] = $post_format['taxonomy_filter'];
-				if ( isset( $post_format['exclude_taxonomies'] ) ) {
-					$custom_data['exclude'] = filter_var( $post_format['exclude_taxonomies'], FILTER_VALIDATE_BOOLEAN );
-				} else {
-					$custom_data['exclude'] = false;
-				}
-			}
-
-			$tax_queries = $this->build_tax_query( $custom_data );
-
-			// Per-account keyword filter (overrides the global one when set).
-			if ( isset( $post_format['keyword_filter'] ) && '' !== trim( (string) $post_format['keyword_filter'] ) ) {
-				$keywords = Rop_Settings_Model::parse_keyword_string( $post_format['keyword_filter'] );
-				if ( ! empty( $keywords ) ) {
-					$this->post_format_keyword_override = array(
-						'keywords' => $keywords,
-						'exclude'  => isset( $post_format['exclude_keywords'] ) ? filter_var( $post_format['exclude_keywords'], FILTER_VALIDATE_BOOLEAN ) : true,
-					);
-				}
-			}
-		} else {
-			$tax_queries = $this->build_tax_query();
+		if ( ( function_exists( 'icl_object_id' ) || class_exists( 'TRP_Translate_Press' ) ) && ! empty( $post_format['wpml_language'] ) ) {
+			$wpml_current_lang = $this->get_current_language();
+			// changes the language of global query to use the specfied language for the account.
+			$this->switch_language( $post_format['wpml_language'] );
 		}
 
 		try {
@@ -403,6 +368,87 @@ class Rop_Posts_Selector_Model extends Rop_Model_Abstract {
 				// Sets WP language back to what user set it.
 				$this->restore_language( $wpml_current_lang );
 			}
+		}
+	}
+
+	/**
+	 * Get the post format whose filters apply to an account.
+	 *
+	 * @param string|false $account_id The account ID, or false for no account.
+	 *
+	 * @return RopPostFormat|array{} Empty when there is no account or the plan has no per-account filters.
+	 */
+	private function get_filter_post_format( $account_id ) {
+		$license_type = ( new Rop_Global_Settings() )->license_type();
+		if ( $license_type <= 0 || 7 === $license_type || empty( $account_id ) ) {
+			return array();
+		}
+
+		$service = explode( '_', $account_id )[0];
+
+		return ( new Rop_Post_Format_Model( $service ) )->get_post_format( $account_id );
+	}
+
+	/**
+	 * Set the keyword override and build the taxonomies query from a post format.
+	 *
+	 * Filters the post format does not define fall back to the general settings.
+	 *
+	 * @param RopPostFormat|array{} $post_format The post format to read the filters from.
+	 *
+	 * @return array<int|string, 'AND'|'OR'|TaxQueryClause>
+	 */
+	private function apply_post_format_filters( array $post_format ) {
+		// Reset per-account overrides so they never leak between accounts.
+		$this->post_format_keyword_override = null;
+
+		$keywords = Rop_Settings_Model::parse_keyword_string( $post_format['keyword_filter'] ?? '' );
+		if ( ! empty( $keywords ) ) {
+			$this->post_format_keyword_override = array(
+				'keywords' => $keywords,
+				'exclude'  => filter_var( $post_format['exclude_keywords'] ?? true, FILTER_VALIDATE_BOOLEAN ),
+			);
+		}
+
+		if ( empty( $post_format['taxonomy_filter'] ) ) {
+			return $this->build_tax_query();
+		}
+
+		return $this->build_tax_query(
+			array(
+				'taxonomies' => $post_format['taxonomy_filter'],
+				'exclude'    => filter_var( $post_format['exclude_taxonomies'] ?? false, FILTER_VALIDATE_BOOLEAN ),
+			)
+		);
+	}
+
+	/**
+	 * Check whether the account's current filters still select a post.
+	 *
+	 * @param int    $post_id The post ID to check.
+	 * @param string $account_id The account ID.
+	 *
+	 * @return bool
+	 */
+	private function matches_account_filters( $post_id, $account_id ) {
+		$tax_queries = $this->apply_post_format_filters( $this->get_filter_post_format( $account_id ) );
+		$args        = $this->build_query_args( $this->build_post_types(), $tax_queries, array() );
+		// Age limits are checked by is_post_eligible(), with a different boundary.
+		unset( $args['date_query'] );
+		$args['post__in'] = array( $post_id );
+
+		if ( ! function_exists( 'icl_object_id' ) && ! class_exists( 'TRP_Translate_Press' ) ) {
+			return ! empty( $this->query_with_keywords( $args ) );
+		}
+
+		$current_language = $this->get_current_language();
+		// Queued posts are in this language, see rop_wpml_id().
+		$this->switch_language( $this->get_account_language( $account_id ) );
+
+		try {
+			return ! empty( $this->query_with_keywords( $args ) );
+		} finally {
+			$this->restore_language( $current_language );
 		}
 	}
 
@@ -491,37 +537,7 @@ class Rop_Posts_Selector_Model extends Rop_Model_Abstract {
 
 		$exclude = $this->build_exclude( $account_id, $excluded_by_user );
 
-		$args = $this->build_query_args( $post_types, $tax_queries, $exclude );
-
-		/**
-		 * Optional keyword filtering on post title/content. Only active when the
-		 * user has entered keywords; otherwise the query is untouched. A per-account
-		 * (post format) filter takes precedence over the global one. The filter is
-		 * added only around this query and guarded by a custom query var so no other
-		 * query is ever affected.
-		 */
-		if ( is_array( $this->post_format_keyword_override ) ) {
-			$keywords        = $this->post_format_keyword_override['keywords'];
-			$exclude_keyword = ! empty( $this->post_format_keyword_override['exclude'] );
-		} else {
-			$keywords        = $this->settings->get_keyword_filter();
-			$exclude_keyword = $this->settings->get_exclude_keywords();
-		}
-		if ( ! empty( $keywords ) ) {
-			$args['rop_keyword_filter'] = array(
-				'keywords' => $keywords,
-				'exclude'  => $exclude_keyword,
-			);
-			add_filter( 'posts_where', array( $this, 'filter_keyword_where' ), 10, 2 );
-		}
-
-		$query = new WP_Query( $args );
-
-		if ( ! empty( $keywords ) ) {
-			remove_filter( 'posts_where', array( $this, 'filter_keyword_where' ), 10 );
-		}
-		// echo $query->request;
-		$posts = $query->posts ?? array();
+		$posts = $this->query_with_keywords( $this->build_query_args( $post_types, $tax_queries, $exclude ) );
 
 		/**
 		 * Exclude the ids from the excluded array.
@@ -558,6 +574,45 @@ class Rop_Posts_Selector_Model extends Rop_Model_Abstract {
 		}
 
 		return $posts;
+	}
+
+	/**
+	 * Run a posts query with the active keyword filter.
+	 *
+	 * @param array<string, mixed> $args The query arguments, returning post IDs.
+	 *
+	 * @return array<int, int>
+	 */
+	private function query_with_keywords( array $args ) {
+		/**
+		 * Optional keyword filtering on post title/content. Only active when the
+		 * user has entered keywords; otherwise the query is untouched. A per-account
+		 * (post format) filter takes precedence over the global one. The filter is
+		 * added only around this query and guarded by a custom query var so no other
+		 * query is ever affected.
+		 */
+		if ( is_array( $this->post_format_keyword_override ) ) {
+			$keywords        = $this->post_format_keyword_override['keywords'];
+			$exclude_keyword = ! empty( $this->post_format_keyword_override['exclude'] );
+		} else {
+			$keywords        = $this->settings->get_keyword_filter();
+			$exclude_keyword = $this->settings->get_exclude_keywords();
+		}
+		if ( ! empty( $keywords ) ) {
+			$args['rop_keyword_filter'] = array(
+				'keywords' => $keywords,
+				'exclude'  => $exclude_keyword,
+			);
+			add_filter( 'posts_where', array( $this, 'filter_keyword_where' ), 10, 2 );
+		}
+
+		$query = new WP_Query( $args );
+
+		if ( ! empty( $keywords ) ) {
+			remove_filter( 'posts_where', array( $this, 'filter_keyword_where' ), 10 );
+		}
+		// echo $query->request;
+		return wp_parse_id_list( $query->posts ?? array() );
 	}
 
 	/**
@@ -705,12 +760,13 @@ class Rop_Posts_Selector_Model extends Rop_Model_Abstract {
 	/**
 	 * Method to check whether a post is still eligible for sharing.
 	 *
-	 * @param int $post_id The post ID to check.
+	 * @param int    $post_id The post ID to check.
+	 * @param string $account_id The account whose filters must also select the post, or empty to skip that check.
 	 *
 	 * @return bool
 	 * @access  public
 	 */
-	public function is_post_eligible( $post_id ) {
+	public function is_post_eligible( $post_id, $account_id = '' ) {
 		$post = get_post( $post_id );
 
 		if ( ! $post instanceof WP_Post ) {
@@ -722,16 +778,19 @@ class Rop_Posts_Selector_Model extends Rop_Model_Abstract {
 				$allowed_statuses[] = 'inherit';
 			}
 
-			$eligible = in_array( $post->post_status, $allowed_statuses, true ) && $this->is_post_within_maximum_age( $post_id );
+			$eligible = in_array( $post->post_status, $allowed_statuses, true )
+				&& $this->is_post_within_maximum_age( $post_id )
+				&& ( empty( $account_id ) || $this->matches_account_filters( $post_id, $account_id ) );
 		}
 
 		/**
 		 * Filters whether an already queued post is still eligible for sharing.
 		 *
-		 * @param bool $eligible Whether the post is eligible.
-		 * @param int  $post_id  The post ID being checked.
+		 * @param bool   $eligible   Whether the post is eligible.
+		 * @param int    $post_id    The post ID being checked.
+		 * @param string $account_id The account ID, or an empty string when no account was checked.
 		 */
-		return (bool) apply_filters( 'rop_is_post_eligible', $eligible, $post_id );
+		return (bool) apply_filters( 'rop_is_post_eligible', $eligible, $post_id, $account_id );
 	}
 
 	/**
@@ -967,18 +1026,12 @@ class Rop_Posts_Selector_Model extends Rop_Model_Abstract {
 	 */
 	public function rop_wpml_id( $post_id, $account_id = '' ) {
 
-		$default_lang = $this->get_default_language();
-		$lang_code    = '';
+		$lang_code = '';
 
 		$post = $post_id;
 
 		if ( ! empty( $account_id ) ) {
-
-			$post_format_model = new Rop_Post_Format_Model();
-			$rop_account_post_format = $post_format_model->get_post_format( $account_id );
-			// If no language set, use default WPML language
-			$lang_code = ! empty( $rop_account_post_format['wpml_language'] ) ? $rop_account_post_format['wpml_language'] : $default_lang;
-
+			$lang_code = $this->get_account_language( $account_id );
 		}
 
 		if ( is_array( $post_id ) ) {
@@ -1031,21 +1084,28 @@ class Rop_Posts_Selector_Model extends Rop_Model_Abstract {
 	 */
 	public function rop_wpml_link( $url, $account_id ) {
 
-		$default_lang = $this->get_default_language();
-		$lang_code    = '';
+		$lang_code = '';
 
 		if ( ! empty( $account_id ) ) {
-
-			$post_format_model = new Rop_Post_Format_Model();
-			$rop_account_post_format = $post_format_model->get_post_format( $account_id );
-			// If no language set, use default WPML language
-			$lang_code = ! empty( $rop_account_post_format['wpml_language'] ) ? $rop_account_post_format['wpml_language'] : $default_lang;
-
+			$lang_code = $this->get_account_language( $account_id );
 		}
 
 		$wpml_url = $this->converter_permalink( $url, $lang_code );
 
 		return $wpml_url;
+	}
+
+	/**
+	 * Get the language an account shares in.
+	 *
+	 * @param string $account_id The account ID.
+	 *
+	 * @return string The account language, or the site default when none is set.
+	 */
+	private function get_account_language( $account_id ) {
+		$post_format = ( new Rop_Post_Format_Model() )->get_post_format( $account_id );
+
+		return ! empty( $post_format['wpml_language'] ) ? $post_format['wpml_language'] : $this->get_default_language();
 	}
 
 	/**

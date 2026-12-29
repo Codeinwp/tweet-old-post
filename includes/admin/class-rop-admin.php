@@ -1654,7 +1654,7 @@ class Rop_Admin {
 									continue;
 								}
 
-								if ( ! $posts_selector_model->is_post_eligible( $post ) ) {
+								if ( ! $posts_selector_model->is_post_eligible( $post, $account ) ) {
 									$logger->info( ucfirst( $account_data['service'] ) . ': ' . Rop_I18n::get_labels( 'sharing.post_not_eligible' ), array( 'extra' => array( 'post_id' => $post ) ) );
 									continue;
 								}

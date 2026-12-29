@@ -78,10 +78,17 @@ class Rop_Queue_Model extends Rop_Model_Abstract {
 		$this->selector  = new Rop_Posts_Selector_Model();
 		$this->logger    = new Rop_Logger();
 		$this->scheduler = new Rop_Scheduler_Model();
-		$this->queue     = $this->get( $this->queue_namespace );
-		if ( ! is_array( $this->queue ) ) {
-			$this->queue = array();
-		}
+		$this->load_queue();
+	}
+
+	/**
+	 * Load the active queue from the model data.
+	 *
+	 * @return void
+	 */
+	private function load_queue() {
+		$queue       = $this->get( $this->queue_namespace );
+		$this->queue = is_array( $queue ) ? $queue : array();
 	}
 
 	/**
@@ -768,6 +775,10 @@ class Rop_Queue_Model extends Rop_Model_Abstract {
 		if ( empty( $account_id ) ) {
 			$this->queue = array();
 		} else {
+			// Another request may have saved other accounts' queues since this model was loaded.
+			wp_cache_delete( $this->namespace, 'options' );
+			$this->data = get_option( $this->namespace, array() );
+			$this->load_queue();
 			$this->queue[ $account_id ] = array();
 		}
 		$this->set( 'queue', $this->queue );
