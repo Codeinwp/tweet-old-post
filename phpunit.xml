@@ -80,6 +80,9 @@
         <testsuite name="network-post-text">
             <directory>./tests/test-network-post-text.php</directory>
         </testsuite>
+        <testsuite name="post-format-queue">
+            <directory>./tests/test-post-format-queue.php</directory>
+        </testsuite>
         <testsuite name="post-format-max-length">
             <directory>./tests/test-post-format-max-length.php</directory>
         </testsuite>
