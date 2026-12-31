@@ -108,27 +108,36 @@ class Rop_Facebook_Service extends Rop_Services_Abstract {
 			return false;
 		}
 
+		if ( $this->has_invalid_callback() ) {
+			return false;
+		}
+
 		$credentials = $_SESSION['rop_facebook_credentials'];
 
 		try {
 			$api = $this->get_api( $credentials['app_id'], $credentials['secret'] );
 
-			$helper          = $api->getRedirectLoginHelper();
-			$longAccessToken = '';
-			$accessToken     = $helper->getAccessToken( $this->get_legacy_url() );
+			$helper      = $api->getRedirectLoginHelper();
+			$accessToken = $helper->getAccessToken( $this->get_legacy_url() );
 			if ( ! isset( $accessToken ) ) {
 				if ( $helper->getError() ) {
 					$this->error->throw_exception( '401 Unauthorized', $this->error->get_fb_exeption_message( $helper ) );
 				} else {
 					$this->error->throw_exception( '400 Bad Request', 'Bad request' );
 				}
+
+				return false;
 			}
 			$expires         = time() + ( 120 * 24 * 60 * 60 ); // 120 days; 24 hours; 60 minutes; 60 seconds.
 			$longAccessToken = new \Facebook\Authentication\AccessToken( $accessToken, $expires );
 		} catch ( Facebook\Exceptions\FacebookResponseException $e ) {
 			$this->error->throw_exception( '400 Bad Request', 'Graph returned an error: ' . $e->getMessage() );
+
+			return false;
 		} catch ( Facebook\Exceptions\FacebookSDKException $e ) {
 			$this->error->throw_exception( '400 Bad Request', 'Facebook SDK returned an error: ' . $e->getMessage() );
+
+			return false;
 		}
 
 		$token = $longAccessToken->getValue();

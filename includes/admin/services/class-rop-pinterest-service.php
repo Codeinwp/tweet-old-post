@@ -100,6 +100,10 @@ class Rop_Pinterest_Service extends Rop_Services_Abstract {
 			return false;
 		}
 
+		if ( $this->has_invalid_callback() ) {
+			return false;
+		}
+
 		try {
 			$this->request_api_token();
 			parent::authorize();

@@ -85,6 +85,10 @@ class Rop_Tumblr_Service extends Rop_Services_Abstract {
 			return false;
 		}
 
+		if ( $this->has_invalid_callback() ) {
+			return false;
+		}
+
 		$credentials = $_SESSION['rop_tumblr_credentials'];
 		$tmp_token   = $_SESSION['rop_tumblr_request_token'];
 

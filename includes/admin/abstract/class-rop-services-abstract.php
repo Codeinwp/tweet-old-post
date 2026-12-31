@@ -493,6 +493,24 @@ abstract class Rop_Services_Abstract {
 	}
 
 	/**
+	 * Check for a sign-in callback with a parameter that is not text, and log the failed sign-in.
+	 *
+	 * @return bool
+	 */
+	protected function has_invalid_callback() {
+		foreach ( array( 'code', 'state', 'oauth_verifier' ) as $param ) {
+			if ( isset( $_GET[ $param ] ) && ! is_string( $_GET[ $param ] ) ) {
+				/* translators: %s: social network name. */
+				$this->logger->alert_error( sprintf( __( '%s sign-in failed: the network returned an invalid answer. Please try again.', 'tweet-old-post' ), $this->display_name ) );
+
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/**
 	 * Facebook legacy redirect url.
 	 *
 	 * @param string $network The network slug to add to the url.
