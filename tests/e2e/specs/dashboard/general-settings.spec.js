@@ -37,3 +37,31 @@ test.describe( 'Accounts', () => {
         await expect( page.locator('#share_more_than_once').first().isChecked() ).resolves.toBe(false);
 	} );
 } );
+
+test.describe( 'Number of Posts', () => {
+	test( 'zero is corrected to one in the field after saving', async ( { page, admin } ) => {
+		// The field is locked without a Pro license, so the page gets a Business one.
+		await page.route(
+			( url ) => url.searchParams.get( 'page' ) === 'TweetOldPost',
+			async ( route ) => {
+				const response = await route.fetch();
+				const body = ( await response.text() ).replace( /"license_type":"-?\d+"/, '"license_type":"3"' );
+				await route.fulfill( { response, body } );
+			}
+		);
+		await admin.visitAdminPage( '/admin.php?page=TweetOldPost' );
+		await page.getByText( 'General Settings' ).click();
+
+		const field = page.locator( '#no_of_posts' );
+		await expect( field ).toHaveValue( '1' );
+
+		// The arrow stops at the minimum.
+		await page.locator( '.rop-counter-group', { has: field } ).locator( '.down' ).click();
+		await expect( field ).toHaveValue( '1' );
+
+		// A typed value is corrected by the server.
+		await field.fill( '0' );
+		await page.getByRole( 'button', { name: 'Save' } ).click();
+		await expect( field ).toHaveValue( '1' );
+	} );
+} );

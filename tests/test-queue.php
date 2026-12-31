@@ -115,6 +115,38 @@ class Test_RopQueue extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Zero posts per share is corrected to one when it is saved.
+	 *
+	 * @covers Rop_Settings_Model::save_settings
+	 */
+	public function test_zero_number_of_posts_is_saved_as_one() {
+		( new Rop_Logger() )->clear_user_logs();
+		$settings = new Rop_Settings_Model();
+		$settings->save_settings( array( 'number_of_posts' => 0 ) );
+
+		// The same instance, because a new one would also correct the value while reading it.
+		$this->assertSame( 1, $settings->get_number_of_posts() );
+		$this->assertSame( 'At least one posts need to be shared.', ( new Rop_Logger() )->get_logs()[0]['message'] );
+	}
+
+	/**
+	 * A site that saved zero in an older version gets a queue again.
+	 *
+	 * @covers Rop_Settings_Model::get_number_of_posts
+	 */
+	public function test_stored_zero_number_of_posts_does_not_empty_the_queue() {
+		( new Rop_Settings_Model() )->save_settings( array( 'number_of_posts' => 1 ) );
+		$stored = get_option( 'rop_data' );
+		$stored['general_settings']['number_of_posts'] = 0;
+		update_option( 'rop_data', $stored );
+
+		$settings = new Rop_Settings_Model();
+		$this->assertSame( 1, $settings->get_number_of_posts() );
+		$this->assertSame( 1, $settings->get_settings()['number_of_posts'] );
+		$this->assertNotEmpty( ( new Rop_Queue_Model() )->build_queue()[ Rop_InitAccounts::get_account_id() ] );
+	}
+
+	/**
 	 * Testing the queue model.
 	 *
 	 * @since   8.0.0
