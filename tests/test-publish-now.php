@@ -1547,7 +1547,9 @@ class Test_RopPublishNow extends WP_UnitTestCase {
 		remove_all_actions( 'wp_after_insert_post' );
 		add_action( 'post_updated', array( $admin, 'keep_post_before_update' ), 10, 3 );
 		add_action( 'save_post', array( $admin, 'maybe_publish_now_on_save' ), 10, 3 );
-		add_action( 'rest_insert_post', array( $admin, 'queue_created_post' ), 11, 3 );
+		add_action( 'rest_insert_post', array( $admin, 'hold_created_post_share' ), 11, 3 );
+		add_filter( 'rest_request_before_callbacks', array( $admin, 'hold_rest_share' ), 10, 3 );
+		add_filter( 'rest_request_after_callbacks', array( $admin, 'queue_rest_share' ), 10, 3 );
 	}
 
 	/**
@@ -1586,6 +1588,69 @@ class Test_RopPublishNow extends WP_UnitTestCase {
 
 		$this->assertSame( 201, $response->get_status() );
 		$this->assertSame( array( $extra[0] ), array_keys( ( new Rop_Queue_Model() )->build_queue_publish_now() ) );
+	}
+
+	/**
+	 * A REST create that fails on another meta value queues nothing.
+	 *
+	 * @dataProvider data_wordpress_hooks
+	 *
+	 * @param bool $before_wp_5_6 Whether to use the hooks of WordPress < 5.6.
+	 */
+	public function test_failed_rest_create_of_published_post_queues_nothing( bool $before_wp_5_6 ): void {
+		( new Rop_Admin() )->register_meta();
+		if ( $before_wp_5_6 ) {
+			$this->use_hooks_before_wp_5_6();
+		}
+
+		$response = $this->rest_create_post(
+			'publish',
+			array(
+				'rop_publish_now'           => 'yes',
+				'rop_publish_now_accounts'  => array( Rop_InitAccounts::get_account_id() => '' ),
+				'rop_custom_messages_group' => 'invalid',
+			)
+		);
+
+		$this->assertSame( 400, $response->get_status() );
+		$post_ids = get_posts(
+			array(
+				'title'  => 'REST test',
+				'fields' => 'ids',
+			)
+		);
+		$this->assertCount( 1, $post_ids );
+		$this->assertFalse( metadata_exists( 'post', $post_ids[0], 'rop_publish_now_status' ) );
+		$this->assertSame( array(), ( new Rop_Queue_Model() )->build_queue_publish_now() );
+	}
+
+	/**
+	 * A REST request that publishes a draft but fails on another meta value queues nothing.
+	 *
+	 * @dataProvider data_wordpress_hooks
+	 *
+	 * @param bool $before_wp_5_6 Whether to use the hooks of WordPress < 5.6.
+	 */
+	public function test_failed_rest_publish_of_draft_queues_nothing( bool $before_wp_5_6 ): void {
+		( new Rop_Admin() )->register_meta();
+		if ( $before_wp_5_6 ) {
+			$this->use_hooks_before_wp_5_6();
+		}
+		$post_id = self::factory()->post->create( array( 'post_status' => 'draft' ) );
+		update_post_meta( $post_id, 'rop_publish_now', 'yes' );
+		update_post_meta( $post_id, 'rop_publish_now_accounts', array( Rop_InitAccounts::get_account_id() => '' ) );
+
+		$publish = new WP_REST_Request( 'POST', '/wp/v2/posts/' . $post_id );
+		$publish->set_body_params(
+			array(
+				'status' => 'publish',
+				'meta'   => array( 'rop_custom_messages_group' => 'invalid' ),
+			)
+		);
+		$this->assertSame( 400, rest_do_request( $publish )->get_status() );
+
+		$this->assertSame( 'publish', get_post_status( $post_id ) );
+		$this->assertSame( array(), ( new Rop_Queue_Model() )->build_queue_publish_now() );
 	}
 
 	/**

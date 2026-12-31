@@ -44,6 +44,13 @@ class Rop_Admin {
 	private static $posts_before = array();
 
 	/**
+	 * Posts whose share waits for the running REST request to succeed, keyed by request object ID; used on WordPress < 5.6.
+	 *
+	 * @var array<int, array{post_id: int, post_before: WP_Post|null}>
+	 */
+	private static $rest_saves = array();
+
+	/**
 	 * Allowed screen ids used for assets enqueue.
 	 *
 	 * @var array{dashboard: string, exclude: string, publish_now: array<int|string, string>} Array of script vs. page slugs. If page slugs is an array, then an exact match will occur.
@@ -1046,21 +1053,40 @@ class Rop_Admin {
 	 */
 	public function maybe_publish_now_on_save( $post_id, $post, $update ): void {
 		$post_before = isset( self::$posts_before[ $post_id ] ) ? array_pop( self::$posts_before[ $post_id ] ) : null;
-		$selection   = self::$rest_selection[ $post_id ] ?? null;
 
-		self::apply_rest_selection( $post_id );
-		$this->maybe_publish_now_after_insert( $post_id, $post, $update, $post_before );
-
-		// A REST update saves its meta after this hook and still needs the permission.
-		if ( null !== $selection ) {
-			self::$rest_selection[ $post_id ] = $selection;
+		// queue_rest_share() handles it once the request has succeeded.
+		if ( in_array( $post_id, array_column( self::$rest_saves, 'post_id' ), true ) ) {
+			return;
 		}
+
+		$this->maybe_publish_now_after_insert( $post_id, $post, $update, $post_before );
 	}
 
 	/**
-	 * Queue the share of a post created through REST on WordPress < 5.6.
+	 * Hold the share of a post a REST request updates, on WordPress < 5.6.
 	 *
-	 * `save_post` runs before the new post has its selection.
+	 * @param mixed                                 $response The result to send, or null to run the callback.
+	 * @param array<string, mixed>                  $handler  The route handler.
+	 * @param WP_REST_Request<array<string, mixed>> $request  The request.
+	 *
+	 * @return mixed
+	 */
+	public function hold_rest_share( $response, $handler, $request ) {
+		$post_id = absint( $request->get_param( 'id' ) );
+		$post    = $post_id ? get_post( $post_id ) : null;
+
+		if ( $post instanceof WP_Post && 'GET' !== $request->get_method() && self::is_posts_handler( $handler ) ) {
+			self::$rest_saves[ spl_object_id( $request ) ] = array(
+				'post_id'     => $post->ID,
+				'post_before' => $post,
+			);
+		}
+
+		return $response;
+	}
+
+	/**
+	 * Hold the share of a post a REST request creates, on WordPress < 5.6.
 	 *
 	 * @param WP_Post                               $post     The inserted or updated post.
 	 * @param WP_REST_Request<array<string, mixed>> $request  The request.
@@ -1068,11 +1094,48 @@ class Rop_Admin {
 	 *
 	 * @return void
 	 */
-	public function queue_created_post( $post, $request, $creating ): void {
+	public function hold_created_post_share( $post, $request, $creating ): void {
 		if ( $creating && isset( self::$rest_selection[ $post->ID ] ) ) {
-			self::apply_rest_selection( $post->ID );
-			$this->maybe_publish_now( $post->ID, true );
+			self::$rest_saves[ spl_object_id( $request ) ] = array(
+				'post_id'     => $post->ID,
+				'post_before' => null,
+			);
 		}
+	}
+
+	/**
+	 * Queue the share a REST request held, on WordPress < 5.6; a failed request queues nothing.
+	 *
+	 * @param mixed                                 $response The result of the request.
+	 * @param array<string, mixed>                  $handler  The route handler.
+	 * @param WP_REST_Request<array<string, mixed>> $request  The request.
+	 *
+	 * @return mixed
+	 */
+	public function queue_rest_share( $response, $handler, $request ) {
+		$save = self::$rest_saves[ spl_object_id( $request ) ] ?? null;
+		if ( null === $save ) {
+			return $response;
+		}
+
+		$post_id = $save['post_id'];
+		$post    = get_post( $post_id );
+		unset( self::$rest_saves[ spl_object_id( $request ) ] );
+
+		if ( $post instanceof WP_Post && ! is_wp_error( $response ) ) {
+			// WordPress < 5.3 does not save the accounts itself.
+			self::apply_rest_selection( $post_id );
+
+			if ( null === $save['post_before'] ) {
+				// `save_post` already ran for the new post, without its selection.
+				$this->maybe_publish_now( $post_id, true );
+			} else {
+				$this->maybe_publish_now_after_insert( $post_id, $post, true, $save['post_before'] );
+			}
+		}
+		unset( self::$rest_selection[ $post_id ] );
+
+		return $response;
 	}
 
 	/**
@@ -1406,11 +1469,10 @@ class Rop_Admin {
 	 * @return mixed
 	 */
 	public function keep_instant_share_state( $response, $handler, $request ) {
-		$meta     = $request->get_param( 'meta' );
-		$post_id  = absint( $request->get_param( 'id' ) );
-		$callback = $handler['callback'] ?? null;
+		$meta    = $request->get_param( 'meta' );
+		$post_id = absint( $request->get_param( 'id' ) );
 
-		if ( ! is_array( $meta ) || ! is_array( $callback ) || ! $callback[0] instanceof WP_REST_Posts_Controller ) {
+		if ( ! is_array( $meta ) || ! self::is_posts_handler( $handler ) ) {
 			return $response;
 		}
 
@@ -1435,6 +1497,19 @@ class Rop_Admin {
 	}
 
 	/**
+	 * Whether a REST route handler belongs to a posts controller.
+	 *
+	 * @param array<string, mixed> $handler The route handler.
+	 *
+	 * @return bool
+	 */
+	private static function is_posts_handler( array $handler ): bool {
+		$callback = $handler['callback'] ?? null;
+
+		return is_array( $callback ) && $callback[0] instanceof WP_REST_Posts_Controller;
+	}
+
+	/**
 	 * Watch the REST requests that create posts of a type.
 	 *
 	 * @param string $post_type The registered post type.
@@ -1444,7 +1519,7 @@ class Rop_Admin {
 	public function watch_created_posts( $post_type ): void {
 		add_action( 'rest_insert_' . $post_type, array( $this, 'keep_created_post_selection' ), 10, 3 );
 		if ( ! function_exists( 'wp_after_insert_post' ) ) {
-			add_action( 'rest_insert_' . $post_type, array( $this, 'queue_created_post' ), 11, 3 );
+			add_action( 'rest_insert_' . $post_type, array( $this, 'hold_created_post_share' ), 11, 3 );
 		}
 	}
 
