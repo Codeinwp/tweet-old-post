@@ -44,7 +44,7 @@ class Rop_Admin {
 	private static $posts_before = array();
 
 	/**
-	 * Posts whose share waits for the running REST request to succeed, keyed by request object ID; used on WordPress < 5.6.
+	 * Posts whose share waits for the running REST request to succeed, keyed by request object ID.
 	 *
 	 * @var array<int, array{post_id: int, post_before: WP_Post|null}>
 	 */
@@ -993,7 +993,11 @@ class Rop_Admin {
 			return;
 		}
 
-		self::apply_rest_selection( $post->ID );
+		// The share waits until the request has saved everything.
+		if ( self::is_rest_share_held( $post->ID ) ) {
+			return;
+		}
+
 		$this->maybe_publish_now( $post->ID, true, $new_status );
 	}
 
@@ -1055,7 +1059,7 @@ class Rop_Admin {
 		$post_before = isset( self::$posts_before[ $post_id ] ) ? array_pop( self::$posts_before[ $post_id ] ) : null;
 
 		// queue_rest_share() handles it once the request has succeeded.
-		if ( in_array( $post_id, array_column( self::$rest_saves, 'post_id' ), true ) ) {
+		if ( self::is_rest_share_held( $post_id ) ) {
 			return;
 		}
 
@@ -1063,7 +1067,18 @@ class Rop_Admin {
 	}
 
 	/**
-	 * Hold the share of a post a REST request updates, on WordPress < 5.6.
+	 * Whether a running REST request holds the share of a post.
+	 *
+	 * @param int $post_id The post ID.
+	 *
+	 * @return bool
+	 */
+	private static function is_rest_share_held( int $post_id ): bool {
+		return in_array( $post_id, array_column( self::$rest_saves, 'post_id' ), true );
+	}
+
+	/**
+	 * Hold the share of a post a REST request updates.
 	 *
 	 * @param mixed                                 $response The result to send, or null to run the callback.
 	 * @param array<string, mixed>                  $handler  The route handler.
@@ -1114,26 +1129,39 @@ class Rop_Admin {
 	 */
 	public function queue_rest_share( $response, $handler, $request ) {
 		$save = self::$rest_saves[ spl_object_id( $request ) ] ?? null;
-		if ( null === $save ) {
+		$post = null === $save ? null : get_post( $save['post_id'] );
+		if ( ! $post instanceof WP_Post || is_wp_error( $response ) ) {
 			return $response;
 		}
 
-		$post_id = $save['post_id'];
-		$post    = get_post( $post_id );
-		unset( self::$rest_saves[ spl_object_id( $request ) ] );
+		// WordPress < 5.3 does not save the accounts itself.
+		self::apply_rest_selection( $post->ID );
 
-		if ( $post instanceof WP_Post && ! is_wp_error( $response ) ) {
-			// WordPress < 5.3 does not save the accounts itself.
-			self::apply_rest_selection( $post_id );
-
-			if ( null === $save['post_before'] ) {
-				// `save_post` already ran for the new post, without its selection.
-				$this->maybe_publish_now( $post_id, true );
-			} else {
-				$this->maybe_publish_now_after_insert( $post_id, $post, true, $save['post_before'] );
-			}
+		if ( null === $save['post_before'] ) {
+			// `save_post` already ran for the new post, without its selection.
+			$this->maybe_publish_now( $post->ID, true );
+		} else {
+			$this->maybe_publish_now_after_insert( $post->ID, $post, true, $save['post_before'] );
 		}
-		unset( self::$rest_selection[ $post_id ] );
+
+		return $response;
+	}
+
+	/**
+	 * Drop what a finished REST request held.
+	 *
+	 * @param mixed                                 $response The result of the request.
+	 * @param array<string, mixed>                  $handler  The route handler.
+	 * @param WP_REST_Request<array<string, mixed>> $request  The request.
+	 *
+	 * @return mixed
+	 */
+	public function release_rest_share( $response, $handler, $request ) {
+		$request_id = spl_object_id( $request );
+
+		if ( isset( self::$rest_saves[ $request_id ] ) ) {
+			unset( self::$rest_selection[ self::$rest_saves[ $request_id ]['post_id'] ], self::$rest_saves[ $request_id ] );
+		}
 
 		return $response;
 	}
@@ -1558,10 +1586,9 @@ class Rop_Admin {
 	}
 
 	/**
-	 * Save the instant share meta of the current REST update before its status change queues the share.
+	 * Save the instant share meta of a REST request that core did not save.
 	 *
-	 * Core saves the meta only after publishing the post, and stops at the first
-	 * invalid value; an invalid value here keeps the stored one.
+	 * An invalid value keeps the stored one.
 	 *
 	 * @param int $post_id The post ID.
 	 *

@@ -1474,9 +1474,16 @@ class Test_RopPublishNow extends WP_UnitTestCase {
 
 	/**
 	 * Publishing a scheduled post through REST shares the selection the request saves.
+	 *
+	 * @dataProvider data_wordpress_hooks
+	 *
+	 * @param bool $before_wp_5_6 Whether to use the hooks of WordPress < 5.6.
 	 */
-	public function test_rest_publish_of_scheduled_post_shares_the_saved_selection(): void {
+	public function test_rest_publish_of_scheduled_post_shares_the_saved_selection( bool $before_wp_5_6 ): void {
 		( new Rop_Admin() )->register_meta();
+		if ( $before_wp_5_6 ) {
+			$this->use_hooks_before_wp_5_6();
+		}
 		$extra   = $this->connect_extra_accounts();
 		$post_id = self::factory()->post->create(
 			array(
@@ -1548,7 +1555,6 @@ class Test_RopPublishNow extends WP_UnitTestCase {
 		add_action( 'post_updated', array( $admin, 'keep_post_before_update' ), 10, 3 );
 		add_action( 'save_post', array( $admin, 'maybe_publish_now_on_save' ), 10, 3 );
 		add_action( 'rest_insert_post', array( $admin, 'hold_created_post_share' ), 11, 3 );
-		add_filter( 'rest_request_before_callbacks', array( $admin, 'hold_rest_share' ), 10, 3 );
 		add_filter( 'rest_request_after_callbacks', array( $admin, 'queue_rest_share' ), 10, 3 );
 	}
 
@@ -1781,22 +1787,17 @@ class Test_RopPublishNow extends WP_UnitTestCase {
 	}
 
 	/**
-	 * A REST update that publishes a scheduled post shares its selection even
-	 * when the request fails after the post is published.
+	 * A REST update that publishes a scheduled post but fails on another meta value queues nothing.
+	 *
+	 * @dataProvider data_wordpress_hooks
+	 *
+	 * @param bool $before_wp_5_6 Whether to use the hooks of WordPress < 5.6.
 	 */
-	public function test_failed_rest_publish_of_scheduled_post_still_shares(): void {
+	public function test_failed_rest_publish_of_scheduled_post_queues_nothing( bool $before_wp_5_6 ): void {
 		( new Rop_Admin() )->register_meta();
-		register_post_meta(
-			'post',
-			'rop_test_locked',
-			array(
-				'single'        => true,
-				'type'          => 'string',
-				'show_in_rest'  => true,
-				'auth_callback' => '__return_false',
-			)
-		);
-		$extra   = $this->connect_extra_accounts();
+		if ( $before_wp_5_6 ) {
+			$this->use_hooks_before_wp_5_6();
+		}
 		$post_id = self::factory()->post->create(
 			array(
 				'post_status' => 'future',
@@ -1806,23 +1807,18 @@ class Test_RopPublishNow extends WP_UnitTestCase {
 		update_post_meta( $post_id, 'rop_publish_now', 'yes' );
 		update_post_meta( $post_id, 'rop_publish_now_accounts', array( Rop_InitAccounts::get_account_id() => '' ) );
 
-		$publish = new WP_REST_Request( 'POST', '/wp/v2/posts/' . $post_id );
-		$publish->set_body_params(
+		$reschedule = new WP_REST_Request( 'POST', '/wp/v2/posts/' . $post_id );
+		$reschedule->set_body_params(
 			array(
-				'status'   => 'publish',
-				'date_gmt' => gmdate( 'Y-m-d H:i:s' ),
-				'meta'     => array(
-					'rop_test_locked'          => 'x',
-					'rop_publish_now_accounts' => array( $extra[0] => '' ),
-				),
+				'date_gmt' => gmdate( 'Y-m-d H:i:s', time() - DAY_IN_SECONDS ),
+				'meta'     => array( 'rop_custom_messages_group' => 'invalid' ),
 			)
 		);
-		$status = rest_do_request( $publish )->get_status();
-		unregister_post_meta( 'post', 'rop_test_locked' );
+		$this->assertSame( 400, rest_do_request( $reschedule )->get_status() );
 
-		$this->assertNotSame( 200, $status );
 		$this->assertSame( 'publish', get_post_status( $post_id ) );
-		$this->assertSame( array( $extra[0] ), array_keys( ( new Rop_Queue_Model() )->build_queue_publish_now() ) );
+		$this->assertFalse( metadata_exists( 'post', $post_id, 'rop_publish_now_status' ) );
+		$this->assertSame( array(), ( new Rop_Queue_Model() )->build_queue_publish_now() );
 	}
 
 	/**
