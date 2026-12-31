@@ -42,4 +42,28 @@ class Test_RopLogger extends WP_UnitTestCase {
 
 	}
 
+	/**
+	 * Signing in to Facebook without choosing a Page shows a readable message.
+	 *
+	 * @covers Rop_Logger::translate_messages
+	 */
+	public function test_facebook_sign_in_without_a_page_has_a_readable_message() {
+		$service = new Rop_Facebook_Service();
+		$service->add_account_with_app(
+			array(
+				'id'    => base64_encode( maybe_serialize( '101366984080720' ) ),
+				'pages' => array(),
+			)
+		);
+
+		$log     = new Rop_Logger();
+		$message = $log->get_logs()[0]['message'];
+
+		$this->assertStringContainsString( 'Value is empty : pages', $message );
+		$this->assertSame(
+			'In order to connect with Facebook it\'s required to select at least one Page in the authentification process.',
+			$log->translate_messages( $message )
+		);
+	}
+
 }

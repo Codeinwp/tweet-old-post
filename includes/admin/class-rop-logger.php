@@ -180,7 +180,7 @@ class Rop_Logger {
 		}
 
 		$direct_message = trim( $direct_message );
-		$direct_message = preg_replace( '/\s\s+/', ' ', $direct_message ); // we need to remove extra spaces
+		$direct_message = preg_replace( '/\s+/', ' ', $direct_message ); // print_r() output has line breaks, the patterns below have single spaces.
 
 		$translated_message = $direct_message;
 
