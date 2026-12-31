@@ -236,4 +236,60 @@ class Test_RopPostFormat extends WP_UnitTestCase {
 		$this->assertSame( '', $image );
 	}
 
+	/**
+	 * Tags in any script become hashtags.
+	 *
+	 * @covers Rop_Post_Format_Helper::valid_hashtag_regex
+	 *
+	 * @dataProvider hashtag_provider
+	 *
+	 * @param string $tag     The tag name.
+	 * @param string $hashtag The expected hashtags.
+	 */
+	public function test_hashtags_keep_the_letters_of_the_tag( $tag, $hashtag ) {
+		$post = $this->format_post_with( array( 'hashtags' => 'tags-hashtags', 'hashtags_length' => '60' ), 'A title', array( $tag ) );
+
+		$this->assertSame( $hashtag, $post['hashtags'] );
+	}
+
+	/**
+	 * Tag names and the hashtags they should give.
+	 *
+	 * @return array<string, array{string, string}>
+	 */
+	public function hashtag_provider() {
+		return array(
+			'Greek'                  => array( 'Ελλάδα', ' #Ελλάδα' ),
+			'Greek with a space'     => array( 'Αρχαία Ιστορία', ' #ΑρχαίαΙστορία' ),
+			'Hindi'                  => array( 'हिन्दी', ' #हिन्दी' ),
+			'Tamil'                  => array( 'தமிழ்', ' #தமிழ்' ),
+			'Georgian'               => array( 'საქართველო', ' #საქართველო' ),
+			'Armenian'               => array( 'Հայաստան', ' #Հայաստան' ),
+			'Latin with accents'     => array( 'Été', ' #Été' ),
+			'Russian'                => array( 'Россия', ' #Россия' ),
+			'Japanese'               => array( 'カタカナ', ' #カタカナ' ),
+			'digits and punctuation' => array( 'Rock & Roll 2026!', ' #RockRoll' ),
+		);
+	}
+
+	/**
+	 * Format a new post with the given format options.
+	 *
+	 * @param array<string, mixed> $options Options that replace the default ones.
+	 * @param string               $title   Post title.
+	 * @param list<string>         $tags    Post tags.
+	 *
+	 * @return array<string, mixed> The formatted post.
+	 */
+	private function format_post_with( $options, $title, $tags = array() ) {
+		$account_id  = Rop_InitAccounts::get_account_id();
+		$post_format = new Rop_Post_Format_Model( Rop_InitAccounts::ROP_TEST_SERVICE_NAME );
+		$defaults    = ( new Rop_Global_Settings() )->get_default_post_format( Rop_InitAccounts::ROP_TEST_SERVICE_NAME );
+		$post_format->add_update_post_format( $account_id, array_merge( $defaults, $options ) );
+		$post_id = self::factory()->post->create( array( 'post_title' => $title ) );
+		wp_set_post_terms( $post_id, $tags, 'post_tag' );
+
+		return ( new Rop_Post_Format_Helper() )->get_formated_object( $post_id, $account_id );
+	}
+
 }
