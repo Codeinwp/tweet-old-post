@@ -62,6 +62,9 @@
         <testsuite name="remote-cron-auth">
             <directory>./tests/test-remote-cron-auth.php</directory>
         </testsuite>
+        <testsuite name="api-request-fields">
+            <directory>./tests/test-api-request-fields.php</directory>
+        </testsuite>
         <testsuite name="bluesky-image">
             <directory>./tests/test-bluesky-image.php</directory>
         </testsuite>
