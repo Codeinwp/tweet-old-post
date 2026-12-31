@@ -239,6 +239,26 @@ test.describe('Sharing Queue edit', () => {
 		expect(updates[1].custom_data).toEqual({});
 	});
 
+	test('a caption changed without a key press is saved', async ({
+		page,
+		admin,
+	}) => {
+		const updates = await mockQueueApi(page, [
+			queueItem(101, 'Content of post A', 2000000000),
+		]);
+		await openQueue(page, admin);
+
+		const firstCard = page.locator('.tab-view .card').first();
+		await firstCard.getByRole('button', { name: 'Edit' }).click();
+		// fill() sends no key events, like a paste from the context menu.
+		await firstCard.locator('textarea').fill('Pasted caption');
+		await firstCard.getByRole('button', { name: 'Save' }).click();
+
+		await expect.poll(() => updates.length).toBe(1);
+		expect(updates[0].custom_data).toEqual({ text: 'Pasted caption' });
+		await expect(firstCard).toContainText('Pasted caption');
+	});
+
 	test('an open editor keeps its draft when a card above it is skipped', async ({
 		page,
 		admin,

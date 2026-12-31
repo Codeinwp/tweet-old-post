@@ -96,7 +96,7 @@
               class="form-input"
               placeholder=""
               rows="3"
-              @keyup="checkCount"
+              @input="checkCount"
             >{{ content.content }}</textarea>
           </div>
         </div>
