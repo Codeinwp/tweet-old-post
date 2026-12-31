@@ -47,4 +47,21 @@ class Test_RopSelector extends WP_UnitTestCase {
 
 	}
 
+	/**
+	 * Titles in the Exclude Posts list are plain text, also when they are stored with HTML entities.
+	 *
+	 * @covers Rop_Posts_Selector_Model::get_posts
+	 */
+	public function test_available_posts_have_decoded_titles() {
+		global $wpdb;
+		$post_id = self::factory()->post->create();
+		// Written directly, because how WordPress stores an emoji depends on the database charset.
+		$wpdb->update( $wpdb->posts, array( 'post_title' => 'Launch &#x1f680; Q&amp;A &#8217;26 O&apos;Reilly <b>now</b>' ), array( 'ID' => $post_id ) );
+		clean_post_cache( $post_id );
+
+		$posts = ( new Rop_Posts_Selector_Model() )->get_posts( array( array( 'value' => 'post' ) ), array(), false );
+
+		$this->assertSame( 'Launch 🚀 Q&A ’26 O\'Reilly <b>now</b>', wp_list_pluck( $posts, 'name', 'value' )[ $post_id ] );
+	}
+
 }
