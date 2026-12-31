@@ -269,4 +269,65 @@ class Test_RopQueue extends WP_UnitTestCase {
 		$settings->save_settings( $settings_data );
 	}
 
+	/**
+	 * A share the job reaches too late is logged, and its post can still be picked in this round.
+	 *
+	 * @covers Rop_Admin::rop_cron_job
+	 */
+	public function test_late_share_is_logged_and_not_marked_as_shared() {
+		$shared = $this->run_job_with_first_event_late_by( 20 * MINUTE_IN_SECONDS );
+
+		$this->assertSame( array(), $shared['prepared'], 'A share that is 20 minutes late must not be sent.' );
+		$this->assertStringContainsString( 'Twitter (@roptest): Planned shares skipped: 1.', $shared['log'] );
+		$this->assertFalse( ( new Rop_Posts_Selector_Model() )->buffer_has_post_id( Rop_InitAccounts::get_account_id(), $shared['post_id'] ), 'A post that was not shared must stay available.' );
+	}
+
+	/**
+	 * A share that is only a little late is still attempted and marked as shared.
+	 *
+	 * @covers Rop_Admin::rop_cron_job
+	 */
+	public function test_share_within_the_time_limit_is_attempted() {
+		$shared = $this->run_job_with_first_event_late_by( 14 * MINUTE_IN_SECONDS );
+
+		$this->assertSame( array( $shared['post_id'] ), $shared['prepared'] );
+		$this->assertStringNotContainsString( 'Planned shares skipped', $shared['log'] );
+		$this->assertTrue( ( new Rop_Posts_Selector_Model() )->buffer_has_post_id( Rop_InitAccounts::get_account_id(), $shared['post_id'] ) );
+	}
+
+	/**
+	 * Run the sharing job with the first event in the past, and stop it before the network request.
+	 *
+	 * @param int $delay Seconds since the planned time.
+	 *
+	 * @return array{post_id: int, prepared: list<int>, log: string}
+	 */
+	private function run_job_with_first_event_late_by( $delay ) {
+		$account_id = Rop_InitAccounts::get_account_id();
+		$scheduler  = new Rop_Scheduler_Model();
+		( new Rop_Posts_Selector_Model() )->clear_buffer( $account_id );
+		( new Rop_Logger() )->clear_user_logs();
+
+		$queued    = ( new Rop_Queue_Model() )->build_queue();
+		$post_id   = $queued[ $account_id ][0]['posts'][0];
+		$events    = $scheduler->get_upcoming_events( $account_id );
+		$events[0] = Rop_Scheduler_Model::get_current_time() - $delay;
+		$scheduler->update_timeline( $events, $account_id );
+
+		$prepared = array();
+		$stop     = function ( $id ) use ( &$prepared ) {
+			$prepared[] = $id;
+			throw new Exception( 'Stop before the network request.' );
+		};
+		add_action( 'rop_before_prepare_post', $stop );
+		( new Rop_Admin() )->rop_cron_job();
+		remove_action( 'rop_before_prepare_post', $stop );
+
+		return array(
+			'post_id'  => $post_id,
+			'prepared' => $prepared,
+			'log'      => implode( "\n", wp_list_pluck( ( new Rop_Logger() )->get_logs(), 'message' ) ),
+		);
+	}
+
 }

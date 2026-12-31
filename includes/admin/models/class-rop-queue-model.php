@@ -125,12 +125,13 @@ class Rop_Queue_Model extends Rop_Model_Abstract {
 	 * @param int    $timestamp The timestamp which we should clear.
 	 * @param string $account_id The account ID.
 	 * @param bool   $refresh Whether to refresh the rop_data property in parent abstract class with new rop_data option value.
+	 * @param bool   $mark_shared Whether to mark the removed posts as shared, so they are not picked again in this round.
 	 *
 	 * @return bool
 	 * @since   8.0.0
 	 * @access  public
 	 */
-	public function remove_from_queue( $timestamp, $account_id, $refresh = false ) {
+	public function remove_from_queue( $timestamp, $account_id, $refresh = false, $mark_shared = true ) {
 		$index = $this->scheduler->remove_timestamp( $timestamp, $account_id );
 		if ( isset( $this->queue[ $account_id ], $this->queue[ $account_id ][ $index ] ) ) {
 			$posts = $this->queue[ $account_id ][ $index ];
@@ -144,6 +145,9 @@ class Rop_Queue_Model extends Rop_Model_Abstract {
 
 		unset( $this->queue[ $account_id ][ $index ] );
 		$this->update_queue( $this->queue );
+		if ( ! $mark_shared ) {
+			return true;
+		}
 		foreach ( $posts as $post ) {
 			$this->selector->update_buffer( $account_id, $post, $refresh );
 		}

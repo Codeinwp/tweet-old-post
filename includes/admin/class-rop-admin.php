@@ -1830,17 +1830,21 @@ class Rop_Admin {
 		$cron->create_cron( false );
 
 		foreach ( $queue_stack as $account => $events ) {
+			$late_shares = 0;
 
 			foreach ( $events as $index => $event ) {
 				/**
 				 * Trigger share if we have an event in the past, and the timestamp of that event is in the last 15mins.
 				 */
 				if ( $event['time'] <= Rop_Scheduler_Model::get_current_time() ) {
-					$posts = $event['posts'];
+					$posts   = $event['posts'];
+					$is_late = ( Rop_Scheduler_Model::get_current_time() - $event['time'] ) >= ( 15 * MINUTE_IN_SECONDS );
 					// Refresh the options data, so settings or access tokens saved during the run are not overwritten.
-					$queue->remove_from_queue( $event['time'], $account, true );
+					$queue->remove_from_queue( $event['time'], $account, true, ! $is_late );
 
-					if ( ( Rop_Scheduler_Model::get_current_time() - $event['time'] ) < ( 15 * MINUTE_IN_SECONDS ) ) {
+					if ( $is_late ) {
+						$late_shares++;
+					} else {
 						$account_data = $services_model->find_account( $account );
 						try {
 							$service = $service_factory->build( $account_data['service'] );
@@ -1915,6 +1919,13 @@ class Rop_Admin {
 						}
 					}
 				}
+			}
+
+			if ( $late_shares > 0 ) {
+				// Info entries are only kept in debug mode, and one entry per account keeps a long outage from flooding the log.
+				$account_data = $services_model->find_account( $account );
+				$account_name = $account_data ? ucfirst( $account_data['service'] ) . ' (' . $account_data['user'] . ')' : $account;
+				$logger->alert_error( $account_name . ': ' . sprintf( Rop_I18n::get_labels( 'sharing.shares_too_late' ), $late_shares ) );
 			}
 		}
 		$cron->create_cron( false );
