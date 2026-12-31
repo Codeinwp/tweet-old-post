@@ -292,10 +292,14 @@ class Rop_Post_Format_Helper {
 
 		$base_content = $this->append_custom_text( $base_content, $post_id );
 		/**
-		 * Adds safe check for content length.
+		 * Adds safe check for content length. Truncating also removes the spaces and line breaks
+		 * at the end of the additional text, so a text that fits is left as it is.
 		 */
+		if ( $this->string_length( $base_content ) > $max_length ) {
+			$base_content = $content_helper->token_truncate( $base_content, $max_length );
+		}
 		$response = array(
-			'display_content' => $content_helper->token_truncate( $base_content, $max_length ),
+			'display_content' => $base_content,
 			'hashtags'        => $hashtags,
 		);
 

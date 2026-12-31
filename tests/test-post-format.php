@@ -236,4 +236,46 @@ class Test_RopPostFormat extends WP_UnitTestCase {
 		$this->assertSame( '', $image );
 	}
 
+	/**
+	 * Line breaks at the end of the additional text stay, so the link starts on a new line.
+	 *
+	 * @covers Rop_Post_Format_Helper::build_content
+	 */
+	public function test_line_breaks_at_the_end_of_additional_text_are_kept() {
+		$post = $this->format_post_with( array( 'custom_text' => "Extra text\n\n", 'custom_text_pos' => 'end' ), 'A title' );
+
+		$this->assertSame( "A title Extra text\n\n", $post['content'] );
+	}
+
+	/**
+	 * A text that is over the maximum length is still cut.
+	 *
+	 * @covers Rop_Post_Format_Helper::build_content
+	 */
+	public function test_additional_text_over_the_maximum_length_is_cut() {
+		$post = $this->format_post_with( array( 'custom_text' => "Extra text\n\n", 'custom_text_pos' => 'end', 'maximum_length' => 11, 'include_link' => false ), 'A title' );
+
+		$this->assertSame( 'A title', $post['content'] );
+	}
+
+	/**
+	 * Format a new post with the given format options.
+	 *
+	 * @param array<string, mixed> $options Options that replace the default ones.
+	 * @param string               $title   Post title.
+	 * @param list<string>         $tags    Post tags.
+	 *
+	 * @return array<string, mixed> The formatted post.
+	 */
+	private function format_post_with( $options, $title, $tags = array() ) {
+		$account_id  = Rop_InitAccounts::get_account_id();
+		$post_format = new Rop_Post_Format_Model( Rop_InitAccounts::ROP_TEST_SERVICE_NAME );
+		$defaults    = ( new Rop_Global_Settings() )->get_default_post_format( Rop_InitAccounts::ROP_TEST_SERVICE_NAME );
+		$post_format->add_update_post_format( $account_id, array_merge( $defaults, $options ) );
+		$post_id = self::factory()->post->create( array( 'post_title' => $title ) );
+		wp_set_post_terms( $post_id, $tags, 'post_tag' );
+
+		return ( new Rop_Post_Format_Helper() )->get_formated_object( $post_id, $account_id );
+	}
+
 }
