@@ -99,6 +99,23 @@ class Test_RopSelectorTaxonomies extends WP_UnitTestCase {
 	}
 
 	/**
+	 * The filter check before a share runs in the account's language and restores the previous one.
+	 *
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 */
+	public function test_eligibility_check_uses_and_restores_account_language(): void {
+		define( 'ICL_SITEPRESS_VERSION', '5.0.0' );
+		$this->load_wpml_stub();
+		$this->save_french_account();
+		$post_id   = self::factory()->post->create( array( 'post_date' => gmdate( 'Y-m-d H:i:s', strtotime( '-2 months' ) ) ) );
+		$languages = $this->record_language_switches();
+
+		$this->assertTrue( ( new Rop_Posts_Selector_Model() )->is_post_eligible( $post_id, 'twitter_1_2' ) );
+		$this->assertSame( array( 'fr', null ), $languages->switched );
+	}
+
+	/**
 	 * The share-once early exit in select() still restores the language.
 	 *
 	 * @runInSeparateProcess

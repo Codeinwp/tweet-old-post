@@ -377,6 +377,10 @@ class Rop_Rest_Api {
 	 * @return RopRestResponse
 	 */
 	private function save_post_format( $data ) {
+		if ( ! $this->has_active_account( $data ) ) {
+			return $this->unknown_account_response();
+		}
+
 		$post_format = new Rop_Post_Format_Model( $data['service'] );
 		$sh_factory  = new Rop_Shortner_Factory();
 		$this->response->set_code( '500' );
@@ -438,6 +442,33 @@ class Rop_Rest_Api {
 	}
 
 	/**
+	 * Check that a request names an active account.
+	 *
+	 * @param array<string, mixed> $data Data passed from the AJAX call.
+	 *
+	 * @return bool
+	 */
+	private function has_active_account( $data ) {
+		$account_id = $data['account_id'] ?? '';
+
+		return is_string( $account_id ) && isset( ( new Rop_Services_Model() )->get_active_accounts()[ $account_id ] );
+	}
+
+	/**
+	 * Build the response for a post format request without an active account. Nothing is stored.
+	 *
+	 * @return RopRestResponse
+	 */
+	private function unknown_account_response() {
+		// The dashboard replaces its post formats with the returned data.
+		$this->response->set_code( '400' )
+					   ->set_message( 'The account was not found or is not active.' )
+					   ->set_data( ( new Rop_Post_Format_Model() )->get_post_format() );
+
+		return $this->response->to_array();
+	}
+
+	/**
 	 * API method called to reset a post format to defaults.
 	 *
 	 * @SuppressWarnings("PHPMD.UnusedPrivateMethod") As it is called dynamically.
@@ -450,6 +481,10 @@ class Rop_Rest_Api {
 	 * @return RopRestResponse
 	 */
 	private function reset_post_format( $data ) {
+		if ( ! $this->has_active_account( $data ) ) {
+			return $this->unknown_account_response();
+		}
+
 		$post_format = new Rop_Post_Format_Model();
 		$post_format->remove_post_format( $data['account_id'] );
 		$this->response->set_code( '201' );

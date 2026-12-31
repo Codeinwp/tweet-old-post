@@ -167,11 +167,21 @@ class Rop {
 		$this->loader->add_action( 'rop_cron_job_publish_now', $plugin_admin, 'rop_cron_job_publish_now' );
 
 		$this->loader->add_action( 'add_meta_boxes', $plugin_admin, 'rop_publish_now_metabox' );
-		$this->loader->add_action( 'wp_after_insert_post', $plugin_admin, 'maybe_publish_now_after_insert', 10, 4 );
+		if ( function_exists( 'wp_after_insert_post' ) ) {
+			$this->loader->add_action( 'wp_after_insert_post', $plugin_admin, 'maybe_publish_now_after_insert', 10, 4 );
+		} else {
+			// WordPress < 5.6.
+			$this->loader->add_action( 'post_updated', $plugin_admin, 'keep_post_before_update', 10, 3 );
+			$this->loader->add_action( 'save_post', $plugin_admin, 'maybe_publish_now_on_save', 10, 3 );
+			$this->loader->add_filter( 'rest_request_after_callbacks', $plugin_admin, 'queue_rest_share', 10, 3 );
+		}
+		$this->loader->add_filter( 'rest_request_before_callbacks', $plugin_admin, 'hold_rest_share', 10, 3 );
+		$this->loader->add_filter( 'rest_request_after_callbacks', $plugin_admin, 'release_rest_share', 11, 3 );
 		$this->loader->add_action( 'transition_post_status', $plugin_admin, 'transition_post_status', 10, 3 );
 		$this->loader->add_action( 'rop_publish_now_instant_share', $plugin_admin, 'maybe_publish_now', 10, 2 );
 		$this->loader->add_filter( 'rop_publish_now_attributes', $plugin_admin, 'publish_now_attributes' );
 		$this->loader->add_filter( 'rest_request_before_callbacks', $plugin_admin, 'keep_instant_share_state', 10, 3 );
+		$this->loader->add_action( 'registered_post_type', $plugin_admin, 'watch_created_posts' );
 		$this->loader->add_filter( 'is_protected_meta', $plugin_admin, 'protect_instant_share_meta', 10, 2 );
 
 		$this->loader->add_action( 'wp_loaded', $this, 'register_service_api_endpoints', 1 );

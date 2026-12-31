@@ -30,11 +30,27 @@ class Rop_Admin {
 	private static $instant_share_accounts = null;
 
 	/**
-	 * Instant share meta a REST post update saves, keyed by post ID.
+	 * Instant share meta a REST post request saves, keyed by post ID.
 	 *
 	 * @var array<int, array<string, mixed>>
 	 */
 	private static $rest_selection = array();
+
+	/**
+	 * Posts as they were before the updates still running, keyed by post ID; used on WordPress < 5.6.
+	 *
+	 * @var array<int, list<WP_Post>>
+	 */
+	private static $posts_before = array();
+
+	/**
+	 * Posts whose share waits for the running REST request to succeed, keyed by request object ID.
+	 * A post the request has not created yet has the ID 0.
+	 *
+	 * @var array<int, array{post_id: int, post_before: WP_Post|null}>
+	 */
+	private static $rest_saves = array();
+
 	/**
 	 * Allowed screen ids used for assets enqueue.
 	 *
@@ -978,7 +994,11 @@ class Rop_Admin {
 			return;
 		}
 
-		self::apply_rest_selection( $post->ID );
+		// The share waits until the request has saved everything.
+		if ( self::is_rest_share_held( $post->ID ) ) {
+			return;
+		}
+
 		$this->maybe_publish_now( $post->ID, true, $new_status );
 	}
 
@@ -1011,7 +1031,119 @@ class Rop_Admin {
 			return;
 		}
 
-		$this->maybe_publish_now( $post_id );
+		// A held share of a scheduled post was not queued at its status change.
+		$force = $post_before instanceof WP_Post && 'future' === $post_before->post_status && self::is_rest_share_held( $post_id );
+		$this->maybe_publish_now( $post_id, $force );
+	}
+
+	/**
+	 * Keep the post as it was before an update, for WordPress < 5.6.
+	 *
+	 * @param int     $post_id     The post ID.
+	 * @param WP_Post $post_after  The post after the update.
+	 * @param WP_Post $post_before The post before the update.
+	 *
+	 * @return void
+	 */
+	public function keep_post_before_update( $post_id, $post_after, $post_before ): void {
+		self::$posts_before[ $post_id ][] = $post_before;
+	}
+
+	/**
+	 * Publish now on post save for WordPress < 5.6, which has no `wp_after_insert_post`.
+	 *
+	 * @param int     $post_id The post ID.
+	 * @param WP_Post $post    The post object.
+	 * @param bool    $update  Whether this is an update.
+	 *
+	 * @return void
+	 */
+	public function maybe_publish_now_on_save( $post_id, $post, $update ): void {
+		$post_before = isset( self::$posts_before[ $post_id ] ) ? array_pop( self::$posts_before[ $post_id ] ) : null;
+
+		// queue_rest_share() handles it once the request has succeeded.
+		if ( self::is_rest_share_held( $post_id ) || ( ! $update && self::is_rest_share_held( 0 ) ) ) {
+			return;
+		}
+
+		$this->maybe_publish_now_after_insert( $post_id, $post, $update, $post_before );
+	}
+
+	/**
+	 * Whether a running REST request holds the share of a post.
+	 *
+	 * @param int $post_id The post ID.
+	 *
+	 * @return bool
+	 */
+	private static function is_rest_share_held( int $post_id ): bool {
+		return in_array( $post_id, array_column( self::$rest_saves, 'post_id' ), true );
+	}
+
+	/**
+	 * Hold the share of the post a REST request creates or updates.
+	 *
+	 * @param mixed                                 $response The result to send, or null to run the callback.
+	 * @param array<string, mixed>                  $handler  The route handler.
+	 * @param WP_REST_Request<array<string, mixed>> $request  The request.
+	 *
+	 * @return mixed
+	 */
+	public function hold_rest_share( $response, $handler, $request ) {
+		$post_id = absint( $request->get_param( 'id' ) );
+		$post    = $post_id ? get_post( $post_id ) : null;
+
+		if ( 'GET' !== $request->get_method() && self::is_posts_handler( $handler ) ) {
+			self::$rest_saves[ spl_object_id( $request ) ] = array(
+				'post_id'     => $post_id,
+				'post_before' => $post,
+			);
+		}
+
+		return $response;
+	}
+
+	/**
+	 * Queue the share a REST request held, on WordPress < 5.6; a failed request queues nothing.
+	 *
+	 * @param mixed                                 $response The result of the request.
+	 * @param array<string, mixed>                  $handler  The route handler.
+	 * @param WP_REST_Request<array<string, mixed>> $request  The request.
+	 *
+	 * @return mixed
+	 */
+	public function queue_rest_share( $response, $handler, $request ) {
+		$save = self::$rest_saves[ spl_object_id( $request ) ] ?? null;
+		$post = empty( $save['post_id'] ) ? null : get_post( $save['post_id'] );
+		if ( ! $post instanceof WP_Post || is_wp_error( $response ) ) {
+			return $response;
+		}
+
+		// WordPress < 5.3 does not save the accounts itself.
+		self::apply_rest_selection( $post->ID );
+
+		$this->maybe_publish_now_after_insert( $post->ID, $post, null !== $save['post_before'], $save['post_before'] );
+
+		return $response;
+	}
+
+	/**
+	 * Drop what a finished REST request held.
+	 *
+	 * @param mixed                                 $response The result of the request.
+	 * @param array<string, mixed>                  $handler  The route handler.
+	 * @param WP_REST_Request<array<string, mixed>> $request  The request.
+	 *
+	 * @return mixed
+	 */
+	public function release_rest_share( $response, $handler, $request ) {
+		$request_id = spl_object_id( $request );
+
+		if ( isset( self::$rest_saves[ $request_id ] ) ) {
+			unset( self::$rest_selection[ self::$rest_saves[ $request_id ]['post_id'] ], self::$rest_saves[ $request_id ] );
+		}
+
+		return $response;
 	}
 
 	/**
@@ -1149,12 +1281,8 @@ class Rop_Admin {
 				$enabled_accounts[ $account_id ] = $custom_message;
 			}
 		} else {
-			$enabled_accounts = get_post_meta( $post_id, 'rop_publish_now_accounts', true );
+			$enabled_accounts = self::selected_share_accounts( $post_id );
 			$requested        = self::$instant_share_accounts;
-		}
-
-		if ( ! is_array( $enabled_accounts ) ) {
-			$enabled_accounts = array();
 		}
 
 		$services = new Rop_Services_Model();
@@ -1193,6 +1321,23 @@ class Rop_Admin {
 
 		$cron = new Rop_Cron_Helper();
 		$cron->manage_cron( array( 'action' => 'publish-now' ) );
+	}
+
+	/**
+	 * The accounts selected for a post; every active account when nothing was selected.
+	 *
+	 * @param int $post_id The post ID.
+	 *
+	 * @return array<array-key, mixed> Custom share messages, keyed by account ID.
+	 */
+	private static function selected_share_accounts( int $post_id ): array {
+		$accounts = get_post_meta( $post_id, 'rop_publish_now_accounts', true );
+		if ( '' === $accounts ) {
+			// WordPress < 5.5 ignores the registered default.
+			$accounts = array_fill_keys( array_keys( ( new Rop_Services_Model() )->get_active_accounts() ), '' );
+		}
+
+		return is_array( $accounts ) ? $accounts : array();
 	}
 
 	/**
@@ -1317,7 +1462,7 @@ class Rop_Admin {
 
 
 	/**
-	 * Keep the instant share state the server owns out of REST post updates.
+	 * Keep the instant share state the server owns out of REST post requests.
 	 *
 	 * The block editor saves every registered meta key as it was when the editor
 	 * loaded, which would undo a share queued or sent since. The status and the
@@ -1332,11 +1477,10 @@ class Rop_Admin {
 	 * @return mixed
 	 */
 	public function keep_instant_share_state( $response, $handler, $request ) {
-		$meta     = $request->get_param( 'meta' );
-		$post_id  = absint( $request->get_param( 'id' ) );
-		$callback = $handler['callback'] ?? null;
+		$meta    = $request->get_param( 'meta' );
+		$post_id = absint( $request->get_param( 'id' ) );
 
-		if ( ! is_array( $meta ) || ! $post_id || ! is_array( $callback ) || ! $callback[0] instanceof WP_REST_Posts_Controller ) {
+		if ( ! is_array( $meta ) || ! self::is_posts_handler( $handler ) ) {
 			return $response;
 		}
 
@@ -1344,7 +1488,7 @@ class Rop_Admin {
 			'rop_publish_now_status'  => true,
 			'rop_publish_now_history' => true,
 		);
-		if ( 'publish' === get_post_status( $post_id ) ) {
+		if ( $post_id && 'publish' === get_post_status( $post_id ) ) {
 			$server_owned['rop_publish_now']          = true;
 			$server_owned['rop_publish_now_accounts'] = true;
 		}
@@ -1352,19 +1496,84 @@ class Rop_Admin {
 		$meta = array_diff_key( $meta, $server_owned );
 		$request->set_param( 'meta', $meta );
 
-		$selection = array_intersect_key( $meta, array_flip( array( 'rop_publish_now', 'rop_publish_now_accounts' ) ) );
-		if ( $selection ) {
-			self::$rest_selection[ $post_id ] = $selection;
+		// A new post has no ID yet; keep_created_post_selection() handles it.
+		if ( $post_id ) {
+			self::keep_rest_selection( $post_id, $meta );
 		}
 
 		return $response;
 	}
 
 	/**
-	 * Save the instant share meta of the current REST update before its status change queues the share.
+	 * Whether a REST route handler belongs to a posts controller.
 	 *
-	 * Core saves the meta only after publishing the post, and stops at the first
-	 * invalid value; an invalid value here keeps the stored one.
+	 * @param array<string, mixed> $handler The route handler.
+	 *
+	 * @return bool
+	 */
+	private static function is_posts_handler( array $handler ): bool {
+		$callback = $handler['callback'] ?? null;
+
+		return is_array( $callback ) && $callback[0] instanceof WP_REST_Posts_Controller;
+	}
+
+	/**
+	 * Watch the REST requests that create posts of a type.
+	 *
+	 * @param string $post_type The registered post type.
+	 *
+	 * @return void
+	 */
+	public function watch_created_posts( $post_type ): void {
+		add_action( 'rest_insert_' . $post_type, array( $this, 'keep_created_post_selection' ), 10, 3 );
+	}
+
+	/**
+	 * Let the REST request that creates a post save its instant share selection.
+	 *
+	 * Core saves the meta after inserting the post, which may already be published.
+	 *
+	 * @param WP_Post|WP_Term                       $post     The inserted or updated post; a term when a taxonomy has the post type's name.
+	 * @param WP_REST_Request<array<string, mixed>> $request  The request.
+	 * @param bool                                  $creating Whether the request creates the post.
+	 *
+	 * @return void
+	 */
+	public function keep_created_post_selection( $post, $request, $creating ): void {
+		if ( ! $creating || ! $post instanceof WP_Post ) {
+			return;
+		}
+
+		$request_id = spl_object_id( $request );
+		if ( isset( self::$rest_saves[ $request_id ] ) ) {
+			self::$rest_saves[ $request_id ]['post_id'] = $post->ID;
+		}
+
+		$meta = $request->get_param( 'meta' );
+		if ( is_array( $meta ) ) {
+			self::keep_rest_selection( $post->ID, $meta );
+		}
+	}
+
+	/**
+	 * Remember the instant share selection a REST request saves for a post.
+	 *
+	 * @param int                  $post_id The post ID.
+	 * @param array<string, mixed> $meta    The meta of the request.
+	 *
+	 * @return void
+	 */
+	private static function keep_rest_selection( int $post_id, array $meta ): void {
+		$selection = array_intersect_key( $meta, array_flip( array( 'rop_publish_now', 'rop_publish_now_accounts' ) ) );
+		if ( $selection ) {
+			self::$rest_selection[ $post_id ] = $selection;
+		}
+	}
+
+	/**
+	 * Save the instant share meta of a REST request that core did not save.
+	 *
+	 * An invalid value keeps the stored one.
 	 *
 	 * @param int $post_id The post ID.
 	 *
@@ -1611,7 +1820,6 @@ class Rop_Admin {
 		$logger          = new Rop_Logger();
 		$service_factory = new Rop_Services_Factory();
 		$posts_selector_model = new Rop_Posts_Selector_Model();
-		$refresh_rop_data = false;
 		$revive_network_active = false;
 
 		if ( class_exists( 'Revive_Network_Rop_Post_Helper' ) ) {
@@ -1623,22 +1831,14 @@ class Rop_Admin {
 
 		foreach ( $queue_stack as $account => $events ) {
 
-			if ( strpos( json_encode( $queue_stack ), 'gmb_' ) !== false ) {
-				$refresh_rop_data = true;
-			}
-
 			foreach ( $events as $index => $event ) {
 				/**
 				 * Trigger share if we have an event in the past, and the timestamp of that event is in the last 15mins.
 				 */
 				if ( $event['time'] <= Rop_Scheduler_Model::get_current_time() ) {
 					$posts = $event['posts'];
-					// If current account is not Google My Business, but GMB is active, refresh options data in instance; in case GMB updated it's options(access token)
-					if ( $refresh_rop_data && ( strpos( $account, 'gmb_' ) === false ) ) {
-						$queue->remove_from_queue( $event['time'], $account, true );
-					} else {
-						$queue->remove_from_queue( $event['time'], $account );
-					}
+					// Refresh the options data, so settings or access tokens saved during the run are not overwritten.
+					$queue->remove_from_queue( $event['time'], $account, true );
 
 					if ( ( Rop_Scheduler_Model::get_current_time() - $event['time'] ) < ( 15 * MINUTE_IN_SECONDS ) ) {
 						$account_data = $services_model->find_account( $account );
@@ -1654,7 +1854,7 @@ class Rop_Admin {
 									continue;
 								}
 
-								if ( ! $posts_selector_model->is_post_eligible( $post ) ) {
+								if ( ! $posts_selector_model->is_post_eligible( $post, $account ) ) {
 									$logger->info( ucfirst( $account_data['service'] ) . ': ' . Rop_I18n::get_labels( 'sharing.post_not_eligible' ), array( 'extra' => array( 'post_id' => $post ) ) );
 									continue;
 								}
@@ -1702,7 +1902,7 @@ class Rop_Admin {
 									}
 								}
 
-								$posts_selector_model->update_buffer( $account, $post_data['post_id'] );
+								$posts_selector_model->update_buffer( $account, $post_data['post_id'], true );
 
 								if ( $response === true ) {
 									update_option( 'rop_last_post_shared', $post_shared );
@@ -2436,10 +2636,10 @@ class Rop_Admin {
 			return current_user_can( 'edit_posts' );
 		};
 
-		// Only share requests and the cron write these; a REST update has them removed.
+		// Only share requests and the cron write these; a REST request has them removed.
 		$auth_server_owned = '__return_false';
 
-		// A published post's selection is set by share requests, or by the REST update that publishes it.
+		// A published post's selection is set by share requests, or by the REST request that publishes it.
 		$auth_share_selection = static function ( $allowed, $meta_key, $post_id ): bool {
 			return current_user_can( 'edit_posts' ) && ( 'publish' !== get_post_status( $post_id ) || isset( self::$rest_selection[ $post_id ] ) );
 		};

@@ -199,12 +199,6 @@ parameters:
 			path: includes/admin/class-rop-admin.php
 
 		-
-			message: '#^Parameter \#1 \$haystack of function strpos expects string, string\|false given\.$#'
-			identifier: argument.type
-			count: 1
-			path: includes/admin/class-rop-admin.php
-
-		-
 			message: '#^Parameter \#1 \$post of function get_post_type expects int\|WP_Post\|null, int\|string given\.$#'
 			identifier: argument.type
 			count: 1
@@ -666,17 +660,11 @@ parameters:
 			count: 1
 			path: includes/admin/models/class-rop-posts-selector-model.php
 
-		-
-			message: '#^Parameter \#1 \$arr1 of function array_diff expects an array of values castable to string, array\<int\|WP_Post\> given\.$#'
-			identifier: argument.type
-			count: 2
-			path: includes/admin/models/class-rop-posts-selector-model.php
-
 
 		-
 			message: '#^Parameter \#2 \$timestamp of function date expects int, int\|false given\.$#'
 			identifier: argument.type
-			count: 2
+			count: 1
 			path: includes/admin/models/class-rop-posts-selector-model.php
 
 		-
@@ -1007,12 +995,6 @@ parameters:
 			message: '#^Path in require_once\(\) "/wp\-content/plugins/tweet\-old\-post\-pro/lib/gmb/gmb\-service\-helper\.php" is not a file or it does not exist\.$#'
 			identifier: requireOnce.fileNotFound
 			count: 1
-			path: includes/admin/services/class-rop-gmb-service.php
-
-		-
-			message: '#^Variable \$account_data might not be defined\.$#'
-			identifier: variable.undefined
-			count: 4
 			path: includes/admin/services/class-rop-gmb-service.php
 
 		-
@@ -1660,12 +1642,6 @@ parameters:
 		-
 			message: '#^Strict comparison using \!\=\= between int\<0, max\>\|false and true will always evaluate to true\.$#'
 			identifier: notIdentical.alwaysTrue
-			count: 1
-			path: includes/admin/services/class-rop-vk-service.php
-
-		-
-			message: '#^Variable \$account_data might not be defined\.$#'
-			identifier: variable.undefined
 			count: 1
 			path: includes/admin/services/class-rop-vk-service.php
 

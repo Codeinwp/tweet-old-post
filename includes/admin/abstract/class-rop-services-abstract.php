@@ -1146,6 +1146,36 @@ abstract class Rop_Services_Abstract {
 	}
 
 	/**
+	 * Check that a decoded page list holds at least one page, and that every page has the given keys.
+	 *
+	 * A key may hold null. The services read each key, so a missing key gives a broken account.
+	 *
+	 * @param mixed        $pages The decoded page list.
+	 * @param list<string> $keys  The keys every page must have.
+	 * @return bool
+	 *
+	 * @phpstan-assert-if-true non-empty-list<array<array-key, mixed>> $pages
+	 */
+	protected function is_complete_page_list( $pages, $keys ) {
+		if ( ! is_array( $pages ) || empty( $pages ) || array_values( $pages ) !== $pages ) {
+			return false;
+		}
+
+		foreach ( $pages as $page ) {
+			if ( ! is_array( $page ) ) {
+				return false;
+			}
+			foreach ( $keys as $key ) {
+				if ( ! array_key_exists( $key, $page ) ) {
+					return false;
+				}
+			}
+		}
+
+		return true;
+	}
+
+	/**
 	 * Capture logs on ROP API.
 	 *
 	 * @since   9.1.3

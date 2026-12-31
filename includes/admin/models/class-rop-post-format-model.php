@@ -133,7 +133,7 @@ class Rop_Post_Format_Model extends Rop_Model_Abstract {
 	}
 
 	/**
-	 * Method to add a post format per. account.
+	 * Method to add a post format per. account. Clears the account's queue so it refills under the saved filters.
 	 *
 	 * @since   8.0.0
 	 * @access  public
@@ -147,11 +147,11 @@ class Rop_Post_Format_Model extends Rop_Model_Abstract {
 		$data                             = wp_parse_args( $data, $this->defaults );
 		$this->post_format[ $account_id ] = $data;
 		$this->set( 'post_format', $this->post_format );
-
+		( new Rop_Queue_Model() )->clear_queue( $account_id );
 	}
 
 	/**
-	 * Method to remove a post format per. account.
+	 * Method to remove a post format per. account. Clears the account's queue so it refills under the default filters.
 	 *
 	 * @since   8.0.0
 	 * @access  public
@@ -164,6 +164,7 @@ class Rop_Post_Format_Model extends Rop_Model_Abstract {
 		unset( $this->post_format[ $account_id ] );
 
 		$this->set( 'post_format', $this->post_format );
+		( new Rop_Queue_Model() )->clear_queue( $account_id );
 	}
 
 }
