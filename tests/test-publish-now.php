@@ -1540,10 +1540,40 @@ class Test_RopPublishNow extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Creating a published post through REST shares only to the accounts it names.
+	 * Queue shares the way the plugin does on WordPress < 5.6.
 	 */
-	public function test_rest_create_of_published_post_shares_to_the_named_accounts(): void {
+	private function use_hooks_before_wp_5_6(): void {
+		$admin = new Rop_Admin();
+		remove_all_actions( 'wp_after_insert_post' );
+		add_action( 'post_updated', array( $admin, 'keep_post_before_update' ), 10, 3 );
+		add_action( 'save_post', array( $admin, 'maybe_publish_now_on_save' ), 10, 3 );
+		add_action( 'rest_insert_post', array( $admin, 'queue_created_post' ), 11, 3 );
+	}
+
+	/**
+	 * Whether to use the hooks of WordPress < 5.6.
+	 *
+	 * @return array<string, array{bool}>
+	 */
+	public function data_wordpress_hooks(): array {
+		return array(
+			'current WordPress' => array( false ),
+			'WordPress < 5.6'   => array( true ),
+		);
+	}
+
+	/**
+	 * Creating a published post through REST shares only to the accounts it names.
+	 *
+	 * @dataProvider data_wordpress_hooks
+	 *
+	 * @param bool $before_wp_5_6 Whether to use the hooks of WordPress < 5.6.
+	 */
+	public function test_rest_create_of_published_post_shares_to_the_named_accounts( bool $before_wp_5_6 ): void {
 		( new Rop_Admin() )->register_meta();
+		if ( $before_wp_5_6 ) {
+			$this->use_hooks_before_wp_5_6();
+		}
 		$extra = $this->connect_extra_accounts();
 
 		$response = $this->rest_create_post(
@@ -1556,6 +1586,81 @@ class Test_RopPublishNow extends WP_UnitTestCase {
 
 		$this->assertSame( 201, $response->get_status() );
 		$this->assertSame( array( $extra[0] ), array_keys( ( new Rop_Queue_Model() )->build_queue_publish_now() ) );
+	}
+
+	/**
+	 * Publishing a draft through REST queues the selection of that request on WordPress < 5.6.
+	 */
+	public function test_rest_publish_of_draft_queues_the_saved_selection_before_wp_5_6(): void {
+		( new Rop_Admin() )->register_meta();
+		$this->use_hooks_before_wp_5_6();
+		$extra   = $this->connect_extra_accounts();
+		$post_id = self::factory()->post->create( array( 'post_status' => 'draft' ) );
+		update_post_meta( $post_id, 'rop_publish_now', 'yes' );
+		update_post_meta( $post_id, 'rop_publish_now_accounts', array( Rop_InitAccounts::get_account_id() => '' ) );
+
+		$publish = new WP_REST_Request( 'POST', '/wp/v2/posts/' . $post_id );
+		$publish->set_body_params(
+			array(
+				'status' => 'publish',
+				'meta'   => array( 'rop_publish_now_accounts' => array( $extra[0] => '' ) ),
+			)
+		);
+		$this->assertSame( 200, rest_do_request( $publish )->get_status() );
+
+		$this->assertSame( array( $extra[0] ), array_keys( ( new Rop_Queue_Model() )->build_queue_publish_now() ) );
+	}
+
+	/**
+	 * Editing a published post queues nothing on WordPress < 5.6, even when
+	 * another plugin saves the post again during the edit.
+	 */
+	public function test_editing_published_post_does_not_requeue_before_wp_5_6(): void {
+		$this->use_hooks_before_wp_5_6();
+		$post_id = $this->published_post_ready_for_edit();
+		update_post_meta( $post_id, 'rop_publish_now', 'yes' );
+		update_post_meta( $post_id, 'rop_publish_now_accounts', array( Rop_InitAccounts::get_account_id() => '' ) );
+		$save_again = static function ( int $saved_id ) use ( &$save_again, $post_id ): void {
+			// The edit saves a revision first.
+			if ( $saved_id !== $post_id ) {
+				return;
+			}
+			remove_action( 'save_post', $save_again, 5 );
+			wp_update_post(
+				array(
+					'ID'           => $saved_id,
+					'post_excerpt' => 'Nested',
+				)
+			);
+		};
+		add_action( 'save_post', $save_again, 5 );
+
+		wp_update_post(
+			array(
+				'ID'         => $post_id,
+				'post_title' => 'Edited',
+			)
+		);
+
+		$this->assertSame( 'Nested', get_post( $post_id )->post_excerpt );
+		$this->assertFalse( metadata_exists( 'post', $post_id, 'rop_publish_now_status' ) );
+	}
+
+	/**
+	 * A share without a stored account selection goes to every active account
+	 * when WordPress has no registered default for it.
+	 */
+	public function test_share_without_selection_uses_every_active_account(): void {
+		remove_all_filters( 'default_post_metadata' );
+		$extra   = $this->connect_extra_accounts();
+		$post_id = self::factory()->post->create( array( 'post_status' => 'draft' ) );
+		update_post_meta( $post_id, 'rop_publish_now', 'yes' );
+
+		wp_publish_post( $post_id );
+
+		$queue = ( new Rop_Queue_Model() )->build_queue_publish_now();
+		$this->assertArrayHasKey( Rop_InitAccounts::get_account_id(), $queue );
+		$this->assertArrayHasKey( $extra[0], $queue );
 	}
 
 	/**

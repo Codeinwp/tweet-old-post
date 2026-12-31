@@ -35,6 +35,14 @@ class Rop_Admin {
 	 * @var array<int, array<string, mixed>>
 	 */
 	private static $rest_selection = array();
+
+	/**
+	 * Posts as they were before the updates still running, keyed by post ID; used on WordPress < 5.6.
+	 *
+	 * @var array<int, list<WP_Post>>
+	 */
+	private static $posts_before = array();
+
 	/**
 	 * Allowed screen ids used for assets enqueue.
 	 *
@@ -1015,6 +1023,59 @@ class Rop_Admin {
 	}
 
 	/**
+	 * Keep the post as it was before an update, for WordPress < 5.6.
+	 *
+	 * @param int     $post_id     The post ID.
+	 * @param WP_Post $post_after  The post after the update.
+	 * @param WP_Post $post_before The post before the update.
+	 *
+	 * @return void
+	 */
+	public function keep_post_before_update( $post_id, $post_after, $post_before ): void {
+		self::$posts_before[ $post_id ][] = $post_before;
+	}
+
+	/**
+	 * Publish now on post save for WordPress < 5.6, which has no `wp_after_insert_post`.
+	 *
+	 * @param int     $post_id The post ID.
+	 * @param WP_Post $post    The post object.
+	 * @param bool    $update  Whether this is an update.
+	 *
+	 * @return void
+	 */
+	public function maybe_publish_now_on_save( $post_id, $post, $update ): void {
+		$post_before = isset( self::$posts_before[ $post_id ] ) ? array_pop( self::$posts_before[ $post_id ] ) : null;
+		$selection   = self::$rest_selection[ $post_id ] ?? null;
+
+		self::apply_rest_selection( $post_id );
+		$this->maybe_publish_now_after_insert( $post_id, $post, $update, $post_before );
+
+		// A REST update saves its meta after this hook and still needs the permission.
+		if ( null !== $selection ) {
+			self::$rest_selection[ $post_id ] = $selection;
+		}
+	}
+
+	/**
+	 * Queue the share of a post created through REST on WordPress < 5.6.
+	 *
+	 * `save_post` runs before the new post has its selection.
+	 *
+	 * @param WP_Post                               $post     The inserted or updated post.
+	 * @param WP_REST_Request<array<string, mixed>> $request  The request.
+	 * @param bool                                  $creating Whether the request creates the post.
+	 *
+	 * @return void
+	 */
+	public function queue_created_post( $post, $request, $creating ): void {
+		if ( $creating && isset( self::$rest_selection[ $post->ID ] ) ) {
+			self::apply_rest_selection( $post->ID );
+			$this->maybe_publish_now( $post->ID, true );
+		}
+	}
+
+	/**
 	 * Queue the accounts a Classic metabox save of a published post newly asks for.
 	 *
 	 * The form also submits the accounts that were already queued when it loaded.
@@ -1149,12 +1210,8 @@ class Rop_Admin {
 				$enabled_accounts[ $account_id ] = $custom_message;
 			}
 		} else {
-			$enabled_accounts = get_post_meta( $post_id, 'rop_publish_now_accounts', true );
+			$enabled_accounts = self::selected_share_accounts( $post_id );
 			$requested        = self::$instant_share_accounts;
-		}
-
-		if ( ! is_array( $enabled_accounts ) ) {
-			$enabled_accounts = array();
 		}
 
 		$services = new Rop_Services_Model();
@@ -1193,6 +1250,23 @@ class Rop_Admin {
 
 		$cron = new Rop_Cron_Helper();
 		$cron->manage_cron( array( 'action' => 'publish-now' ) );
+	}
+
+	/**
+	 * The accounts selected for a post; every active account when nothing was selected.
+	 *
+	 * @param int $post_id The post ID.
+	 *
+	 * @return array<array-key, mixed> Custom share messages, keyed by account ID.
+	 */
+	private static function selected_share_accounts( int $post_id ): array {
+		$accounts = get_post_meta( $post_id, 'rop_publish_now_accounts', true );
+		if ( '' === $accounts ) {
+			// WordPress < 5.5 ignores the registered default.
+			$accounts = array_fill_keys( array_keys( ( new Rop_Services_Model() )->get_active_accounts() ), '' );
+		}
+
+		return is_array( $accounts ) ? $accounts : array();
 	}
 
 	/**
@@ -1369,6 +1443,9 @@ class Rop_Admin {
 	 */
 	public function watch_created_posts( $post_type ): void {
 		add_action( 'rest_insert_' . $post_type, array( $this, 'keep_created_post_selection' ), 10, 3 );
+		if ( ! function_exists( 'wp_after_insert_post' ) ) {
+			add_action( 'rest_insert_' . $post_type, array( $this, 'queue_created_post' ), 11, 3 );
+		}
 	}
 
 	/**
