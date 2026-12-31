@@ -700,7 +700,7 @@ parameters:
 		-
 			message: '#^Offset ''available_accounts'' might not exist on array\{\}\|array\{id\: mixed, service\: mixed, credentials\: mixed, available_accounts\: mixed, public_credentials\?\: mixed, \.\.\.\}\.$#'
 			identifier: offsetAccess.notFound
-			count: 3
+			count: 2
 			path: includes/admin/models/class-rop-services-model.php
 
 		-

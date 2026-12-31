@@ -23,6 +23,44 @@
 class Rop_Rest_Api {
 
 	/**
+	 * The fields that `api()` checks before it runs a request.
+	 *
+	 * The types are `string` (not empty), `array`, `account` (an account ID), `value` (anything but a list) and `any`.
+	 * A question mark marks a field that may be left out.
+	 */
+	const REQUEST_FIELDS = array(
+		'add_account_bluesky'      => array( 'identifier' => '?string', 'password' => '?string' ),
+		'add_account_telegram'     => array( 'chat_id' => '?string', 'access_token' => '?string' ),
+		'authenticate_service'     => array( 'service' => 'string' ),
+		'exclude_post'             => array( 'post_id' => 'any', 'exclude' => 'value' ),
+		'exclude_post_batch'       => array( 'post_types' => 'array', 'taxonomies' => '?array', 'search' => '?string', 'exclude' => '?value' ),
+		'get_posts'                => array( 'post_types' => '?array', 'taxonomies' => '?array', 'search_query' => '?string', 'exclude' => '?value', 'show_excluded' => '?value', 'page' => '?value' ),
+		'get_service_sign_in_url'  => array( 'service' => 'string', 'credentials' => '?array' ),
+		'get_shortner_credentials' => array( 'short_url_service' => '?string' ),
+		'remove_account'           => array( 'account_id' => 'account' ),
+		'remove_service'           => array( 'id' => 'value', 'service' => 'string' ),
+		'reset_schedule'           => array( 'account_id' => 'account' ),
+		'save_general_settings'    => array( 'default_interval' => '?string', 'tracking' => '?value' ),
+		'save_post_format'         => array( 'service' => 'string', 'data' => 'array' ),
+		'set_license'              => array( 'action' => 'string', 'license_key' => '?string' ),
+		'toggle_account'           => array( 'account_id' => 'account', 'state' => 'string' ),
+		'update_active_accounts'   => array( 'service' => 'string', 'service_id' => 'string', 'to_be_activated' => 'array' ),
+		'update_settings_toggle'   => array( 'beta_user' => 'value', 'remote_check' => 'value', 'custom_messages' => 'value' ),
+	);
+
+	/**
+	 * The credentials that each network needs to build its sign-in URL.
+	 */
+	const SIGN_IN_CREDENTIALS = array(
+		'facebook'  => array( 'app_id', 'secret' ),
+		'linkedin'  => array( 'client_id', 'secret' ),
+		'mastodon'  => array( 'md_domain' ),
+		'pinterest' => array( 'app_id', 'secret' ),
+		'tumblr'    => array( 'consumer_key', 'consumer_secret' ),
+		'twitter'   => array( 'consumer_key', 'consumer_secret' ),
+	);
+
+	/**
 	 * Stores the default response for the API.
 	 *
 	 * @since   8.0.0
@@ -99,13 +137,72 @@ class Rop_Rest_Api {
 	public function api( WP_REST_Request $request ) {
 		$response         = $this->response;
 		$method_requested = $request->get_param( 'req' );
-		if ( method_exists( $this, $method_requested ) ) {
-			$data     = json_decode( $request->get_body() ?? '', true );
-			$data     = is_array( $data ) ? $data : array();
+		if ( is_string( $method_requested ) && method_exists( $this, $method_requested ) ) {
+			$data  = json_decode( $request->get_body() ?? '', true );
+			$data  = is_array( $data ) ? $data : array();
+			$field = $this->find_invalid_field( $method_requested, $data );
+			if ( '' !== $field ) {
+				return $this->invalid_field_response( $field );
+			}
 			$response = $this->$method_requested( $data );
 		}
 
 		return $response;
+	}
+
+	/**
+	 * Find the first field of a request that is missing or has the wrong type.
+	 *
+	 * @param string               $method The requested API method.
+	 * @param array<string, mixed> $data   The request data.
+	 *
+	 * @return string The field name, or an empty string when the request is valid.
+	 */
+	private function find_invalid_field( $method, $data ) {
+		foreach ( self::REQUEST_FIELDS[ $method ] ?? array() as $field => $type ) {
+			$value = $data[ $field ] ?? null;
+			if ( null === $value && '?' === $type[0] ) {
+				continue;
+			}
+
+			$valid = array(
+				'any'     => null !== $value,
+				'array'   => is_array( $value ),
+				'account' => is_string( $value ) && substr_count( $value, '_' ) >= 2,
+				'string'  => is_scalar( $value ) && '' !== (string) $value,
+				'value'   => is_scalar( $value ),
+				'?array'  => is_array( $value ),
+				'?string' => is_scalar( $value ),
+				'?value'  => is_scalar( $value ),
+			);
+			if ( ! $valid[ $type ] ) {
+				return $field;
+			}
+		}
+
+		foreach ( array( $data['credentials'] ?? null, $data['pages']['credentials'] ?? null ) as $credentials ) {
+			if ( is_array( $credentials ) && array_filter( $credentials, 'is_array' ) ) {
+				return 'credentials';
+			}
+		}
+
+		return '';
+	}
+
+	/**
+	 * Build the response for a request with a missing or invalid field.
+	 *
+	 * @param string               $field The field name.
+	 * @param array<string, mixed> $data  The response data.
+	 *
+	 * @return RopRestResponse
+	 */
+	private function invalid_field_response( $field, $data = array() ) {
+		$this->response->set_code( '400' )
+					   ->set_message( sprintf( 'The field "%s" is missing or not valid.', $field ) )
+					   ->set_data( $data );
+
+		return $this->response->to_array();
 	}
 
 	/**
@@ -612,9 +709,9 @@ class Rop_Rest_Api {
 	 * @return RopRestResponse
 	 */
 	private function exclude_post_batch( $data ) {
-		$search          = sanitize_text_field( $data['search'] );
+		$search          = sanitize_text_field( $data['search'] ?? '' );
 		$post_selector   = new Rop_Posts_Selector_Model();
-		$available_posts = $post_selector->get_posts( $data['post_types'], $data['taxonomies'], $data['exclude'], $search, false, false );
+		$available_posts = $post_selector->get_posts( $data['post_types'], $data['taxonomies'] ?? array(), $data['exclude'] ?? false, $search, false, false );
 		$post_ids        = wp_list_pluck( $available_posts, 'value' );
 
 		$settings_model = new Rop_Settings_Model();
@@ -641,13 +738,14 @@ class Rop_Rest_Api {
 	 */
 	private function get_posts( $data ) {
 		$post_selector   = new Rop_Posts_Selector_Model();
-		$available_posts = $post_selector->get_posts( $data['post_types'], $data['taxonomies'], $data['exclude'], $data['search_query'], $data['show_excluded'], $data['page'] );
+		$page            = $data['page'] ?? 1;
+		$available_posts = $post_selector->get_posts( $data['post_types'] ?? array(), $data['taxonomies'] ?? array(), $data['exclude'] ?? false, $data['search_query'] ?? '', $data['show_excluded'] ?? false, $page );
 
 		$this->response->set_code( '200' )
 					->set_data(
 						array(
 							'posts' => $available_posts,
-							'page'  => $data['page'],
+							'page'  => $page,
 						)
 					);
 
@@ -675,13 +773,15 @@ class Rop_Rest_Api {
 		$this->response->set_code( '200' )
 					   ->set_data( $settings_model->get_settings() );
 
-		// Save tracking flag.
-		$tracking = filter_var( $data['tracking'], FILTER_VALIDATE_BOOLEAN );
-		update_option( 'tweet_old_post_logger_flag', $tracking ? 'yes' : 'no' );
+		// The Exclude Posts page saves only its own fields, so keep the flag when it is not sent.
+		if ( isset( $data['tracking'] ) ) {
+			$tracking = filter_var( $data['tracking'], FILTER_VALIDATE_BOOLEAN );
+			update_option( 'tweet_old_post_logger_flag', $tracking ? 'yes' : 'no' );
+		}
 
 		$cron_status = filter_var( get_option( 'rop_is_sharing_cron_active', 'no' ), FILTER_VALIDATE_BOOLEAN );
 
-		if ( true === $cron_status && defined( 'ROP_CRON_ALTERNATIVE' ) && true === ROP_CRON_ALTERNATIVE ) {
+		if ( isset( $data['default_interval'] ) && true === $cron_status && defined( 'ROP_CRON_ALTERNATIVE' ) && true === ROP_CRON_ALTERNATIVE ) {
 			$new_default_interval = trim( $data['default_interval'] );
 
 			$saved_default_interval = trim( $saved_data['default_interval'] );
@@ -957,7 +1057,7 @@ class Rop_Rest_Api {
 	 * @param   array<string, mixed> $data Data passed from the AJAX call.
 	 * @phpstan-param array{service: string, credentials?: array<string, mixed>, ...} $data
 	 *
-	 * @return array{url: mixed}
+	 * @return array{url: mixed}|RopRestResponse
 	 */
 	private function get_service_sign_in_url( $data ) {
 		$url     = '';
@@ -981,6 +1081,17 @@ class Rop_Rest_Api {
 					}
 				}
 			}
+			$credentials = $data['credentials'] ?? array();
+			$required    = self::SIGN_IN_CREDENTIALS[ $data['service'] ] ?? array();
+			if ( 'twitter' === $data['service'] && ( isset( $credentials['client_id'] ) || isset( $credentials['client_secret'] ) ) ) {
+				$required = array( 'client_id', 'client_secret' );
+			}
+			foreach ( $required as $key ) {
+				if ( empty( $credentials[ $key ] ) || ! is_string( $credentials[ $key ] ) ) {
+					return $this->invalid_field_response( $key, array( 'url' => '' ) );
+				}
+			}
+
 			if ( method_exists( $provider, 'sign_in_url' ) ) {
 				$url = $provider->sign_in_url( $data );
 			}
@@ -1466,7 +1577,7 @@ class Rop_Rest_Api {
 			}
 		}
 
-		$response = apply_filters( 'themeisle_sdk_license_process_rop', $data['license_key'], $data['action'] );
+		$response = apply_filters( 'themeisle_sdk_license_process_rop', $data['license_key'] ?? '', $data['action'] );
 
 		if ( is_wp_error( $response ) ) {
 			return $this->response

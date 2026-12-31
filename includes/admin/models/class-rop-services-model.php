@@ -459,7 +459,7 @@ class Rop_Services_Model extends Rop_Model_Abstract {
 	public function delete_authenticated_service( $service_id, $service ) {
 		$services           = $this->get_authenticated_services();
 		$index              = $service . '_' . $service_id;
-		$available_accounts = $services[ $index ]['available_accounts'];
+		$available_accounts = $services[ $index ]['available_accounts'] ?? array();
 		foreach ( $available_accounts as $account ) {
 			$this->delete_active_accounts( $index . '_' . $account['id'] );
 		}
