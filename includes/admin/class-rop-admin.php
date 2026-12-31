@@ -45,6 +45,7 @@ class Rop_Admin {
 
 	/**
 	 * Posts whose share waits for the running REST request to succeed, keyed by request object ID.
+	 * A post the request has not created yet has the ID 0.
 	 *
 	 * @var array<int, array{post_id: int, post_before: WP_Post|null}>
 	 */
@@ -1030,7 +1031,9 @@ class Rop_Admin {
 			return;
 		}
 
-		$this->maybe_publish_now( $post_id );
+		// A held share of a scheduled post was not queued at its status change.
+		$force = $post_before instanceof WP_Post && 'future' === $post_before->post_status && self::is_rest_share_held( $post_id );
+		$this->maybe_publish_now( $post_id, $force );
 	}
 
 	/**
@@ -1059,7 +1062,7 @@ class Rop_Admin {
 		$post_before = isset( self::$posts_before[ $post_id ] ) ? array_pop( self::$posts_before[ $post_id ] ) : null;
 
 		// queue_rest_share() handles it once the request has succeeded.
-		if ( self::is_rest_share_held( $post_id ) ) {
+		if ( self::is_rest_share_held( $post_id ) || ( ! $update && self::is_rest_share_held( 0 ) ) ) {
 			return;
 		}
 
@@ -1078,7 +1081,7 @@ class Rop_Admin {
 	}
 
 	/**
-	 * Hold the share of a post a REST request updates.
+	 * Hold the share of the post a REST request creates or updates.
 	 *
 	 * @param mixed                                 $response The result to send, or null to run the callback.
 	 * @param array<string, mixed>                  $handler  The route handler.
@@ -1090,32 +1093,14 @@ class Rop_Admin {
 		$post_id = absint( $request->get_param( 'id' ) );
 		$post    = $post_id ? get_post( $post_id ) : null;
 
-		if ( $post instanceof WP_Post && 'GET' !== $request->get_method() && self::is_posts_handler( $handler ) ) {
+		if ( 'GET' !== $request->get_method() && self::is_posts_handler( $handler ) ) {
 			self::$rest_saves[ spl_object_id( $request ) ] = array(
-				'post_id'     => $post->ID,
+				'post_id'     => $post_id,
 				'post_before' => $post,
 			);
 		}
 
 		return $response;
-	}
-
-	/**
-	 * Hold the share of a post a REST request creates, on WordPress < 5.6.
-	 *
-	 * @param WP_Post                               $post     The inserted or updated post.
-	 * @param WP_REST_Request<array<string, mixed>> $request  The request.
-	 * @param bool                                  $creating Whether the request creates the post.
-	 *
-	 * @return void
-	 */
-	public function hold_created_post_share( $post, $request, $creating ): void {
-		if ( $creating && isset( self::$rest_selection[ $post->ID ] ) ) {
-			self::$rest_saves[ spl_object_id( $request ) ] = array(
-				'post_id'     => $post->ID,
-				'post_before' => null,
-			);
-		}
 	}
 
 	/**
@@ -1129,7 +1114,7 @@ class Rop_Admin {
 	 */
 	public function queue_rest_share( $response, $handler, $request ) {
 		$save = self::$rest_saves[ spl_object_id( $request ) ] ?? null;
-		$post = null === $save ? null : get_post( $save['post_id'] );
+		$post = empty( $save['post_id'] ) ? null : get_post( $save['post_id'] );
 		if ( ! $post instanceof WP_Post || is_wp_error( $response ) ) {
 			return $response;
 		}
@@ -1137,12 +1122,7 @@ class Rop_Admin {
 		// WordPress < 5.3 does not save the accounts itself.
 		self::apply_rest_selection( $post->ID );
 
-		if ( null === $save['post_before'] ) {
-			// `save_post` already ran for the new post, without its selection.
-			$this->maybe_publish_now( $post->ID, true );
-		} else {
-			$this->maybe_publish_now_after_insert( $post->ID, $post, true, $save['post_before'] );
-		}
+		$this->maybe_publish_now_after_insert( $post->ID, $post, null !== $save['post_before'], $save['post_before'] );
 
 		return $response;
 	}
@@ -1546,9 +1526,6 @@ class Rop_Admin {
 	 */
 	public function watch_created_posts( $post_type ): void {
 		add_action( 'rest_insert_' . $post_type, array( $this, 'keep_created_post_selection' ), 10, 3 );
-		if ( ! function_exists( 'wp_after_insert_post' ) ) {
-			add_action( 'rest_insert_' . $post_type, array( $this, 'hold_created_post_share' ), 11, 3 );
-		}
 	}
 
 	/**
@@ -1556,16 +1533,24 @@ class Rop_Admin {
 	 *
 	 * Core saves the meta after inserting the post, which may already be published.
 	 *
-	 * @param WP_Post                               $post     The inserted or updated post.
+	 * @param WP_Post|WP_Term                       $post     The inserted or updated post; a term when a taxonomy has the post type's name.
 	 * @param WP_REST_Request<array<string, mixed>> $request  The request.
 	 * @param bool                                  $creating Whether the request creates the post.
 	 *
 	 * @return void
 	 */
 	public function keep_created_post_selection( $post, $request, $creating ): void {
-		$meta = $request->get_param( 'meta' );
+		if ( ! $creating || ! $post instanceof WP_Post ) {
+			return;
+		}
 
-		if ( $creating && is_array( $meta ) ) {
+		$request_id = spl_object_id( $request );
+		if ( isset( self::$rest_saves[ $request_id ] ) ) {
+			self::$rest_saves[ $request_id ]['post_id'] = $post->ID;
+		}
+
+		$meta = $request->get_param( 'meta' );
+		if ( is_array( $meta ) ) {
 			self::keep_rest_selection( $post->ID, $meta );
 		}
 	}
