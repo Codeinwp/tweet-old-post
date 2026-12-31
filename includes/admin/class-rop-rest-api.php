@@ -122,8 +122,11 @@ class Rop_Rest_Api {
 	 */
 	private function manage_cron( $data ) {
 		$cron_helper = new Rop_Cron_Helper();
+		$status      = $cron_helper->manage_cron( $data );
+
+		$status['nothing_to_share'] = $status['current_status'] && ! array_filter( ( new Rop_Queue_Model() )->build_queue() );
 		$this->response->set_code( '200' )
-					   ->set_data( $cron_helper->manage_cron( $data ) );
+					   ->set_data( $status );
 
 		return $this->response->to_array();
 	}
