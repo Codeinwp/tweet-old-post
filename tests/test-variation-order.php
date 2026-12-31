@@ -125,17 +125,15 @@ class Test_RopVariationOrder extends WP_UnitTestCase {
 	}
 
 	/**
-	 * A scheduled share moves to the next variation.
+	 * A scheduled share moves to the next variation, and a refused one keeps its variation.
 	 */
 	public function test_scheduled_share_moves_to_the_next_variation(): void {
-		( new Rop_Queue_Model() )->build_queue();
-		$scheduler = new Rop_Scheduler_Model();
-		$events    = $scheduler->get_upcoming_events( self::ACCOUNT );
-		$events[0] = Rop_Scheduler_Model::get_current_time() - MINUTE_IN_SECONDS;
-		$scheduler->update_timeline( $events, self::ACCOUNT );
+		$this->accept = false;
+		$this->share_on_schedule();
+		$this->assertSame( 'First', $this->next_content() );
 
-		( new Rop_Admin() )->rop_cron_job();
-
+		$this->accept = true;
+		$this->share_on_schedule();
 		$this->assertSame( 'Second', $this->next_content() );
 	}
 
@@ -182,6 +180,21 @@ class Test_RopVariationOrder extends WP_UnitTestCase {
 	 */
 	private function next_content(): string {
 		return ( new Rop_Queue_Model() )->prepare_post_object( $this->post_id, self::ACCOUNT )['content'];
+	}
+
+	/**
+	 * Make the next scheduled share due and run the job.
+	 */
+	private function share_on_schedule(): void {
+		( new Rop_Queue_Model() )->build_queue();
+		$scheduler = new Rop_Scheduler_Model();
+		$events    = $scheduler->get_upcoming_events( self::ACCOUNT );
+		$events[0] = Rop_Scheduler_Model::get_current_time() - MINUTE_IN_SECONDS;
+		$scheduler->update_timeline( $events, self::ACCOUNT );
+
+		$requests = $this->requests;
+		( new Rop_Admin() )->rop_cron_job();
+		$this->assertSame( $requests + 1, $this->requests, 'The post should reach Telegram once.' );
 	}
 
 	/**
