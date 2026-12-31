@@ -241,7 +241,7 @@ class Rop_Posts_Selector_Model extends Rop_Model_Abstract {
 			array_push(
 				$formatted_posts,
 				array(
-					'name'     => $post->post_title,
+					'name'     => html_entity_decode( $post->post_title, ENT_QUOTES | ENT_HTML5, 'UTF-8' ),
 					'value'    => $post->ID,
 					'selected' => $show_excluded_posts ? true : in_array( $post->ID, $excluded ),
 				)
