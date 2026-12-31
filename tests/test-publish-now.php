@@ -882,6 +882,38 @@ class Test_RopPublishNow extends WP_UnitTestCase {
 	}
 
 	/**
+	 * A share request whose message is not text is refused, and nothing is stored.
+	 */
+	public function test_share_request_refuses_a_message_that_is_not_text(): void {
+		$post_id = $this->published_post_ready_for_edit();
+
+		$response = $this->rest_share( $post_id, array( Rop_InitAccounts::get_account_id() => array( 'x' ) ) );
+
+		$this->assertWPError( $response );
+		$this->assertSame( 400, $response->get_error_data()['status'] );
+		$this->assertFalse( metadata_exists( 'post', $post_id, 'rop_publish_now_accounts' ) );
+		$this->assertNotSame( 'yes', get_post_meta( $post_id, 'rop_publish_now', true ) );
+	}
+
+	/**
+	 * A stored message that is not text does not stop the run.
+	 */
+	public function test_drain_finishes_a_stored_message_that_is_not_text(): void {
+		$account_id = Rop_InitAccounts::get_account_id();
+		$first      = $this->queue_post();
+		$second     = $this->queue_post();
+		update_post_meta( $first, 'rop_publish_now_accounts', array( $account_id => array( 'x' ) ) );
+		add_filter( 'pre_http_request', array( $this, 'block_http' ) );
+
+		( new Rop_Admin() )->rop_cron_job_publish_now();
+		remove_filter( 'pre_http_request', array( $this, 'block_http' ) );
+
+		foreach ( array( $first, $second ) as $post_id ) {
+			$this->assertSame( 'done', get_post_meta( $post_id, 'rop_publish_now_status', true ) );
+		}
+	}
+
+	/**
 	 * An account removed before the cron runs gets an error result, and the
 	 * other accounts of the run still get theirs.
 	 */

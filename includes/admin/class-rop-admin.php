@@ -1356,6 +1356,10 @@ class Rop_Admin {
 			return new WP_Error( 'rop_post_not_published', __( 'Only published posts can be shared.', 'tweet-old-post' ), array( 'status' => 400 ) );
 		}
 
+		if ( array_filter( $accounts, 'is_string' ) !== $accounts ) {
+			return new WP_Error( 'rop_invalid_share_message', __( 'The share message must be text.', 'tweet-old-post' ), array( 'status' => 400 ) );
+		}
+
 		return Rop_Queue_Model::with_publish_now_lock(
 			$post_id,
 			static function () use ( $post_id, $accounts ): bool {
@@ -1734,7 +1738,8 @@ class Rop_Admin {
 		foreach ( $queue_stack as $account_id => $events ) {
 			foreach ( $events as $index => $event ) {
 				$post    = $event['post'];
-				$message = ! empty( $event['custom_instant_share_message'] ) ? $event['custom_instant_share_message'] : '';
+				// An older version or the post form may have stored a message that is not text.
+				$message = is_string( $event['custom_instant_share_message'] ) ? $event['custom_instant_share_message'] : '';
 				$message = apply_filters( 'rop_instant_share_message', stripslashes( $message ), $event );
 				$account_data = $services_model->find_account( $account_id );
 				try {
