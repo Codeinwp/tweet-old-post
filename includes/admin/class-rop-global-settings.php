@@ -892,4 +892,58 @@ class Rop_Global_Settings {
 
 		return $created_at > $compare_to;
 	}
+
+	/**
+	 * The lowest plan that unlocks each place that is locked on the current plan.
+	 *
+	 * Networks follow available_services() of Pro. Two plan numbers are called Starter: 1, and the older 7,
+	 * which has every network but no filters for each account.
+	 *
+	 * @return array{plan: string, places: array<string, array{plan: string, link: string}>} The locked places and the current plan, which is empty when nothing is locked.
+	 */
+	public function get_upgrades() {
+		$license  = $this->license_type();
+		$is_free  = $license < 1;
+		$plans    = array();
+		$business = array();
+
+		if ( $is_free ) {
+			foreach ( $this->get_all_services_handle() as $network ) {
+				$plans[ 'network-' . $network ] = 'Starter';
+			}
+			$plans += array_fill_keys(
+				array( 'accounts', 'account-filters', 'content-variations', 'custom-content', 'custom-field', 'custom-meta-field', 'exclude-posts', 'facebook-groups', 'hashtags', 'image-post', 'language', 'link-in-comment', 'maximum-post-age', 'number-of-posts', 'post-types', 'share-message', 'share-variations', 'sidebar', 'taxonomies', 'update-post-date', 'url-shortener', 'utm' ),
+				'Starter'
+			);
+		}
+
+		if ( $license <= 1 || 7 === $license ) {
+			$business = array( 'custom-schedule', 'queue' );
+		}
+		if ( 1 === $license || 7 === $license ) {
+			$business[] = 'sidebar';
+		}
+		if ( $license <= 1 ) {
+			$business[] = 'network-telegram';
+		}
+		if ( $is_free || ( 1 === $license && $this->check_is_new_license() ) ) {
+			array_push( $business, 'network-gmb', 'network-instagram' );
+		}
+		if ( 7 === $license ) {
+			$business[] = 'account-filters';
+		}
+
+		$places = array();
+		foreach ( array_merge( $plans, array_fill_keys( $business, 'Business' ) ) as $place => $plan ) {
+			$places[ $place ] = array(
+				'plan' => $plan,
+				'link' => tsdk_utmify( Rop_I18n::UPSELL_LINK, strtolower( $plan ), $place ),
+			);
+		}
+
+		return array(
+			'plan'   => $is_free ? __( 'Free', 'tweet-old-post' ) : ( $places ? 'Starter' : '' ),
+			'places' => $places,
+		);
+	}
 }

@@ -118,16 +118,11 @@
           </div>
         </div>
                 
-        <div
+        <upgrade-line
           v-if="!isPro"
-          class="columns "
-        >
-          <div class="column text-center">
-            <p class="upsell">
-              <i class="fa fa-info-circle" /> {{ labels.available_in_pro }}
-            </p>
-          </div>
-        </div>
+          place="maximum-post-age"
+          :feature="labels.max_days_title"
+        />
         <span class="divider" />
               
         <!-- Number of Posts -->
@@ -149,16 +144,11 @@
             />
           </div>
         </div>
-        <div
+        <upgrade-line
           v-if="!isPro"
-          class="columns "
-        >
-          <div class="column text-center">
-            <p class="upsell">
-              <i class="fa fa-info-circle" /> {{ labels.available_in_pro }}
-            </p>
-          </div>
-        </div>
+          place="number-of-posts"
+          :feature="labels.no_posts_title"
+        />
         <span class="divider" />
 
         <!-- Share more than once -->
@@ -214,16 +204,11 @@
           </div>
         </div>
 
-        <div
+        <upgrade-line
           v-if="!isPro"
-          class="columns "
-        >
-          <div class="column text-center">
-            <p class="upsell">
-              <i class="fa fa-info-circle" /> {{ labels.post_types_upsell }}
-            </p>
-          </div>
-        </div>
+          place="post-types"
+          :feature="labels.post_types_title"
+        />
 
         <span
           v-if="!isPro || license_price_id === 7"
@@ -265,10 +250,10 @@
                 </label>
               </span>
             </div>
-            <p
+            <upgrade-line
               v-if="is_taxonomy_message"
-              class="text-primary rop-post-type-badge"
-              v-html="labels.post_types_taxonomy_limit"
+              place="taxonomies"
+              :feature="$store.state.labels.upgrades.more_taxonomies"
             />
           </div>
         </div>
@@ -342,16 +327,11 @@
             </div>
           </div>
         </div>
-        <div
+        <upgrade-line
           v-if="!isPro"
-          class="columns "
-        >
-          <div class="column text-center">
-            <p class="upsell">
-              <i class="fa fa-info-circle" /> {{ labels.available_in_pro }}
-            </p>
-          </div>
-        </div>
+          place="update-post-date"
+          :feature="labels.update_post_published_date_title"
+        />
         <span class="divider" />
 
         <!-- Google Analytics -->
@@ -458,16 +438,11 @@
           </div>
         </div>
         <!-- Upsell -->
-        <div
+        <upgrade-line
           v-if="!isPro"
-          class="columns "
-        >
-          <div class="column text-center">
-            <p class="upsell">
-              <i class="fa fa-info-circle" /> {{ labels.available_in_pro }}
-            </p>
-          </div>
-        </div>
+          place="content-variations"
+          :feature="$store.state.labels.upgrades.share_variations"
+        />
         <span class="divider" />
 
         <!-- Share Message Variations In the Order They Are Added -->
@@ -596,6 +571,7 @@
     import Vue from 'vue'
     import counterInput from './reusables/counter-input.vue'
     import MultipleSelect from './reusables/multiple-select.vue'
+    import UpgradeLine from './reusables/upgrade-line.vue'
     import ToggleButton from 'vue-js-toggle-button'
 
     Vue.use(ToggleButton);
@@ -604,7 +580,8 @@
         name: 'SettingsView',
 		components: {
 			counterInput,
-			MultipleSelect
+			MultipleSelect,
+			UpgradeLine
 		},
         data: function () {
             return {

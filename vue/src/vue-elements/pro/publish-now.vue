@@ -94,10 +94,11 @@
             :disabled="!isPro"
             class="rop-custom-instant-share-message-area"
           />
-          <p
+          <upgrade-line
             v-if="!isPro && showField[key]"
             class="custom-instant-share-upsell"
-            v-html="labels.custom_instant_share_messages_upsell"
+            place="share-message"
+            :feature="labels.custom_share_message"
           />
         </div>
       </template>
@@ -112,10 +113,12 @@
 	 * The section is located in the "Publish" metabox of the post/page editor.
 	 */
 	import ButtonCheckbox from '../reusables/button-checkbox.vue'
+	import UpgradeLine from '../reusables/upgrade-line.vue'
 	export default {
 		name: 'PublishNow',
 		components: {
-			ButtonCheckbox
+			ButtonCheckbox,
+			UpgradeLine
 		},
 		data: function () {
 			var fields = {};

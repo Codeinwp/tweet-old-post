@@ -396,6 +396,7 @@ class Rop_Admin {
 		$rop_api_settings['fb_domain_toast_display']         = $this->facebook_exception_toast_display();
 		$rop_api_settings['labels']                          = Rop_I18n::get_labels_frontend();
 		$rop_api_settings['upsell_link']                     = Rop_I18n::UPSELL_LINK;
+		$rop_api_settings['upgrades']                        = $global_settings->get_upgrades();
 		$rop_api_settings['docs_link']                       = esc_url_raw( Rop_I18n::docs_url( '', 'documentation', 'dashboard' ) );
 		$rop_api_settings['pro_installed']                   = ( defined( 'ROP_PRO_VERSION' ) ) ? true : false;
 		$rop_api_settings['show_li_app_btn']                 = $li_service->rop_show_li_app_btn();
@@ -807,12 +808,14 @@ class Rop_Admin {
 		$active_accounts = $services->get_active_accounts();
 
 		if ( $settings->get_instant_sharing() && count( $active_accounts ) >= 2 && ! defined( 'ROP_PRO_VERSION' ) ) {
-			echo '<div class="misc-pub-section  " style="font-size: 11px;text-align: center;line-height: 1.7em;color: #888;"><span class="dashicons dashicons-lock"></span>' .
-				__(
-					'Share to more accounts by upgrading to the extended version for ',
-					'tweet-old-post'
-				) . '<a href="' . tsdk_utmify( Rop_I18n::UPSELL_LINK, 'editor', 'publish_now' ) . '" target="_blank">Revive Social </a>
-						</div>';
+			$labels  = Rop_I18n::get_labels( 'upgrades' );
+			$upgrade = $global_settings->get_upgrades()['places']['accounts'];
+			printf(
+				'<div class="misc-pub-section" style="font-size: 11px;text-align: center;line-height: 1.7em;color: #646970;"><span class="dashicons dashicons-lock"></span> %1$s <a href="%2$s" target="_blank">%3$s</a></div>',
+				esc_html( sprintf( $labels['line'], $labels['more_accounts'], $upgrade['plan'] ) ),
+				esc_url( $upgrade['link'] ),
+				esc_html( sprintf( $labels['link'], $upgrade['plan'] ) )
+			);
 		}
 	}
 
@@ -1845,17 +1848,18 @@ class Rop_Admin {
 						try {
 							$service = $service_factory->build( $account_data['service'] );
 							$service->set_credentials( $account_data['credentials'] );
+							$network = 'gmb' === $account_data['service'] ? 'Google My Business' : ucfirst( $account_data['service'] );
 
 							foreach ( $posts as $post ) {
 								$post_shared = $account . '_post_id_' . $post;
 								if ( get_option( 'rop_last_post_shared' ) === $post_shared && ROP_DEBUG !== true ) {
-									$logger->info( ucfirst( $account_data['service'] ) . ': ' . Rop_I18n::get_labels( 'sharing.post_already_shared' ) );
+									$logger->info( $network . ': ' . Rop_I18n::get_labels( 'sharing.post_already_shared' ) );
 									// help prevent duplicate posts on some systems
 									continue;
 								}
 
 								if ( ! $posts_selector_model->is_post_eligible( $post, $account ) ) {
-									$logger->info( ucfirst( $account_data['service'] ) . ': ' . Rop_I18n::get_labels( 'sharing.post_not_eligible' ), array( 'extra' => array( 'post_id' => $post ) ) );
+									$logger->info( $network . ': ' . Rop_I18n::get_labels( 'sharing.post_not_eligible' ), array( 'extra' => array( 'post_id' => $post ) ) );
 									continue;
 								}
 

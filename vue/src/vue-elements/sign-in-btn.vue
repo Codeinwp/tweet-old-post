@@ -117,7 +117,8 @@ q2 -17 -1.5 -33t-13.5 -30q-16 -22 -41 -32q-17 -7 -35.5 -6.5t-35.5 7.5q-28 12 -43
             :href="upsellModal.link"
             class="btn  btn-success"
             target="_blank"
-          >{{ labels.upsell_upgrade_now }}</a>
+            @click="trackUpgradeClick()"
+          >{{ upsellModal.linkText }}</a>
         </div>
       </div>
     </div>
@@ -371,6 +372,7 @@ q2 -17 -1.5 -33t-13.5 -30q-16 -22 -41 -32q-17 -7 -35.5 -6.5t-35.5 7.5q-28 12 -43
 </template>
 
 <script>
+import { getUpgrade, trackUpgrade } from '../models/rop_upgrades.js'
 import Tooltip from './reusables/popover.vue';
 import WebhookHeaders from './reusables/webhook-headers.vue';
 
@@ -388,13 +390,14 @@ export default {
       },
       upsellModal: {
         isOpen: false,
+        place: '',
         title: '',
         body: '',
-        link: ropApiSettings.upsell_link
+        link: '',
+        linkText: ''
       },
       showAdvanceConfig: false,
       labels: this.$store.state.labels.accounts,
-      upsell_link: ropApiSettings.upsell_link,
       activePopup: '',
       appOrigin: ropAuthAppData.authAppUrl,
       appPathFB: ropAuthAppData.authAppFacebookPath,
@@ -547,6 +550,9 @@ export default {
         }
         return this.labels.tw_new_name;
       }
+      if ( 'Gmb' === serviceName ) {
+        return 'Google My Business';
+      }
       return serviceName;
     },
 
@@ -560,7 +566,8 @@ export default {
      */
     getTooltip(service, network) {
       if (service !== undefined && service.active === false) {
-        return this.labels.only_in_pro
+        const upgrade = getUpgrade( 'network-' + network )
+        return upgrade ? window.wp.i18n.sprintf( this.$store.state.labels.upgrades.network_title, this.displayName( service.name ), upgrade.plan ) : ''
       }
       let countAuthServices = 0
       for (let authService in this.$store.state.authenticatedServices) {
@@ -617,9 +624,34 @@ export default {
 
       return false
     },
-    openUpsellModal(){
-      this.upsellModal.isOpen = true;
-
+    /**
+     * Name the plan that unlocks a network, unless the current plan includes it.
+     *
+     * @param {string} network The network key.
+     */
+    openUpsellModal( network ) {
+      const place = 'network-' + network;
+      const upgrade = getUpgrade( place );
+      if ( ! upgrade ) {
+        return;
+      }
+      const { sprintf } = window.wp.i18n;
+      const labels = this.$store.state.labels.upgrades;
+      const name = this.displayName( this.services[network].name );
+      // An active network that is unavailable has reached its number of accounts.
+      const kind = this.services[network].active === false ? 'network' : 'account';
+      this.upsellModal = {
+        isOpen: true,
+        place,
+        title: sprintf( labels[ kind + '_title' ], name, upgrade.plan ),
+        body: sprintf( labels[ kind + '_body' ], ropApiSettings.upgrades.plan, upgrade.plan, name ),
+        link: upgrade.link,
+        linkText: sprintf( labels.link, upgrade.plan )
+      };
+      trackUpgrade( 'upgrade-message-opened', place );
+    },
+    trackUpgradeClick() {
+      trackUpgrade( 'upgrade-link-clicked', this.upsellModal.place );
     },
     closeUpsellModal(){
       this.upsellModal.isOpen = false;
@@ -630,21 +662,11 @@ export default {
     requestAuthorization: function (network) {
 
       this.selected_network = network;
-      if (this.checkDisabled(this.services[network], network)) {
-        let networkName = this.$store.state.availableServices[network].fullname || this.$store.state.availableServices[network].name;
-        let featureName = wp.i18n.sprintf( this.labels.upsell_extra_network.toLowerCase(), networkName);
-        if(network === 'twitter' || network === 'facebook'){
-          featureName = wp.i18n.sprintf( this.labels.upsell_extra_account.toLowerCase(), networkName);
-        }
-        this.upsellModal.title = wp.i18n.sprintf( this.labels.upsell_service_title, featureName.charAt(0).toUpperCase()
-            + featureName.slice(1));
-        this.upsellModal.body = wp.i18n.sprintf( network === 'telegram' ? this.labels.upsell_bz_service_body : this.labels.upsell_service_body,  featureName);
-        this.upsellModal.link = wp.url.addQueryArgs(this.upsell_link, {
-          utm_source: 'wp-admin',
-          utm_medium: 'add_account',
-          utm_campaign: networkName
-        });
-        this.openUpsellModal();
+      if (this.isServiceUnavailable(this.services[network], network)) {
+        this.openUpsellModal(network);
+        return
+      }
+      if (this.$store.state.auth_in_progress) {
         return
       }
       this.$store.state.auth_in_progress = true
@@ -1117,10 +1139,6 @@ export default {
 
 .big-btn#gmb-btn {
   padding: 0 35px 0 14px;
-}
-
-.btn-gmb {
-  text-transform: uppercase;
 }
 
 .rop-disabled{

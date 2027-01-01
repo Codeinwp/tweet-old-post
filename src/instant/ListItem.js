@@ -10,6 +10,8 @@ import { useState } from '@wordpress/element';
 
 import { commentEditLink, check } from '@wordpress/icons';
 
+import UpgradeText from '../UpgradeText';
+
 import { getIcon } from '../utils';
 
 const ListItem = ({ id, platform, meta, updateMetaValue, isPro }) => {
@@ -92,11 +94,12 @@ const ListItem = ({ id, platform, meta, updateMetaValue, isPro }) => {
 							.custom_share_message_placeholder
 					}
 					help={
-						<p
-							dangerouslySetInnerHTML={{
-								__html: ropApiSettings.labels.publish_now
-									.custom_instant_share_messages_upsell,
-							}}
+						<UpgradeText
+							place="share-message"
+							feature={
+								ropApiSettings.labels.publish_now
+									.custom_share_message
+							}
 						/>
 					}
 					value={socialMessage}

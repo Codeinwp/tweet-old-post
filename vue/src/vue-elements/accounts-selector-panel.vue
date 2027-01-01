@@ -45,7 +45,7 @@
                     <p class="rop-account-name">
                       {{ account.user }}
                     </p>
-                    <strong class="rop-service-name">{{ account.service }}</strong>
+                    <strong class="rop-service-name">{{ 'gmb' === account.service ? 'Google My Business' : account.service }}</strong>
                   </div>
                 </div>
               </div>
