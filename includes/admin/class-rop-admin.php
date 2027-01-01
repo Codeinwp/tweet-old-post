@@ -19,6 +19,9 @@
  * @package    Rop
  * @subpackage Rop/admin
  * @author     ThemeIsle <friends@themeisle.com>
+ *
+ * @phpstan-import-type RopPostDetails from Rop_Post_Format_Helper
+ * @phpstan-import-type RopShareArgs from Rop_Services_Model
  */
 class Rop_Admin {
 
@@ -1703,6 +1706,50 @@ class Rop_Admin {
 	}
 
 	/**
+	 * Share a post and keep the result in the share history.
+	 *
+	 * @param Rop_Services_Abstract $service      The service to share with.
+	 * @param array<string, mixed>  $post_data    The post details.
+	 * @phpstan-param RopPostDetails $post_data
+	 * @param array<string, mixed>  $account_data The account to share to.
+	 * @phpstan-param RopShareArgs $account_data
+	 * @param string                $account_id   The account ID.
+	 * @param string                $source       Why the post is shared: 'automatic' or 'instant'.
+	 * @param int|null              $planned      When the share was planned, in the site's time as the scheduler
+	 *                                            keeps it; null when it was not planned.
+	 *
+	 * @return mixed What the service answered: true when the post was shared.
+	 * @throws Throwable What the service threw.
+	 */
+	private function share_and_record( Rop_Services_Abstract $service, array $post_data, array $account_data, string $account_id, string $source, ?int $planned = null ) {
+		$response = false;
+		$service->reset_share_result();
+
+		try {
+			$response = $service->share( $post_data, $account_data );
+		} catch ( Throwable $error ) {
+			$service->set_share_error( $error->getMessage(), $error->getCode() );
+
+			throw $error;
+		} finally {
+			$sent = microtime( true );
+			Rop_Share_History_Model::add(
+				$account_id,
+				array(
+					'post'    => (int) $post_data['post_id'],
+					'service' => (string) $account_data['service'],
+					'source'  => $source,
+					'planned' => null === $planned ? (int) $sent : $planned - Rop_Scheduler_Model::get_current_time() + time(),
+					'sent'    => $sent,
+					'success' => (bool) $response,
+				) + $service->get_share_result()
+			);
+		}
+
+		return $response;
+	}
+
+	/**
 	 * The publish now Cron Job for the plugin.
 	 *
 	 * @since   8.1.0
@@ -1761,7 +1808,7 @@ class Rop_Admin {
 						}
 						$logger->info( 'Posting', array( 'extra' => $post_data ) );
 
-						$response = $service->share( $post_data, $account_data );
+						$response = $this->share_and_record( $service, $post_data, $account_data, (string) $account_id, 'instant' );
 
 						if ( $response ) {
 							$this->update_publish_now_history(
@@ -1885,7 +1932,7 @@ class Rop_Admin {
 
 								if ( $duplicate === false ) {
 									do_action( 'rop_before_share', $post_data );
-									$response = $service->share( $post_data, $account_data );
+									$response = $this->share_and_record( $service, $post_data, $account_data, (string) $account, 'automatic', (int) $event['time'] );
 								} else {
 									$logger->info( Rop_I18n::get_labels( 'sharing.post_already_shared' ), array( 'extra' => $post_data ) );
 								}

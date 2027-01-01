@@ -237,6 +237,7 @@
     import SettingsTab from './settings-tab-panel.vue'
     import AccountsSelectorTab from './accounts-selector-panel.vue'
     import QueueTab from './queue-tab-panel.vue'
+    import ShareHistoryTab from './share-history-tab-panel.vue'
     import LogsTab from './logs-tab-panel.vue'
     import Toast from './reusables/toast.vue'
     import CountDown from './reusables/countdown.vue'
@@ -250,6 +251,7 @@
             'settings': SettingsTab,
             'accounts-selector': AccountsSelectorTab,
             'queue': QueueTab,
+            'share-history': ShareHistoryTab,
             'logs': LogsTab,
             'upsell-sidebar': upsellSidebar,
             'toast': Toast,

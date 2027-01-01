@@ -87,6 +87,12 @@ export default new Vuex.Store({
                 isActive: false
             },
             {
+                name: ropApiSettings.labels.share_history.menu_item,
+                slug: 'share-history',
+                view: 'share-history',
+                isActive: false
+            },
+            {
                 name: ropApiSettings.labels.logs.menu_item,
                 slug: 'logs',
                 view: 'logs',

@@ -232,6 +232,9 @@ class Rop_Bluesky_Service extends Rop_Services_Abstract {
 			$response = $api->create_post( $id, $post_details, $post_type, $hashtags, $access_token );
 
 			if ( $response && $response->validationStatus === 'valid' ) {
+				$uri = $response->uri ?? '';
+				$this->set_shared_post( $uri, str_replace( array( 'at://', '/app.bsky.feed.post/' ), array( 'https://bsky.app/profile/', '/post/' ), $uri ) );
+
 				if ( $removed_invalid_characters ) {
 					$this->log_invalid_characters_removed();
 				}
@@ -258,6 +261,7 @@ class Rop_Bluesky_Service extends Rop_Services_Abstract {
 			}
 		} catch ( \Exception $e ) {
 			$this->logger->alert_error( 'Error sharing to Bluesky: ' . $e->getMessage() );
+			$this->set_share_error( $e->getMessage(), $e->getCode() );
 			return false;
 		}
 

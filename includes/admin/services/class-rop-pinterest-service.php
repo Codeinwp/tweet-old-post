@@ -446,10 +446,12 @@ class Rop_Pinterest_Service extends Rop_Services_Abstract {
 		} catch ( \DirkGroenen\Pinterest\Exceptions\PinterestException $e ) {
 			$message = 'Pinterest Excepction: Code[ ' . $e->getCode() . ' ] when trying to pin, ' . $e->getMessage();
 			$this->logger->alert_error( $message );
+			$this->set_share_error( $message );
 			$this->rop_get_error_docs( $message );
 		} catch ( Exception $e ) {
 			$message = 'Pinterest Error: Code[ ' . $e->getCode() . ' ] when trying to pin, ' . $e->getMessage();
 			$this->logger->alert_error( $message );
+			$this->set_share_error( $message );
 			$this->rop_get_error_docs( $message );
 		}
 
@@ -457,6 +459,10 @@ class Rop_Pinterest_Service extends Rop_Services_Abstract {
 			$this->logger->alert_error( sprintf( 'Unable to pin to %s for %s', $args['id'], $post_details['service'] ) );
 
 			return false;
+		}
+
+		if ( ! empty( $pin->id ) ) {
+			$this->set_shared_post( $pin->id, 'https://www.pinterest.com/pin/' . $pin->id . '/' );
 		}
 
 		$this->logger->alert_success(

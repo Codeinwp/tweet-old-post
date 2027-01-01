@@ -515,6 +515,7 @@ class Rop_Vk_Service extends Rop_Services_Abstract {
 		);
 
 		if ( ! empty( $response['post_id'] ) ) {
+			$this->set_shared_post( $response['post_id'], 'https://vk.com/wall' . $owner_id . '_' . $response['post_id'] );
 
 			// Create the first comment if the share link text is not empty.
 			if ( ! empty( $this->share_link_text ) ) {

@@ -61,6 +61,7 @@ class Rop_Services_Model extends Rop_Model_Abstract {
 	 * @access  public
 	 */
 	public function reset_authenticated_services() {
+		Rop_Share_History_Model::delete( array_keys( $this->get_connected_accounts() ) );
 		$this->set( $this->services_namespace, array() );
 		$this->reset_active_accounts();
 	}
@@ -192,9 +193,11 @@ class Rop_Services_Model extends Rop_Model_Abstract {
 			$new_auth_services[ $service_key ]['available_accounts'] = $accounts;
 		}
 
+		$old_accounts = $this->get_connected_accounts();
 		$this->facebook_exception_toast_remove( $new_auth_services );
 		$this->set( $this->services_namespace, $new_auth_services );
 		$this->sync_active_accounts();
+		Rop_Share_History_Model::delete( array_keys( array_diff_key( $old_accounts, $this->get_connected_accounts() ) ) );
 
 		return true;
 	}
@@ -212,15 +215,7 @@ class Rop_Services_Model extends Rop_Model_Abstract {
 			}
 			foreach ( $service_details['available_accounts'] as $account ) {
 
-				if ( 'linkedin' === $service_details['service'] ) {
-					$service_details_id = str_replace( '_', '!sp!', $service_details['id'] );
-					$account_id         = str_replace( '_', '!sp!', $account['id'] );
-				} else {
-					$service_details_id = $service_details['id'];
-					$account_id         = $account['id'];
-				}
-
-				$id = $service_details['service'] . '_' . $service_details_id . '_' . $account_id; // Replace the underscore.
+				$id = $this->get_account_key( $service_details, $account );
 				if ( $account['active'] ) {
 					$this->add_active_accounts( $id );
 				} else {
@@ -228,6 +223,45 @@ class Rop_Services_Model extends Rop_Model_Abstract {
 				}
 			}
 		}
+	}
+
+	/**
+	 * The ID that the queue, the schedule and the active accounts use for an account.
+	 *
+	 * @param RopService $service The service that the account belongs to.
+	 * @param RopAccount $account The account.
+	 *
+	 * @return string
+	 */
+	private function get_account_key( $service, $account ): string {
+		$service_id = $service['id'];
+		$account_id = $account['id'];
+
+		// LinkedIn IDs can hold the underscore that separates the parts.
+		if ( 'linkedin' === $service['service'] ) {
+			$service_id = str_replace( '_', '!sp!', $service_id );
+			$account_id = str_replace( '_', '!sp!', $account_id );
+		}
+
+		return $service['service'] . '_' . $service_id . '_' . $account_id;
+	}
+
+	/**
+	 * Every connected account, active or not.
+	 *
+	 * @return array<string, RopAccount> The accounts, keyed like the active accounts.
+	 */
+	public function get_connected_accounts(): array {
+		$accounts = array();
+		foreach ( $this->get_authenticated_services() as $service ) {
+			foreach ( $service['available_accounts'] ?? array() as $account ) {
+				if ( ! empty( $account ) ) {
+					$accounts[ $this->get_account_key( $service, $account ) ] = $account;
+				}
+			}
+		}
+
+		return $accounts;
 	}
 
 	/**

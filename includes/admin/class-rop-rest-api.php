@@ -1018,6 +1018,27 @@ class Rop_Rest_Api {
 	}
 
 	/**
+	 * API method called to get a page of the share history.
+	 *
+	 * @SuppressWarnings("PHPMD.UnusedPrivateMethod") As it is called dynamically.
+	 *
+	 * @param array<string, mixed> $data The `account` and `result` to show, all when empty, and the `page`.
+	 *
+	 * @return RopRestResponse
+	 */
+	private function get_share_history( $data ) {
+		$history = new Rop_Share_History_Model();
+		$account = isset( $data['account'] ) && is_string( $data['account'] ) ? $data['account'] : '';
+		$result  = isset( $data['result'] ) && is_string( $data['result'] ) ? $data['result'] : '';
+		$page    = isset( $data['page'] ) && is_numeric( $data['page'] ) ? max( 1, (int) $data['page'] ) : 1;
+
+		$this->response->set_code( '200' )
+					   ->set_data( $history->get_page( $account, $result, $page ) );
+
+		return $this->response->to_array();
+	}
+
+	/**
 	 * This will disable facebook domain check toast message.
 	 *
 	 * @param array<string, mixed> $data The data.

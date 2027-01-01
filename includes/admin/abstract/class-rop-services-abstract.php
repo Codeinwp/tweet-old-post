@@ -135,6 +135,17 @@ abstract class Rop_Services_Abstract {
 	 * @var     string $share_link_text Comment text.
 	 */
 	protected $share_link_text = '';
+	/**
+	 * What the network answered to the last share, for callers of share().
+	 *
+	 * @var array{id: string, url: string, error: string} $share_result The ID and address of the post on the
+	 *                                                                  network, and why the share failed.
+	 */
+	private $share_result = array(
+		'id'    => '',
+		'url'   => '',
+		'error' => '',
+	);
 
 	/**
 	 * Rop_Services_Abstract constructor.
@@ -291,6 +302,73 @@ abstract class Rop_Services_Abstract {
 	 * @access  public
 	 */
 	public abstract function share( $post_details, $args = array() );
+
+	/**
+	 * What the network answered to the last share.
+	 *
+	 * @return array{id: string, url: string, error: string}
+	 */
+	public function get_share_result(): array {
+		return $this->share_result;
+	}
+
+	/**
+	 * Forget the last share, so that the next one cannot report its result.
+	 *
+	 * @return void
+	 */
+	public function reset_share_result(): void {
+		$this->share_result = array(
+			'id'    => '',
+			'url'   => '',
+			'error' => '',
+		);
+	}
+
+	/**
+	 * Keep the ID and the address of the post that the network created.
+	 *
+	 * @param int|string $id  The ID of the post on the network.
+	 * @param string     $url The address of the post on the network, when it has one.
+	 *
+	 * @return void
+	 */
+	protected function set_shared_post( $id, string $url = '' ): void {
+		$this->share_result['id']  = (string) $id;
+		$this->share_result['url'] = $url;
+	}
+
+	/**
+	 * Keep why the share failed, as a short text for the user.
+	 *
+	 * The answer of the network is only used to choose the text: it can hold post content or an access token.
+	 *
+	 * @param string     $message The error message of the network or of the HTTP request.
+	 * @param int|string $status  The HTTP status that the network answered with, when it is known.
+	 *
+	 * @return void
+	 */
+	public function set_share_error( string $message, $status = 0 ): void {
+		$status = (int) $status;
+
+		if ( preg_match( '/timed out|timeout|cURL error 28\b/i', $message ) ) {
+			$reason = 'timeout';
+		} elseif ( $status >= 500 || preg_match( '/cURL error|could not resolve host/i', $message ) ) {
+			$reason = 'unreachable';
+		} elseif ( preg_match( '/duplicate/i', $message ) ) {
+			$reason = 'duplicate';
+		} elseif ( 401 === $status || preg_match( '/access token|token (used in the request )?has (expired|been revoked)|ExpiredToken|session has|unauthori[sz]ed|could not authenticate|authorization failed|invalid identifier or password/i', $message ) ) {
+			$reason = 'reconnect';
+		} elseif ( 429 === $status || preg_match( '/rate limit|too many requests|limit reached|daily .*limit/i', $message ) ) {
+			$reason = 'limit';
+		} elseif ( preg_match( '/too long|character limit/i', $message ) ) {
+			$reason = 'too_long';
+		} else {
+			$reason = 'other';
+		}
+
+		$this->share_result['error'] = Rop_I18n::get_labels( 'share_errors.' . $reason );
+	}
 
 	/**
 	 * Method to retrieve an endpoint URL.
@@ -612,6 +690,7 @@ abstract class Rop_Services_Abstract {
 					$labels['settings']['menu_item']
 				)
 			);
+			$this->share_result['error'] = $labels['share_errors']['characters'];
 
 			return false;
 		}
@@ -648,7 +727,7 @@ abstract class Rop_Services_Abstract {
 	 *
 	 * @return string
 	 */
-	protected function get_network_name() {
+	public function get_network_name() {
 		return $this->display_name;
 	}
 

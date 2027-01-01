@@ -362,6 +362,9 @@ class Rop_Telegram_Service extends Rop_Services_Abstract {
 		try {
 			$response = $api->send_message( $new_post );
 			if ( $response && $response->message_id ) {
+				// Only a public channel, known by its @name, has an address for its posts.
+				$this->set_shared_post( $response->message_id, '@' === substr( $chat_id, 0, 1 ) ? 'https://t.me/' . substr( $chat_id, 1 ) . '/' . $response->message_id : '' );
+
 				// Save log.
 				$this->save_logs_on_rop(
 					array(
@@ -382,10 +385,14 @@ class Rop_Telegram_Service extends Rop_Services_Abstract {
 				return true;
 			}
 		} catch ( \Telegram\Bot\Exceptions\TelegramSDKException $e ) {
-			$this->logger->alert_error( 'Error sharing to Telegram: ' . $e->getMessage() );
+			$message = $e->getMessage();
+			$this->logger->alert_error( 'Error sharing to Telegram: ' . $message );
+			$this->set_share_error( $message );
 			return false;
 		} catch ( \Exception $e ) {
-			$this->logger->alert_error( 'Error sharing to Telegram: ' . $e->getMessage() );
+			$message = $e->getMessage();
+			$this->logger->alert_error( 'Error sharing to Telegram: ' . $message );
+			$this->set_share_error( $message );
 			return false;
 		}
 	}
