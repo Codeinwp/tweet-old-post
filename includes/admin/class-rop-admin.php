@@ -1764,6 +1764,7 @@ class Rop_Admin {
 						$response = $service->share( $post_data, $account_data );
 
 						if ( $response ) {
+							Rop_Post_Format_Helper::advance_variation( $post_data );
 							$this->update_publish_now_history(
 								$post_id,
 								array(
@@ -1906,6 +1907,7 @@ class Rop_Admin {
 
 								if ( $response === true ) {
 									update_option( 'rop_last_post_shared', $post_shared );
+									Rop_Post_Format_Helper::advance_variation( $post_data );
 									do_action( 'rop_after_share', $post_data );
 								}
 							}

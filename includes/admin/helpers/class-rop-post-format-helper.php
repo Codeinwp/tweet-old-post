@@ -37,6 +37,7 @@
  *     short_url_service: mixed,
  *     post_with_image: mixed,
  *     shortner_credentials: mixed,
+ *     next_variation?: int,
  *     ...
  * }
  */
@@ -72,6 +73,13 @@ class Rop_Post_Format_Helper {
 	private $sequential_index = null;
 
 	/**
+	 * The variation that follows the one in the content, when variations are shared in order.
+	 *
+	 * @var int|null $next_variation
+	 */
+	private $next_variation = null;
+
+	/**
 	 * Formats an object from the post data for sharing.
 	 *
 	 * @since   8.0.0
@@ -97,6 +105,7 @@ class Rop_Post_Format_Helper {
 		}
 
 		$service                            = $this->get_service();
+		$this->next_variation               = null;
 		$content                            = $this->build_content( $post_id );
 		$filtered_post                      = array();
 		$filtered_post['post_id']           = $post_id;
@@ -114,7 +123,32 @@ class Rop_Post_Format_Helper {
 
 		$filtered_post['shortner_credentials'] = ( isset( $this->post_format['shortner_credentials'] ) ) ? $this->post_format['shortner_credentials'] : array();
 
+		if ( null !== $this->next_variation ) {
+			$filtered_post['next_variation'] = $this->next_variation;
+		}
+
 		return apply_filters( 'rop_formatted_post_object', $filtered_post, $post_id, $this->account_id );
+	}
+
+	/**
+	 * Move a post to its next variation for the account, after a successful share.
+	 *
+	 * @param array<string, mixed> $post_data The shared post details.
+	 * @phpstan-param array{post_id?: mixed, account_id?: string|false, next_variation?: int, ...} $post_data
+	 *
+	 * @return void
+	 */
+	public static function advance_variation( $post_data ) {
+		if ( ! isset( $post_data['next_variation'], $post_data['post_id'], $post_data['account_id'] ) ) {
+			return;
+		}
+
+		$positions = get_post_meta( $post_data['post_id'], 'rop_variation_index', true );
+		if ( ! is_array( $positions ) ) {
+			$positions = array();
+		}
+		$positions[ $post_data['account_id'] ] = $post_data['next_variation'];
+		update_post_meta( $post_data['post_id'], 'rop_variation_index', $positions );
 	}
 
 	/**
@@ -228,21 +262,13 @@ class Rop_Post_Format_Helper {
 				if ( ! is_array( $sequential_account_index ) ) {
 					$sequential_account_index = array();
 				}
-				$sequential_index = ( ! empty( $sequential_account_index ) && isset( $sequential_account_index[ $this->account_id ] ) ) ? absint( $sequential_account_index[ $this->account_id ] ) : 0;
+				$sequential_index = isset( $sequential_account_index[ $this->account_id ] ) ? absint( $sequential_account_index[ $this->account_id ] ) : 0;
+				// The post may have fewer variations than when the position was stored.
+				$sequential_index = $sequential_index % count( $custom_messages );
 
 				$share_content          = $custom_messages[ $sequential_index ]['rop_custom_description'];
 				$this->sequential_index = $sequential_index; // Will be used to get the variation image
-
-				$new_index = $sequential_index + 1;
-				$count     = count( $custom_messages ) - 1;
-
-				if ( $new_index <= $count ) {
-					$sequential_account_index[ $this->account_id ] = $new_index;
-					update_post_meta( $post_id, 'rop_variation_index', $sequential_account_index );
-				} else {
-					unset( $sequential_account_index[ $this->account_id ] );
-					update_post_meta( $post_id, 'rop_variation_index', $sequential_account_index );
-				}
+				$this->next_variation   = ( $sequential_index + 1 ) % count( $custom_messages );
 			} else {
 				$messages_count = count( $custom_messages );
 				$random_index   = 0;

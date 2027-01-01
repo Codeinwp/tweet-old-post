@@ -35,6 +35,9 @@
         <testsuite name="content">
             <directory>./tests/test-content.php</directory>
         </testsuite>
+        <testsuite name="variation-order">
+            <directory>./tests/test-variation-order.php</directory>
+        </testsuite>
         <testsuite name="queue">
             <directory>./tests/test-queue.php</directory>
         </testsuite>
