@@ -796,7 +796,9 @@ export default {
         data: data
       }).then(response => {
         if ( response && false === response.success ) {
-          throw new Error( req + ': the account was not stored.' );
+          const error = new Error( req + ': the account was not stored.' );
+          error.userMessage = response.error;
+          throw error;
         }
 
         return response;
@@ -960,7 +962,7 @@ export default {
         await storing;
       } catch ( error ) {
         this.$log.error( 'Could not store the ' + serviceName + ' account.', error );
-        this.showServiceError( serviceName );
+        this.showServiceError( serviceName, error.userMessage );
         this.closeAuthPopup();
         this.$store.state.auth_in_progress = false;
         return;
@@ -985,14 +987,15 @@ export default {
      * Show an error toast for a service which could not be connected.
      *
      * @param serviceName Service name.
+     * @param message     What the user has to do, when the server knows it.
      */
-    showServiceError( serviceName ) {
+    showServiceError( serviceName, message ) {
       this.$store.commit( 'updateState', {
         stateData: {
           type: 'error',
           show: true,
           title: this.displayName( serviceName ),
-          message: wp.i18n.sprintf( this.labels.service_error, this.displayName( serviceName ) )
+          message: message || wp.i18n.sprintf( this.labels.service_error, this.displayName( serviceName ) )
         },
         requestName: 'update_toast'
       } );
