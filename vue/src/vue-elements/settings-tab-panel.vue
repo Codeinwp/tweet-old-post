@@ -144,6 +144,8 @@
           <div class="column col-6 col-sm-12 vertical-align rop-control">
             <counter-input
               id="no_of_posts"
+              :min-val="1"
+              :max-val="4"
               :value.sync="generalSettings.number_of_posts"
               :disabled="!isPro"
             />
@@ -828,6 +830,10 @@
 				}).then(response => {
 					this.is_loading = false;
 					this.$log.info('Successfully saved general settings.');
+					// The server corrects a value outside the allowed range. Keep a newer edit; an empty field is NaN.
+					if ( Object.is( this.generalSettings.number_of_posts, savedSettings.number_of_posts ) ) {
+						this.generalSettings.number_of_posts = response.number_of_posts;
+					}
 
           const ignoredKeys = [
             'available_post_types',
