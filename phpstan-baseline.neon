@@ -205,7 +205,7 @@ parameters:
 			path: includes/admin/class-rop-admin.php
 
 		-
-			message: '#^Parameter \#1 \$post_details of method Rop_Services_Abstract\:\:share\(\) expects array\{post_id\: mixed, title\: string, account_id\: string\|false, service\: string, content\: mixed, hashtags\: mixed, post_url\: mixed, post_image\?\: string, \.\.\., \.\.\.\}, array\{\}\|array\{content\: mixed\}\|array\{post_id\: mixed, title\: string, account_id\: string\|false, service\: string, content\: mixed, hashtags\: mixed, post_url\: mixed, post_image\?\: string, \.\.\., \.\.\.\} given\.$#'
+			message: '#^Parameter \#2 \$post_data of method Rop_Admin\:\:share_and_record\(\) expects array\{post_id\: mixed, title\: string, account_id\: string\|false, service\: string, content\: mixed, hashtags\: mixed, post_url\: mixed, post_image\?\: string, \.\.\., \.\.\.\}, array\{\}\|array\{content\: mixed\}\|array\{post_id\: mixed, title\: string, account_id\: string\|false, service\: string, content\: mixed, hashtags\: mixed, post_url\: mixed, post_image\?\: string, \.\.\., \.\.\.\} given\.$#'
 			identifier: argument.type
 			count: 1
 			path: includes/admin/class-rop-admin.php
@@ -217,7 +217,7 @@ parameters:
 			path: includes/admin/class-rop-admin.php
 
 		-
-			message: '#^Parameter \#2 \$args of method Rop_Services_Abstract\:\:share\(\) expects array\{\}\|array\{id\: mixed, service\: mixed, credentials\: mixed, access_token\?\: mixed, user\: mixed, is_company\: mixed, account_type\: mixed, \.\.\.\}, array\{id\: mixed, service\: mixed, credentials\: mixed, access_token\?\: mixed, user\: mixed, is_company\: mixed, account_type\: mixed, \.\.\.\}\|false given\.$#'
+			message: '#^Parameter \#3 \$account_data of method Rop_Admin\:\:share_and_record\(\) expects array\{id\: mixed, service\: mixed, credentials\: mixed, access_token\?\: mixed, user\: mixed, is_company\: mixed, account_type\: mixed, \.\.\.\}, array\{id\: mixed, service\: mixed, credentials\: mixed, access_token\?\: mixed, user\: mixed, is_company\: mixed, account_type\: mixed, \.\.\.\}\|false given\.$#'
 			identifier: argument.type
 			count: 2
 			path: includes/admin/class-rop-admin.php

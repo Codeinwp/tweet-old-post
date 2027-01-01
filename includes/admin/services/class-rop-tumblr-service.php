@@ -598,7 +598,11 @@ class Rop_Tumblr_Service extends Rop_Services_Abstract {
 
 		try {
 
-			$api->createPost( $args['id'] . '.tumblr.com', $new_post );
+			$blog     = $args['id'] . '.tumblr.com';
+			$response = $api->createPost( $blog, $new_post );
+			if ( ! empty( $response->id ) ) {
+				$this->set_shared_post( $response->id, 'https://' . $blog . '/post/' . $response->id );
+			}
 
 			// Save log.
 			$this->save_logs_on_rop(
@@ -623,6 +627,7 @@ class Rop_Tumblr_Service extends Rop_Services_Abstract {
 
 		} catch ( Exception $exception ) {
 			$this->logger->alert_error( 'Posting failed to Tumblr. Error: ' . $exception->getMessage() );
+			$this->set_share_error( $exception->getMessage(), $exception->getCode() );
 			$this->rop_get_error_docs( $exception->getMessage() );
 
 			return false;

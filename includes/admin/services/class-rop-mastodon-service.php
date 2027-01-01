@@ -814,6 +814,10 @@ class Rop_Mastodon_Service extends Rop_Services_Abstract {
 		$response = $this->request_new_post( $new_post );
 
 		if ( isset( $response->id ) ) {
+			// The address of a post has no query, so nothing that could be private is kept.
+			$url = $response->url ?? '';
+			$this->set_shared_post( $response->id, is_string( $url ) ? strtok( $url, '?' ) : '' );
+
 			// Create the first comment if the share link text is not empty.
 			if ( ! empty( $this->share_link_text ) ) {
 				$create_reply = $this->request_new_post(
@@ -959,14 +963,17 @@ class Rop_Mastodon_Service extends Rop_Services_Abstract {
 		);
 		if ( is_wp_error( $response ) ) {
 			$this->logger->alert_error( 'Mastodon new post statuses API Error: ' . $response->get_error_message() );
+			$this->set_share_error( $response->get_error_message() );
 			return false;
 		}
+		$status   = wp_remote_retrieve_response_code( $response );
 		$response = wp_remote_retrieve_body( $response );
 		$this->logger->info( 'Mastodon new post statuses API response: ' . print_r( $response, true ) );
 		$response = json_decode( $response );
 
 		if ( ! isset( $response->id ) ) {
 			$this->logger->alert_error( 'Mastodon new post statuses API Error: ' . print_r( $response, true ) );
+			$this->set_share_error( $response->error ?? '', $status );
 			return false;
 		}
 		return $response;

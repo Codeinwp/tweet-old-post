@@ -64,7 +64,7 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 	 *
 	 * @return string
 	 */
-	protected function get_network_name() {
+	public function get_network_name() {
 		return Rop_I18n::get_labels( 'accounts.tw_new_name' );
 	}
 
@@ -725,6 +725,7 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 
 		if ( ! empty( $limit_saved_msg ) ) {
 			$this->logger->alert_error( $limit_saved_msg );
+			$this->set_share_error( '', 429 );
 			return false;
 		}
 
@@ -817,6 +818,12 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 		} else {
 			$response = $this->rop_share_post_via_server( 'tw', $new_post, $this->credentials['rop_auth_token'] );
 
+			if ( is_wp_error( $response ) ) {
+				$this->logger->alert_error( Rop_I18n::get_labels( 'errors.wordpress_api_error' ) . $response->get_error_message() );
+				$this->set_share_error( $response->get_error_message() );
+				return false;
+			}
+
 			$this->logger->info( sprintf( '[Revive Social] Response: %s', json_encode( $response_headers ) ) );
 
 			$body = wp_remote_retrieve_body( $response );
@@ -890,6 +897,7 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 		}
 
 		if ( isset( $response['data'] ) && ! empty( $response['data']['id'] ) ) {
+			$this->set_shared_post( $response['data']['id'], 'https://x.com/i/web/status/' . $response['data']['id'] );
 
 			if ( $api && ! empty( $this->share_link_text ) ) {
 				$options = array( 'jsonPayload' => true );
@@ -967,6 +975,7 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 		}
 
 		$this->logger->alert_error( sprintf( 'Error posting on X: %s | Additional info: %s', $msg, json_encode( $extra ) ) );
+		$this->set_share_error( $msg, 'limit_reached' === ( $server_response['code'] ?? '' ) ? 429 : ( $response['status'] ?? 0 ) );
 		$this->rop_get_error_docs( $response );
 
 		return false;

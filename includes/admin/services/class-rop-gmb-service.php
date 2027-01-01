@@ -640,6 +640,7 @@ class Rop_Gmb_Service extends Rop_Services_Abstract {
 		$response = $post_creator->create( $location, $new_post );
 
 		if ( in_array( $response->state, array( 'LIVE', 'PROCESSING' ), true ) ) {
+			$this->set_shared_post( (string) $response->name, (string) $response->searchUrl );
 
 			// Save log.
 			$this->save_logs_on_rop(

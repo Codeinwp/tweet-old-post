@@ -116,6 +116,9 @@
         <testsuite name="telegram-share">
             <directory>./tests/test-telegram-share.php</directory>
         </testsuite>
+        <testsuite name="share-history">
+            <directory>./tests/test-share-history.php</directory>
+        </testsuite>
         <testsuite name="settings-interval">
             <directory>./tests/test-settings-interval.php</directory>
         </testsuite>

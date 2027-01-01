@@ -512,6 +512,15 @@ class Rop_Facebook_Service extends Rop_Services_Abstract {
 
 				$response = Rop_Pro_Instagram_Service::share( $post_details, $hashtags, $args );
 
+				if ( is_callable( array( 'Rop_Pro_Instagram_Service', 'get_share_result' ) ) ) {
+					$result = Rop_Pro_Instagram_Service::get_share_result();
+					if ( $response ) {
+						$this->set_shared_post( $result['id'] );
+					} else {
+						$this->set_facebook_error( $result['error'], $result['code'] );
+					}
+				}
+
 				if ( $response ) {
 					// Save log.
 					$this->save_logs_on_rop(
@@ -593,6 +602,41 @@ class Rop_Facebook_Service extends Rop_Services_Abstract {
 			return false;
 		}
 
+	}
+
+	/**
+	 * The address of a post on Facebook.
+	 *
+	 * @param string $id The ID that Facebook gave to the post.
+	 *
+	 * @return string
+	 */
+	private static function get_post_url( $id ): string {
+		return 'https://www.facebook.com/' . $id;
+	}
+
+	/**
+	 * Keep why Facebook or Instagram refused the share.
+	 *
+	 * @param mixed $message The error message.
+	 * @param mixed $code    The Graph API error code.
+	 *
+	 * @return void
+	 */
+	private function set_facebook_error( $message, $code ): void {
+		// https://developers.facebook.com/docs/graph-api/guides/error-handling
+		$statuses = array(
+			190  => 401, // The access token is no longer accepted.
+			4    => 429, // The other codes are rate limits.
+			9    => 429,
+			17   => 429,
+			32   => 429,
+			341  => 429,
+			613  => 429,
+			9004 => 415, // The image cannot be used.
+		);
+
+		$this->set_share_error( $message, is_scalar( $code ) ? ( $statuses[ (int) $code ] ?? 0 ) : 0 );
 	}
 
 	/**
@@ -758,6 +802,7 @@ class Rop_Facebook_Service extends Rop_Services_Abstract {
 
 				$response   = $api->post( $path, $new_post, $token );
 				$fb_post_id = $response->getGraphNode()->getField( 'id' );
+				$this->set_shared_post( $fb_post_id, self::get_post_url( $fb_post_id ) );
 
 				if ( class_exists( 'Rop_Pro_Facebook_Helper' ) ) {
 					$fb_helper  = new Rop_Pro_Facebook_Helper();
@@ -794,6 +839,7 @@ class Rop_Facebook_Service extends Rop_Services_Abstract {
 					try {
 						$response   = $api->post( $path, $new_post, $token );
 						$fb_post_id = $response->getGraphNode()->getField( 'id' );
+						$this->set_shared_post( $fb_post_id, self::get_post_url( $fb_post_id ) );
 						if ( class_exists( 'Rop_Pro_Facebook_Helper' ) ) {
 							$fb_helper  = new Rop_Pro_Facebook_Helper();
 							$fb_helper->share_as_first_comment(
@@ -807,23 +853,27 @@ class Rop_Facebook_Service extends Rop_Services_Abstract {
 						return true;
 					} catch ( Facebook\Exceptions\FacebookResponseException $e ) {
 						$this->logger->alert_error( 'Unable to share post for facebook. (FacebookResponseException) Error: ' . $e->getMessage() );
+						$this->set_facebook_error( $e->getMessage(), $e->getCode() );
 						$this->rop_get_error_docs( $e->getMessage() );
 
 						return false;
 					} catch ( Facebook\Exceptions\FacebookSDKException $e ) {
 						$this->logger->alert_error( 'Unable to share post for facebook.  Error: ' . $e->getMessage() );
+						$this->set_facebook_error( $e->getMessage(), $e->getCode() );
 						$this->rop_get_error_docs( $e->getMessage() );
 
 						return false;
 					}
 				} else {
 					$this->logger->alert_error( 'Unable to share post for facebook. (FacebookResponseException) Error: ' . $error_message );
+					$this->set_facebook_error( $e->getMessage(), $e->getCode() );
 					$this->rop_get_error_docs( $e->getMessage() );
 
 					return false;
 				}
 			} catch ( Facebook\Exceptions\FacebookSDKException $e ) {
 				$this->logger->alert_error( 'Unable to share post for facebook.  Error: ' . $e->getMessage() );
+				$this->set_facebook_error( $e->getMessage(), $e->getCode() );
 				$this->rop_get_error_docs( $e->getMessage() );
 
 				return false;
@@ -890,6 +940,7 @@ class Rop_Facebook_Service extends Rop_Services_Abstract {
 			}
 
 			if ( ! empty( $body['id'] ) ) {
+				$this->set_shared_post( $body['id'], self::get_post_url( $body['id'] ) );
 				if ( class_exists( 'Rop_Pro_Facebook_Helper' ) ) {
 					$fb_helper = new Rop_Pro_Facebook_Helper();
 					$fb_helper->share_as_first_comment(
@@ -957,6 +1008,7 @@ class Rop_Facebook_Service extends Rop_Services_Abstract {
 					}
 
 					if ( ! empty( $body['id'] ) ) {
+						$this->set_shared_post( $body['id'], self::get_post_url( $body['id'] ) );
 						if ( class_exists( 'Rop_Pro_Facebook_Helper' ) ) {
 							$fb_helper = new Rop_Pro_Facebook_Helper();
 							$fb_helper->share_as_first_comment(
@@ -970,6 +1022,7 @@ class Rop_Facebook_Service extends Rop_Services_Abstract {
 						return true;
 					} elseif ( ! empty( $body['error']['message'] ) ) {
 						$this->logger->alert_error( 'Error Posting to Facebook: ' . $body['error']['message'] );
+						$this->set_facebook_error( $body['error']['message'], $body['error']['code'] ?? 0 );
 						$this->rop_get_error_docs( $body['error']['message'] );
 
 						return false;
@@ -980,6 +1033,7 @@ class Rop_Facebook_Service extends Rop_Services_Abstract {
 					}
 				} else {
 					$this->logger->alert_error( 'Error Posting to Facebook: ' . $body['error']['message'] );
+					$this->set_facebook_error( $body['error']['message'], $body['error']['code'] ?? 0 );
 					$this->rop_get_error_docs( $body['error']['message'] );
 
 					return false;
@@ -1043,6 +1097,7 @@ class Rop_Facebook_Service extends Rop_Services_Abstract {
 		if ( is_wp_error( $response ) ) {
 			$error_string = $response->get_error_message();
 			$this->logger->alert_error( Rop_I18n::get_labels( 'errors.wordpress_api_error' ) . $error_string );
+			$this->set_share_error( $error_string );
 			return array(
 				'response' => '',
 				'body'     => '',

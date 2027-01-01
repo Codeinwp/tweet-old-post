@@ -526,6 +526,7 @@ class Rop_Linkedin_Service extends Rop_Services_Abstract {
 
 		if ( ! empty( $args['credentials']['client_id'] ) ) {
 			$this->logger->alert_error( Rop_Pro_I18n::get_labels( 'errors.reconnect_linkedin' ) );
+			$this->set_share_error( '', 401 );
 			$this->rop_get_error_docs( Rop_Pro_I18n::get_labels( 'errors.reconnect_linkedin' ) );
 			return false;
 		}
@@ -617,6 +618,7 @@ class Rop_Linkedin_Service extends Rop_Services_Abstract {
 		if ( is_wp_error( $response ) ) {
 			$error_string = $response->get_error_message();
 			$this->logger->alert_error( Rop_I18n::get_labels( 'errors.wordpress_api_error' ) . $error_string );
+			$this->set_share_error( $error_string );
 			return false;
 		}
 
@@ -624,9 +626,12 @@ class Rop_Linkedin_Service extends Rop_Services_Abstract {
 		$headers = wp_remote_retrieve_headers( $response );
 
 		if ( null === $body ) {
+			$post_id = isset( $headers['x-restli-id'] ) ? $headers['x-restli-id'] : '';
+			if ( '' !== $post_id ) {
+				$this->set_shared_post( $post_id, 'https://www.linkedin.com/feed/update/' . $post_id );
+			}
 
 			if ( ! empty( $this->share_link_text ) ) {
-				$post_id = isset( $headers['x-restli-id'] ) ? $headers['x-restli-id'] : '';
 				if ( class_exists( 'Rop_Pro_Linkdin_Helper' ) ) {
 					$linkedin_helper = new Rop_Pro_Linkdin_Helper();
 					$linkedin_helper->share_as_first_comment(
@@ -674,6 +679,7 @@ class Rop_Linkedin_Service extends Rop_Services_Abstract {
 		} else {
 
 			$this->logger->alert_error( 'Cannot share to linkedin. Error:  ' . print_r( $body, true ) );
+			$this->set_share_error( $body['message'] ?? '', wp_remote_retrieve_response_code( $response ) );
 			$this->rop_get_error_docs( $body );
 			// check if the token will expire soon
 			$this->rop_refresh_linkedin_token_notice();
