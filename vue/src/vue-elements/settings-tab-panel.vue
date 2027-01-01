@@ -106,7 +106,7 @@
           <div class="column col-6 col-sm-12 vertical-align rop-control">
             <b>{{ labels.max_days_title }}</b>
             <p class="text-gray">
-              {{ labels.max_days_desc }}
+              {{ labels.max_days_desc }} <span v-if="isPro">{{ labels.max_days_no_limit }}</span>
             </p>
           </div>
           <div class="column col-6 col-sm-12 vertical-align">

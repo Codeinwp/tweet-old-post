@@ -218,12 +218,17 @@ class Rop_Queue_Model extends Rop_Model_Abstract {
 		$global_settings = new Rop_Global_Settings();
 
 		// Only Pro can change the maximum post age.
-		if ( $maximum_post_age > 0 && $global_settings->license_type() < 1 ) {
-			return sprintf(
-				/* translators: %d: number of days. */
-				__( 'No posts are available to share for your account. The free version only shares posts from the last %d days. Try activating the Share more than once option, lowering the minimum post age or publishing new posts. Changing the maximum post age is available in the Pro version.', 'tweet-old-post' ),
-				$maximum_post_age
-			);
+		if ( $global_settings->license_type() < 1 ) {
+			$message = __( 'No posts are available to share for your account. Try activating the Share more than once option, lowering the minimum post age or publishing new posts.', 'tweet-old-post' );
+			if ( $maximum_post_age > 0 ) {
+				$message .= ' ' . sprintf(
+					/* translators: %d: number of days. */
+					__( 'The schedule of the free version only shares posts from the last %d days. Changing the maximum post age is available in the Pro version.', 'tweet-old-post' ),
+					$maximum_post_age
+				);
+			}
+
+			return $message;
 		}
 
 		return __( 'No posts are available to share for your account. Try activating the Share more than once option or changing the minimum and maximum post age setting to widen the pool of available posts.', 'tweet-old-post' );

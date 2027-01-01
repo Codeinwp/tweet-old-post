@@ -23,7 +23,7 @@ class Test_RopNoPostsMessage extends WP_UnitTestCase {
 	 * @preserveGlobalState disabled
 	 *
 	 * @param int    $price_id         The Pro plan, 0 for the free version.
-	 * @param int    $maximum_post_age The maximum post age setting.
+	 * @param int    $maximum_post_age The maximum post age, 365 is the default.
 	 * @param string $expected         Text the entry must contain.
 	 * @param string $unexpected       Text the entry must not contain.
 	 *
@@ -41,10 +41,12 @@ class Test_RopNoPostsMessage extends WP_UnitTestCase {
 			);
 		}
 		Rop_InitAccounts::init();
-		$settings                          = new Rop_Settings_Model();
-		$settings_data                     = $settings->get_settings();
-		$settings_data['maximum_post_age'] = $maximum_post_age;
-		$settings->save_settings( $settings_data );
+		if ( $maximum_post_age > 0 ) {
+			// The only post is too old for the default limit.
+			self::factory()->post->create( array( 'post_date' => gmdate( 'Y-m-d H:i:s', time() - 400 * DAY_IN_SECONDS ) ) );
+		} else {
+			( new Rop_Settings_Model() )->save_settings( array( 'maximum_post_age' => 0 ) );
+		}
 
 		( new Rop_Queue_Model() )->get_queue();
 
@@ -59,9 +61,9 @@ class Test_RopNoPostsMessage extends WP_UnitTestCase {
 	 */
 	public function provide_plans() {
 		return array(
-			'free'                 => array( 0, 365, 'only shares posts from the last 365 days', 'minimum and maximum post age' ),
+			'free'                 => array( 0, 365, 'only shares posts from the last 365 days', 'changing the minimum and maximum post age' ),
 			'pro'                  => array( 1, 365, 'minimum and maximum post age', 'free version' ),
-			'free without a limit' => array( 0, 0, 'minimum and maximum post age', 'free version' ),
+			'free without a limit' => array( 0, 0, 'lowering the minimum post age', 'maximum post age' ),
 		);
 	}
 }
