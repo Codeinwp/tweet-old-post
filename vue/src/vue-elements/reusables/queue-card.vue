@@ -1,241 +1,223 @@
 <template>
-  <div class="card">
-    <div class="columns">
-      <div class="column col-sm-12 col-justified">
-        <div class="columns">
-          <div class="column">
-            <p class="text-gray text-left ">
-              <i class="fa fa-clock-o" /> {{ card_data.date }} <b><i
-                class="fa fa-at"
-              /></b> <i
-                class="service fa"
-                :class="iconClass( card_data.account_id )"
-              />
-              {{ getAccountName(card_data.account_id) }}
-            </p>
-          </div>
-          <div
-            v-if="card_data.post_id"
-            class="column col-auto text-right"
-          >
-            <a
-              :href="editPostLink"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="rop-edit-post-link tooltip tooltip-left"
-              :data-tooltip="labels.edit_post_tooltip"
-            >
-              <i
-                class="fa fa-pencil-square-o"
-                aria-hidden="true"
-              /> {{ labels.edit_post }}
-            </a>
-          </div>
-        </div>
-        <div
-          v-if="!edit"
-          class="columns"
+  <div class="rop-queue-line">
+    <p class="rop-queue-account">
+      <i
+        class="service fa fa-fw"
+        :class="iconClass( card_data.account_id )"
+        aria-hidden="true"
+      />
+      <b>{{ accountName }}</b>
+    </p>
+
+    <div
+      v-if="!edit"
+      class="rop-queue-post-content"
+    >
+      <template v-if="content.post_with_image || is_instagram_account">
+        <img
+          v-if="content.post_image"
+          :src="( content.mimetype.type.indexOf('image') > -1 ? content.post_image : video_placeholder )"
+          class="rop-queue-picture"
+          alt=""
         >
-          <div class="column col-12">
-            <p class="rop-queue-content">
-              <span>{{ content.content }}</span>
-              <strong v-if="content.hashtags"> {{ content.hashtags }}</strong>
-            </p>
-          </div>
-        </div>
-        <div
-          v-if="edit"
-          class="form-group columns"
-        >
-          <div
-            v-if="content.post_with_image || is_instagram_account"
-            class="column col-12"
-          >
-            <label
-              class="form-label"
-              for="image"
-            >{{ labels.queue_image }}</label>
-            <div class="input-group">
-              <span class="input-group-addon"><i class="fa fa-file-image-o" /></span>
-              <input
-                id="image"
-                type="text"
-                class="form-input"
-                :value="content.post_image"
-                readonly
-              >
-              <button
-                class="btn btn-primary input-group-btn tooltip"
-                :data-tooltip="labels.upload_image"
-                @click="uploadImage"
-              >
-                <i
-                  class="fa fa-upload"
-                  aria-hidden="true"
-                />
-              </button>
-              <button
-                class="btn btn-danger input-group-btn tooltip"
-                :data-tooltip="labels.remove_image"
-                @click="removeImage"
-              >
-                <i
-                  class="fa fa-remove"
-                  aria-hidden="true"
-                />
-              </button>
-            </div>
-          </div>
-          <div class="column col-12">
-            <label
-              class="form-label"
-              for="content"
-            >{{ labels.queue_content }}</label>
-            <textarea
-              id="content"
-              class="form-input"
-              placeholder=""
-              rows="3"
-              @input="checkCount"
-            >{{ content.content }}</textarea>
-          </div>
-        </div>
-        <div
-          v-if="!edit"
-          class="columns col-justified"
-        >
-          <div class="column col-3">
-            <button
-              class="btn btn-sm btn-block btn-warning tooltip   tooltip-bottom "
-              :data-tooltip="labels.reschedule_post"
-              :disabled=" ! enabled"
-              @click="skipPost(card_data.account_id, card_data.post_id)"
-            >
-              <i
-                v-if=" is_loading === 'skip'"
-                class="fa fa-spinner fa-spin"
-              />
-              <i
-                v-else
-                class="fa fa-step-forward"
-                aria-hidden="true"
-              />
-              {{ labels.skip_btn_queue }}
-            </button>
-          </div>
-          <div class="column col-3">
-            <button
-              class="btn btn-sm btn-block btn-danger tooltip     tooltip-bottom  "
-              :data-tooltip="labels.ban_post"
-              :disabled=" ! enabled"
-              @click="blockPost(card_data.account_id, card_data.post_id)"
-            >
-              <i
-                v-if=" is_loading === 'block'"
-                class="fa fa-spinner fa-spin"
-              />
-              <i
-                v-else
-                class="fa fa-ban"
-                aria-hidden="true"
-              />
-              {{ labels.block_btn_queue }}
-            </button>
-          </div>
-          <div class="column col-3">
-            <button
-              v-if="!edit"
-              class="btn btn-sm btn-block btn-primary"
-              :disabled=" ! enabled"
-              @click="toggleEditState"
-            >
-              <i
-                class="fa fa-pencil"
-                aria-hidden="true"
-              /> {{ labels.edit_queue }}
-            </button>
-          </div>
-          <div
-            v-if="content.post_url !== ''"
-            class="column col-3 col-ml-auto text-right"
-          >
-            <p class="m-0">
-              <b>{{ labels.link_title }}:</b>
-              <a
-                :href="content.post_url"
-                target="_blank"
-                class="tooltip"
-                :data-tooltip="labels.link_shortned_start + ' ' + ( content.short_url_service == '' ? 'permalink' : content.short_url_service ) "
-              >
-                {{ '{' + ( content.short_url_service == '' ? 'permalink' : content.short_url_service ) +
-                  '}' }}</a>
-            </p>
-          </div>
-        </div>
-        <div
+        <span
           v-else
-          class="columns"
+          class="rop-queue-picture text-gray"
+        >{{ labels.queue_no_image }}</span>
+      </template>
+      <div class="rop-queue-text">
+        <p
+          ref="text"
+          class="rop-queue-content"
+          :class="{ 'rop-queue-short': ! show_all }"
         >
-          <div class="column col-3">
-            <button
-              v-if="edit"
-              class="btn btn-sm btn-block btn-success"
-              :disabled=" ! enabled"
-              @click="saveChanges(card_data.account_id, card_data.post_id)"
-            >
-              <i
-                v-if=" is_loading === 'edit'"
-                class="fa fa-spinner fa-spin"
-              />
-              <i
-                v-else
-                class="fa fa-check"
-                aria-hidden="true"
-              />
-              {{ labels.save_edit }}
-            </button>
-          </div>
-          <div class="column col-3">
-            <button
-              v-if="edit"
-              class="btn btn-sm btn-block btn-warning"
-              :disabled=" ! enabled"
-              @click="cancelChanges"
-            >
-              <i
-                class="fa fa-times"
-                aria-hidden="true"
-              />
-              {{ labels.cancel_edit }}
-            </button>
-          </div>
-        </div>
+          <span>{{ content.content }}</span>
+          <strong v-if="content.hashtags"> {{ content.hashtags }}</strong>
+        </p>
+        <button
+          v-if="is_long"
+          type="button"
+          class="btn btn-link btn-sm rop-queue-show-all"
+          :aria-expanded="String( show_all )"
+          @click="show_all = ! show_all"
+        >
+          {{ show_all ? labels.show_less : labels.show_all }}
+        </button>
       </div>
-      <div
-        v-if="(!edit && content.post_with_image) || (!edit && is_instagram_account)"
-        class="column col-4 col-sm-12 vertical-align"
+    </div>
+
+    <div
+      v-if="!edit"
+      ref="actions"
+      class="rop-queue-actions"
+      @keydown.esc="closeMenu( true )"
+      @focusout="leaveMenu"
+    >
+      <button
+        ref="more"
+        type="button"
+        class="btn btn-link btn-sm rop-queue-more"
+        :aria-label="labelFor( labels.more_actions_for )"
+        :aria-expanded="String( menu )"
+        @click="menu = ! menu"
       >
-        <div v-if="content.post_image !== ''">
-          <figure
-            v-if="content.post_image !== ''"
-            class="figure"
+        <i
+          class="fa"
+          :class="is_loading ? 'fa-spinner fa-spin' : 'fa-ellipsis-h'"
+          aria-hidden="true"
+        /> {{ labels.more }}
+      </button>
+      <ul
+        v-if="menu"
+        class="rop-queue-menu"
+      >
+        <li>
+          <button
+            type="button"
+            :disabled="! enabled"
+            @click="openEditor"
           >
-            <img
-              :src="( content.mimetype.type.indexOf('image') > -1 ? content.post_image : video_placeholder )"
-              class="img-fit-cover img-responsive"
-            >
-          </figure>
-        </div>
-        <div
-          v-else
-          class="rop-image-placeholder"
-        >
-          <summary>
-            <i class="fa fa-file-image-o" />
-            {{ labels.queue_no_image }}
-          </summary>
+            <i
+              class="fa fa-fw fa-pencil"
+              aria-hidden="true"
+            />
+            <span>{{ labels.edit_share }}</span>
+          </button>
+        </li>
+        <li>
+          <button
+            type="button"
+            :disabled="! enabled"
+            @click="skipPost(card_data.account_id, card_data.post_id)"
+          >
+            <i
+              class="fa fa-fw fa-step-forward"
+              aria-hidden="true"
+            />
+            <span>{{ labels.skip_btn_queue }} <small>{{ labels.skip_desc }}</small></span>
+          </button>
+        </li>
+        <li>
+          <button
+            type="button"
+            :disabled="! enabled"
+            @click="blockPost(card_data.account_id, card_data.post_id)"
+          >
+            <i
+              class="fa fa-fw fa-ban"
+              aria-hidden="true"
+            />
+            <span>{{ labels.block_btn_queue }} <small>{{ labels.block_desc }}</small></span>
+          </button>
+        </li>
+        <li v-if="card_data.post_id">
+          <a
+            :href="editPostLink"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <i
+              class="fa fa-fw fa-external-link"
+              aria-hidden="true"
+            />
+            <span>{{ labels.open_post }}</span>
+          </a>
+        </li>
+        <li v-if="content.post_url">
+          <a
+            :href="content.post_url"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <i
+              class="fa fa-fw fa-link"
+              aria-hidden="true"
+            />
+            <span>{{ labels.link_title }} <small>{{ labels.link_shortned_start }} {{ content.short_url_service || 'permalink' }}</small></span>
+          </a>
+        </li>
+      </ul>
+    </div>
+
+    <div
+      v-else
+      class="form-group rop-queue-editor"
+      role="group"
+      :aria-label="labelFor( labels.edit_share_for )"
+    >
+      <div
+        v-if="content.post_with_image || is_instagram_account"
+        class="mb-2"
+      >
+        <label
+          class="form-label"
+          :for="'rop-queue-image-' + _uid"
+        >{{ labels.queue_image }}</label>
+        <div class="input-group">
+          <span class="input-group-addon"><i class="fa fa-file-image-o" /></span>
+          <input
+            :id="'rop-queue-image-' + _uid"
+            type="text"
+            class="form-input"
+            :value="content.post_image"
+            readonly
+          >
+          <button
+            class="btn btn-primary input-group-btn tooltip"
+            :data-tooltip="labels.upload_image"
+            @click="uploadImage"
+          >
+            <i
+              class="fa fa-upload"
+              aria-hidden="true"
+            />
+          </button>
+          <button
+            class="btn btn-danger input-group-btn tooltip"
+            :data-tooltip="labels.remove_image"
+            @click="removeImage"
+          >
+            <i
+              class="fa fa-remove"
+              aria-hidden="true"
+            />
+          </button>
         </div>
       </div>
+      <div class="mb-2">
+        <label
+          class="form-label"
+          :for="'rop-queue-text-' + _uid"
+        >{{ labels.queue_content }}</label>
+        <textarea
+          :id="'rop-queue-text-' + _uid"
+          ref="caption"
+          class="form-input"
+          placeholder=""
+          rows="3"
+          @input="checkCount"
+        >{{ content.content }}</textarea>
+      </div>
+      <button
+        type="button"
+        class="btn btn-sm btn-primary"
+        :disabled="! enabled"
+        @click="saveChanges(card_data.account_id, card_data.post_id)"
+      >
+        <i
+          class="fa"
+          :class="is_loading === 'edit' ? 'fa-spinner fa-spin' : 'fa-check'"
+          aria-hidden="true"
+        />
+        {{ labels.save_edit }}
+      </button>
+      <button
+        type="button"
+        class="btn btn-sm btn-secondary"
+        @click="cancelChanges"
+      >
+        {{ labels.cancel_edit }}
+      </button>
     </div>
   </div>
 </template>
@@ -246,9 +228,6 @@
 	export default {
 		name: 'QueueCard',
 		props: {
-			id: {
-				default: ''
-			},
 			enabled: {
 				default: false,
 				type: Boolean
@@ -261,8 +240,10 @@
 		data: function () {
 			return {
 				edit: false,
+				menu: false,
+				show_all: false,
+				is_long: false,
 				labels: this.$store.state.labels.queue,
-				upsell_link: ropApiSettings.upsell_link,
 				video_placeholder: ROP_ASSETS_URL + 'img/video_placeholder.jpg',
 				is_loading: false,
 				post_edit: {}
@@ -304,20 +285,84 @@
                     return all_accounts;
             },
             is_instagram_account: function(){
-                return this.allAccounts[this.card_data.account_id].account_type === 'instagram_account';
+                return this.allAccounts[this.card_data.account_id]?.account_type === 'instagram_account';
             },
-
+			accountName: function () {
+				return this.active_accounts[this.card_data.account_id]?.user || '';
+			},
 		},
-		watch: {},
+		watch: {
+			menu: function (open) {
+				document[open ? 'addEventListener' : 'removeEventListener']('click', this.clickOutside);
+			}
+		},
 		mounted: function () {
-			//console.log(this.card_data);
+			this.measureText();
+			window.addEventListener('resize', this.measureText);
+		},
+		updated: function () {
+			this.measureText();
+		},
+		beforeDestroy: function () {
+			document.removeEventListener('click', this.clickOutside);
+			window.removeEventListener('resize', this.measureText);
 		},
 		methods: {
+			/**
+			 * Put the account name into a label.
+			 *
+			 * @param {string} label A label with a place for the name.
+			 * @return {string}
+			 */
+			labelFor: function (label) {
+				return window.wp.i18n.sprintf(label, this.accountName);
+			},
+			/**
+			 * Offer "Show all" only when the text does not fit. The full text keeps its "Show less".
+			 */
+			measureText: function () {
+				const text = this.$refs.text;
+				if (text && !this.show_all) {
+					this.is_long = text.scrollHeight > text.clientHeight + 1;
+				}
+			},
+			/**
+			 * Close the menu.
+			 *
+			 * @param {boolean} [focus] Whether to go back to the button.
+			 */
+			closeMenu: function (focus = false) {
+				if (this.menu && focus) {
+					this.$refs.more.focus();
+				}
+				this.menu = false;
+			},
+			clickOutside: function (event) {
+				if (!this.$refs.actions?.contains(event.target)) {
+					this.closeMenu();
+				}
+			},
+			/**
+			 * Close the menu when the keyboard leaves it. Safari gives no target for a click on a button.
+			 *
+			 * @param {FocusEvent} event The focus event.
+			 */
+			leaveMenu: function (event) {
+				if (event.relatedTarget && !this.$refs.actions.contains(event.relatedTarget)) {
+					this.closeMenu();
+				}
+			},
+			openEditor: function () {
+				this.closeMenu();
+				this.toggleEditState();
+				this.$nextTick(() => this.$refs.caption.focus());
+			},
 			skipPost: function (account, post_id) {
 				if (this.is_loading) {
 					this.$log.warn('Request in progress...Bail');
 					return;
 				}
+				this.closeMenu(true);
 				this.is_loading = 'skip';
 				this.$store.dispatch('fetchAJAXPromise', {
 					req: 'skip_queue_event',
@@ -326,7 +371,7 @@
 					this.is_loading = false;
 				}, error => {
 					this.is_loading = false;
-					Vue.$log.error('Got nothing from server. Prompt user to check internet connection and try again', error)
+					this.$log.error('Got nothing from server. Prompt user to check internet connection and try again', error)
 				})
 			},
 			blockPost: function (account, post_id) {
@@ -334,6 +379,7 @@
 					this.$log.warn('Request in progress...Bail');
 					return;
 				}
+				this.closeMenu(true);
 				this.is_loading = 'block';
 				this.$store.dispatch('fetchAJAXPromise', {
 					req: 'block_queue_event',
@@ -342,17 +388,11 @@
 					this.is_loading = false;
 				}, error => {
 					this.is_loading = false;
-					Vue.$log.error('Got nothing from server. Prompt user to check internet connection and try again', error)
+					this.$log.error('Got nothing from server. Prompt user to check internet connection and try again', error)
 				})
 			},
 			toggleEditState: function () {
 				this.edit = !this.edit;
-			},
-			getAccountName: function (key) {
-				if (typeof  this.active_accounts[key] === 'undefined') {
-					return '';
-				}
-				return this.active_accounts[key].user
 			},
 			checkCount: function (evt) {
 				this.post_edit.text = ''
@@ -379,12 +419,13 @@
 				}, error => {
 					this.is_loading = false;
 					this.cancelChanges()
-					Vue.$log.error('Got nothing from server. Prompt user to check internet connection and try again', error)
+					this.$log.error('Got nothing from server. Prompt user to check internet connection and try again', error)
 				})
 			},
 			cancelChanges: function () {
 				this.post_edit = {};
 				this.toggleEditState()
+				this.$nextTick(() => this.$refs.more.focus());
 			},
 			uploadImage: function () {
 				let window = wp.media({
@@ -411,27 +452,13 @@
 				self.post_edit.image = null;
 			},
 			iconClass: function (accountId) {
-				let serviceIcon = 'fa-user'
-				if (accountId !== null) {
-					serviceIcon = 'fa-'
-					let account = this.active_accounts[accountId]
-					
-					if( (account !== undefined && account.service === 'facebook') && !this.is_instagram_account ){
-						serviceIcon = serviceIcon.concat('facebook facebook')
-					}
-
-					if( account !== undefined && this.is_instagram_account ){
-						serviceIcon = serviceIcon.concat('instagram instagram')
-					}
-
-					if (account !== undefined && account.service === 'twitter') serviceIcon = serviceIcon.concat('twitter twitter')
-					if (account !== undefined && account.service === 'linkedin') serviceIcon = serviceIcon.concat('linkedin linkedin')
-					if (account !== undefined && account.service === 'tumblr') serviceIcon = serviceIcon.concat('tumblr tumblr')
-					if (account !== undefined && account.service === 'pinterest') serviceIcon = serviceIcon.concat('pinterest pinterest')
-					if (account !== undefined && account.service === 'vk') serviceIcon = serviceIcon.concat('vk vk')
-					if (account !== undefined && account.service === 'gmb') serviceIcon = serviceIcon.concat('google google')
+				const service = this.is_instagram_account ? 'instagram' : this.active_accounts[accountId]?.service;
+				if (!service) {
+					return 'fa-user';
 				}
-				return serviceIcon
+				// The networks whose icon has another name, or that this icon font does not have.
+				const icon = {gmb: 'google', bluesky: 'cloud', mastodon: 'share-alt', webhook: 'link'}[service] || service;
+				return 'fa-' + icon + ' ' + icon;
 			},
 		}
 	}
@@ -441,26 +468,149 @@
 	.fa {
 		background: transparent;
 	}
-	
-	#rop_core .vertical-align {
-		align-items: flex-end;
+
+	.rop-queue-line {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 8px 16px;
+		padding: 12px 0;
+		border-bottom: 1px solid #e7e9ed;
 	}
-	
-	#rop_core figure.figure {
-		margin: -.7em -2em -1em 0;
+
+	#rop_core .rop-queue-line p {
+		margin: 0;
+	}
+
+	#rop_core .rop-queue-account {
+		display: flex;
+		gap: 4px;
+		flex: 0 0 180px;
+		overflow-wrap: anywhere;
+	}
+
+	.rop-queue-post-content {
+		display: flex;
+		flex: 1 1 240px;
+		align-items: center;
+		gap: 12px;
+		min-width: 0;
+	}
+
+	.rop-queue-picture {
+		display: flex;
+		flex: 0 0 48px;
+		align-items: center;
+		justify-content: center;
+		width: 48px;
+		height: 48px;
+		border-radius: 4px;
+		background: #f0f0f1;
+		font-size: 11px;
+		line-height: 1.2;
+		text-align: center;
+		object-fit: cover;
+	}
+
+	.rop-queue-text {
+		min-width: 0;
 	}
 
 	.rop-queue-content {
+		overflow-wrap: anywhere;
 		white-space: pre-wrap;
 	}
-	
-	@media (max-width: 600px) {
-		#rop_core .vertical-align {
-			align-items: center;
-		}
-		
-		#rop_core figure.figure {
-			margin: 10px auto 0;
-		}
+
+	.rop-queue-short {
+		display: -webkit-box;
+		overflow: hidden;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 2;
+		line-clamp: 2;
+	}
+
+	#rop_core .rop-queue-show-all {
+		height: auto;
+		padding: 0;
+		color: #135e96;
+	}
+
+	#rop_core .rop-queue-more {
+		color: #135e96;
+	}
+
+	.rop-queue-actions {
+		position: relative;
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		margin-left: auto;
+	}
+
+	#rop_core .rop-queue-menu {
+		position: absolute;
+		z-index: 10;
+		top: 100%;
+		right: 0;
+		width: 270px;
+		margin: 4px 0 0;
+		padding: 4px 8px;
+		border: 1px solid #c3c4c7;
+		border-radius: 4px;
+		background: #fff;
+		box-shadow: 0 4px 16px rgba(0, 0, 0, .15);
+		list-style: none;
+	}
+
+	#rop_core .rop-queue-menu li {
+		margin: 0;
+		list-style: none;
+	}
+
+	#rop_core .rop-queue-menu li + li {
+		border-top: 1px solid #e7e9ed;
+	}
+
+	#rop_core .rop-queue-menu button,
+	#rop_core .rop-queue-menu a {
+		display: flex;
+		gap: 10px;
+		width: 100%;
+		padding: 10px 4px;
+		border: 0;
+		background: none;
+		color: #1d2327;
+		font: inherit;
+		text-align: left;
+		text-decoration: none;
+		cursor: pointer;
+	}
+
+	#rop_core .rop-queue-menu button:disabled {
+		opacity: .5;
+		cursor: not-allowed;
+	}
+
+	#rop_core .rop-queue-menu button:not(:disabled):hover,
+	#rop_core .rop-queue-menu a:hover {
+		background: #f6f7f7;
+	}
+
+	.rop-queue-account .fa {
+		flex: none;
+		margin-top: 5px;
+	}
+
+	.rop-queue-menu .fa {
+		margin-top: 3px;
+	}
+
+	.rop-queue-menu small {
+		display: block;
+		color: #646970;
+	}
+
+	.rop-queue-editor {
+		flex: 1 1 100%;
 	}
 </style>

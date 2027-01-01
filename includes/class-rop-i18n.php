@@ -383,11 +383,6 @@ class Rop_I18n {
 				'upload_image'             => __( 'Upload', 'tweet-old-post' ),
 				'remove_image'             => __( 'Remove', 'tweet-old-post' ),
 				'queue_content'            => __( 'Content', 'tweet-old-post' ),
-				'reschedule_post'          => __( 'Reschedule this post.', 'tweet-old-post' ),
-				'ban_post'                 => __( 'Ban this post from sharing in the future.', 'tweet-old-post' ),
-				'edit_queue'               => __( 'Edit', 'tweet-old-post' ),
-				'edit_post'                => __( 'Edit Post', 'tweet-old-post' ),
-				'edit_post_tooltip'        => __( 'Edit the original post or page in WordPress.', 'tweet-old-post' ),
 				'link_title'               => __( 'Link', 'tweet-old-post' ),
 				'link_shortned_start'      => __( 'Link using', 'tweet-old-post' ),
 				'save_edit'                => __( 'Save', 'tweet-old-post' ),
@@ -397,7 +392,27 @@ class Rop_I18n {
 				'block_btn_queue'          => __( 'Block', 'tweet-old-post' ),
 				'insert_media_title'       => __( 'Insert a media', 'tweet-old-post' ),
 				'insert_media_btn'         => __( 'Insert', 'tweet-old-post' ),
-
+				'next_share'               => __( 'Next share', 'tweet-old-post' ),
+				'one_account'              => __( '1 account shares at this time', 'tweet-old-post' ),
+				/* translators: %d: number of posts. */
+				'one_account_posts'        => __( '1 account shares %d posts at this time', 'tweet-old-post' ),
+				/* translators: %d: number of accounts. */
+				'accounts'                 => __( '%d accounts share at this time', 'tweet-old-post' ),
+				/* translators: %d: number of accounts. */
+				'accounts_same_post'       => __( '%d accounts share the same post at this time', 'tweet-old-post' ),
+				/* translators: 1: number of accounts, 2: number of shares. */
+				'accounts_shares'          => __( '%1$d accounts, %2$d shares at this time', 'tweet-old-post' ),
+				'more'                     => __( 'More', 'tweet-old-post' ),
+				/* translators: %s: account name. */
+				'more_actions_for'         => __( 'More actions for %s', 'tweet-old-post' ),
+				'edit_share'               => __( 'Edit this share', 'tweet-old-post' ),
+				/* translators: %s: account name. */
+				'edit_share_for'           => __( 'Edit the share for %s', 'tweet-old-post' ),
+				'skip_desc'                => __( 'Another post takes this place.', 'tweet-old-post' ),
+				'block_desc'               => __( 'Never share this post to this account.', 'tweet-old-post' ),
+				'open_post'                => __( 'Open post in the editor', 'tweet-old-post' ),
+				'show_all'                 => __( 'Show all', 'tweet-old-post' ),
+				'show_less'                => __( 'Show less', 'tweet-old-post' ),
 			),
 			'logs'        => array(
 				'menu_item'  => __( 'Sharing Logs', 'tweet-old-post' ),
