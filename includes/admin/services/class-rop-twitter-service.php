@@ -60,6 +60,69 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 
 
 	/**
+	 * The date X stops OAuth 1.0a.
+	 */
+	const OAUTH1_END_DATE = '2027-03-31';
+
+	/**
+	 * The start of the day X stops OAuth 1.0a.
+	 *
+	 * @return int Unix timestamp.
+	 */
+	public static function oauth1_end() {
+		/**
+		 * Filters the date X stops OAuth 1.0a, in case X moves it.
+		 *
+		 * @param string $date The date, as Y-m-d.
+		 */
+		$date = (string) apply_filters( 'rop_x_oauth1_end_date', self::OAUTH1_END_DATE );
+		$end  = (int) strtotime( $date . ' UTC' );
+
+		// Also ignores a day that does not exist, such as February 31.
+		return gmdate( 'Y-m-d', $end ) === $date ? $end : (int) strtotime( self::OAUTH1_END_DATE . ' UTC' );
+	}
+
+	/**
+	 * Whether X has stopped OAuth 1.0a.
+	 *
+	 * @return bool
+	 */
+	public static function has_oauth1_ended() {
+		return time() >= self::oauth1_end();
+	}
+
+	/**
+	 * Whether an account is connected with OAuth 1.0a.
+	 *
+	 * Accounts of the old app route also store a consumer key, so that key alone does not tell.
+	 *
+	 * @param array<string, mixed> $credentials The credentials of the account.
+	 *
+	 * @return bool
+	 */
+	public static function is_oauth1( $credentials ) {
+		return empty( $credentials['auth_type'] ) && empty( $credentials['rop_auth_token'] );
+	}
+
+	/**
+	 * Whether the account of this share uses OAuth 1.0a after X has stopped it.
+	 *
+	 * @return bool
+	 */
+	private function needs_reconnect() {
+		return self::is_oauth1( $this->credentials ) && self::has_oauth1_ended();
+	}
+
+	/**
+	 * The text that asks to reconnect the account after X has stopped OAuth 1.0a.
+	 *
+	 * @return string
+	 */
+	private function reconnect_message() {
+		return Rop_I18n::get_labels( 'accounts.tw_oauth1_ended' ) . ' ' . __( 'Reconnect it to keep sharing.', 'tweet-old-post' );
+	}
+
+	/**
 	 * The network name shown to the user: "X (Twitter)".
 	 *
 	 * @return string
@@ -395,18 +458,20 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 			$img = $data->profile_image_url_https;
 		}
 
+		$user['id']             = $data->id;
 		$model                  = new Rop_Services_Model();
 		$authenticated_services = $model->get_authenticated_services( $this->service_name );
 
 		if ( ! empty( $authenticated_services ) ) {
-			$user['active'] = false;
+			// An account that is connected again stays on or off, as it was.
+			$service_id     = $this->get_service_id();
+			$user['active'] = ! empty( $authenticated_services[ $service_id ]['available_accounts'][ $service_id . '_' . $user['id'] ]['active'] );
 		}
 
 		if ( isset( $data->activate_account ) && $data->activate_account ) { // Used by E2E tests.
 			$user['active'] = true;
 		}
 
-		$user['id']      = $data->id;
 		$user['account'] = $this->normalize_string( $data->name );
 		$user['user']    = '@' . $this->normalize_string( $data->screen_name );
 		$user['img']     = apply_filters( 'rop_custom_tw_avatar', $img );
@@ -583,6 +648,7 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 	 * @param object         $api Instance of twitter api wrapper.
 	 *
 	 * @return array{}|array{text: string, media?: array{media_ids: non-empty-list<string>}} Empty when a GIF or video upload fails.
+	 * @throws Exception When X refuses the first request of a video or GIF.
 	 */
 	private function twitter_media_post( $post_details, $api ) {
 
@@ -655,7 +721,15 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 			$api->setTimeouts( 10, 60 );
 			$api->setApiVersion( '2' );
 		}
-		$media_response = $api->upload( 'media/upload', $upload_args, $options );
+		try {
+			$media_response = $api->upload( 'media/upload', $upload_args, $options );
+		} catch ( Exception $exception ) {
+			// The library throws when X refuses the first request of a video or GIF.
+			if ( $this->needs_reconnect() ) {
+				$this->logger->alert_error( $this->reconnect_message() );
+			}
+			throw $exception;
+		}
 
 		/** Delete this image if it was an external one downloaded temporarily. */
 		if ( strpos( $media_path, ROP_TEMP_IMAGES ) !== false ) {
@@ -964,6 +1038,10 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 			if ( empty( $extra ) ) {
 				$extra = $server_response['code'];
 			}
+		}
+
+		if ( $this->needs_reconnect() ) {
+			$msg .= ' ' . $this->reconnect_message();
 		}
 
 		$this->logger->alert_error( sprintf( 'Error posting on X: %s | Additional info: %s', $msg, json_encode( $extra ) ) );

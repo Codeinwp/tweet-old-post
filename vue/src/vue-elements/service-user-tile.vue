@@ -30,8 +30,32 @@
       <div class="tile-subtitle text-gray">
         {{ serviceInfo }}
       </div>
+      <div
+        v-if="usesOAuth1"
+        class="rop-x-oauth1"
+      >
+        <i
+          class="fa fa-clock-o"
+          aria-hidden="true"
+        />
+        <template v-if="oAuth1Ended">
+          {{ account_labels.tw_oauth1_ended }}
+        </template>
+        <template v-else>
+          <b>{{ account_labels.tw_reconnect_before }}</b> {{ account_labels.tw_oauth1_ends }}
+        </template>
+      </div>
     </div>
     <div class="tile-action">
+      <button
+        v-if="usesOAuth1"
+        type="button"
+        class="btn btn-primary btn-sm mr-2"
+        :disabled="! $store.state.availableServices.twitter"
+        @click="openEditPopup()"
+      >
+        {{ account_labels.reconnect }}
+      </button>
       <div
         v-if="'webhook' === account_data?.service"
         class="tile-icon rop-edit-account tooltip tooltip-right"
@@ -98,9 +122,18 @@
 				account_labels: this.$store.state.labels.accounts,
 				all_labels: this.$store.state.labels,
 				upsell_link: ropApiSettings.upsell_link,
+				oAuth1Ended: ropApiSettings.x_oauth1_ended,
 			}
 		},
 		computed: {
+			/**
+			 * Whether this is an X account connected with OAuth 1.0a. Same rule as Rop_Twitter_Service::is_oauth1().
+			 * @returns {boolean}
+			 */
+			usesOAuth1: function () {
+				const credentials = this.$store.state.authenticatedServices[this.account_id.split( '_' ).slice( 0, 2 ).join( '_' )]?.credentials
+				return 'twitter' === this.account_data.service && !! credentials && ! credentials.auth_type && ! credentials.rop_auth_token
+			},
 			/**
 			 * Inform the user that Instagram and Facebook Groups are available in Pro version
 			 * @returns {boolean}
@@ -390,6 +423,10 @@
   .icon_box.facebook{
     background:none;
   }
+
+	.rop-x-oauth1 {
+		color: #8a5700;
+	}
 
 	.rop-edit-account { 
 		margin-right: 10px;
