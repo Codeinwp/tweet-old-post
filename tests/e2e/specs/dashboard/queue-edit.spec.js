@@ -80,9 +80,15 @@ test.describe('Sharing Queue edit', () => {
 	 * @param {import('@playwright/test').Page} page          Playwright page.
 	 * @param {QueueItem[]}                     initialQueue  Queue the API starts with.
 	 * @param {number}                          failedUpdates Number of leading updates to abort.
+	 * @param {string}                          license       License type of the dashboard.
 	 * @return {Promise<QueueUpdate[]>} Every update payload sent, in order.
 	 */
-	const mockQueueApi = async (page, initialQueue, failedUpdates = 0) => {
+	const mockQueueApi = async (
+		page,
+		initialQueue,
+		failedUpdates = 0,
+		license = '3'
+	) => {
 		let queue = initialQueue;
 		/** @type {QueueUpdate[]} */
 		const updates = [];
@@ -93,7 +99,7 @@ test.describe('Sharing Queue edit', () => {
 				const response = await route.fetch();
 				const body = (await response.text()).replace(
 					/"license_type":"-?\d+"/,
-					'"license_type":"3"'
+					`"license_type":"${license}"`
 				);
 				await route.fulfill({ response, body });
 			}
@@ -271,5 +277,91 @@ test.describe('Sharing Queue edit', () => {
 			post_id: 102,
 			custom_data: { text: 'Draft for post B' },
 		});
+	});
+
+	test('Share now explains a failure and keeps the card, then removes it once shared', async ({
+		page,
+		admin,
+	}) => {
+		await mockQueueApi(page, [
+			queueItem(101, 'Content of post A', 2000000000),
+			queueItem(102, 'Content of post B', 2000003600),
+		]);
+		/** @type {{account_id: string, post_id: number}[]} */
+		const shares = [];
+		await page.route(
+			(url) => url.searchParams.get('req') === 'share_queue_event',
+			async (route) => {
+				shares.push(route.request().postDataJSON());
+				const shared = shares.length > 1;
+				if (shared) {
+					await page.route(
+						(url) => url.searchParams.get('req') === 'get_queue',
+						(queueRoute) =>
+							queueRoute.fulfill({
+								json: {
+									code: '200',
+									data: [
+										queueItem(
+											102,
+											'Content of post B',
+											2000003600
+										),
+									],
+								},
+							})
+					);
+				}
+				await route.fulfill({
+					json: {
+						code: '200',
+						data: {
+							shared,
+							message: shared
+								? 'Shared'
+								: 'Could not share this post: try again.',
+						},
+					},
+				});
+			}
+		);
+		await openQueue(page, admin);
+
+		const cards = page.locator('.tab-view .card');
+		const firstCard = cards.first();
+		const shareNow = firstCard.getByRole('button', { name: 'Share now' });
+		await shareNow.click();
+		await expect(firstCard.getByRole('status')).toContainText(
+			'Could not share this post: try again.'
+		);
+		await expect(cards).toHaveCount(2);
+
+		await shareNow.click();
+		await expect(firstCard.getByRole('status')).toContainText('Shared');
+		await expect(shareNow).toBeDisabled();
+		await expect(cards).toHaveCount(1);
+		await expect(firstCard).toContainText('Content of post B');
+		await expect(firstCard.getByRole('status')).toBeEmpty();
+		expect(shares).toEqual([
+			{ account_id: accountId, post_id: 101 },
+			{ account_id: accountId, post_id: 101 },
+		]);
+	});
+
+	test('Share now is locked without the Business features', async ({
+		page,
+		admin,
+	}) => {
+		await mockQueueApi(
+			page,
+			[queueItem(101, 'Content of post A', 2000000000)],
+			0,
+			'1'
+		);
+		await openQueue(page, admin);
+
+		await expect(
+			page.getByRole('button', { name: 'Share now' })
+		).toBeDisabled();
 	});
 });

@@ -19,6 +19,13 @@ class Rop_X_Client {
 	private $headers = array();
 
 	/**
+	 * Whether X refused the last token request, so only a new sign-in helps.
+	 *
+	 * @var bool
+	 */
+	private static $token_refused = false;
+
+	/**
 	 * Use a connected X account.
 	 *
 	 * @param array<string,mixed> $credentials Connected account.
@@ -48,6 +55,7 @@ class Rop_X_Client {
 			)
 		);
 		$data = json_decode( wp_remote_retrieve_body( $response ), true );
+		self::$token_refused = in_array( wp_remote_retrieve_response_code( $response ), array( 400, 401 ), true );
 		if ( 200 !== wp_remote_retrieve_response_code( $response ) || empty( $data['access_token'] ) || empty( $data['refresh_token'] ) || empty( $data['expires_in'] ) ) {
 			$reason = is_wp_error( $response ) ? $response->get_error_message() : ( $data['error_description'] ?? $data['error'] ?? wp_remote_retrieve_response_code( $response ) );
 			( new Rop_Logger() )->alert_error(
@@ -168,6 +176,7 @@ class Rop_X_Client {
 	 * @return bool
 	 */
 	private function refresh() {
+		self::$token_refused = empty( $this->credentials['refresh_token'] );
 		$lock = 'rop_x_refresh_' . $this->credentials['x_user_id'];
 		$held = self::lock( $lock );
 		if ( '' === $held ) {
@@ -205,7 +214,7 @@ class Rop_X_Client {
 		$this->headers = array();
 		$this->load();
 		if ( $this->credentials['expires_at'] <= time() + 300 && ! $this->refresh() ) {
-			return (object) array( 'status' => 503 );
+			return (object) array( 'status' => self::$token_refused ? 401 : 503 );
 		}
 		foreach ( array( false, true ) as $retry ) {
 			$response = wp_remote_request(
@@ -221,7 +230,13 @@ class Rop_X_Client {
 					'body' => null === $body ? '' : (string) wp_json_encode( (object) $body ),
 				)
 			);
-			if ( 401 !== wp_remote_retrieve_response_code( $response ) || $retry || ! $this->refresh() ) {
+			if ( 401 !== wp_remote_retrieve_response_code( $response ) || $retry ) {
+				break;
+			}
+			if ( ! $this->refresh() ) {
+				if ( ! self::$token_refused ) {
+					return (object) array( 'status' => 503 );
+				}
 				break;
 			}
 		}
@@ -246,6 +261,16 @@ class Rop_X_Client {
 	 */
 	public function getLastXHeaders() {
 		return $this->headers;
+	}
+
+	/**
+	 * Read from X.
+	 *
+	 * @param string $path Endpoint.
+	 * @return object The answer; has a `status` only when the request failed.
+	 */
+	public function get( $path ) {
+		return $this->request( $path );
 	}
 
 	/**

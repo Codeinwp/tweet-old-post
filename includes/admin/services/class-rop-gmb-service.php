@@ -38,6 +38,13 @@ class Rop_Gmb_Service extends Rop_Services_Abstract {
 	protected $service_name = 'gmb';
 
 	/**
+	 * The service can check an account without posting.
+	 *
+	 * @var bool
+	 */
+	protected $has_connection_test = true;
+
+	/**
 	 * Method to inject functionality into constructor.
 	 * Defines the defaults and settings for this service.
 	 *
@@ -227,7 +234,7 @@ class Rop_Gmb_Service extends Rop_Services_Abstract {
 	 * @access private
 	 * @param RopShareArgs|array{} $arguments Arguments needed by the method.
 	 *
-	 * @return array<string, mixed>|false|null
+	 * @return array<string, mixed>|false|null Null when Google refused the account, false when there was no usable answer.
 	 */
 	private function gmb_refresh_access_token( $arguments ) {
 
@@ -300,9 +307,10 @@ class Rop_Gmb_Service extends Rop_Services_Abstract {
 
 		$response = json_decode( wp_remote_retrieve_body( $response ), true );
 
-		if ( $response['code'] !== 200 ) {
+		$code = $response['code'] ?? 0;
+		if ( 200 !== $code ) {
 			$this->logger->alert_error( Rop_I18n::get_labels( 'errors.gmb_failed_access_token_refresh' ) . print_r( $response, true ) );
-			return null;
+			return in_array( $code, array( 400, 401, 403 ), true ) ? null : false;
 		}
 
 		$update_token = array(
@@ -320,9 +328,13 @@ class Rop_Gmb_Service extends Rop_Services_Abstract {
 
 		);
 
-		$rop_updated_data = array_replace_recursive( $rop_data, $update_token );
-
-		update_option( 'rop_data', $rop_updated_data );
+		// The request took a while: keep what was saved meanwhile, and do not bring back a removed account.
+		wp_cache_delete( 'rop_data', 'options' );
+		wp_cache_delete( 'alloptions', 'options' );
+		$rop_data = get_option( 'rop_data' );
+		if ( isset( $rop_data['services'][ $gmb_service_id ] ) ) {
+			update_option( 'rop_data', array_replace_recursive( $rop_data, $update_token ) );
+		}
 
 		return $response['token_data'];
 
@@ -680,4 +692,30 @@ class Rop_Gmb_Service extends Rop_Services_Abstract {
 		return $account;
 	}
 
+	/**
+	 * Ask Google for one post of the location.
+	 *
+	 * @param RopShareArgs $args The account.
+	 *
+	 * @return true|WP_Error
+	 */
+	public function test_connection( $args ) {
+		$token = $this->gmb_refresh_access_token( $args );
+		if ( null === $token ) {
+			return $this->connection_refused();
+		}
+		if ( empty( $token['access_token'] ) ) {
+			return $this->connection_unknown();
+		}
+
+		$response = wp_remote_get(
+			'https://mybusiness.googleapis.com/v4/' . $args['id'] . '/localPosts?pageSize=1',
+			array(
+				'timeout' => 15,
+				'headers' => array( 'Authorization' => 'Bearer ' . $token['access_token'] ),
+			)
+		);
+
+		return $this->connection_result( (int) wp_remote_retrieve_response_code( $response ) );
+	}
 }

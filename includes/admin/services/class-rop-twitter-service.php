@@ -35,6 +35,13 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 	protected $service_name = 'twitter';
 
 	/**
+	 * The service can check an account without posting.
+	 *
+	 * @var bool
+	 */
+	protected $has_connection_test = true;
+
+	/**
 	 * Holds the Twitter APP Consumer Key.
 	 *
 	 * Deprecated value, will be used as legacy app as twitter now no longer supports this, due to the restrictions
@@ -1132,5 +1139,32 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 		);
 
 		return $response;
+	}
+
+	/**
+	 * Ask X for the connected user.
+	 *
+	 * @param RopShareArgs $args The account.
+	 *
+	 * @return true|WP_Error
+	 */
+	public function test_connection( $args ) {
+		if ( 'oauth2' === ( $args['credentials']['auth_type'] ?? '' ) ) {
+			$user = ( new Rop_X_Client( $args['credentials'] ) )->get( 'users/me' );
+
+			return $this->connection_result( $user->status ?? 200 );
+		}
+
+		$this->set_api(
+			$args['credentials']['oauth_token'],
+			$args['credentials']['oauth_token_secret'],
+			$args['credentials']['consumer_key'] ?? '',
+			$args['credentials']['consumer_secret'] ?? ''
+		);
+		$api = $this->get_api();
+		$api->setApiVersion( '2' );
+		$api->get( 'users/me' );
+
+		return $this->connection_result( $api->getLastHttpCode() );
 	}
 }

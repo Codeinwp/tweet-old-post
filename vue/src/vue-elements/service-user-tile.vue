@@ -30,8 +30,30 @@
       <div class="tile-subtitle text-gray">
         {{ serviceInfo }}
       </div>
+      <div
+        role="status"
+        class="rop-connection-result"
+        :class="connection.result === 'works' ? 'text-success' : 'text-warning'"
+      >
+        <template v-if="connection.message">
+          <i
+            class="fa"
+            :class="connection.result === 'works' ? 'fa-check' : 'fa-exclamation-triangle'"
+            aria-hidden="true"
+          /> {{ connection.message }}
+        </template>
+      </div>
     </div>
     <div class="tile-action">
+      <button
+        v-if="account_data.can_test_connection"
+        type="button"
+        class="btn btn-sm rop-test-connection"
+        :disabled="is_testing"
+        @click="testConnection"
+      >
+        {{ is_testing ? account_labels.testing_connection : account_labels.test_connection }}
+      </button>
       <div
         v-if="'webhook' === account_data?.service"
         class="tile-icon rop-edit-account tooltip tooltip-right"
@@ -95,6 +117,9 @@
 				 * Loading state used for showing animations.
 				 */
 				is_loading: false,
+				is_testing: false,
+				/** @type {{result?: 'works'|'refused'|'unknown', message?: string}} */
+				connection: {},
 				account_labels: this.$store.state.labels.accounts,
 				all_labels: this.$store.state.labels,
 				upsell_link: ropApiSettings.upsell_link,
@@ -331,6 +356,33 @@
 				this.toggleAccount(id, type)
 
 			},
+			/**
+			 * Ask the network whether the account still works. Nothing is posted.
+			 */
+			testConnection() {
+				this.is_testing = true;
+				this.connection = {};
+				this.$store.dispatch('fetchAJAXPromise', {
+					req: 'test_connection',
+					data: {account_id: this.account_id},
+					updateState: false
+				}).then(answer => {
+					this.is_testing = false;
+					this.connection = answer;
+					if (answer.result === 'unknown') {
+						return;
+					}
+					window?.tiTrk?.with('tweet')?.add({
+						feature: 'test-connection',
+						featureComponent: this.account_data.service,
+						featureValue: answer.result
+					});
+					window?.tiTrk?.uploadEvents();
+				}, () => {
+					this.is_testing = false;
+					this.connection = {result: 'unknown', message: this.account_labels.connection_unknown};
+				});
+			},
 			openEditPopup() {
 				this.$store.commit( 'setEditPopup', {
 					accountId: this.account_id,
@@ -390,6 +442,11 @@
   .icon_box.facebook{
     background:none;
   }
+
+	#rop_core .rop-test-connection {
+		margin-right: 15px;
+		white-space: nowrap;
+	}
 
 	.rop-edit-account { 
 		margin-right: 10px;

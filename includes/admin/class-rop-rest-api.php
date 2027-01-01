@@ -227,6 +227,33 @@ class Rop_Rest_Api {
 	}
 
 	/**
+	 * API method called to share a queued post to its account now.
+	 *
+	 * @SuppressWarnings("PHPMD.UnusedPrivateMethod") As it is called dynamically.
+	 *
+	 * @param array<string, mixed> $data The `post_id` and `account_id` of the queue entry.
+	 *
+	 * @return RopRestResponse|WP_Error `data` has `shared`, and the `message` to show.
+	 */
+	private function share_queue_event( $data ) {
+		if ( ! ( new Rop_Abilities() )->has_business_features() ) {
+			return new WP_Error( 'rop_plan', wp_strip_all_tags( Rop_I18n::get_labels( 'queue.business_or_higher_only' ) ), array( 'status' => 403 ) );
+		}
+
+		$result  = ( new Rop_Admin() )->share_now( (int) ( $data['post_id'] ?? 0 ), (string) ( $data['account_id'] ?? '' ) );
+		$message = is_wp_error( $result ) ? sprintf( Rop_I18n::get_labels( 'queue.not_shared' ), $result->get_error_message() ) : Rop_I18n::get_labels( 'queue.shared' );
+		$this->response->set_code( '200' )
+					->set_data(
+						array(
+							'shared'  => true === $result,
+							'message' => $message,
+						)
+					);
+
+		return $this->response->to_array();
+	}
+
+	/**
 	 * API method called to get the active queue.
 	 *
 	 * @SuppressWarnings("PHPMD.UnusedPrivateMethod") As it is called dynamically.
@@ -754,9 +781,60 @@ class Rop_Rest_Api {
 	 * @return RopRestResponse
 	 */
 	private function get_authenticated_services() {
-		$model = new Rop_Services_Model();
+		$services = ( new Rop_Services_Model() )->get_authenticated_services();
+		foreach ( $services as $service_id => $service ) {
+			if ( ! isset( $service['service'], $service['available_accounts'] ) ) {
+				continue;
+			}
+			$testable = Rop_Services_Factory::build( $service['service'] )->can_test_connection( $service['credentials'] ?? array() );
+			foreach ( $service['available_accounts'] as $account_id => $account ) {
+				$services[ $service_id ]['available_accounts'][ $account_id ]['can_test_connection'] = $testable;
+			}
+		}
 		$this->response->set_code( '200' )
-					   ->set_data( $model->get_authenticated_services() );
+					   ->set_data( $services );
+
+		return $this->response->to_array();
+	}
+
+	/**
+	 * API method called to check whether an account still works, without posting.
+	 *
+	 * @SuppressWarnings("PHPMD.UnusedPrivateMethod") As it is called dynamically.
+	 *
+	 * @param array<string, mixed> $data The `account_id`.
+	 *
+	 * @return RopRestResponse `data` has the `result` (works, refused or unknown) and the `message` to show.
+	 */
+	private function test_connection( $data ) {
+		$account_id = (string) ( $data['account_id'] ?? '' );
+		$limit_key  = 'rop_test_connection_' . md5( $account_id );
+		$result     = null;
+
+		// Some networks charge for requests or block an account that asks too often.
+		if ( false === get_transient( $limit_key ) ) {
+			set_transient( $limit_key, 1, 10 );
+			$result = ( new Rop_Services_Model() )->test_account( $account_id );
+		}
+
+		$answer = array(
+			'result'  => 'unknown',
+			'message' => Rop_I18n::get_labels( 'accounts.connection_unknown' ),
+		);
+		if ( true === $result ) {
+			$answer = array(
+				'result'  => 'works',
+				'message' => Rop_I18n::get_labels( 'accounts.connection_works' ),
+			);
+		} elseif ( is_wp_error( $result ) && 'rop_connection_refused' === $result->get_error_code() ) {
+			$answer = array(
+				'result'  => 'refused',
+				'message' => sprintf( Rop_I18n::get_labels( 'accounts.connection_refused' ), $result->get_error_message() ),
+			);
+		}
+
+		$this->response->set_code( '200' )
+					   ->set_data( $answer );
 
 		return $this->response->to_array();
 	}

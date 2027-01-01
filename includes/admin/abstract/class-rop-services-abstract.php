@@ -135,6 +135,12 @@ abstract class Rop_Services_Abstract {
 	 * @var     string $share_link_text Comment text.
 	 */
 	protected $share_link_text = '';
+	/**
+	 * Whether the service can check an account without posting.
+	 *
+	 * @var bool $has_connection_test True when the service overrides test_connection().
+	 */
+	protected $has_connection_test = false;
 
 	/**
 	 * Rop_Services_Abstract constructor.
@@ -378,6 +384,63 @@ abstract class Rop_Services_Abstract {
 	 * @return void
 	 */
 	public function share_as_first_comment( $url, $data = array() ) {}
+
+	/**
+	 * Whether an account with these credentials can be checked without posting.
+	 *
+	 * @param mixed $credentials The credentials of the service the account belongs to.
+	 *
+	 * @return bool
+	 */
+	public function can_test_connection( $credentials ): bool {
+		// An X account connected with the Revive Social sign-in has no keys on this site to check with.
+		return $this->has_connection_test && ! ( is_array( $credentials ) && ! empty( $credentials['rop_auth_token'] ) );
+	}
+
+	/**
+	 * Ask the network whether the account still works. Nothing is posted.
+	 *
+	 * @param RopShareArgs $args The account, as returned by Rop_Services_Model::find_account().
+	 *
+	 * @return true|WP_Error `rop_connection_refused` when the account must be reconnected,
+	 *                       `rop_connection_unknown` when the network gave no usable answer.
+	 */
+	public function test_connection( $args ) {
+		return $this->connection_unknown();
+	}
+
+	/**
+	 * Read the HTTP status a network answered a connection test with.
+	 *
+	 * @param int $status The HTTP status; 0 when there was no answer.
+	 *
+	 * @return true|WP_Error
+	 */
+	protected function connection_result( int $status ) {
+		if ( $status >= 200 && $status < 300 ) {
+			return true;
+		}
+
+		return in_array( $status, array( 400, 401, 403, 404 ), true ) ? $this->connection_refused() : $this->connection_unknown();
+	}
+
+	/**
+	 * The network does not accept the account.
+	 *
+	 * @return WP_Error
+	 */
+	protected function connection_refused(): WP_Error {
+		return new WP_Error( 'rop_connection_refused', Rop_I18n::get_labels( 'accounts.reconnect_needed' ) );
+	}
+
+	/**
+	 * The network is busy, does not answer, or answers something else than expected.
+	 *
+	 * @return WP_Error
+	 */
+	protected function connection_unknown(): WP_Error {
+		return new WP_Error( 'rop_connection_unknown', Rop_I18n::get_labels( 'accounts.connection_unknown' ) );
+	}
 
 	/**
 	 * Method to request a token from api.

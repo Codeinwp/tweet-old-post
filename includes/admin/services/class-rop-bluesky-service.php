@@ -34,6 +34,13 @@ class Rop_Bluesky_Service extends Rop_Services_Abstract {
 	 */
 	protected $service_name = 'bluesky';
 
+	/**
+	 * The service can check an account without posting.
+	 *
+	 * @var bool
+	 */
+	protected $has_connection_test = true;
+
 
 	/**
 	 * Method to inject functionality into constructor.
@@ -447,5 +454,18 @@ class Rop_Bluesky_Service extends Rop_Services_Abstract {
 	 */
 	public function populate_additional_data( $account ) {
 		return $account;
+	}
+
+	/**
+	 * Ask Bluesky for a session with the app password.
+	 *
+	 * @param RopShareArgs $args The account.
+	 *
+	 * @return true|WP_Error
+	 */
+	public function test_connection( $args ) {
+		$api = $this->get_api( $args['credentials']['identifier'], $args['credentials']['password'] );
+
+		return $api ? $this->connection_result( (int) wp_remote_retrieve_response_code( $api->request_session() ) ) : $this->connection_refused();
 	}
 }
