@@ -38,6 +38,13 @@
           <p class="text-gray info-paragraph">
             <i class="fa fa-info-circle" /> {{ labels.queue_desc }}
           </p>
+          <p
+            v-for="field in extraSettings"
+            :key="field.id"
+            class="rop-queue-setting"
+          >
+            <b>{{ field.queue_label.replace('%s', field.options[field.value]) }}</b>
+          </p>
         </div>
         <div
           v-if="start_status"
@@ -129,6 +136,9 @@
 					seen[key] = (seen[key] || 0) + 1;
 					return key + '-' + seen[key];
 				});
+			},
+			extraSettings: function () {
+				return this.$store.state.extra_settings
 			},
 			start_status: function () {
 				return this.$store.state.cron_status.current_status

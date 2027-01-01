@@ -671,6 +671,18 @@ class Rop_Rest_Api {
 		$settings_model = new Rop_Settings_Model();
 		// Fetch the already saved settings.
 		$saved_data = $settings_model->get_settings();
+
+		if ( isset( $data['extra_settings'] ) && is_array( $data['extra_settings'] ) ) {
+			/**
+			 * Fires before the general settings are saved and the queue is cleared, with the values of the settings
+			 * added through `rop_extra_general_settings`.
+			 *
+			 * @param array<string, mixed> $values The sent values by setting ID, not validated.
+			 */
+			do_action( 'rop_save_extra_general_settings', $data['extra_settings'] );
+		}
+		unset( $data['extra_settings'] );
+
 		$settings_model->save_settings( $data );
 		$this->response->set_code( '200' )
 					   ->set_data( $settings_model->get_settings() );

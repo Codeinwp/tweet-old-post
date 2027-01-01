@@ -44,6 +44,8 @@ export default new Vuex.Store({
             canShow: false,
         },
         cron_status: {},
+        // Select fields that other plugins add to the General Settings.
+        extra_settings: ropApiSettings.extra_settings || [],
         toast: {
             type: 'success',
             show: false,
@@ -155,6 +157,17 @@ export default new Vuex.Store({
                 return
             }
             state.api_not_available = true
+        },
+        /**
+         * Keep the saved values of the settings that other plugins add.
+         *
+         * @param {Object} state The store state.
+         * @param {Record<string, string>} values The values by setting ID.
+         */
+        extraSettingsSaved(state, values) {
+            state.extra_settings.forEach(field => {
+                field.value = values[field.id];
+            });
         },
         preloading_change(state, data) {
             state.hide_preloading = data;

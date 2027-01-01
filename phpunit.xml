@@ -119,5 +119,8 @@
         <testsuite name="settings-interval">
             <directory>./tests/test-settings-interval.php</directory>
         </testsuite>
+        <testsuite name="extra-settings">
+            <directory>./tests/test-extra-settings.php</directory>
+        </testsuite>
     </testsuites>
 </phpunit>

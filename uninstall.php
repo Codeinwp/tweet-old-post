@@ -91,6 +91,7 @@ if ( ! empty( $housekeeping ) ) {
 		'rop_linkedin_via_rs_app',
 		'rop_db_version',
 		'rop_pro_db_version',
+		'rop_pro_share_order',
 		'rop_first_install_date',
 		'rop_first_install_version',
 		'rop_linkedin_refresh_token_notice',
