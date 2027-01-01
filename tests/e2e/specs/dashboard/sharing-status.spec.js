@@ -84,7 +84,9 @@ test.describe('Sharing status', () => {
 		await expect(sidebar.getByText('Next share')).toHaveCount(0);
 
 		await page.getByText('General Settings').click();
-		await page.locator('#min_post_age').fill('0');
+		const minimumAge = page.locator('#min_post_age');
+		await expect(minimumAge).toHaveValue('30');
+		await minimumAge.fill('0');
 		await page.getByRole('button', { name: 'Save' }).click();
 		await expect(
 			sidebar.getByText('Status: Sharing to Accounts')
