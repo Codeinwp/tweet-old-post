@@ -163,7 +163,6 @@
               class="btn rop-sidebar-action-btns"
             >{{ labels.rop_support }}</a>
             <a
-              v-if="haveAccounts"
               :href="docs_link"
               target="_blank"
               class="btn rop-sidebar-action-btns"

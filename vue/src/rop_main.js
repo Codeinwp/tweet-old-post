@@ -5,6 +5,7 @@
 import Vue from 'vue'
 
 import store from './models/rop_store.js'
+import startTour from './models/rop_tour.js'
 import MainPagePanel from './vue-elements/main-page-panel.vue'
 
 /**
@@ -31,4 +32,5 @@ window.addEventListener( 'load', function () {
 			store.dispatch( 'fetchAJAXPromise', {req: 'get_active_accounts'} ).catch( logStartupFailure( 'get_active_accounts' ) )
 		},
 	} );
+	startTour( store );
 } );

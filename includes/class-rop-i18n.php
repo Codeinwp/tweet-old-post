@@ -120,6 +120,7 @@ class Rop_I18n {
 				),
 				'callback_url'               => __( 'Callback URL:', 'tweet-old-post' ),
 				'fb_app_signin_btn'          => __( 'Sign in to Facebook', 'tweet-old-post' ),
+				'fb_page_needed'             => __( 'You need a Facebook Page. Facebook does not allow sharing to personal profiles.', 'tweet-old-post' ),
 				'tw_app_signin_btn'          => __( 'Sign in to X', 'tweet-old-post' ),
 				'li_app_signin_btn'          => __( 'Sign in to LinkedIn', 'tweet-old-post' ),
 				'tumblr_app_signin_btn'      => __( 'Sign in to Tumblr', 'tweet-old-post' ),

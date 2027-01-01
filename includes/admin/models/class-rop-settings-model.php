@@ -492,6 +492,21 @@ class Rop_Settings_Model extends Rop_Model_Abstract {
 	}
 
 	/**
+	 * The shortest time between two shares that the plan allows, in hours.
+	 *
+	 * @return float
+	 */
+	public function get_min_interval() {
+		$min_hours = get_option( 'rop_is_new_user', 0 ) ? 12 : 5;
+
+		if ( ( new Rop_Global_Settings() )->license_type() > 0 ) {
+			$min_hours = 0.5;
+		}
+
+		return (float) apply_filters( 'rop_min_interval_bw_shares_min', ROP_DEBUG ? 0.1 : $min_hours );
+	}
+
+	/**
 	 * Sanitize settings data.
 	 *
 	 * @param array<string, mixed> $data Data to validate.
@@ -499,8 +514,6 @@ class Rop_Settings_Model extends Rop_Model_Abstract {
 	 * @return array<string, mixed> Sanitized data.
 	 */
 	private function validate_settings( $data ) {
-		$global_settings = new Rop_Global_Settings();
-
 		// TODO Move Pro related logic to pro plugin
 		if ( isset( $data['default_interval'] ) ) {
 			$data['default_interval'] = floatval( $data['default_interval'] );
@@ -509,14 +522,7 @@ class Rop_Settings_Model extends Rop_Model_Abstract {
 				$data['default_interval'] = 0.1;
 			}
 
-			$is_new_user     = (int) get_option( 'rop_is_new_user', 0 );
-			$min_hours       = $is_new_user ? 12 : 5;
-
-			if ( $global_settings->license_type() > 0 ) {
-				$min_hours = 0.5;
-			}
-
-			$min_allowed = apply_filters( 'rop_min_interval_bw_shares_min', ROP_DEBUG ? 0.1 : $min_hours );
+			$min_allowed = $this->get_min_interval();
 
 			if ( $data['default_interval'] < $min_allowed ) {
 				$this->logger->alert_error( sprintf( Rop_I18n::get_labels( 'misc.min_interval_between_shares' ), $min_allowed ) );
@@ -535,14 +541,7 @@ class Rop_Settings_Model extends Rop_Model_Abstract {
 				$data['interval_r'] = 0.1;
 			}
 
-			$is_new_user = (int) get_option( 'rop_is_new_user', 0 );
-			$min_hours   = $is_new_user ? 12 : 5;
-
-			if ( $global_settings->license_type() > 0 ) {
-				$min_hours = 0.5;
-			}
-
-			$min_allowed = apply_filters( 'rop_min_interval_bw_shares_min', ROP_DEBUG ? 0.1 : $min_hours );
+			$min_allowed = $this->get_min_interval();
 			if ( $data['interval_r'] < $min_allowed ) {
 				$this->logger->alert_error( sprintf( Rop_I18n::get_labels( 'misc.min_interval_between_shares' ), $min_allowed ) );
 				$data['interval_r'] = $min_allowed;

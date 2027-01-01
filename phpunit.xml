@@ -17,6 +17,9 @@
             <file>./tests/test-twitter-oauth2.php</file>
             <directory>./tests/test-accounts.php</directory>
         </testsuite>
+        <testsuite name="dashboard-tour">
+            <file>./tests/test-dashboard-tour.php</file>
+        </testsuite>
         <testsuite name="facebook-page-entry">
             <directory>./tests/test-facebook-page-entry.php</directory>
         </testsuite>

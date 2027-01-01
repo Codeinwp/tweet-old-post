@@ -439,6 +439,10 @@ class Rop_Admin {
 			'pluginVersion'       => ROP_LITE_VERSION,
 		);
 
+		if ( 'dashboard' === $page ) {
+			$rop_api_settings['tour'] = ( new Rop_Pointers() )->get_dashboard_tour();
+		}
+
 		if ( 'publish_now' === $page ) {
 			$rop_api_settings['publish_now'] = apply_filters( 'rop_publish_now_attributes', $rop_api_settings['publish_now'] );
 			if ( self::is_classic_editor() ) {
