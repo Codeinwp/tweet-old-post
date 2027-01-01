@@ -38,6 +38,9 @@
         <testsuite name="queue">
             <directory>./tests/test-queue.php</directory>
         </testsuite>
+        <testsuite name="no-posts-message">
+            <directory>./tests/test-no-posts-message.php</directory>
+        </testsuite>
         <testsuite name="publish-now">
             <directory>./tests/test-publish-now.php</directory>
         </testsuite>

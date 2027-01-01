@@ -188,6 +188,7 @@ class Rop_I18n {
 				'min_days_desc'               => __( 'Minimum age of posts available for sharing, in days.', 'tweet-old-post' ),
 				'max_days_title'              => __( 'Maximum Post Age', 'tweet-old-post' ),
 				'max_days_desc'               => __( 'Maximum age of posts available for sharing, in days.', 'tweet-old-post' ),
+				'max_days_no_limit'           => __( 'Set to 0 for no limit.', 'tweet-old-post' ),
 				'no_posts_title'              => __( 'Number of Posts', 'tweet-old-post' ),
 				'no_posts_desc'               => __( 'Number of posts to share per account when a share occurs.', 'tweet-old-post' ),
 				'share_once_title'            => __( 'Share More Than Once?', 'tweet-old-post' ),

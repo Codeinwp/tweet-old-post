@@ -208,6 +208,33 @@ class Rop_Queue_Model extends Rop_Model_Abstract {
 	}
 
 	/**
+	 * The log message for an account that has no posts to share.
+	 *
+	 * @param int $maximum_post_age The maximum post age in days, 0 for no limit.
+	 *
+	 * @return string
+	 */
+	private function no_posts_message( $maximum_post_age ) {
+		$global_settings = new Rop_Global_Settings();
+
+		// Only Pro can change the maximum post age.
+		if ( $global_settings->license_type() < 1 ) {
+			$message = __( 'No posts are available to share for your account. Try activating the Share more than once option, lowering the minimum post age or publishing new posts.', 'tweet-old-post' );
+			if ( $maximum_post_age > 0 ) {
+				$message .= ' ' . sprintf(
+					/* translators: %d: number of days. */
+					__( 'The schedule of the free version only shares posts from the last %d days. Changing the maximum post age is available in the Pro version.', 'tweet-old-post' ),
+					$maximum_post_age
+				);
+			}
+
+			return $message;
+		}
+
+		return __( 'No posts are available to share for your account. Try activating the Share more than once option or changing the minimum and maximum post age setting to widen the pool of available posts.', 'tweet-old-post' );
+	}
+
+	/**
 	 * Method to retrieve the queue based on the number of timeline events.
 	 * It creates the queue order, refill it in case that we don't have enought elements.
 	 *
@@ -244,7 +271,7 @@ class Rop_Queue_Model extends Rop_Model_Abstract {
 				$last_log_displayed = get_transient( 'rop_no_posts_log_displayed' );
 				$display_interval   = 12 * HOUR_IN_SECONDS;
 				if ( ! $last_log_displayed || ( time() - $last_log_displayed ) > $display_interval ) {
-					$this->logger->alert_error( 'No posts are available to share for your account. Try activating the Share more than once option or changing the minimum and maximum post age setting to widen the pool of available posts.' );
+					$this->logger->alert_error( $this->no_posts_message( $settings->get_maximum_post_age() ) );
 					set_transient( 'rop_no_posts_log_displayed', time(), $display_interval );
 				}
 				continue;
