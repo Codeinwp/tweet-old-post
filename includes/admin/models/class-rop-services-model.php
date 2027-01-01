@@ -541,4 +541,29 @@ class Rop_Services_Model extends Rop_Model_Abstract {
 
 		return false;
 	}
+
+	/**
+	 * Check whether an account still works, without posting. Needs no user, so a scheduled task can call it too.
+	 *
+	 * @param string $account_id The account ID.
+	 *
+	 * @return true|WP_Error See Rop_Services_Abstract::test_connection().
+	 */
+	public function test_account( string $account_id ) {
+		$unknown = new WP_Error( 'rop_connection_unknown', Rop_I18n::get_labels( 'accounts.connection_unknown' ) );
+		$account = $this->find_account( $account_id );
+		if ( ! $account ) {
+			return $unknown;
+		}
+
+		try {
+			$service = Rop_Services_Factory::build( $account['service'] );
+
+			return $service->can_test_connection( $account['credentials'] ) ? $service->test_connection( $account ) : $unknown;
+		} catch ( Throwable $e ) {
+			( new Rop_Logger() )->info( 'Connection test failed: ' . $e->getMessage() );
+
+			return $unknown;
+		}
+	}
 }

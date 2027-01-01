@@ -152,6 +152,130 @@ class Rop_Queue_Model extends Rop_Model_Abstract {
 	}
 
 	/**
+	 * How long a post stays reserved for "Share now" when the request dies.
+	 *
+	 * Shorter than the 15 minutes in which the sharing job still sends a due event.
+	 */
+	const SHARE_NOW_TIMEOUT = 10 * MINUTE_IN_SECONDS;
+
+	/**
+	 * Load what other requests saved in the queue and the buffer.
+	 *
+	 * @return void
+	 */
+	private function reload() {
+		$this->forget_cached_option( $this->namespace );
+		$this->forget_cached_option( 'rop_data' );
+		$this->data     = get_option( $this->namespace, array() );
+		$this->selector = new Rop_Posts_Selector_Model();
+		$this->load_queue();
+	}
+
+	/**
+	 * The transient that reserves a queued post for "Share now".
+	 *
+	 * @param int    $post_id    The post ID.
+	 * @param string $account_id The account ID.
+	 *
+	 * @return non-falsy-string
+	 */
+	private static function share_now_key( int $post_id, string $account_id ): string {
+		return 'rop_share_now_' . md5( $account_id . '|' . $post_id );
+	}
+
+	/**
+	 * Reserve a queued post for "Share now", so the sharing job does not send it at the same time.
+	 *
+	 * @param int    $post_id    The post ID.
+	 * @param string $account_id The account ID.
+	 *
+	 * @return bool False when the post is not in the queue of the account, or is already being shared.
+	 */
+	public function reserve_post( int $post_id, string $account_id ): bool {
+		return self::with_publish_now_lock(
+			0,
+			function () use ( $post_id, $account_id ): bool {
+				$this->reload();
+				$key = self::share_now_key( $post_id, $account_id );
+				if ( false !== get_transient( $key ) || ! in_array( $post_id, array_merge( array(), ...array_values( $this->queue[ $account_id ] ?? array() ) ) ) ) {
+					return false;
+				}
+
+				return set_transient( $key, 'sharing', self::SHARE_NOW_TIMEOUT );
+			}
+		);
+	}
+
+	/**
+	 * End the reservation of a post that "Share now" could not send. The post keeps its place in the queue.
+	 *
+	 * @param int    $post_id    The post ID.
+	 * @param string $account_id The account ID.
+	 *
+	 * @return void
+	 */
+	public function release_post( int $post_id, string $account_id ): void {
+		delete_transient( self::share_now_key( $post_id, $account_id ) );
+	}
+
+	/**
+	 * Take a post that "Share now" sent out of the queue, and count it as shared.
+	 *
+	 * @param int    $post_id    The post ID.
+	 * @param string $account_id The account ID.
+	 * @param int    $shared_id  The post that was sent: the translation, when the account shares one.
+	 *
+	 * @return void
+	 */
+	public function finish_post( int $post_id, string $account_id, int $shared_id ): void {
+		self::with_publish_now_lock(
+			0,
+			function () use ( $post_id, $account_id, $shared_id ): void {
+				$this->reload();
+				$this->selector->update_buffer( $account_id, $shared_id );
+				$this->selector->update_buffer( $account_id, $post_id );
+				$this->skip_post( $post_id, $account_id );
+				// A sharing job that loaded the queue before this change must still leave the post out.
+				set_transient( self::share_now_key( $post_id, $account_id ), 'shared', 5 * MINUTE_IN_SECONDS );
+			}
+		);
+	}
+
+	/**
+	 * Take a due event out of the queue and get the posts to share.
+	 *
+	 * @param int       $timestamp  The time of the event.
+	 * @param string    $account_id The account ID.
+	 * @param list<int> $posts      The posts of the event.
+	 *
+	 * @return list<int> The posts without the ones "Share now" sent. Empty while "Share now" is sending
+	 *                   one of them: the event then stays in the queue for the next run.
+	 */
+	public function take_event( $timestamp, $account_id, $posts ): array {
+		return self::with_publish_now_lock(
+			0,
+			function () use ( $timestamp, $account_id, $posts ): array {
+				$to_share = array();
+				foreach ( $posts as $post_id ) {
+					$state = get_transient( self::share_now_key( $post_id, $account_id ) );
+					if ( 'sharing' === $state ) {
+						return array();
+					}
+					if ( false === $state ) {
+						$to_share[] = $post_id;
+					}
+				}
+
+				$this->reload();
+				// Refresh the options data, so settings or access tokens saved during the run are not overwritten.
+				$this->remove_from_queue( $timestamp, $account_id, true );
+
+				return $to_share;
+			}
+		);
+	}
+
+	/**
 	 * Update queue object.
 	 *
 	 * @param array<string, array<int, array<int, int>>> $queue New queue to update.
@@ -539,7 +663,7 @@ class Rop_Queue_Model extends Rop_Model_Abstract {
 	 *
 	 * @template T
 	 *
-	 * @param int                  $post_id The post ID.
+	 * @param int                  $post_id The post ID, or 0 to lock the sharing queue.
 	 * @param callable(): T        $work    The work to run.
 	 * @param (callable(): T)|null $busy    Runs instead, when another request keeps the lock past the timeout;
 	 *                                      null to wait for the lock however long it is held.

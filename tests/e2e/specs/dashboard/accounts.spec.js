@@ -64,3 +64,53 @@ test.describe( 'Webhook account editing', () => {
 		await expect( newHeader ).toHaveValue( '' );
 	} );
 } );
+
+test.describe( 'Test connection', () => {
+	test( 'shows the answer beside the account, only where the site can test it', async ( { admin, page, ropUtils } ) => {
+		await ropUtils.reset();
+		const { accountId } = await ropUtils.seedAccount();
+		await ropUtils.seedWebhookAccount( 'Webhook A', 'https://a.example.test/hook' );
+
+		// The seeded account signs in through Revive Social, so the site cannot test it by itself.
+		await page.route(
+			( url ) => url.searchParams.get( 'req' ) === 'get_authenticated_services',
+			async ( route ) => {
+				const response = await route.fetch();
+				const json = await response.json();
+				for ( const service of Object.values( json.data ) ) {
+					if ( service.available_accounts[ accountId ] ) {
+						expect( service.available_accounts[ accountId ].can_test_connection ).toBe( false );
+						service.available_accounts[ accountId ].can_test_connection = true;
+					}
+				}
+				await route.fulfill( { response, json } );
+			}
+		);
+
+		const answers = [
+			{ result: 'works', message: 'Connection works' },
+			{ result: 'refused', message: 'The account needs to be reconnected.' },
+		];
+		/** @type {{account_id: string}[]} */
+		const tests = [];
+		await page.route(
+			( url ) => url.searchParams.get( 'req' ) === 'test_connection',
+			( route ) => {
+				tests.push( route.request().postDataJSON() );
+				return route.fulfill( { json: { code: '200', data: answers[ tests.length - 1 ] } } );
+			}
+		);
+
+		await admin.visitAdminPage( '/admin.php?page=TweetOldPost' );
+		await expect( page.locator( '.rop-account' ) ).toHaveCount( 2 );
+		const button = page.getByRole( 'button', { name: 'Test connection' } );
+		await expect( button ).toHaveCount( 1 );
+
+		const result = page.locator( '.rop-account', { has: button } ).getByRole( 'status' );
+		for ( const { message } of answers ) {
+			await button.click();
+			await expect( result ).toContainText( message );
+		}
+		expect( tests ).toEqual( [ { account_id: accountId }, { account_id: accountId } ] );
+	} );
+} );

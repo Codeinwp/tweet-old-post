@@ -195,4 +195,15 @@ class Rop_Telegram_Api {
 			return false;
 		}
 	}
+
+	/**
+	 * Ask Telegram for a chat of the bot.
+	 *
+	 * @param string $chat_id Chat ID or channel username.
+	 *
+	 * @return array<string, mixed>|WP_Error The HTTP response.
+	 */
+	public function get_chat( $chat_id ) {
+		return wp_remote_get( $this->api_url . '/getChat?chat_id=' . rawurlencode( $chat_id ), array( 'timeout' => 15 ) );
+	}
 }

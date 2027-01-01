@@ -38,6 +38,13 @@ class Rop_Gmb_Service extends Rop_Services_Abstract {
 	protected $service_name = 'gmb';
 
 	/**
+	 * The service can check an account without posting.
+	 *
+	 * @var bool
+	 */
+	protected $has_connection_test = true;
+
+	/**
 	 * Method to inject functionality into constructor.
 	 * Defines the defaults and settings for this service.
 	 *
@@ -680,4 +687,30 @@ class Rop_Gmb_Service extends Rop_Services_Abstract {
 		return $account;
 	}
 
+	/**
+	 * Ask Google for one post of the location.
+	 *
+	 * @param RopShareArgs $args The account.
+	 *
+	 * @return true|WP_Error
+	 */
+	public function test_connection( $args ) {
+		$token = $this->gmb_refresh_access_token( $args );
+		if ( null === $token ) {
+			return $this->connection_refused();
+		}
+		if ( empty( $token['access_token'] ) ) {
+			return $this->connection_unknown();
+		}
+
+		$response = wp_remote_get(
+			'https://mybusiness.googleapis.com/v4/' . $args['id'] . '/localPosts?pageSize=1',
+			array(
+				'timeout' => 15,
+				'headers' => array( 'Authorization' => 'Bearer ' . $token['access_token'] ),
+			)
+		);
+
+		return $this->connection_result( (int) wp_remote_retrieve_response_code( $response ) );
+	}
 }

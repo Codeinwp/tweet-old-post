@@ -19,6 +19,8 @@
  * @package    Rop
  * @subpackage Rop/admin
  * @author     ThemeIsle <friends@themeisle.com>
+ *
+ * @phpstan-import-type RopShareArgs from Rop_Services_Model
  */
 class Rop_Admin {
 
@@ -1795,6 +1797,117 @@ class Rop_Admin {
 	}
 
 	/**
+	 * Share a post of the sharing queue.
+	 *
+	 * @param int                      $post                 The post ID.
+	 * @param string                   $account              The account ID.
+	 * @param array|false              $account_data         The account, as returned by Rop_Services_Model::find_account().
+	 * @phpstan-param RopShareArgs|false $account_data
+	 * @param Rop_Services_Abstract    $service              The network of the account.
+	 * @param Rop_Queue_Model          $queue                The queue.
+	 * @param Rop_Posts_Selector_Model $posts_selector_model Knows the posts that were already shared.
+	 *
+	 * @return array{0: mixed, 1: array<string, mixed>} What the network answered, true when shared; and the post data.
+	 */
+	private function share_from_queue( $post, $account, $account_data, $service, $queue, $posts_selector_model ) {
+		$logger                = new Rop_Logger();
+		$revive_network_active = false;
+
+		if ( class_exists( 'Revive_Network_Rop_Post_Helper' ) ) {
+			$revive_network_active = true;
+		}
+
+		do_action( 'rop_before_prepare_post', $post );
+		$post_data = $queue->prepare_post_object( $post, $account );
+
+		if ( $revive_network_active ) {
+
+			if ( Revive_Network_Rop_Post_Helper::revive_network_is_revive_network_share( $post_data['post_id'] ) ) {
+
+				$revive_network_settings = Revive_Network_Rop_Post_Helper::revive_network_get_plugin_settings();
+				$delete_post_after_share = $revive_network_settings['delete_rss_item_after_share'];
+
+				// Adjust post data to suit Revive Network
+				$post_data = Revive_Network_Rop_Post_Helper::revive_network_prepare_revive_network_share( $post_data );
+			}
+		}
+
+		$response = false;
+		$logger->info( 'Posting', array( 'extra' => $post_data ) );
+
+		/*
+		 * Extra check to make sure the post isn't already in the buffer for the given account.
+		 * If it is then don't share it again until the buffer is cleared.
+		 */
+		$duplicate = $posts_selector_model->buffer_has_post_id( $account, $post );
+
+		if ( $duplicate === false ) {
+			do_action( 'rop_before_share', $post_data );
+			$response = $service->share( $post_data, $account_data );
+		} else {
+			$logger->info( Rop_I18n::get_labels( 'sharing.post_already_shared' ), array( 'extra' => $post_data ) );
+		}
+
+		if ( $revive_network_active ) {
+
+			if ( Revive_Network_Rop_Post_Helper::revive_network_is_revive_network_share( $post_data['post_id'] ) ) {
+				// Delete Feed post after it has been shared if the option is checked in RN settings.
+				if ( $response === true && ! empty( $delete_post_after_share ) ) {
+
+					Revive_Network_Rop_Post_Helper::revive_network_delete_revive_network_feed_post( $post, $account, $queue );
+
+				}
+			}
+		}
+
+		return array( $response, $post_data );
+	}
+
+	/**
+	 * Share a post of the sharing queue to its account now, and take it out of the queue.
+	 *
+	 * @param int    $post_id    The post ID.
+	 * @param string $account_id The account ID.
+	 *
+	 * @return true|WP_Error The reason as a message when the post was not shared; it then keeps its place in the queue.
+	 */
+	public function share_now( int $post_id, string $account_id ) {
+		$services = new Rop_Services_Model();
+		$queue    = new Rop_Queue_Model();
+		$selector = new Rop_Posts_Selector_Model();
+		$account  = $services->find_account( $account_id );
+
+		if ( ! $account || ! $selector->is_post_eligible( $post_id, $account_id ) || ! $queue->reserve_post( $post_id, $account_id ) ) {
+			return new WP_Error( 'rop_not_shareable', Rop_I18n::get_labels( 'queue.not_shareable' ) );
+		}
+
+		$shared    = false;
+		$post_data = array( 'post_id' => $post_id );
+		try {
+			$service = Rop_Services_Factory::build( $account['service'] );
+			$service->set_credentials( $account['credentials'] );
+
+			list( $shared, $post_data ) = $this->share_from_queue( $post_id, $account_id, $account, $service, $queue, $selector );
+		} catch ( Throwable $exception ) {
+			( new Rop_Logger() )->alert_error( sprintf( Rop_I18n::get_labels( 'accounts.service_error' ), $account['service'] ) . ' Error: ' . $exception->getMessage() );
+		}
+
+		if ( $shared ) {
+			$queue->finish_post( $post_id, $account_id, $post_data['post_id'] );
+			update_option( 'rop_last_post_shared', $account_id . '_post_id_' . $post_id );
+			do_action( 'rop_after_share', $post_data );
+
+			return true;
+		}
+
+		$queue->release_post( $post_id, $account_id );
+		$connection = $services->test_account( $account_id );
+		$refused    = is_wp_error( $connection ) && 'rop_connection_refused' === $connection->get_error_code();
+
+		return new WP_Error( 'rop_not_shared', Rop_I18n::get_labels( $refused ? 'accounts.reconnect_needed' : 'queue.see_logs' ) );
+	}
+
+	/**
 	 * Used for Cron Job sharing that will run once.
 	 *
 	 * @since 8.5.0
@@ -1820,11 +1933,6 @@ class Rop_Admin {
 		$logger          = new Rop_Logger();
 		$service_factory = new Rop_Services_Factory();
 		$posts_selector_model = new Rop_Posts_Selector_Model();
-		$revive_network_active = false;
-
-		if ( class_exists( 'Revive_Network_Rop_Post_Helper' ) ) {
-			$revive_network_active = true;
-		}
 
 		$cron = new Rop_Cron_Helper();
 		$cron->create_cron( false );
@@ -1836,9 +1944,7 @@ class Rop_Admin {
 				 * Trigger share if we have an event in the past, and the timestamp of that event is in the last 15mins.
 				 */
 				if ( $event['time'] <= Rop_Scheduler_Model::get_current_time() ) {
-					$posts = $event['posts'];
-					// Refresh the options data, so settings or access tokens saved during the run are not overwritten.
-					$queue->remove_from_queue( $event['time'], $account, true );
+					$posts = $queue->take_event( $event['time'], $account, $event['posts'] );
 
 					if ( ( Rop_Scheduler_Model::get_current_time() - $event['time'] ) < ( 15 * MINUTE_IN_SECONDS ) ) {
 						$account_data = $services_model->find_account( $account );
@@ -1859,48 +1965,7 @@ class Rop_Admin {
 									continue;
 								}
 
-								do_action( 'rop_before_prepare_post', $post );
-								$post_data = $queue->prepare_post_object( $post, $account );
-
-								if ( $revive_network_active ) {
-
-									if ( Revive_Network_Rop_Post_Helper::revive_network_is_revive_network_share( $post_data['post_id'] ) ) {
-
-										$revive_network_settings = Revive_Network_Rop_Post_Helper::revive_network_get_plugin_settings();
-										$delete_post_after_share = $revive_network_settings['delete_rss_item_after_share'];
-
-										// Adjust post data to suit Revive Network
-										$post_data = Revive_Network_Rop_Post_Helper::revive_network_prepare_revive_network_share( $post_data );
-									}
-								}
-
-								$response = false;
-								$logger->info( 'Posting', array( 'extra' => $post_data ) );
-
-								/*
-								 * Extra check to make sure the post isn't already in the buffer for the given account.
-								 * If it is then don't share it again until the buffer is cleared.
-								 */
-								$duplicate = $posts_selector_model->buffer_has_post_id( $account, $post );
-
-								if ( $duplicate === false ) {
-									do_action( 'rop_before_share', $post_data );
-									$response = $service->share( $post_data, $account_data );
-								} else {
-									$logger->info( Rop_I18n::get_labels( 'sharing.post_already_shared' ), array( 'extra' => $post_data ) );
-								}
-
-								if ( $revive_network_active ) {
-
-									if ( Revive_Network_Rop_Post_Helper::revive_network_is_revive_network_share( $post_data['post_id'] ) ) {
-										// Delete Feed post after it has been shared if the option is checked in RN settings.
-										if ( $response === true && ! empty( $delete_post_after_share ) ) {
-
-											Revive_Network_Rop_Post_Helper::revive_network_delete_revive_network_feed_post( $post, $account, $queue );
-
-										}
-									}
-								}
+								list( $response, $post_data ) = $this->share_from_queue( $post, $account, $account_data, $service, $queue, $posts_selector_model );
 
 								$posts_selector_model->update_buffer( $account, $post_data['post_id'], true );
 

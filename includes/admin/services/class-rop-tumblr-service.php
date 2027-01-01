@@ -35,6 +35,13 @@ class Rop_Tumblr_Service extends Rop_Services_Abstract {
 	 */
 	protected $service_name = 'tumblr';
 
+	/**
+	 * The service can check an account without posting.
+	 *
+	 * @var bool
+	 */
+	protected $has_connection_test = true;
+
 
 	/**
 	 * Method to inject functionality into constructor.
@@ -757,4 +764,26 @@ class Rop_Tumblr_Service extends Rop_Services_Abstract {
 		return $account;
 	}
 
+	/**
+	 * Ask Tumblr for the connected user.
+	 *
+	 * @param RopShareArgs $args The account.
+	 *
+	 * @return true|WP_Error
+	 */
+	public function test_connection( $args ) {
+		$api = $this->get_api( $args['credentials']['consumer_key'], $args['credentials']['consumer_secret'], $args['credentials']['oauth_token'], $args['credentials']['oauth_token_secret'] );
+		if ( empty( $api ) ) {
+			return $this->connection_unknown();
+		}
+
+		try {
+			$api->getUserInfo();
+		} catch ( Exception $e ) {
+			// The Tumblr client uses the HTTP status as the code.
+			return $this->connection_result( (int) $e->getCode() );
+		}
+
+		return true;
+	}
 }

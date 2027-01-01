@@ -147,6 +147,13 @@ class Rop_I18n {
 				'upsell_accounts'            => sprintf( __( 'A maximum of 1 Facebook and Twitter account can be connected to the Lite version of Revive Social. Upgrade to unlock more great features including more social networks! Check out the Lite vs Pro %1$stable here%2$s.', 'tweet-old-post' ), '<a class="text-bold" href="' . esc_url( self::docs_url( 'faqs/revive-old-post-free-vs-pro', 'free-vs-pro', 'accounts' ) ) . '" target="_blank">', '</a>' ),
 				'upsell_accounts_toggle'     => 'Active accounts limit reached.',
 				'toggle_account'             => __( 'Toggle account', 'tweet-old-post' ),
+				'test_connection'            => __( 'Test connection', 'tweet-old-post' ),
+				'testing_connection'         => __( 'Testing…', 'tweet-old-post' ),
+				'connection_works'           => __( 'Connection works', 'tweet-old-post' ),
+				/* translators: %s: the reason. */
+				'connection_refused'         => __( 'The connection does not work: %s', 'tweet-old-post' ),
+				'connection_unknown'         => __( 'The connection could not be checked. Try again in a moment.', 'tweet-old-post' ),
+				'reconnect_needed'           => __( 'the account needs to be reconnected.', 'tweet-old-post' ),
 				'activate_license'           => __( 'You need to activate your license key to unlock the Pro features of Revive Social. Add your key on the sidebar.', 'tweet-old-post' ),
 				'fb_app_id_title'            => __( 'Please add the APP ID from your Facebook app.', 'tweet-old-post' ),
 				'fb_app_secret_title'        => __( 'Please add the APP SECRET from your Facebook app.', 'tweet-old-post' ),
@@ -395,6 +402,13 @@ class Rop_I18n {
 				'queue_no_image'           => __( 'No Image', 'tweet-old-post' ),
 				'skip_btn_queue'           => __( 'Skip', 'tweet-old-post' ),
 				'block_btn_queue'          => __( 'Block', 'tweet-old-post' ),
+				'share_now'                => __( 'Share now', 'tweet-old-post' ),
+				'shared'                   => __( 'Shared', 'tweet-old-post' ),
+				/* translators: %s: the reason. */
+				'not_shared'               => __( 'Could not share this post: %s', 'tweet-old-post' ),
+				'not_shareable'            => __( 'it cannot be shared now. Refresh the queue and try again.', 'tweet-old-post' ),
+				'see_logs'                 => __( 'see the Sharing Logs for the reason.', 'tweet-old-post' ),
+				'share_unknown'            => __( 'Your site did not answer. Check the Sharing Logs before you share this post again.', 'tweet-old-post' ),
 				'insert_media_title'       => __( 'Insert a media', 'tweet-old-post' ),
 				'insert_media_btn'         => __( 'Insert', 'tweet-old-post' ),
 

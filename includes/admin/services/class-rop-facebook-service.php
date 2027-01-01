@@ -51,6 +51,13 @@ class Rop_Facebook_Service extends Rop_Services_Abstract {
 	 * @var     'facebook' $service_name The service name.
 	 */
 	protected $service_name = 'facebook';
+
+	/**
+	 * The service can check an account without posting.
+	 *
+	 * @var bool
+	 */
+	protected $has_connection_test = true;
 	/**
 	 * Defines the service permissions needed.
 	 *
@@ -1205,4 +1212,35 @@ class Rop_Facebook_Service extends Rop_Services_Abstract {
 		return $account;
 	}
 
+	/**
+	 * Ask Facebook for the ID of the page or Instagram account.
+	 *
+	 * @param RopShareArgs $args The account.
+	 *
+	 * @return true|WP_Error
+	 */
+	public function test_connection( $args ) {
+		$token = $args['access_token'] ?? '';
+		$query = array(
+			'fields'       => 'id',
+			'access_token' => $token,
+		);
+		if ( empty( get_option( 'rop_facebook_via_rs_app' ) ) && ! empty( $args['credentials']['secret'] ) ) {
+			// Facebook apps can require the proof, which the SDK adds when it shares.
+			$query['appsecret_proof'] = hash_hmac( 'sha256', $token, $args['credentials']['secret'] );
+		}
+
+		$response = wp_remote_get(
+			'https://graph.facebook.com/' . self::GRAPH_API_VERSION . '/' . rawurlencode( $args['id'] ) . '?' . http_build_query( $query ),
+			array( 'timeout' => 15 )
+		);
+		$error    = json_decode( wp_remote_retrieve_body( $response ), true )['error']['code'] ?? 0;
+
+		// Outages and rate limits, which Facebook also answers with the status 400 or 403.
+		if ( in_array( $error, array( 1, 2, 4, 17, 32, 341, 613 ), true ) ) {
+			return $this->connection_unknown();
+		}
+
+		return $this->connection_result( (int) wp_remote_retrieve_response_code( $response ) );
+	}
 }

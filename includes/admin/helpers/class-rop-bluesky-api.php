@@ -84,6 +84,29 @@ class Rop_Bluesky_Api {
 	}
 
 	/**
+	 * Ask Bluesky for a new session with the app password.
+	 *
+	 * @return array<string, mixed>|WP_Error The HTTP response.
+	 */
+	public function request_session() {
+		return wp_remote_post(
+			"{$this->api_url}/com.atproto.server.createSession",
+			array(
+				'headers' => array(
+					'Content-Type' => 'application/json',
+					'timeout'      => 120,
+				),
+				'body'    => (string) json_encode(
+					array(
+						'identifier' => $this->identifier,
+						'password'   => $this->password,
+					)
+				),
+			)
+		);
+	}
+
+	/**
 	 * Create a session with Bluesky.
 	 *
 	 * @param bool $update_token Whether to refresh the token or not.
@@ -92,21 +115,7 @@ class Rop_Bluesky_Api {
 	 */
 	public function create_session( $update_token = false ) {
 		try {
-			$response = wp_remote_post(
-				"{$this->api_url}/com.atproto.server.createSession",
-				array(
-					'headers' => array(
-						'Content-Type' => 'application/json',
-						'timeout'      => 120,
-					),
-					'body'    => json_encode(
-						array(
-							'identifier' => $this->identifier,
-							'password'   => $this->password,
-						)
-					),
-				)
-			);
+			$response = $this->request_session();
 
 			if ( is_wp_error( $response ) ) {
 				$this->logger->alert_error( 'Bluesky create session API Error: ' . $response->get_error_message() );

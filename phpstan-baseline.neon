@@ -379,12 +379,6 @@ parameters:
 			path: includes/admin/helpers/class-rop-bluesky-api.php
 
 		-
-			message: '#^Parameter \#2 \$args of function wp_remote_post expects array\{method\?\: string, timeout\?\: float, redirection\?\: int, httpversion\?\: string, user\-agent\?\: string, reject_unsafe_urls\?\: bool, blocking\?\: bool, headers\?\: array\|string, \.\.\.\}, array\{headers\: array\{Content\-Type\: ''application/json'', timeout\: 120\}, body\: non\-empty\-string\|false\} given\.$#'
-			identifier: argument.type
-			count: 1
-			path: includes/admin/helpers/class-rop-bluesky-api.php
-
-		-
 			message: '#^Cannot access offset int\<0, max\> on list\<string\>\|false\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 1

@@ -48,6 +48,13 @@ class Rop_Linkedin_Service extends Rop_Services_Abstract {
 	 * @var     'linkedin' $service_name The service name.
 	 */
 	protected $service_name = 'linkedin';
+
+	/**
+	 * The service can check an account without posting.
+	 *
+	 * @var bool
+	 */
+	protected $has_connection_test = true;
 	/**
 	 * Permissions required by the app.
 	 *
@@ -1176,4 +1183,29 @@ class Rop_Linkedin_Service extends Rop_Services_Abstract {
 		return false;
 	}
 
+	/**
+	 * Ask LinkedIn for the member behind the token.
+	 *
+	 * @param RopShareArgs $args The account.
+	 *
+	 * @return true|WP_Error
+	 */
+	public function test_connection( $args ) {
+		if ( ! is_string( $args['credentials'] ) ) {
+			// Connected with the user's own LinkedIn app, which share() no longer accepts.
+			return $this->connection_refused();
+		}
+
+		$response = wp_remote_get(
+			'https://api.linkedin.com/v2/me',
+			array(
+				'timeout' => 15,
+				'headers' => array( 'Authorization' => 'Bearer ' . $args['credentials'] ),
+			)
+		);
+		$status   = (int) wp_remote_retrieve_response_code( $response );
+
+		// 403 means a valid token that may not read the profile; an expired or revoked token gets 401.
+		return 403 === $status ? true : $this->connection_result( $status );
+	}
 }

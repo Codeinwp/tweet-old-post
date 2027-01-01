@@ -44,6 +44,13 @@ class Rop_Telegram_Service extends Rop_Services_Abstract {
 	protected $service_name = 'telegram';
 
 	/**
+	 * The service can check an account without posting.
+	 *
+	 * @var bool
+	 */
+	protected $has_connection_test = true;
+
+	/**
 	 * Method to inject functionality into constructor.
 	 * Defines the defaults and settings for this service.
 	 *
@@ -403,4 +410,16 @@ class Rop_Telegram_Service extends Rop_Services_Abstract {
 		return $account;
 	}
 
+	/**
+	 * Ask Telegram for the chat, which checks the bot token and its access to the chat.
+	 *
+	 * @param RopShareArgs $args The account.
+	 *
+	 * @return true|WP_Error
+	 */
+	public function test_connection( $args ) {
+		$api = $this->get_api( $args['credentials']['access_token'] );
+
+		return $api ? $this->connection_result( (int) wp_remote_retrieve_response_code( $api->get_chat( $args['credentials']['chat_id'] ) ) ) : $this->connection_refused();
+	}
 }

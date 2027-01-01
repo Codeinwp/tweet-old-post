@@ -35,6 +35,13 @@ class Rop_Mastodon_Service extends Rop_Services_Abstract {
 	protected $service_name = 'mastodon';
 
 	/**
+	 * The service can check an account without posting.
+	 *
+	 * @var bool
+	 */
+	protected $has_connection_test = true;
+
+	/**
 	 * Holds the Mastodon Domain.
 	 *
 	 * @since   9.1.3
@@ -970,5 +977,30 @@ class Rop_Mastodon_Service extends Rop_Services_Abstract {
 			return false;
 		}
 		return $response;
+	}
+
+	/**
+	 * Ask the Mastodon server to verify the token.
+	 *
+	 * @param RopShareArgs $args The account.
+	 *
+	 * @return true|WP_Error
+	 */
+	public function test_connection( $args ) {
+		$response = wp_remote_get(
+			$this->get_api_endpoint( $args['credentials']['domain'], 'api/v1/accounts/verify_credentials' ),
+			array(
+				'timeout' => 15,
+				'headers' => array( 'Authorization' => 'Bearer ' . $args['credentials']['oauth_token'] ),
+			)
+		);
+		$result   = $this->connection_result( (int) wp_remote_retrieve_response_code( $response ) );
+
+		// A domain that no longer runs Mastodon can answer 200 with a web page.
+		if ( true === $result && empty( json_decode( wp_remote_retrieve_body( $response ), true )['id'] ) ) {
+			return $this->connection_refused();
+		}
+
+		return $result;
 	}
 }

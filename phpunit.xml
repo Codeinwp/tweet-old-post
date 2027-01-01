@@ -119,5 +119,11 @@
         <testsuite name="settings-interval">
             <directory>./tests/test-settings-interval.php</directory>
         </testsuite>
+        <testsuite name="connection-test">
+            <directory>./tests/test-connection-test.php</directory>
+        </testsuite>
+        <testsuite name="share-now">
+            <directory>./tests/test-share-now.php</directory>
+        </testsuite>
     </testsuites>
 </phpunit>

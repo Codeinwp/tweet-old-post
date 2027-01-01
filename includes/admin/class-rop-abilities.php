@@ -540,7 +540,7 @@ class Rop_Abilities {
 	 *
 	 * @return bool
 	 */
-	private function has_business_features() {
+	public function has_business_features() {
 		$global_settings = new Rop_Global_Settings();
 		$license         = $global_settings->license_type();
 

@@ -39,6 +39,13 @@ class Rop_Vk_Service extends Rop_Services_Abstract {
 	protected $service_name = 'vk';
 
 	/**
+	 * The service can check an account without posting.
+	 *
+	 * @var bool
+	 */
+	protected $has_connection_test = true;
+
+	/**
 	 * Method to inject functionality into constructor.
 	 * Defines the defaults and settings for this service.
 	 *
@@ -579,4 +586,33 @@ class Rop_Vk_Service extends Rop_Services_Abstract {
 		return $account;
 	}
 
+	/**
+	 * Ask VK for the connected user.
+	 *
+	 * @param RopShareArgs $args The account.
+	 *
+	 * @return true|WP_Error
+	 */
+	public function test_connection( $args ) {
+		$response = wp_remote_post(
+			'https://api.vk.com/method/users.get',
+			array(
+				'timeout' => 15,
+				'body'    => array(
+					'access_token' => $args['credentials']['access_token'],
+					'v'            => '5.101',
+				),
+			)
+		);
+		$answer   = json_decode( wp_remote_retrieve_body( $response ), true );
+
+		if ( isset( $answer['response'] ) ) {
+			return true;
+		}
+
+		// VK answers errors with the status 200. These codes are outages and rate limits.
+		$error = $answer['error']['error_code'] ?? 1;
+
+		return in_array( $error, array( 1, 6, 9, 10, 29 ), true ) ? $this->connection_unknown() : $this->connection_refused();
+	}
 }

@@ -100,10 +100,41 @@
             >{{ content.content }}</textarea>
           </div>
         </div>
+        <p
+          role="status"
+          class="rop-share-result"
+          :class="[ shared ? 'text-success' : 'text-warning', { 'm-0': ! share_message } ]"
+        >
+          <template v-if="share_message">
+            <i
+              class="fa"
+              :class="shared ? 'fa-check' : 'fa-exclamation-triangle'"
+              aria-hidden="true"
+            /> {{ share_message }}
+          </template>
+        </p>
         <div
           v-if="!edit"
           class="columns col-justified"
         >
+          <div class="column col-3">
+            <button
+              class="btn btn-sm btn-block btn-success rop-share-now"
+              :disabled=" ! enabled || shared || is_loading === 'share'"
+              @click="shareNow(card_data.account_id, card_data.post_id)"
+            >
+              <i
+                v-if=" is_loading === 'share' && ! shared"
+                class="fa fa-spinner fa-spin"
+              />
+              <i
+                v-else
+                class="fa fa-paper-plane"
+                aria-hidden="true"
+              />
+              {{ labels.share_now }}
+            </button>
+          </div>
           <div class="column col-3">
             <button
               class="btn btn-sm btn-block btn-warning tooltip   tooltip-bottom "
@@ -157,7 +188,7 @@
           </div>
           <div
             v-if="content.post_url !== ''"
-            class="column col-3 col-ml-auto text-right"
+            class="column col-12 text-right"
           >
             <p class="m-0">
               <b>{{ labels.link_title }}:</b>
@@ -265,6 +296,8 @@
 				upsell_link: ropApiSettings.upsell_link,
 				video_placeholder: ROP_ASSETS_URL + 'img/video_placeholder.jpg',
 				is_loading: false,
+				shared: false,
+				share_message: '',
 				post_edit: {}
 			}
 		},
@@ -313,6 +346,46 @@
 			//console.log(this.card_data);
 		},
 		methods: {
+			/**
+			 * Share the post to its account now.
+			 *
+			 * @param {string} account The account ID.
+			 * @param {number} post_id The post ID.
+			 */
+			shareNow: function (account, post_id) {
+				if (this.is_loading) {
+					this.$log.warn('Request in progress...Bail');
+					return;
+				}
+				this.is_loading = 'share';
+				this.share_message = '';
+				window?.tiTrk?.with('tweet')?.add({
+					feature: 'queue-share-now',
+					featureComponent: this.active_accounts[account]?.service
+				});
+				window?.tiTrk?.uploadEvents();
+				this.$store.dispatch('fetchAJAXPromise', {
+					req: 'share_queue_event',
+					data: {account_id: account, post_id: post_id},
+					updateState: false
+				}).then(answer => {
+					this.shared = answer.shared;
+					this.share_message = answer.message;
+					if (!answer.shared) {
+						this.is_loading = false;
+						return;
+					}
+					// Leave the result on screen for a moment before the card goes.
+					setTimeout(() => this.$store.dispatch('fetchAJAXPromise', {req: 'get_queue', data: {force: false}}).then(() => {
+						this.is_loading = false;
+					}, () => {
+						this.is_loading = false;
+					}), 2000);
+				}, () => {
+					this.is_loading = false;
+					this.share_message = this.labels.share_unknown;
+				})
+			},
 			skipPost: function (account, post_id) {
 				if (this.is_loading) {
 					this.$log.warn('Request in progress...Bail');
