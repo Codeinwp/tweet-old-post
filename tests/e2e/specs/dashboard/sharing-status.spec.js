@@ -89,7 +89,7 @@ test.describe('Sharing status', () => {
 		await expect(
 			sidebar.getByText('Status: Sharing to Accounts')
 		).toBeVisible();
-		await expect(sidebar.getByText('Next share')).toBeVisible();
+		await expect(sidebar.getByText('Next share').first()).toBeVisible();
 	});
 
 	test('says that it is sharing when a post is queued', async ({
@@ -104,7 +104,7 @@ test.describe('Sharing status', () => {
 		await expect(
 			sidebar.getByText('Status: Sharing to Accounts')
 		).toBeVisible();
-		await expect(sidebar.getByText('Next share')).toBeVisible();
+		await expect(sidebar.getByText('Next share').first()).toBeVisible();
 		await expect(sidebar.getByText('Nothing to Share')).toHaveCount(0);
 	});
 });
