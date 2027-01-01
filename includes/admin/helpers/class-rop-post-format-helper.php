@@ -654,8 +654,8 @@ class Rop_Post_Format_Helper {
 		}
 		$hashtags = array_map(
 			function ( $value ) {
-				// The invisible parts of an emoji count as marks and joiners, so they would stay in the hashtag.
-				$value = (string) preg_replace( '/[\x{fe0e}\x{fe0f}\x{20e3}]|\x{200d}(?!\p{L})/u', '', $value );
+				// The invisible parts of an emoji count as marks and joiners, so they would stay in the hashtag. A joiner after a letter or mark is part of the word.
+				$value = (string) preg_replace( '/[\x{fe0e}\x{fe0f}\x{20e3}]\x{200d}?|(?<![\p{L}\p{M}])\x{200d}/u', '', $value );
 				preg_match_all( Rop_Post_Format_Helper::valid_hashtag_regex(), $value, $matches );
 
 				if ( ! isset( $matches[2] ) || empty( $matches[2] ) ) {
