@@ -654,7 +654,8 @@ class Rop_Post_Format_Helper {
 		}
 		$hashtags = array_map(
 			function ( $value ) {
-
+				// The invisible parts of an emoji count as marks and joiners, so they would stay in the hashtag.
+				$value = (string) preg_replace( '/[\x{fe0e}\x{fe0f}\x{20e3}]|\x{200d}(?!\p{L})/u', '', $value );
 				preg_match_all( Rop_Post_Format_Helper::valid_hashtag_regex(), $value, $matches );
 
 				if ( ! isset( $matches[2] ) || empty( $matches[2] ) ) {
@@ -678,7 +679,7 @@ class Rop_Post_Format_Helper {
 	 */
 	public static function valid_hashtag_regex() {
 		// Letters and marks of every script, plus the joiners and punctuation that twitter-text allows inside a hashtag.
-		$letters = '_\p{L}\p{M}\x{200c}\x{200d}\x{05be}\x{05f3}\x{05f4}\x{309b}\x{309c}\x{3003}';
+		$letters = '_\p{L}\p{M}\x{200c}\x{200d}\x{05be}\x{05f3}\x{05f4}\x{309b}\x{309c}\x{3003}\x{0f0b}\x{0f0c}\x{a67e}';
 		// Full-width digits count as letters here, so a tag can consist of them.
 		$letters .= '\x{ff10}-\x{ff19}';
 

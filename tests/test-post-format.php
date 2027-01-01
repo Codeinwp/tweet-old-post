@@ -268,6 +268,10 @@ class Test_RopPostFormat extends WP_UnitTestCase {
 			'Latin with accents'     => array( 'Été', ' #Été' ),
 			'Russian'                => array( 'Россия', ' #Россия' ),
 			'Japanese'               => array( 'カタカナ', ' #カタカナ' ),
+			'Tibetan with separator' => array( 'བོད་སྐད', ' #བོད་སྐད' ),
+			'Sinhala with a joiner'  => array( "\u{0DC1}\u{0DCA}\u{200D}\u{0DBB}\u{0DD3}", " #\u{0DC1}\u{0DCA}\u{200D}\u{0DBB}\u{0DD3}" ),
+			'emoji at the end'       => array( "News\u{2764}\u{FE0F}", ' #News' ),
+			'family emoji'           => array( "News \u{1F468}\u{200D}\u{1F469}\u{200D}\u{1F467}", ' #News' ),
 			'digits and punctuation' => array( 'Rock & Roll 2026!', ' #RockRoll' ),
 		);
 	}
