@@ -115,18 +115,34 @@ class Test_RopQueue extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Zero posts per share is corrected to one when it is saved.
+	 * Zero or an empty number of posts per share is corrected to one when it is saved.
+	 *
+	 * @dataProvider provide_empty_numbers_of_posts
+	 *
+	 * @param int|null $number The number of posts that is saved.
 	 *
 	 * @covers Rop_Settings_Model::save_settings
 	 */
-	public function test_zero_number_of_posts_is_saved_as_one() {
+	public function test_empty_number_of_posts_is_saved_as_one( $number ) {
 		( new Rop_Logger() )->clear_user_logs();
 		$settings = new Rop_Settings_Model();
-		$settings->save_settings( array( 'number_of_posts' => 0 ) );
+		$settings->save_settings( array( 'number_of_posts' => 2 ) );
+		$settings->save_settings( array( 'number_of_posts' => $number ) );
 
-		// The same instance, because a new one would also correct the value while reading it.
+		// The same instance too, because a new one would also correct the value while reading it.
 		$this->assertSame( 1, $settings->get_number_of_posts() );
+		$this->assertSame( 1, ( new Rop_Settings_Model() )->get_number_of_posts() );
 		$this->assertSame( 'At least one posts need to be shared.', ( new Rop_Logger() )->get_logs()[0]['message'] );
+	}
+
+	/**
+	 * @return array<string, array{int|null}>
+	 */
+	public function provide_empty_numbers_of_posts(): array {
+		return array(
+			'zero'  => array( 0 ),
+			'empty' => array( null ),
+		);
 	}
 
 	/**

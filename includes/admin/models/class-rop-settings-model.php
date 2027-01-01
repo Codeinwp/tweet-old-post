@@ -561,7 +561,8 @@ class Rop_Settings_Model extends Rop_Model_Abstract {
 			$data['selected_post_types'] = $this->defaults['selected_post_types'];
 		}
 
-		if ( isset( $data['number_of_posts'] ) ) {
+		// An empty field is sent as null.
+		if ( array_key_exists( 'number_of_posts', $data ) ) {
 			$data['number_of_posts'] = intval( $data['number_of_posts'] );
 			if ( $data['number_of_posts'] < 1 ) {
 				$this->logger->alert_error( Rop_I18n::get_labels( 'misc.min_number_of_concurrent_posts' ) );

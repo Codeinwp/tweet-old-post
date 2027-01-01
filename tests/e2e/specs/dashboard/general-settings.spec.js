@@ -59,9 +59,16 @@ test.describe( 'Number of Posts', () => {
 		await page.locator( '.rop-counter-group', { has: field } ).locator( '.down' ).click();
 		await expect( field ).toHaveValue( '1' );
 
-		// A typed value is corrected by the server.
-		await field.fill( '0' );
-		await page.getByRole( 'button', { name: 'Save' } ).click();
-		await expect( field ).toHaveValue( '1' );
+		// A typed value is corrected by the server, and so is an empty field.
+		for ( const value of [ '0', '' ] ) {
+			await field.fill( value );
+			await page.getByRole( 'button', { name: 'Save' } ).click();
+			await expect( field ).toHaveValue( '1' );
+		}
+
+		// The arrow stops at the maximum.
+		await field.fill( '4' );
+		await page.locator( '.rop-counter-group', { has: field } ).locator( '.up' ).click();
+		await expect( field ).toHaveValue( '4' );
 	} );
 } );

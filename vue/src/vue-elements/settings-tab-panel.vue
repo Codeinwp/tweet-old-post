@@ -830,8 +830,10 @@
 				}).then(response => {
 					this.is_loading = false;
 					this.$log.info('Successfully saved general settings.');
-					// The server corrects a value outside the allowed range.
-					this.generalSettings.number_of_posts = response.number_of_posts;
+					// The server corrects a value outside the allowed range. Keep a newer edit; an empty field is NaN.
+					if ( Object.is( this.generalSettings.number_of_posts, savedSettings.number_of_posts ) ) {
+						this.generalSettings.number_of_posts = response.number_of_posts;
+					}
 
           const ignoredKeys = [
             'available_post_types',
