@@ -284,18 +284,16 @@ class Rop_Post_Format_Helper {
 		if ( $size <= 0 ) {
 			$size = $max_length;
 		}
-		$service = $this->get_service();
-		if ( 'twitter' === $service && $this->post_format['include_link'] ) {
-			$size = $size - 24;
-		}
+		$link_length = ( 'twitter' === $this->get_service() && $this->post_format['include_link'] ) ? 24 : 0;
+		$size        = $size - $link_length;
 		$base_content = $content_helper->token_truncate( $base_content, $size );
 
 		$base_content = $this->append_custom_text( $base_content, $post_id );
 		/**
 		 * Adds safe check for content length. Truncating also removes the spaces and line breaks
-		 * at the end of the additional text, so a text that fits is left as it is.
+		 * at the end of the additional text, so a text that fits with its hashtags and link is left as it is.
 		 */
-		if ( $this->string_length( $base_content ) > $max_length ) {
+		if ( $this->string_length( $base_content . $hashtags ) + $link_length > $max_length ) {
 			$base_content = $content_helper->token_truncate( $base_content, $max_length );
 		}
 		$response = array(
@@ -829,7 +827,7 @@ class Rop_Post_Format_Helper {
 			return $content;
 		}
 
-		if ( 'custom_content' === $this->post_format['post_content'] ) {
+		if ( 'custom_content' === $this->post_format['post_content'] || '' === $content ) {
 			return $this->post_format['custom_text'];
 		}
 
