@@ -78,16 +78,27 @@
         v-if="start_status && queueCount > 0"
         class="columns"
       >
-        <div
-          v-for=" (data, index) in queue "
-          :key="cardKeys[index]"
-          class="column col-12 text-left"
-        >
-          <queue-card
-            :id="index"
-            :card_data="data.post_data"
-            :enabled="is_business_and_higher"
-          />
+        <div class="column col-12 text-left">
+          <template v-for="( { data, key, heading }, index ) in lines">
+            <h4
+              v-if="heading"
+              :key="'time-' + key"
+              class="rop-queue-time"
+              :class="{ 'rop-queue-next': index === 0 }"
+            >
+              {{ data.post_data.date }}
+              <span
+                v-if="index === 0"
+                class="label label-rounded label-primary"
+              >{{ labels.next_share }}</span>
+              <small>{{ heading }}</small>
+            </h4>
+            <queue-card
+              :key="key"
+              :card_data="data.post_data"
+              :enabled="is_business_and_higher"
+            />
+          </template>
         </div>
       </div>
     </div>
@@ -96,6 +107,7 @@
 
 <script>
 	import QueueCard from './reusables/queue-card.vue'
+	import { describeGroup, groupByTime } from '../models/rop_queue_groups.js'
 
 	export default {
 		name: 'QueueView',
@@ -117,18 +129,24 @@
 				return this.$store.state.queue
 			},
 			/**
-			 * Card keys that follow an entry when the queue reorders.
+			 * The entries in their order. The first one of each share time has the heading of its group.
 			 *
-			 * @return {string[]}
+			 * The keys follow an entry when the queue changes, so that an open editor keeps its draft.
+			 *
+			 * @return {{data: {time: number, post_id: number, post_data: Object}, key: string, heading: string}[]}
 			 */
-			cardKeys: function () {
+			lines: function () {
 				/** @type {Record<string, number>} */
 				const seen = {};
-				return Object.values(this.queue).map(function (data) {
-					const key = data.post_data.account_id + '-' + data.post_id + '-' + data.time;
-					seen[key] = (seen[key] || 0) + 1;
-					return key + '-' + seen[key];
-				});
+				const lines = [];
+				for (const group of groupByTime(Object.values(this.queue))) {
+					group.forEach((data, index) => {
+						const key = data.post_data.account_id + '-' + data.post_id + '-' + data.time;
+						seen[key] = (seen[key] || 0) + 1;
+						lines.push({data, key: key + '-' + seen[key], heading: index ? '' : describeGroup(group, this.labels)});
+					});
+				}
+				return lines;
 			},
 			start_status: function () {
 				return this.$store.state.cron_status.current_status
@@ -160,9 +178,37 @@
 					this.$store.dispatch('fetchAJAX', {req: 'manage_cron'});
 				}, error => {
 					this.is_loading = false;
-					Vue.$log.error('Got nothing from server. Prompt user to check internet connection and try again', error)
+					this.$log.error('Got nothing from server. Prompt user to check internet connection and try again', error)
 				})
 			}
 		}
 	}
 </script>
+
+<style scoped>
+	#rop_core .rop-queue-time {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 4px 12px;
+		margin: 28px 0 0;
+		padding-bottom: 10px;
+		border-bottom: 2px solid #1d2327;
+		font-size: 16px;
+		font-weight: 600;
+	}
+
+	#rop_core .rop-queue-time.rop-queue-next {
+		border-color: #135e96;
+	}
+
+	#rop_core .rop-queue-time .label {
+		background: #135e96;
+		font-size: 13px;
+	}
+
+	.rop-queue-time small {
+		font-size: 14px;
+		font-weight: 400;
+	}
+</style>

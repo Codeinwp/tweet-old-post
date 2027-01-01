@@ -152,6 +152,18 @@ test.describe('Sharing Queue edit', () => {
 		await page.getByText('Sharing Queue', { exact: true }).click();
 	};
 
+	/**
+	 * Choose an action from the More menu of a line.
+	 *
+	 * @param {import('@playwright/test').Locator} line   The line.
+	 * @param {string}                             action The action.
+	 * @return {Promise<void>}
+	 */
+	const choose = async (line, action) => {
+		await line.getByRole('button', { name: /^More actions for/ }).click();
+		await line.getByRole('button', { name: action }).click();
+	};
+
 	test('a queued card shows markup in its content as text and its hashtags in bold', async ({
 		page,
 		admin,
@@ -162,7 +174,7 @@ test.describe('Sharing Queue edit', () => {
 		await openQueue(page, admin);
 
 		const content = page
-			.locator('.tab-view .card')
+			.locator('.rop-queue-line')
 			.first()
 			.locator('p', { hasText: 'Read' });
 		await expect(content).toContainText('Read <b>x</b> now');
@@ -181,20 +193,20 @@ test.describe('Sharing Queue edit', () => {
 		]);
 		await openQueue(page, admin);
 
-		const firstCard = page.locator('.tab-view .card').first();
+		const firstCard = page.locator('.rop-queue-line').first();
 		await expect(firstCard).toContainText('Content of post A');
 
-		await firstCard.getByRole('button', { name: 'Edit' }).click();
+		await choose(firstCard, 'Edit this share');
 		const caption = firstCard.locator('textarea');
 		await caption.clear();
 		await caption.pressSequentially('Caption for post A');
 		await firstCard.getByRole('button', { name: 'Save' }).click();
 		await expect(firstCard).toContainText('Caption for post A');
 
-		await firstCard.getByRole('button', { name: 'Skip' }).click();
+		await choose(firstCard, 'Skip');
 		await expect(firstCard).toContainText('Content of post B');
 
-		await firstCard.getByRole('button', { name: 'Edit' }).click();
+		await choose(firstCard, 'Edit this share');
 		await firstCard.getByRole('button', { name: 'Save' }).click();
 
 		await expect.poll(() => updates.length).toBe(2);
@@ -218,10 +230,10 @@ test.describe('Sharing Queue edit', () => {
 		);
 		await openQueue(page, admin);
 
-		const firstCard = page.locator('.tab-view .card').first();
+		const firstCard = page.locator('.rop-queue-line').first();
 		await expect(firstCard).toContainText('Content of post A');
 
-		await firstCard.getByRole('button', { name: 'Edit' }).click();
+		await choose(firstCard, 'Edit this share');
 		const caption = firstCard.locator('textarea');
 		await caption.clear();
 		await caption.pressSequentially('Draft text');
@@ -229,7 +241,7 @@ test.describe('Sharing Queue edit', () => {
 		await expect.poll(() => updates.length).toBe(1);
 		await expect(firstCard).toContainText('Content of post A');
 
-		await firstCard.getByRole('button', { name: 'Edit' }).click();
+		await choose(firstCard, 'Edit this share');
 		await expect(caption).toHaveValue('Content of post A');
 		await firstCard.getByRole('button', { name: 'Save' }).click();
 
@@ -237,6 +249,26 @@ test.describe('Sharing Queue edit', () => {
 		expect(updates[0].custom_data).toEqual({ text: 'Draft text' });
 		expect(updates[1].post_id).toBe(101);
 		expect(updates[1].custom_data).toEqual({});
+	});
+
+	test('a caption changed without a key press is saved', async ({
+		page,
+		admin,
+	}) => {
+		const updates = await mockQueueApi(page, [
+			queueItem(101, 'Content of post A', 2000000000),
+		]);
+		await openQueue(page, admin);
+
+		const firstCard = page.locator('.rop-queue-line').first();
+		await choose(firstCard, 'Edit this share');
+		// fill() sends no key events, like a paste from the context menu.
+		await firstCard.locator('textarea').fill('Pasted caption');
+		await firstCard.getByRole('button', { name: 'Save' }).click();
+
+		await expect.poll(() => updates.length).toBe(1);
+		expect(updates[0].custom_data).toEqual({ text: 'Pasted caption' });
+		await expect(firstCard).toContainText('Pasted caption');
 	});
 
 	test('an open editor keeps its draft when a card above it is skipped', async ({
@@ -250,15 +282,15 @@ test.describe('Sharing Queue edit', () => {
 		]);
 		await openQueue(page, admin);
 
-		const cards = page.locator('.tab-view .card');
+		const cards = page.locator('.rop-queue-line');
 		await expect(cards.nth(1)).toContainText('Content of post B');
 
-		await cards.nth(1).getByRole('button', { name: 'Edit' }).click();
+		await choose(cards.nth(1), 'Edit this share');
 		const caption = cards.nth(1).locator('textarea');
 		await caption.clear();
 		await caption.pressSequentially('Draft for post B');
 
-		await cards.first().getByRole('button', { name: 'Skip' }).click();
+		await choose(cards.first(), 'Skip');
 		await expect(cards).toHaveCount(2);
 
 		await expect(cards.first().locator('textarea')).toHaveValue(
