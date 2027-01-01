@@ -38,7 +38,8 @@
 				return this.$store.state.cron_status.next_event_on
 			},
 			isOn: function () {
-				return this.$store.state.cron_status.current_status
+				const status = this.$store.state.cron_status;
+				return status.current_status && !status.nothing_to_share
 			},
 			accounts_no: function () {
 				return Object.keys(this.$store.state.activeAccounts).length

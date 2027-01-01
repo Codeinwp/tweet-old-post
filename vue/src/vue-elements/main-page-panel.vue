@@ -118,6 +118,12 @@
               :status-color-class="status_color_class"
               :label="status_label_display"
             />
+            <p
+              v-if="nothing_to_share"
+              class="text-gray"
+            >
+              {{ labels.nothing_to_share_desc }}
+            </p>
 
             <countdown :current_time="current_time" />
           
@@ -340,7 +346,7 @@
              * Status label.
              */
             status_color_class: function () {
-                let status_color_class = ('sharing-status-' + (this.start_status ? 'sharing' : 'notsharing'));
+                let status_color_class = ('sharing-status-' + (this.start_status && !this.nothing_to_share ? 'sharing' : 'notsharing'));
                 if (!this.haveAccountsActive) {
                     status_color_class = ' sharing-status-notsharing  ';
                 }
@@ -352,6 +358,9 @@
             status_label_display: function () {
                 let labels = this.$store.state.labels.general;
                 let status_label_display = (this.start_status ? labels.sharing_to_account : labels.sharing_not_started);
+                if (this.nothing_to_share) {
+                    status_label_display = labels.nothing_to_share;
+                }
                 if (!this.haveAccountsActive) {
                     status_label_display = labels.sharing_not_started;
                 }
@@ -382,6 +391,14 @@
             */
             start_status: function () {
                 return this.$store.state.cron_status.current_status
+            },
+            /**
+             * Check if the sharing is started, but the queue is empty.
+             *
+             * @returns {boolean|undefined}
+             */
+            nothing_to_share: function () {
+                return this.haveAccountsActive && this.start_status && Boolean(this.$store.state.cron_status.nothing_to_share)
             },
 
             /**

@@ -122,8 +122,14 @@ class Rop_Rest_Api {
 	 */
 	private function manage_cron( $data ) {
 		$cron_helper = new Rop_Cron_Helper();
+		$status      = $cron_helper->manage_cron( $data );
+
+		// Building the queue also saves it. While a share is due, the countdown asks without an action every second.
+		if ( in_array( $data['action'] ?? '', array( 'start', 'status' ), true ) ) {
+			$status['nothing_to_share'] = $status['current_status'] && ! array_filter( ( new Rop_Queue_Model() )->build_queue() );
+		}
 		$this->response->set_code( '200' )
-					   ->set_data( $cron_helper->manage_cron( $data ) );
+					   ->set_data( $status );
 
 		return $this->response->to_array();
 	}

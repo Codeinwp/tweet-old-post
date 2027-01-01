@@ -416,6 +416,8 @@ class Rop_I18n {
 				'status_error_global'        => sprintf( __( 'Issues encountered when trying to share content on social media, check the <a href="%s">Logs menu</a> for more information. ', 'tweet-old-post' ), esc_url( get_admin_url( get_current_blog_id(), 'admin.php?page=TweetOldPost' ) ) ),
 				'sharing_not_started'        => __( 'Sharing Not Started', 'tweet-old-post' ),
 				'sharing_to_account'         => __( 'Sharing to Accounts', 'tweet-old-post' ),
+				'nothing_to_share'           => __( 'Nothing to Share', 'tweet-old-post' ),
+				'nothing_to_share_desc'      => __( 'Sharing is on, but no post is waiting to be shared. Either no post matches your sharing settings, or all matching posts were already shared.', 'tweet-old-post' ),
 				'error_check_log'            => __( 'Error (check logs)', 'tweet-old-post' ),
 				'status'                     => __( 'Status', 'tweet-old-post' ),
 				'click'                      => __( 'Click', 'tweet-old-post' ),

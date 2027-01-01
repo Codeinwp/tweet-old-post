@@ -864,6 +864,9 @@
           });
 
           window?.tiTrk?.uploadEvents();
+
+					// The settings decide whether there is something to share.
+					this.$store.dispatch('fetchAJAX', {req: 'manage_cron', data: {action: 'status'}});
 				}, error => {
 
 					this.$log.error('Successfully saved general settings.');
