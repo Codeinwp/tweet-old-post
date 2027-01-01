@@ -736,8 +736,8 @@ class Test_RopPublishNow extends WP_UnitTestCase {
 	/**
 	 * Share a published post through the REST share endpoint.
 	 *
-	 * @param int                   $post_id  The post ID.
-	 * @param array<string, string> $accounts Custom messages, keyed by account ID.
+	 * @param int                  $post_id  The post ID.
+	 * @param array<string, mixed> $accounts Custom messages, keyed by account ID.
 	 *
 	 * @return WP_REST_Response|WP_Error
 	 */
@@ -879,6 +879,51 @@ class Test_RopPublishNow extends WP_UnitTestCase {
 		$this->assertSame( array( $extra[0] ), array_keys( ( new Rop_Queue_Model() )->build_queue_publish_now() ) );
 		$history = get_post_meta( $post_id, 'rop_publish_now_history', true );
 		$this->assertSame( 'expired', $history[0]['status'] );
+	}
+
+	/**
+	 * A share request with one message that is not text is refused, and nothing is stored for any account.
+	 */
+	public function test_share_request_refuses_a_message_that_is_not_text(): void {
+		$post_id = $this->published_post_ready_for_edit();
+
+		$extra    = $this->connect_extra_accounts();
+		$response = $this->rest_share( $post_id, array( $extra[0] => 'Valid', $extra[1] => array( 'x' ) ) );
+
+		$this->assertWPError( $response );
+		$this->assertSame( 'rop_invalid_share_message', $response->get_error_code() );
+		$this->assertSame( 400, $response->get_error_data()['status'] );
+		$this->assertFalse( metadata_exists( 'post', $post_id, 'rop_publish_now_accounts' ) );
+		$this->assertNotSame( 'yes', get_post_meta( $post_id, 'rop_publish_now', true ) );
+	}
+
+	/**
+	 * A stored message that is not text counts as no message, and the other messages are kept.
+	 */
+	public function test_drain_finishes_a_stored_message_that_is_not_text(): void {
+		$account_id = Rop_InitAccounts::get_account_id();
+		$expected   = array();
+		foreach ( array( array( array( 'x' ), '' ), array( '0', '' ), array( 'Second', 'Second' ) ) as list( $stored, $shared ) ) {
+			$post_id              = $this->queue_post();
+			$expected[ $post_id ] = $shared;
+			update_post_meta( $post_id, 'rop_publish_now_accounts', array( $account_id => $stored ) );
+		}
+		$messages = array();
+		$record   = static function ( $message, $event ) use ( &$messages ) {
+			$messages[ $event['post'][0] ] = $message;
+			return $message;
+		};
+		add_filter( 'rop_instant_share_message', $record, 10, 2 );
+		add_filter( 'pre_http_request', array( $this, 'block_http' ) );
+
+		( new Rop_Admin() )->rop_cron_job_publish_now();
+		remove_filter( 'pre_http_request', array( $this, 'block_http' ) );
+		remove_filter( 'rop_instant_share_message', $record, 10 );
+
+		$this->assertEquals( $expected, $messages );
+		foreach ( array_keys( $expected ) as $post_id ) {
+			$this->assertSame( 'done', get_post_meta( $post_id, 'rop_publish_now_status', true ) );
+		}
 	}
 
 	/**
