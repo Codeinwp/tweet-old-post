@@ -31,11 +31,11 @@ class Test_RopVariationOrder extends WP_UnitTestCase {
 	private $accept = true;
 
 	/**
-	 * How many shares reached Telegram.
+	 * The bodies of the shares that reached Telegram.
 	 *
-	 * @var int
+	 * @var list<string>
 	 */
-	private $requests = 0;
+	private $sent = array();
 
 	/**
 	 * Set up a Telegram account and a post with variations shared in order, with requests intercepted.
@@ -98,7 +98,7 @@ class Test_RopVariationOrder extends WP_UnitTestCase {
 	public function intercept_request( $preempt, array $args, string $url ): array {
 		$body = array( 'status' => 'success' );
 		if ( 0 === strpos( $url, 'https://api.telegram.org/' ) ) {
-			$this->requests++;
+			$this->sent[] = (string) wp_json_encode( $args['body'] );
 			$body = $this->accept ? array( 'ok' => true, 'result' => array( 'message_id' => 1 ) ) : array( 'ok' => false, 'description' => 'Refused' );
 		}
 
@@ -128,13 +128,16 @@ class Test_RopVariationOrder extends WP_UnitTestCase {
 	 * A scheduled share moves to the next variation, and a refused one keeps its variation.
 	 */
 	public function test_scheduled_share_moves_to_the_next_variation(): void {
+		// Start at the second variation, so that a reset to the first one would show.
+		$this->share_instantly();
+
 		$this->accept = false;
-		$this->share_on_schedule();
-		$this->assertSame( 'First', $this->next_content() );
+		$this->assertStringContainsString( 'Second', $this->share_on_schedule() );
+		$this->assertSame( 'Second', $this->next_content() );
 
 		$this->accept = true;
-		$this->share_on_schedule();
-		$this->assertSame( 'Second', $this->next_content() );
+		$this->assertStringContainsString( 'Second', $this->share_on_schedule() );
+		$this->assertSame( 'Third', $this->next_content() );
 	}
 
 	/**
@@ -184,17 +187,21 @@ class Test_RopVariationOrder extends WP_UnitTestCase {
 
 	/**
 	 * Make the next scheduled share due and run the job.
+	 *
+	 * @return string The body that was sent.
 	 */
-	private function share_on_schedule(): void {
+	private function share_on_schedule(): string {
 		( new Rop_Queue_Model() )->build_queue();
 		$scheduler = new Rop_Scheduler_Model();
 		$events    = $scheduler->get_upcoming_events( self::ACCOUNT );
 		$events[0] = Rop_Scheduler_Model::get_current_time() - MINUTE_IN_SECONDS;
 		$scheduler->update_timeline( $events, self::ACCOUNT );
 
-		$requests = $this->requests;
+		$this->sent = array();
 		( new Rop_Admin() )->rop_cron_job();
-		$this->assertSame( $requests + 1, $this->requests, 'The post should reach Telegram once.' );
+		$this->assertCount( 1, $this->sent, 'The post should reach Telegram once.' );
+
+		return $this->sent[0];
 	}
 
 	/**
@@ -216,8 +223,8 @@ class Test_RopVariationOrder extends WP_UnitTestCase {
 				),
 			)
 		);
-		$requests = $this->requests;
+		$this->sent = array();
 		( new Rop_Admin() )->rop_cron_job_publish_now();
-		$this->assertSame( $requests + 1, $this->requests, 'The post should reach Telegram once.' );
+		$this->assertCount( 1, $this->sent, 'The post should reach Telegram once.' );
 	}
 }
