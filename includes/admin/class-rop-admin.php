@@ -1827,6 +1827,7 @@ class Rop_Admin {
 		}
 
 		$cron = new Rop_Cron_Helper();
+		$cron->record_activity();
 		$cron->create_cron( false );
 
 		foreach ( $queue_stack as $account => $events ) {
@@ -1847,6 +1848,7 @@ class Rop_Admin {
 							$service->set_credentials( $account_data['credentials'] );
 
 							foreach ( $posts as $post ) {
+								$cron->record_activity();
 								$post_shared = $account . '_post_id_' . $post;
 								if ( get_option( 'rop_last_post_shared' ) === $post_shared && ROP_DEBUG !== true ) {
 									$logger->info( ucfirst( $account_data['service'] ) . ': ' . Rop_I18n::get_labels( 'sharing.post_already_shared' ) );
@@ -1992,6 +1994,7 @@ class Rop_Admin {
 
 	/**
 	 * If the option "rop_is_sharing_cron_active" value is off/false/no then the WP Cron Jobs will be cleared.
+	 * If it is on, a task that Action Scheduler has dropped is planned again.
 	 *
 	 * @since 8.5.0
 	 *
@@ -2005,7 +2008,10 @@ class Rop_Admin {
 			$cron = new Rop_Cron_Helper();
 			$cron->clear_scheduled_hook( Rop_Cron_Helper::CRON_NAMESPACE );
 			$cron->clear_scheduled_hook( Rop_Cron_Helper::CRON_NAMESPACE_ONCE );
+			return;
 		}
+
+		( new Rop_Cron_Helper() )->restart_lost_task();
 	}
 
 	/**

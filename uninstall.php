@@ -138,6 +138,14 @@ if ( ! empty( $housekeeping ) ) {
 		 */
 		'rop_is_sharing_cron_active',
 		/**
+		 * Related functions
+		 *
+		 * @see Rop_Cron_Helper::record_activity()
+		 * @see Rop_Cron_Helper::restart_lost_task()
+		 */
+		'rop_sharing_last_activity',
+		'rop_sharing_restart.lock',
+		/**
 		 * Use remote or local Cron Job.
 		 *
 		 * @since 8.5.5
