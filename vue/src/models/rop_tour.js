@@ -25,6 +25,7 @@ export default function startTour( store ) {
 		interval: {
 			tab: tour.interval_tab,
 			target: 'schedule' === tour.interval_tab ? '#interval_r' : '#default_interval',
+			fallback: '.rop-schedule-tab-container select', // A fixed schedule has no interval.
 			position: { edge: 'top', align: 'left' }
 		},
 		start: { target: '#rop_start_stop_btn', position: { edge: 'right', align: 'left' } }
@@ -33,6 +34,8 @@ export default function startTour( store ) {
 	const isLoaded = ( state ) => has( state.generalSettings ) && ( 'schedule' !== tour.interval_tab || has( state.activeSchedule ) )
 	let step = ''
 	let opened = null
+	let interval = null // The value when the step opened.
+	let isSaving = false
 
 	const findStep = ( state ) => {
 		if ( tour.over || ! state.hide_preloading ) {
@@ -52,11 +55,20 @@ export default function startTour( store ) {
 		dismiss( 'rop-tour' )
 	}
 
-	const next = () => {
-		// The tour leaves the tab, so keep the time that was entered.
-		$( '#rop_core .panel-footer .btn-primary' ).trigger( 'click' )
+	const leaveInterval = () => {
+		isSaving = false
 		tour.interval_seen = true
 		dismiss( 'rop-tour-interval' )
+	}
+
+	const next = () => {
+		if ( 'settings' === tour.interval_tab && $( places.interval.target ).val() === interval ) {
+			leaveInterval()
+			return
+		}
+		// Go on when it is saved. After a failure the step stays, and Next tries again.
+		isSaving = true
+		$( '#rop_core .panel-footer .btn-primary' ).trigger( 'click' )
 	}
 
 	const show = () => {
@@ -64,11 +76,15 @@ export default function startTour( store ) {
 		opened = null
 
 		const place = places[ step ]
-		const target = $( place?.target )
+		let target = $( place?.target )
+		if ( ! target.length && isLoaded( store.state ) ) {
+			target = $( place?.fallback ).first()
+		}
 		if ( ! target.length || ( 'interval' === step && ! isLoaded( store.state ) ) ) {
 			return // Another tab is open, or its values are still loading.
 		}
 
+		interval = target.val()
 		const { title, text } = tour.steps[ step ]
 		const number = Object.keys( places ).indexOf( step ) + 1
 		const button = ( label, className, onClick ) => $( '<a href="#" />' ).addClass( className ).text( label ).on( 'click', ( event ) => {
@@ -99,5 +115,8 @@ export default function startTour( store ) {
 			Vue.nextTick( show )
 		}
 	)
+	store.subscribeAction( {
+		after: ( { payload } ) => isSaving && [ 'save_general_settings', 'save_schedule' ].includes( payload?.req ) && leaveInterval()
+	} )
 	store.watch( ( state ) => state.cron_status.current_status, ( sharing ) => sharing && ! tour.over && finish() )
 }

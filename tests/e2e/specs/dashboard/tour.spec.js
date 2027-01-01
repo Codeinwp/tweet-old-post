@@ -73,10 +73,11 @@ test.describe( 'Tour of a new site', () => {
 		await loadSettings();
 		await expect( pointer ).toContainText( '2 / 3' );
 
-		await interval.fill( '24' );
+		const hours = Number( await interval.inputValue() ) + 5;
+		await interval.fill( String( hours ) );
 		const saved = page.waitForRequest( ( request ) => request.url().includes( 'req=save_general_settings' ) );
 		await pointer.getByText( 'Next' ).click();
-		expect( Number( ( await saved ).postDataJSON().default_interval ) ).toBe( 24 );
+		expect( Number( ( await saved ).postDataJSON().default_interval ) ).toBe( hours );
 		await expect( pointer ).toContainText( '3 / 3' );
 		expect( dismissed ).toEqual( [ 'rop-tour-interval' ] );
 
@@ -84,6 +85,51 @@ test.describe( 'Tour of a new site', () => {
 		await page.locator( '#rop_start_stop_btn' ).click();
 		await expect( pointer ).toHaveCount( 0 );
 		expect( dismissed ).toEqual( [ 'rop-tour-interval', 'rop-tour' ] );
+	} );
+
+	test( 'stays at the interval while it cannot be saved, and goes on without saving when nothing changed', async ( { page, admin, ropUtils } ) => {
+		await ropUtils.seedAccount();
+		let saves = 0;
+		await page.route( ( url ) => url.searchParams.get( 'req' ) === 'save_general_settings', ( route ) => {
+			saves++;
+			return route.abort();
+		} );
+		await openDashboard( page, admin );
+		const pointer = page.locator( '.rop-pointer' );
+		const interval = page.locator( '#default_interval' );
+		await expect( pointer ).toContainText( '2 / 3' );
+		const before = await interval.inputValue();
+
+		await interval.fill( String( Number( before ) + 5 ) );
+		await pointer.getByText( 'Next' ).click();
+		await expect.poll( () => saves ).toBe( 1 );
+		await expect( page.locator( '.panel-footer .fa-spinner' ) ).toHaveCount( 0 );
+		await expect( pointer ).toContainText( '2 / 3' );
+		expect( dismissed ).toEqual( [] );
+
+		await interval.fill( before );
+		await pointer.getByText( 'Next' ).click();
+		await expect( pointer ).toContainText( '3 / 3' );
+		expect( saves ).toBe( 1 );
+		expect( dismissed ).toEqual( [ 'rop-tour-interval' ] );
+	} );
+
+	test( 'points at the schedule type when the account has a fixed schedule', async ( { page, admin, ropUtils } ) => {
+		await ropUtils.seedAccount();
+		await page.route( ( url ) => url.searchParams.get( 'req' ) === 'get_schedule', async ( route ) => {
+			const response = await route.fetch();
+			const json = await response.json();
+			Object.values( json.data ).forEach( ( schedule ) => ( schedule.type = 'fixed' ) );
+			await route.fulfill( { response, json } );
+		} );
+		await openDashboard( page, admin, { interval_tab: 'schedule' }, { license_type: '2' } );
+		const pointer = page.locator( '.rop-pointer' );
+		await expect( page.locator( '#interval_r' ) ).toHaveCount( 0 );
+		await expect( pointer ).toContainText( '2 / 3' );
+
+		await page.route( ( url ) => url.searchParams.get( 'req' ) === 'save_schedule', ( route ) => route.fulfill( { json: { code: '201', data: {} } } ) );
+		await pointer.getByText( 'Next' ).click();
+		await expect( pointer ).toContainText( '3 / 3' );
 	} );
 
 	test( 'points at Custom Schedule when each account has its own interval', async ( { page, admin, ropUtils } ) => {
