@@ -1739,7 +1739,7 @@ class Rop_Admin {
 			foreach ( $events as $index => $event ) {
 				$post    = $event['post'];
 				// An older version or the post form may have stored a message that is not text.
-				$message = is_string( $event['custom_instant_share_message'] ) ? $event['custom_instant_share_message'] : '';
+				$message = ! empty( $event['custom_instant_share_message'] ) && is_string( $event['custom_instant_share_message'] ) ? $event['custom_instant_share_message'] : '';
 				$message = apply_filters( 'rop_instant_share_message', stripslashes( $message ), $event );
 				$account_data = $services_model->find_account( $account_id );
 				try {
