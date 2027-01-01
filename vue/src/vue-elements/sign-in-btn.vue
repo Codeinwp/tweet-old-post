@@ -987,7 +987,7 @@ export default {
      * Show an error toast for a service which could not be connected.
      *
      * @param serviceName Service name.
-     * @param message     What the user has to do, when the server knows it.
+     * @param {string} [message] What the user has to do, when the server knows it.
      */
     showServiceError( serviceName, message ) {
       this.$store.commit( 'updateState', {

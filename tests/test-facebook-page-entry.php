@@ -46,7 +46,7 @@ class Test_RopFacebookPageEntry extends WP_UnitTestCase {
 
 		$response = ( new Rop_Rest_Api() )->api( $request );
 
-		$expected = 'In order to connect with Facebook it\'s required to select at least one Page in the authentification process.';
+		$expected = 'To connect Facebook, choose at least one Page. If you do not have a Page yet, create one on Facebook first.';
 		$this->assertSame( array( 'success' => false, 'error' => $expected ), $response['data'] );
 		$this->assertSame( $expected, ( new Rop_Logger() )->get_logs()[0]['message'] );
 	}

@@ -1129,7 +1129,7 @@ class Rop_Rest_Api {
 		$db               = new Rop_Db_Upgrade();
 
 		if ( array() === ( $data['pages'] ?? null ) ) {
-			$message = __( 'In order to connect with Facebook it\'s required to select at least one Page in the authentification process.', 'tweet-old-post' );
+			$message = __( 'To connect Facebook, choose at least one Page. If you do not have a Page yet, create one on Facebook first.', 'tweet-old-post' );
 			( new Rop_Logger() )->alert_error( $message );
 
 			return $this->rejected_account_response( 'Facebook', array( 'error' => $message ) );

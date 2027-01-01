@@ -25,6 +25,12 @@ test.describe( 'Accounts', () => {
     } );
 
 	test( 'Signing in to Facebook without choosing a Page says that a Page is needed', async ( { page } ) => {
+		// A message that an earlier run left in the log would show on load.
+		await page.route(
+			( url ) => url.href.includes( 'get_toast' ),
+			( route ) => route.fulfill( { json: { code: '200', data: [] } } )
+		);
+		await page.reload();
 		// The sign-in window never opens; its answer is sent by hand.
 		await page.evaluate( () => {
 			window.open = () => null;
@@ -40,7 +46,7 @@ test.describe( 'Accounts', () => {
 			);
 		} );
 
-		await expect( page.getByText( 'required to select at least one Page' ) ).toBeVisible();
+		await expect( page.getByText( 'If you do not have a Page yet, create one' ) ).toBeVisible();
 	} );
 
 	test( 'Social Accounts', async ( { admin, page }) => {
