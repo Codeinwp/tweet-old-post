@@ -45,6 +45,16 @@ class Rop_Bluesky_Api {
 	protected $logger;
 
 	/**
+	 * Why the last post was not shared, for the service. The values can come from the network.
+	 *
+	 * @var array{message: mixed, status: mixed}
+	 */
+	private $last_error = array(
+		'message' => '',
+		'status'  => 0,
+	);
+
+	/**
 	 * Bluesky indentifier.
 	 *
 	 * @var string
@@ -110,15 +120,24 @@ class Rop_Bluesky_Api {
 
 			if ( is_wp_error( $response ) ) {
 				$this->logger->alert_error( 'Bluesky create session API Error: ' . $response->get_error_message() );
+				$this->last_error = array(
+					'message' => $response->get_error_message(),
+					'status'  => 0,
+				);
 				return false;
 			}
 
+			$status   = wp_remote_retrieve_response_code( $response );
 			$response = wp_remote_retrieve_body( $response );
 			$this->logger->info( 'Bluesky create session API response: ' . print_r( $response, true ) );
 			$response = json_decode( $response );
 
 			if ( isset( $response->error ) ) {
 				$this->logger->alert_error( 'Bluesky create session API Error: ' . print_r( $response, true ) );
+				$this->last_error = array(
+					'message' => $response->error,
+					'status'  => $status,
+				);
 				return false;
 			}
 
@@ -197,6 +216,10 @@ class Rop_Bluesky_Api {
 
 			if ( is_wp_error( $response ) ) {
 				$this->logger->alert_error( 'Bluesky refresh session API Error: ' . $response->get_error_message() );
+				$this->last_error = array(
+					'message' => $response->get_error_message(),
+					'status'  => 0,
+				);
 				return false;
 			}
 
@@ -333,14 +356,23 @@ class Rop_Bluesky_Api {
 
 			if ( is_wp_error( $response ) ) {
 				$this->logger->alert_error( 'Bluesky create post API Error: ' . $response->get_error_message() );
+				$this->last_error = array(
+					'message' => $response->get_error_message(),
+					'status'  => 0,
+				);
 				return false;
 			}
 
+			$status   = wp_remote_retrieve_response_code( $response );
 			$response = wp_remote_retrieve_body( $response );
 			$response = json_decode( $response );
 
 			if ( isset( $response->error ) ) {
 				$this->logger->alert_error( 'Bluesky create post API Error: ' . print_r( $response, true ) );
+				$this->last_error = array(
+					'message' => $response->error,
+					'status'  => $status,
+				);
 				return false;
 			}
 
@@ -349,6 +381,15 @@ class Rop_Bluesky_Api {
 			$this->logger->alert_error( 'Bluesky API Error: ' . $e->getMessage() );
 			return false;
 		}
+	}
+
+	/**
+	 * Get why the last post was not shared.
+	 *
+	 * @return array{message: mixed, status: mixed} The error message, and the HTTP status when it is known.
+	 */
+	public function get_last_error(): array {
+		return $this->last_error;
 	}
 
 	/**

@@ -461,13 +461,16 @@ class Test_RopShareHistory extends WP_UnitTestCase {
 	 * Sharing goes on when the history cannot be saved.
 	 */
 	public function test_failure_to_save_does_not_stop_sharing(): void {
-		$throw = static function (): void {
+		$thrown = 0;
+		$throw  = static function () use ( &$thrown ): void {
+			++$thrown;
 			throw new Exception( 'The database is gone.' );
 		};
 		add_filter( 'pre_update_option_rop_share_history_' . md5( Rop_InitAccounts::get_account_id() ), $throw );
 
 		$post_id = $this->share_instantly();
 
+		$this->assertSame( 1, $thrown );
 		$this->assertSame( 'success', get_post_meta( $post_id, 'rop_publish_now_history', true )[0]['status'] );
 	}
 
@@ -540,8 +543,10 @@ class Test_RopShareHistory extends WP_UnitTestCase {
 	 * Only administrators can read the history.
 	 */
 	public function test_history_needs_an_administrator(): void {
-		wp_set_current_user( self::factory()->user->create( array( 'role' => 'editor' ) ) );
+		$this->add( Rop_InitAccounts::get_account_id() );
+		$this->assertCount( 1, $this->request()['data']['records'] );
 
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'editor' ) ) );
 		$this->assertSame( 'rest_forbidden', $this->request()['code'] );
 	}
 
@@ -622,6 +627,14 @@ class Test_RopShareHistory extends WP_UnitTestCase {
 			'X is down'                   => array( 'twitter', $this->x_answer( array( 'status' => 503 ) ), $failed( 'The network could not be reached.' ) ),
 			'Mastodon shares'             => array( 'mastodon', $this->http_answer( array( 'id' => '12', 'url' => 'https://m.test/@demo/12' ) ), $shared( '12', 'https://m.test/@demo/12' ) ),
 			'Mastodon refuses the length' => array( 'mastodon', $this->http_answer( array( 'error' => 'Validation failed: Text character limit of 500 exceeded' ), 422 ), $failed( 'The text is too long for the network.' ) ),
+			'Mastodon answers oddly'      => array( 'mastodon', $this->http_answer( array( 'id' => '12', 'url' => array( 'a' => 1 ) ) ), $shared( '12' ) ),
+			'Mastodon adds a key'         => array( 'mastodon', $this->http_answer( array( 'id' => '12', 'url' => 'https://m.test/@demo/12?access_token=secret' ) ), $shared( '12', 'https://m.test/@demo/12' ) ),
+			'Facebook answers oddly'      => array( 'facebook', $this->http_answer( array( 'error' => array( 'message' => 'Any words', 'code' => array( 1 ) ) ), 400 ), $failed( 'The post was not shared. See Sharing Logs for the details.' ) ),
+			'Telegram does not answer'    => array( 'telegram', $timed_out, $failed( $timeout ) ),
+			'Telegram refuses the token'  => array( 'telegram', $this->http_answer( array( 'ok' => false, 'error_code' => 401, 'description' => 'Any words' ), 401 ), $failed( $reconnect ) ),
+			'Bluesky does not answer'     => array( 'bluesky', $timed_out, $failed( $timeout ) ),
+			'Bluesky refuses the token'   => array( 'bluesky', $this->http_answer( array( 'error' => 'ExpiredToken', 'message' => 'Any words' ), 400 ), $failed( $reconnect ) ),
+			'Bluesky refuses the post'    => array( 'bluesky', $this->http_answer( array( 'did' => 'did:plc:demo', 'accessJwt' => 'bluesky-secret', 'refreshJwt' => 'bluesky-secret', 'validationStatus' => 'unknown' ) ), $failed( 'The post was not shared. See Sharing Logs for the details.' ) ),
 			'Telegram shares'             => array( 'telegram', $this->http_answer( array( 'ok' => true, 'result' => array( 'message_id' => 3 ) ) ), $shared( '3', 'https://t.me/demo/3' ) ),
 		);
 	}
@@ -648,6 +661,12 @@ class Test_RopShareHistory extends WP_UnitTestCase {
 			'telegram' => array(
 				'chat_id'      => '@demo',
 				'access_token' => 'telegram-secret',
+			),
+			'bluesky'  => array(
+				'identifier' => 'demo.test',
+				'password'   => 'bluesky-secret',
+				'did'        => 'did:plc:demo',
+				'access_jwt' => 'bluesky-secret',
 			),
 		);
 		update_option( 'rop_facebook_via_rs_app', 'true' );
@@ -696,6 +715,7 @@ class Test_RopShareHistory extends WP_UnitTestCase {
 			'shared'            => array( '789', 0, '' ),
 			'token refused'     => array( '', 190, 'The network refused the account. Reconnect it.' ),
 			'too many requests' => array( '', 4, 'The posting limit of the network was reached.' ),
+			'no usable image'   => array( '', 9004, 'The post has no image that the network accepts.' ),
 		);
 	}
 

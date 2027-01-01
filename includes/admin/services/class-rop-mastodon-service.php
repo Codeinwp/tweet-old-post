@@ -814,7 +814,9 @@ class Rop_Mastodon_Service extends Rop_Services_Abstract {
 		$response = $this->request_new_post( $new_post );
 
 		if ( isset( $response->id ) ) {
-			$this->set_shared_post( $response->id, $response->url ?? '' );
+			// The address of a post has no query, so nothing that could be private is kept.
+			$url = $response->url ?? '';
+			$this->set_shared_post( $response->id, is_string( $url ) ? strtok( $url, '?' ) : '' );
 
 			// Create the first comment if the share link text is not empty.
 			if ( ! empty( $this->share_link_text ) ) {

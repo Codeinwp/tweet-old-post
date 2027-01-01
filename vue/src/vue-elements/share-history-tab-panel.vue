@@ -5,8 +5,22 @@
         <i class="fa fa-info-circle" /> {{ labels.description }}
       </p>
 
+      <p
+        v-if="failed"
+        class="toast toast-error"
+        role="alert"
+      >
+        {{ labels.load_error }}
+        <button
+          class="btn btn-sm btn-secondary"
+          @click="load(nextPage)"
+        >
+          {{ labels.try_again }}
+        </button>
+      </p>
+
       <div
-        v-if="!loaded"
+        v-if="!loaded && !failed"
         class="empty"
       >
         <div class="empty-icon">
@@ -15,7 +29,7 @@
       </div>
 
       <div
-        v-else-if="!hasShares"
+        v-else-if="loaded && !hasShares"
         class="empty"
       >
         <div class="empty-icon">
@@ -29,7 +43,7 @@
         </p>
       </div>
 
-      <template v-else>
+      <template v-else-if="loaded">
         <div class="rop-share-history-filters">
           <select
             v-model="account"
@@ -90,13 +104,13 @@
           </table>
 
           <p
-            v-if="records.length === 0"
+            v-if="records.length === 0 && !isLoading && !failed"
             class="empty-title h5 text-center"
           >
             {{ labels.no_matches }}
           </p>
           <table
-            v-else
+            v-else-if="records.length"
             class="table rop-share-history-records"
           >
             <thead>
@@ -165,10 +179,12 @@
 				account: '',
 				result: '',
 				page: 1,
+				nextPage: 1,
 				accounts: [],
 				records: [],
 				hasMore: false,
 				loaded: false,
+				failed: false,
 				isLoading: false,
 				lastRequest: 0,
 			}
@@ -190,6 +206,13 @@
 			load(page) {
 				const request = ++this.lastRequest;
 				this.isLoading = true;
+				this.failed = false;
+				this.nextPage = page;
+				if (1 === page) {
+					// The rows of the old filter must not stay under the new one.
+					this.records = [];
+					this.hasMore = false;
+				}
 				this.$store.dispatch('fetchAJAXPromise', {
 					req: 'get_share_history',
 					updateState: false,
@@ -208,6 +231,7 @@
 				}, () => {
 					if (request === this.lastRequest) {
 						this.isLoading = false;
+						this.failed = true;
 					}
 				});
 			},

@@ -618,24 +618,25 @@ class Rop_Facebook_Service extends Rop_Services_Abstract {
 	/**
 	 * Keep why Facebook or Instagram refused the share.
 	 *
-	 * @param string $message The error message.
-	 * @param int    $code    The Graph API error code.
+	 * @param mixed $message The error message.
+	 * @param mixed $code    The Graph API error code.
 	 *
 	 * @return void
 	 */
 	private function set_facebook_error( $message, $code ): void {
 		// https://developers.facebook.com/docs/graph-api/guides/error-handling
 		$statuses = array(
-			190 => 401, // The access token is no longer accepted.
-			4   => 429, // The other codes are rate limits.
-			9   => 429,
-			17  => 429,
-			32  => 429,
-			341 => 429,
-			613 => 429,
+			190  => 401, // The access token is no longer accepted.
+			4    => 429, // The other codes are rate limits.
+			9    => 429,
+			17   => 429,
+			32   => 429,
+			341  => 429,
+			613  => 429,
+			9004 => 415, // The image cannot be used.
 		);
 
-		$this->set_share_error( $message, $statuses[ $code ] ?? 0 );
+		$this->set_share_error( $message, is_scalar( $code ) ? ( $statuses[ (int) $code ] ?? 0 ) : 0 );
 	}
 
 	/**

@@ -36,6 +36,16 @@ class Rop_Telegram_Api {
 	protected $logger;
 
 	/**
+	 * Why the last message was not sent, for the service. The values can come from the network.
+	 *
+	 * @var array{message: mixed, status: mixed}
+	 */
+	private $last_error = array(
+		'message' => '',
+		'status'  => 0,
+	);
+
+	/**
 	 * Construct.
 	 *
 	 * @param string $token API token.
@@ -153,6 +163,15 @@ class Rop_Telegram_Api {
 	}
 
 	/**
+	 * Get why the last message was not sent.
+	 *
+	 * @return array{message: mixed, status: mixed} The error message, and the HTTP status when it is known.
+	 */
+	public function get_last_error(): array {
+		return $this->last_error;
+	}
+
+	/**
 	 * Send message.
 	 *
 	 * @param array<string, mixed> $args API args.
@@ -180,6 +199,10 @@ class Rop_Telegram_Api {
 
 			if ( is_wp_error( $response ) ) {
 				$this->logger->alert_error( sprintf( 'Telegram %s API Error: %s', $message_type, $response->get_error_message() ) );
+				$this->last_error = array(
+					'message' => $response->get_error_message(),
+					'status'  => 0,
+				);
 				return false;
 			}
 			$response = wp_remote_retrieve_body( $response );
@@ -187,6 +210,10 @@ class Rop_Telegram_Api {
 
 			if ( empty( $response->ok ) ) {
 				$this->logger->alert_error( sprintf( 'Telegram %s API Error: %s', $message_type, print_r( $response, true ) ) );
+				$this->last_error = array(
+					'message' => $response->description ?? '',
+					'status'  => $response->error_code ?? 0,
+				);
 				return false;
 			}
 			return $response->result;

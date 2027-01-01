@@ -384,6 +384,8 @@ class Rop_Telegram_Service extends Rop_Services_Abstract {
 
 				return true;
 			}
+			$error = $api ? $api->get_last_error() : array();
+			$this->set_share_error( $error['message'] ?? '', $error['status'] ?? 0 );
 		} catch ( \Telegram\Bot\Exceptions\TelegramSDKException $e ) {
 			$message = $e->getMessage();
 			$this->logger->alert_error( 'Error sharing to Telegram: ' . $message );

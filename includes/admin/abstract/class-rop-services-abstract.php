@@ -328,14 +328,16 @@ abstract class Rop_Services_Abstract {
 	/**
 	 * Keep the ID and the address of the post that the network created.
 	 *
-	 * @param int|string $id  The ID of the post on the network.
-	 * @param string     $url The address of the post on the network, when it has one.
+	 * The values come from the network, so an unexpected type is ignored: the post was shared already.
+	 *
+	 * @param mixed $id  The ID of the post on the network.
+	 * @param mixed $url The address of the post on the network, when it has one.
 	 *
 	 * @return void
 	 */
-	protected function set_shared_post( $id, string $url = '' ): void {
-		$this->share_result['id']  = (string) $id;
-		$this->share_result['url'] = $url;
+	protected function set_shared_post( $id, $url = '' ): void {
+		$this->share_result['id']  = is_scalar( $id ) ? (string) $id : '';
+		$this->share_result['url'] = is_string( $url ) ? $url : '';
 	}
 
 	/**
@@ -343,13 +345,14 @@ abstract class Rop_Services_Abstract {
 	 *
 	 * The answer of the network is only used to choose the text: it can hold post content or an access token.
 	 *
-	 * @param string     $message The error message of the network or of the HTTP request.
-	 * @param int|string $status  The HTTP status that the network answered with, when it is known.
+	 * @param mixed $message The error message of the network or of the HTTP request. Only a text is used.
+	 * @param mixed $status  The HTTP status that the network answered with, when it is known.
 	 *
 	 * @return void
 	 */
-	public function set_share_error( string $message, $status = 0 ): void {
-		$status = (int) $status;
+	public function set_share_error( $message, $status = 0 ): void {
+		$message = is_string( $message ) ? $message : '';
+		$status  = is_scalar( $status ) ? (int) $status : 0;
 
 		if ( preg_match( '/timed out|timeout|cURL error 28\b/i', $message ) ) {
 			$reason = 'timeout';
@@ -361,6 +364,8 @@ abstract class Rop_Services_Abstract {
 			$reason = 'reconnect';
 		} elseif ( 429 === $status || preg_match( '/rate limit|too many requests|limit reached|daily .*limit/i', $message ) ) {
 			$reason = 'limit';
+		} elseif ( 415 === $status ) {
+			$reason = 'image';
 		} elseif ( preg_match( '/too long|character limit/i', $message ) ) {
 			$reason = 'too_long';
 		} else {
