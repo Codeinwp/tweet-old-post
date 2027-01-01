@@ -544,7 +544,13 @@ class Rop_Posts_Selector_Model extends Rop_Model_Abstract {
 
 		$exclude = $this->build_exclude( $account_id, $excluded_by_user );
 
-		$posts = $this->query_with_keywords( $this->build_query_args( $post_types, $tax_queries, $exclude ) );
+		/**
+		 * Filters the query that selects the posts to share.
+		 *
+		 * @param array<string, mixed> $args The WP_Query arguments. The query must return post IDs.
+		 */
+		$args  = apply_filters( 'rop_posts_query_args', $this->build_query_args( $post_types, $tax_queries, $exclude ) );
+		$posts = $this->query_with_keywords( $args );
 
 		/**
 		 * Exclude the ids from the excluded array.
@@ -613,12 +619,6 @@ class Rop_Posts_Selector_Model extends Rop_Model_Abstract {
 			add_filter( 'posts_where', array( $this, 'filter_keyword_where' ), 10, 2 );
 		}
 
-		/**
-		 * Filters the query that selects the posts to share.
-		 *
-		 * @param array<string, mixed> $args The WP_Query arguments. The query must return post IDs.
-		 */
-		$args  = apply_filters( 'rop_posts_query_args', $args );
 		$query = new WP_Query( $args );
 
 		if ( ! empty( $keywords ) ) {

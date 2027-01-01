@@ -288,11 +288,11 @@ class Rop_Queue_Model extends Rop_Model_Abstract {
 					/**
 					 * Filters the post that fills the next place in the queue.
 					 *
-					 * @param int             $post_id   A random post of the pool. Return 0 to leave the place empty.
+					 * @param int             $post_id   A random post of the pool. Return 0 to add no more posts to this event.
 					 * @param array<int, int> $post_pool The posts to choose from, in the order of their query.
 					 * @param list<int>       $queued    The posts that are already in the queue of the account.
 					 */
-					$post_id  = apply_filters( 'rop_queue_next_post', $post_pool[ $rand_key ], $post_pool, array_merge( $event_queue, ...$account_queue, ...$normalized_queue[ $account_id ] ) );
+					$post_id  = apply_filters( 'rop_queue_next_post', $post_pool[ $rand_key ], $post_pool, array_values( array_unique( array_merge( $event_queue, ...$account_queue, ...$normalized_queue[ $account_id ] ) ) ) );
 					$pool_key = array_search( $post_id, $post_pool, true );
 					if ( false === $pool_key ) {
 						break;

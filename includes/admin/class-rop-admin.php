@@ -417,11 +417,11 @@ class Rop_Admin {
 		);
 		$rop_api_settings['custom_messages']                 = $settings->get_custom_messages();
 		/**
-		 * Filters the select fields that other plugins add to the General Settings.
+		 * Filters the select fields that other plugins add to the General Settings. The chosen values are part of the usage data.
 		 *
 		 * @param list<array{id: string, label: string, description: string, options: array<string, string>, value: string, queue_label: string}> $fields The fields. `options` holds the option names by value, and `queue_label` is the sentence for the Sharing Queue, with %s for the name of the saved option.
 		 */
-		$rop_api_settings['extra_settings']                  = apply_filters( 'rop_extra_general_settings', array() );
+		$rop_api_settings['extra_settings']                  = current_user_can( 'manage_options' ) ? apply_filters( 'rop_extra_general_settings', array() ) : array();
 		$rop_api_settings['added_networks']                  = $added_networks;
 		$rop_api_settings['rop_cron_remote']                 = filter_var( get_option( 'rop_use_remote_cron', false ), FILTER_VALIDATE_BOOLEAN );
 		$rop_api_settings['rop_cron_remote_agreement']       = filter_var( get_option( 'rop_remote_cron_terms_agree', false ), FILTER_VALIDATE_BOOLEAN );

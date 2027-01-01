@@ -69,12 +69,15 @@ class Test_RopExtraSettings extends WP_UnitTestCase {
 	}
 
 	/**
-	 * The dashboard gets the added fields, and an empty list without them.
+	 * An administrator gets the added fields, and an empty list without them. An editor never gets them.
 	 */
 	public function test_dashboard_gets_the_fields(): void {
 		$field = array( 'id' => 'color', 'label' => 'Color', 'description' => '', 'options' => array( 'red' => 'Red' ), 'value' => 'red', 'queue_label' => 'Color: %s' );
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
-		foreach ( array( array(), array( $field ) ) as $fields ) {
+		foreach ( array( array(), array( $field ), array( $field ) ) as $i => $fields ) {
+			if ( 2 === $i ) {
+				wp_set_current_user( self::factory()->user->create( array( 'role' => 'editor' ) ) );
+			}
 			// Like a real admin request: the screen comes from the hook suffix, which keeps its case.
 			$GLOBALS['hook_suffix'] = 'toplevel_page_TweetOldPost';
 			set_current_screen();
@@ -86,7 +89,7 @@ class Test_RopExtraSettings extends WP_UnitTestCase {
 				}
 			);
 			( new Rop_Admin( 'rop', '1' ) )->enqueue_scripts();
-			$this->assertStringContainsString( '"extra_settings":' . wp_json_encode( $fields ), (string) wp_scripts()->get_data( 'rop-dashboard', 'data' ) );
+			$this->assertStringContainsString( '"extra_settings":' . wp_json_encode( 2 === $i ? array() : $fields ), (string) wp_scripts()->get_data( 'rop-dashboard', 'data' ) );
 		}
 	}
 
@@ -97,24 +100,76 @@ class Test_RopExtraSettings extends WP_UnitTestCase {
 		add_filter(
 			'rop_posts_query_args',
 			static function ( $args ) {
-				return array( 'orderby' => 'ID', 'order' => 'ASC' ) + $args;
+				return array( 'orderby' => 'ID', 'order' => 'DESC' ) + $args;
 			}
 		);
 		add_filter(
 			'rop_queue_next_post',
 			static function ( $post_id, $pool, $queued ) {
-				return count( $queued ) < 3 ? min( array_diff( $pool, $queued ) ) : 0;
+				return count( $queued ) < 3 ? current( array_diff( $pool, $queued ) ) : 0;
 			},
 			10,
 			3
 		);
 
-		$posts = get_posts( array( 'fields' => 'ids', 'orderby' => 'ID', 'order' => 'ASC' ) );
+		$posts = get_posts( array( 'fields' => 'ids', 'orderby' => 'ID', 'order' => 'DESC' ) );
 		$queue = ( new Rop_Queue_Model() )->get_queue()[ self::ACCOUNT ];
 
 		$this->assertSame( $posts, ( new Rop_Posts_Selector_Model() )->select( self::ACCOUNT ) );
 		$this->assertSame( array_slice( $posts, 0, 3 ), array_merge( ...$queue ) );
 		$this->assertSame( $queue, ( new Rop_Queue_Model() )->get_queue()[ self::ACCOUNT ], 'A full queue must stay as it is.' );
+	}
+
+	/**
+	 * A filter can move the posts up after one was blocked. Only the free place is filled again, and it sees each post of the queue once.
+	 */
+	public function test_filter_closes_gaps(): void {
+		$settings = new Rop_Settings_Model();
+		$settings->save_settings( array( 'more_than_once' => false ) + $settings->get_settings() );
+		$seen = array();
+		add_filter(
+			'rop_queue_before_fill',
+			static function ( $account_queue, $no_of_posts ) {
+				return array_chunk( array_merge( array(), ...$account_queue ), $no_of_posts );
+			},
+			10,
+			2
+		);
+		add_filter(
+			'rop_queue_next_post',
+			static function ( $post_id, $pool, $queued ) use ( &$seen ) {
+				$seen = $queued;
+				return current( array_diff( $pool, $queued ) ) ?: 0;
+			},
+			10,
+			3
+		);
+
+		$queue = new Rop_Queue_Model();
+		$posts = array_merge( ...$queue->get_queue()[ self::ACCOUNT ] );
+		$this->assertCount( 5, $posts );
+		$queue->ban_post( $posts[1], self::ACCOUNT );
+		unset( $posts[1] );
+
+		$this->assertSame( array_chunk( $posts, 1 ), $queue->get_queue()[ self::ACCOUNT ] );
+		$this->assertSame( array_values( $posts ), $seen );
+	}
+
+	/**
+	 * The query filter is for the choice of posts. It must not stop a queued post from being shared.
+	 */
+	public function test_query_filter_does_not_change_the_eligibility(): void {
+		$selector = new Rop_Posts_Selector_Model();
+		$post_id  = $selector->select( self::ACCOUNT )[0];
+		add_filter(
+			'rop_posts_query_args',
+			static function ( $args ) {
+				return array( 'offset' => 1 ) + $args;
+			}
+		);
+
+		$this->assertCount( 4, $selector->select( self::ACCOUNT ) );
+		$this->assertTrue( $selector->is_post_eligible( $post_id, self::ACCOUNT ) );
 	}
 
 	/**
@@ -137,17 +192,21 @@ class Test_RopExtraSettings extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Starting to share forgets the shared posts, unless a filter keeps them.
+	 * Starting to share forgets the shared and the blocked posts, unless a filter keeps them.
 	 */
 	public function test_start_forgets_the_shared_posts(): void {
 		$start = function (): bool {
-			$post_id = ( new Rop_Posts_Selector_Model() )->select( self::ACCOUNT )[0];
+			list( $post_id, $blocked ) = ( new Rop_Posts_Selector_Model() )->select( self::ACCOUNT );
 			( new Rop_Posts_Selector_Model() )->update_buffer( self::ACCOUNT, $post_id );
+			( new Rop_Posts_Selector_Model() )->mark_as_blocked( self::ACCOUNT, $blocked );
 			$helper = new Rop_Cron_Helper();
 			$helper->manage_cron( array( 'action' => 'stop' ) );
 			$helper->manage_cron( array( 'action' => 'start' ) );
 
-			return ( new Rop_Posts_Selector_Model() )->buffer_has_post_id( self::ACCOUNT, $post_id );
+			$available = ( new Rop_Posts_Selector_Model() )->select( self::ACCOUNT );
+			$this->assertSame( in_array( $post_id, $available, true ), in_array( $blocked, $available, true ) );
+
+			return ! in_array( $post_id, $available, true );
 		};
 
 		$this->assertFalse( $start() );

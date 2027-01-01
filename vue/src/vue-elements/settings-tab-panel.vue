@@ -880,7 +880,7 @@
             'selected_taxonomies',
           ];
 
-          const trackingPayload = Object.entries({ ...savedSettings, ...savedSettings.extra_settings })
+          const trackingPayload = Object.entries({ ...savedSettings.extra_settings, ...savedSettings })
             .map(([key, value]) => {
               if( 'selected_post_types' === key ) {
                 value = value.map( postType => postType.value ).join( ',' );
