@@ -94,6 +94,11 @@
         </div>
       </div>
     </div>
+    <upgrade-line
+      v-if="!isPro && yoast_seo_active_status"
+      place="yoast-seo"
+      :feature="labels_upgrades.yoast_seo"
+    />
 
     <div
       v-if="post_format.post_content === 'custom_field'"
@@ -183,6 +188,11 @@
         </label>
       </div>
     </div>
+    <upgrade-line
+      v-if="!isPro && allAccounts[account_id].service === 'twitter'"
+      place="x-premium"
+      :feature="labels.x_premium_title"
+    />
 
     <span class="divider" />
 

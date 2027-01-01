@@ -372,6 +372,7 @@ q2 -17 -1.5 -33t-13.5 -30q-16 -22 -41 -32q-17 -7 -35.5 -6.5t-35.5 7.5q-28 12 -43
 </template>
 
 <script>
+import { sprintf } from 'sprintf-js';
 import { getUpgrade, trackUpgrade } from '../models/rop_upgrades.js'
 import Tooltip from './reusables/popover.vue';
 import WebhookHeaders from './reusables/webhook-headers.vue';
@@ -567,7 +568,7 @@ export default {
     getTooltip(service, network) {
       if (service !== undefined && service.active === false) {
         const upgrade = getUpgrade( 'network-' + network )
-        return upgrade ? window.wp.i18n.sprintf( this.$store.state.labels.upgrades.network_title, this.displayName( service.name ), upgrade.plan ) : ''
+        return upgrade ? sprintf( this.$store.state.labels.upgrades.network_title, this.displayName( service.name ), upgrade.plan ) : ''
       }
       let countAuthServices = 0
       for (let authService in this.$store.state.authenticatedServices) {
@@ -635,7 +636,6 @@ export default {
       if ( ! upgrade ) {
         return;
       }
-      const { sprintf } = window.wp.i18n;
       const labels = this.$store.state.labels.upgrades;
       const name = this.displayName( this.services[network].name );
       // An active network that is unavailable has reached its number of accounts.

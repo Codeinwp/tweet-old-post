@@ -912,7 +912,7 @@ class Rop_Global_Settings {
 				$plans[ 'network-' . $network ] = 'Starter';
 			}
 			$plans += array_fill_keys(
-				array( 'accounts', 'account-filters', 'content-variations', 'custom-content', 'custom-field', 'custom-meta-field', 'exclude-posts', 'facebook-groups', 'hashtags', 'image-post', 'language', 'link-in-comment', 'maximum-post-age', 'number-of-posts', 'post-types', 'share-message', 'share-variations', 'sidebar', 'taxonomies', 'update-post-date', 'url-shortener', 'utm' ),
+				array( 'accounts', 'account-filters', 'content-variations', 'custom-content', 'custom-field', 'custom-meta-field', 'exclude-page-post-types', 'exclude-posts', 'facebook-groups', 'hashtags', 'image-post', 'language', 'link-in-comment', 'maximum-post-age', 'number-of-posts', 'post-types', 'share-message', 'share-variations', 'sidebar', 'taxonomies', 'update-post-date', 'url-shortener', 'utm', 'x-premium', 'yoast-seo' ),
 				'Starter'
 			);
 		}

@@ -453,6 +453,7 @@ Reload the page and try again. If the problem continues, contact support with th
 				'queue_editing'       => __( 'Queue editing', 'tweet-old-post' ),
 				'share_variations'    => __( 'Share content variations', 'tweet-old-post' ),
 				'utm'                 => __( 'Custom UTM tags', 'tweet-old-post' ),
+				'yoast_seo'           => __( 'Yoast SEO titles and descriptions', 'tweet-old-post' ),
 			),
 			'post_editor' => array(
 				'remove_variation'       => __( 'Delete', 'tweet-old-post' ),

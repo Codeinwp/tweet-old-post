@@ -16,6 +16,7 @@
 </template>
 
 <script>
+	import { sprintf } from 'sprintf-js'
 	import { getUpgrade, getUpgradeText, trackUpgrade } from '../../models/rop_upgrades.js'
 
 	// The places counted on each open screen, so that a line that comes and goes counts once per visit.
@@ -41,7 +42,7 @@
 				return getUpgradeText( this.place, this.feature )
 			},
 			linkText() {
-				return window.wp.i18n.sprintf( this.$store.state.labels.upgrades.link, this.upgrade.plan )
+				return sprintf( this.$store.state.labels.upgrades.link, this.upgrade.plan )
 			}
 		},
 		mounted() {

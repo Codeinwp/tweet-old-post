@@ -109,7 +109,7 @@
 				return this.account_data.account_type === 'instagram_account';
 			},
 			/**
-			 * Inform the user that Instagram and Facebook Groups are available in Pro version
+			 * Whether the current plan does not include this Instagram account or Facebook group.
 			 * @returns {boolean}
 			 */
 			informFbProProducts: function(){
@@ -126,6 +126,7 @@
 					}
 				}
 
+				return false;
 			},
 			/**
 			 * Check if the account is allowed to be activate.

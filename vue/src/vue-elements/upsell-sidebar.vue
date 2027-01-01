@@ -7,6 +7,7 @@
       <a
         :href="upgradeLink"
         target="_blank"
+        @click="trackClick"
       >
         <img
           class="img-responsive"
@@ -22,6 +23,7 @@
       <a
         :href="upgradeLink"
         target="_blank"
+        @click="trackClick"
       >
         <img
           class="img-responsive"
@@ -34,7 +36,7 @@
 </template>
 
 <script>
-	import { getUpgrade } from '../models/rop_upgrades.js'
+	import { getUpgrade, trackUpgrade } from '../models/rop_upgrades.js'
 
 	export default {
 		name: "UpsellSidebar",
@@ -45,6 +47,11 @@
 				to_pro_upsell: ROP_ASSETS_URL + 'img/to_pro.png',
 				labels: this.$store.state.labels.general,
 				to_business_upsell: ROP_ASSETS_URL + 'img/to_business.png',
+			}
+		},
+		methods: {
+			trackClick() {
+				trackUpgrade( 'upgrade-link-clicked', 'sidebar' )
 			}
 		}
 	}

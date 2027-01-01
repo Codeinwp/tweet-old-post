@@ -531,13 +531,13 @@ class Rop_Gmb_Service extends Rop_Services_Abstract {
 
 		$uploads = wp_get_upload_dir();
 		if ( empty( $uploads['baseurl'] ) || empty( $uploads['basedir'] ) || strpos( $image_url, $uploads['baseurl'] ) !== 0 ) {
-			$this->logger->info( 'GMB: featured image is in an unsupported format (' . $extension . ') but is not a local uploads file, so it cannot be converted. Sending original URL: ' . $image_url );
+			$this->logger->info( 'Google My Business: featured image is in an unsupported format (' . $extension . ') but is not a local uploads file, so it cannot be converted. Sending original URL: ' . $image_url );
 			return $image_url;
 		}
 
 		$source_path = strtok( str_replace( $uploads['baseurl'], $uploads['basedir'], $image_url ), '?' );
 		if ( ! file_exists( $source_path ) ) {
-			$this->logger->info( 'GMB: unsupported image source file not found locally: ' . $source_path );
+			$this->logger->info( 'Google My Business: unsupported image source file not found locally: ' . $source_path );
 			return $image_url;
 		}
 
@@ -554,19 +554,19 @@ class Rop_Gmb_Service extends Rop_Services_Abstract {
 
 		$editor = wp_get_image_editor( $source_path );
 		if ( is_wp_error( $editor ) ) {
-			$this->logger->info( 'GMB: could not load image for conversion (' . $editor->get_error_message() . '). Sending original URL.' );
+			$this->logger->info( 'Google My Business: could not load image for conversion (' . $editor->get_error_message() . '). Sending original URL.' );
 			return $image_url;
 		}
 
 		$saved = $editor->save( $target_path, 'image/jpeg' );
 		if ( is_wp_error( $saved ) || empty( $saved['path'] ) ) {
 			$message = is_wp_error( $saved ) ? $saved->get_error_message() : 'unknown error';
-			$this->logger->info( 'GMB: failed converting ' . $extension . ' image to JPEG (' . $message . '). Sending original URL.' );
+			$this->logger->info( 'Google My Business: failed converting ' . $extension . ' image to JPEG (' . $message . '). Sending original URL.' );
 			return $image_url;
 		}
 
 		$converted_url = str_replace( $uploads['basedir'], $uploads['baseurl'], $saved['path'] );
-		$this->logger->info( 'GMB: converted ' . $extension . ' featured image to JPEG for compatibility: ' . $converted_url );
+		$this->logger->info( 'Google My Business: converted ' . $extension . ' featured image to JPEG for compatibility: ' . $converted_url );
 
 		return $converted_url;
 	}

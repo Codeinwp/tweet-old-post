@@ -1,4 +1,5 @@
 /* global ropApiSettings */
+import { sprintf } from 'sprintf-js'
 
 /**
  * The plan that unlocks a place, and the link to it.
@@ -15,7 +16,7 @@ export const getUpgrade = ( place ) => ropApiSettings.upgrades.places[ place ]
  * @param {string} feature The feature name shown to the user.
  * @returns {string}
  */
-export const getUpgradeText = ( place, feature ) => window.wp.i18n.sprintf( ropApiSettings.labels.upgrades.line, feature, getUpgrade( place )?.plan )
+export const getUpgradeText = ( place, feature ) => sprintf( ropApiSettings.labels.upgrades.line, feature, getUpgrade( place )?.plan )
 
 /**
  * Track an upgrade message, on sites that agreed to usage tracking.

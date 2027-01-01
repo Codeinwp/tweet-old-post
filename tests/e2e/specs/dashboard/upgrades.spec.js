@@ -98,6 +98,53 @@ test.describe( 'Locked features', () => {
 		expect( ( await upgradeEvents( page ) ).filter( ( event ) => event.featureComponent === 'custom-content' ) ).toHaveLength( 1 );
 	} );
 
+	test( 'the schedule, Yoast SEO and X Premium name their plan, and the banner counts its clicks', async ( { page, admin, ropUtils } ) => {
+		await ropUtils.seedAccount();
+		await openDashboard( page, admin, { rop_get_yoast_seo_active_status: true } );
+		await page.locator( '#customschedule a' ).click();
+		await expect( page.locator( '.upsell' ) ).toContainText( 'Custom Schedule: included from the Business plan. See the Business plan' );
+		await page.locator( '#postformat a' ).click();
+		await expect( page.locator( '.upsell', { hasText: 'Yoast SEO titles and descriptions: included from the Starter plan. See the Starter plan' } ) ).toBeVisible();
+		await expect( page.locator( '.upsell a[href*="utm_medium=x-premium&utm_campaign=starter"]' ) ).toBeVisible();
+
+		const popup = page.waitForEvent( 'popup' );
+		await page.locator( '.rop-upsell-pro-card a' ).click();
+		await popup;
+		expect( ( await upgradeEvents( page ) ).filter( ( event ) => event.featureComponent === 'sidebar' ) ).toEqual( [
+			{ feature: 'upgrade-link-clicked', featureComponent: 'sidebar', featureValue: '-1' },
+		] );
+	} );
+
+	test( 'nothing is counted after the site switched tracking off, also before a reload', async ( { page, admin, ropUtils } ) => {
+		await ropUtils.seedAccount();
+		const sent = [];
+		await page.addInitScript( () => {
+			// The tracking script reads this, and the site gave its permission before.
+			const product = { slug: 'tweet-old-post', consent: true, trackHash: 'free' };
+			Object.defineProperty( window, 'tiTelemetry', { get: () => ( { endpoint: 'https://tracking.test/bulk', products: [ product ] } ), set: () => {} } );
+		} );
+		await page.context().route( 'https://tracking.test/**', ( route ) => {
+			sent.push( ...route.request().postDataJSON().map( ( event ) => event.data.feature ) );
+			return route.fulfill( { json: {} } );
+		} );
+		await page.route( ( url ) => url.searchParams.get( 'req' ) === 'save_general_settings', ( route ) => route.fulfill( { json: { code: '200', data: {} } } ) );
+		await admin.visitAdminPage( '/admin.php?page=TweetOldPost' );
+		await page.addScriptTag( { path: 'vendor/codeinwp/themeisle-sdk/assets/js/build/tracking/tracking.js' } );
+
+		await page.locator( '#generalsettings a' ).click();
+		await expect.poll( () => sent ).toContain( 'upgrade-message-opened' );
+		const before = sent.length;
+
+		const row = page.locator( '.columns', { has: page.getByText( 'Contributing', { exact: true } ) } ).last();
+		await row.locator( 'input' ).evaluate( ( input ) => input.checked && input.click() );
+		const saved = page.waitForResponse( ( response ) => response.url().includes( 'req=save_general_settings' ) );
+		await page.locator( '.panel-footer .btn-primary' ).click();
+		await saved;
+		await page.locator( '#postformat a' ).click();
+		await expect( page.locator( '.upsell' ).first() ).toBeVisible();
+		expect( sent.slice( before ) ).toEqual( [] );
+	} );
+
 	test( 'the queue names the Business plan', async ( { page, admin, ropUtils } ) => {
 		const { accountId } = await ropUtils.seedAccount();
 		const content = { content: 'Queued', hashtags: '', post_with_image: false, post_image: '', post_url: '', short_url_service: '', mimetype: { type: '' } };

@@ -31,7 +31,7 @@
       <upgrade-line
         v-if="!isPro"
         class="py-2"
-        place="post-types"
+        place="exclude-page-post-types"
         :feature="labels.post_types_title"
       />
       <div class="columns py-2">

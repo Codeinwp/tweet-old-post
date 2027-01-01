@@ -44,7 +44,9 @@ class Test_Rop_Upgrades extends WP_UnitTestCase {
 			preg_match_all( '/\splace="([^"]+)"/', file_get_contents( $file ), $matches );
 			$used = array_merge( $used, $matches[1] );
 		}
-		$this->assertGreaterThan( 20, count( $used ) );
+		// The other places are the sign-in window, the banner, the account row, a tooltip and the classic editor.
+		$elsewhere = preg_grep( '/^(network-.*|accounts|sidebar|exclude-posts|facebook-groups)$/', array_keys( $this->plans() ), PREG_GREP_INVERT );
+		$this->assertEqualsCanonicalizing( $elsewhere, array_intersect( array_unique( $used ), $elsewhere ), 'Every locked place has its line.' );
 		$this->assertSame( array(), array_diff( $used, array_keys( $this->plans() ) ) );
 	}
 
