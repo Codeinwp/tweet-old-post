@@ -35,6 +35,9 @@
         <testsuite name="content">
             <directory>./tests/test-content.php</directory>
         </testsuite>
+        <testsuite name="restart-sharing">
+            <directory>./tests/test-restart-sharing.php</directory>
+        </testsuite>
         <testsuite name="queue">
             <directory>./tests/test-queue.php</directory>
         </testsuite>

@@ -533,6 +533,7 @@ Reload the page and try again. If the problem continues, contact support with th
 			'sharing' => array(
 				'post_already_shared' => __( 'This post went out on the last share event and might be a duplicate. Skipping...', 'tweet-old-post' ),
 				'post_not_eligible' => __( 'This post is no longer eligible for sharing. It might have been deleted, unpublished, or excluded from sharing, or it might no longer match the post age limits or the account filters. Skipping...', 'tweet-old-post' ),
+				'task_restarted' => __( 'Sharing had stopped because its background task was interrupted. It was started again.', 'tweet-old-post' ),
 				'share_attempted_on_staging' => __( 'Revive Social has detected that this is a development website. Share process skipped.', 'tweet-old-post' ),
 				'reached_sharing_limit' => __( 'You\'ve reached your daily post sharing limit of %1$d posts. Want to share more? Consider upgrading to enjoy a higher limit.', 'tweet-old-post' ),
 				'invalid_license' => __( 'Sorry, your license is invalid.', 'tweet-old-post' ),

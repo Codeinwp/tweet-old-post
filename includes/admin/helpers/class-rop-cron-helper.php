@@ -34,6 +34,21 @@ class Rop_Cron_Helper {
 	const CRON_NAMESPACE_PUBLISH_NOW = 'rop_cron_job_publish_now';
 
 	/**
+	 * Cron action name for a later check that the sharing task is still planned.
+	 */
+	const CRON_NAMESPACE_CHECK = 'rop_check_sharing_task';
+
+	/**
+	 * Option with the time of the last sign of life of the sharing job.
+	 */
+	const LAST_ACTIVITY_OPTION = 'rop_sharing_last_activity';
+
+	/**
+	 * Seconds without a sign of life after which a sharing job counts as dead, and between two restarts.
+	 */
+	const RESTART_DELAY = 5 * MINUTE_IN_SECONDS;
+
+	/**
 	 * Defines new schedules for cron use.
 	 *
 	 * @param array<string, array{interval: int, display: string}> $schedules The schedules array.
@@ -152,6 +167,11 @@ class Rop_Cron_Helper {
 	 * @access  public
 	 */
 	public function create_cron( $first = true ) {
+		if ( ! $first && 'no' === $this->get_sharing_switch() ) {
+			// The sharing job calls this, and sharing was stopped while the job was running.
+			return true;
+		}
+
 		if ( defined( 'ROP_CRON_ALTERNATIVE' ) && false === ROP_CRON_ALTERNATIVE && ! $this->is_scheduled( self::CRON_NAMESPACE ) ) {
 			if ( $first ) {
 				$this->fresh_start();
@@ -185,6 +205,104 @@ class Rop_Cron_Helper {
 		}
 
 		return true;
+	}
+
+	/**
+	 * Plan the sharing task again when it is lost, unless the last job may still be sharing.
+	 *
+	 * @return void
+	 */
+	public function restart_lost_task(): void {
+		$this->plan_lost_task( time() - (int) get_option( self::LAST_ACTIVITY_OPTION, 0 ) < self::RESTART_DELAY );
+	}
+
+	/**
+	 * Plan the sharing task again when a fatal error ended its run.
+	 *
+	 * @return void
+	 */
+	public function restart_after_shutdown(): void {
+		$this->plan_lost_task( false );
+	}
+
+	/**
+	 * Plan the sharing task again when sharing is on but Action Scheduler has dropped the task.
+	 *
+	 * Action Scheduler drops a repeating task when the server cuts off its run. The queue and the list of shared
+	 * posts stay as they are. This does not use create_cron(), which would turn sharing on again after a stop
+	 * from another request.
+	 *
+	 * @param bool $may_be_running Whether the last job may still be sharing. Then the task is only checked again later.
+	 *
+	 * @return void
+	 */
+	private function plan_lost_task( bool $may_be_running ): void {
+		if ( ! $this->uses_action_scheduler() || 'yes' !== $this->get_sharing_switch() || $this->is_task_planned() ) {
+			return;
+		}
+
+		require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
+		// The lock is never released, so it also limits how often a task that always fails is restarted.
+		if ( $may_be_running || ! WP_Upgrader::create_lock( 'rop_sharing_restart', self::RESTART_DELAY ) ) {
+			if ( ! $this->is_scheduled( self::CRON_NAMESPACE_CHECK ) ) {
+				self::schedule_single_event( time() + self::RESTART_DELAY, self::CRON_NAMESPACE_CHECK );
+			}
+			return;
+		}
+
+		self::schedule_event( time(), '5min', self::CRON_NAMESPACE );
+		if ( 'yes' !== $this->get_sharing_switch() ) {
+			// Sharing was stopped in the meantime.
+			self::clear_scheduled_hook( self::CRON_NAMESPACE );
+			return;
+		}
+
+		( new Rop_Logger() )->alert_success( Rop_I18n::get_labels( 'sharing.task_restarted' ) );
+	}
+
+	/**
+	 * Record that the sharing job is still running.
+	 *
+	 * @return void
+	 */
+	public function record_activity(): void {
+		if ( $this->uses_action_scheduler() ) {
+			update_option( self::LAST_ACTIVITY_OPTION, time(), false );
+		}
+	}
+
+	/**
+	 * Check whether the sharing job runs on this site with Action Scheduler.
+	 *
+	 * @return bool
+	 */
+	protected function uses_action_scheduler(): bool {
+		return function_exists( 'as_schedule_recurring_action' ) && ! ( defined( 'ROP_CRON_ALTERNATIVE' ) && ROP_CRON_ALTERNATIVE );
+	}
+
+	/**
+	 * Check whether the sharing task is planned or running.
+	 *
+	 * @return bool
+	 */
+	private function is_task_planned(): bool {
+		// A site that got Action Scheduler after sharing started still has the task in WP-Cron.
+		return false !== $this->is_scheduled( self::CRON_NAMESPACE ) || false !== wp_next_scheduled( self::CRON_NAMESPACE );
+	}
+
+	/**
+	 * Get what the user chose for sharing, including a change from another request.
+	 *
+	 * @phpstan-impure
+	 *
+	 * @return 'yes'|'no'|false False when sharing was never started.
+	 */
+	private function get_sharing_switch() {
+		wp_cache_delete( 'rop_is_sharing_cron_active', 'options' );
+		// Holds the option instead when it is autoloaded.
+		wp_cache_delete( 'alloptions', 'options' );
+
+		return get_option( 'rop_is_sharing_cron_active' );
 	}
 
 	/**
