@@ -102,6 +102,7 @@ class Rop_I18n {
 	 */
 	public static function get_labels( $key = '' ) {
 		$tw_new_name = __( 'X (Twitter)', 'tweet-old-post' );
+		$x_oauth1_end = date_i18n( get_option( 'date_format' ), Rop_Twitter_Service::oauth1_end() );
 		$labels = array(
 			'accounts'    => array(
 				'menu_item'                  => __( 'Accounts', 'tweet-old-post' ),
@@ -116,8 +117,14 @@ class Rop_I18n {
 				'tw_auth_oauth1_notice'      => sprintf(
 					/* translators: %s: the date X stops OAuth 1.0a, in the site date format. */
 					__( 'X stops OAuth 1.0a on %s. Accounts connected this way must reconnect with OAuth 2.0 before then.', 'tweet-old-post' ),
-					date_i18n( get_option( 'date_format' ), gmmktime( 0, 0, 0, 3, 31, 2027 ) )
+					$x_oauth1_end
 				),
+				/* translators: %s: the date X stops OAuth 1.0a, in the site date format. */
+				'tw_reconnect_before'        => sprintf( __( 'Reconnect before %s', 'tweet-old-post' ), $x_oauth1_end ),
+				'tw_oauth1_ends'             => __( 'X turns off the sign-in that this account uses.', 'tweet-old-post' ),
+				'tw_oauth1_ended'            => __( 'X turned off the sign-in that this account uses.', 'tweet-old-post' ),
+				'tw_api_cost'                => __( 'X may charge for API use. Check your plan in the X developer portal.', 'tweet-old-post' ),
+				'reconnect'                  => __( 'Reconnect', 'tweet-old-post' ),
 				'callback_url'               => __( 'Callback URL:', 'tweet-old-post' ),
 				'fb_app_signin_btn'          => __( 'Sign in to Facebook', 'tweet-old-post' ),
 				'tw_app_signin_btn'          => __( 'Sign in to X', 'tweet-old-post' ),

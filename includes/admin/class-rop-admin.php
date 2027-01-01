@@ -455,6 +455,7 @@ class Rop_Admin {
 			}
 		}
 
+		$rop_api_settings['x_oauth1_ended']     = Rop_Twitter_Service::has_oauth1_ended();
 		$rop_api_settings['tracking']           = 'yes' === get_option( 'tweet_old_post_logger_flag', 'no' );
 		$rop_api_settings['tracking_info_link'] = esc_url_raw( Rop_I18n::docs_url( 'general-guides/revive-old-posts-usage-tracking', 'usage-tracking', 'general-settings' ) );
 

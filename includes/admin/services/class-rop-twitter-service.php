@@ -60,6 +60,49 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 
 
 	/**
+	 * The date X stops OAuth 1.0a.
+	 */
+	const OAUTH1_END_DATE = '2027-03-31';
+
+	/**
+	 * The start of the day X stops OAuth 1.0a.
+	 *
+	 * @return int Unix timestamp.
+	 */
+	public static function oauth1_end() {
+		/**
+		 * Filters the date X stops OAuth 1.0a, in case X moves it.
+		 *
+		 * @param string $date The date, as Y-m-d.
+		 */
+		$end = strtotime( apply_filters( 'rop_x_oauth1_end_date', self::OAUTH1_END_DATE ) . ' UTC' );
+
+		return false === $end ? (int) strtotime( self::OAUTH1_END_DATE . ' UTC' ) : $end;
+	}
+
+	/**
+	 * Whether X has stopped OAuth 1.0a.
+	 *
+	 * @return bool
+	 */
+	public static function has_oauth1_ended() {
+		return time() >= self::oauth1_end();
+	}
+
+	/**
+	 * Whether an account is connected with OAuth 1.0a.
+	 *
+	 * Accounts of the old app route also store a consumer key, so that key alone does not tell.
+	 *
+	 * @param array<string, mixed> $credentials The credentials of the account.
+	 *
+	 * @return bool
+	 */
+	public static function is_oauth1( $credentials ) {
+		return empty( $credentials['auth_type'] ) && empty( $credentials['rop_auth_token'] );
+	}
+
+	/**
 	 * The network name shown to the user: "X (Twitter)".
 	 *
 	 * @return string
@@ -395,18 +438,20 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 			$img = $data->profile_image_url_https;
 		}
 
+		$user['id']             = $data->id;
 		$model                  = new Rop_Services_Model();
 		$authenticated_services = $model->get_authenticated_services( $this->service_name );
 
 		if ( ! empty( $authenticated_services ) ) {
-			$user['active'] = false;
+			// An account that is connected again stays on or off, as it was.
+			$service_id     = $this->get_service_id();
+			$user['active'] = ! empty( $authenticated_services[ $service_id ]['available_accounts'][ $service_id . '_' . $user['id'] ]['active'] );
 		}
 
 		if ( isset( $data->activate_account ) && $data->activate_account ) { // Used by E2E tests.
 			$user['active'] = true;
 		}
 
-		$user['id']      = $data->id;
 		$user['account'] = $this->normalize_string( $data->name );
 		$user['user']    = '@' . $this->normalize_string( $data->screen_name );
 		$user['img']     = apply_filters( 'rop_custom_tw_avatar', $img );
@@ -964,6 +1009,10 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 			if ( empty( $extra ) ) {
 				$extra = $server_response['code'];
 			}
+		}
+
+		if ( self::is_oauth1( $this->credentials ) && self::has_oauth1_ended() ) {
+			$msg .= ' ' . Rop_I18n::get_labels( 'accounts.tw_oauth1_ended' ) . ' ' . __( 'Reconnect it to keep sharing.', 'tweet-old-post' );
 		}
 
 		$this->logger->alert_error( sprintf( 'Error posting on X: %s | Additional info: %s', $msg, json_encode( $extra ) ) );

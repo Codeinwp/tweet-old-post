@@ -252,8 +252,14 @@ q2 -17 -1.5 -33t-13.5 -30q-16 -22 -41 -32q-17 -7 -35.5 -6.5t-35.5 7.5q-28 12 -43
             <div
               v-if="(!isFacebook && !isLinkedIn && !isGmb && !isTumblr && !isVk) || (isTumblr && !isAllowedTumblr)"
             >
-              <div
+              <p
                 v-if="isTwitter"
+                class="text-gray"
+              >
+                <i class="fa fa-info-circle" /> {{ labels.tw_api_cost }}
+              </p>
+              <div
+                v-if="hasOAuth1Fields"
                 class="form-group rop-auth-type"
               >
                 <label class="form-label">{{ labels.tw_auth_type }}</label>
@@ -450,6 +456,9 @@ export default {
       return Object.fromEntries(
         Object.entries( this.modal.data ).filter( ( [ , field ] ) => ! field.auth || field.auth === this.twitterAuth )
       );
+    },
+    hasOAuth1Fields() {
+      return this.isTwitter && Object.values( this.modal.data ).some( field => 'oauth1' === field.auth );
     },
     modalActiveClass: function () {
       return {
@@ -690,6 +699,14 @@ export default {
         this.webhooksHeaders = this.$store.state?.authenticatedServices?.[accountToEdit]?.credentials?.headers;
 
         this.showHeaders = false;
+        this.openModal();
+      } else if ( 'twitter' === serviceName ) {
+        const serviceSchema = this.$store.state.availableServices[serviceName];
+        this.twitterAuth = 'oauth2';
+        this.modal.serviceName = serviceSchema.name;
+        this.modal.description = serviceSchema.description;
+        // An account is connected again only with OAuth 2.0.
+        this.modal.data = Object.fromEntries( Object.entries( serviceSchema.credentials ).filter( ( [ , field ] ) => 'oauth2' === field.auth ) );
         this.openModal();
       }
     },

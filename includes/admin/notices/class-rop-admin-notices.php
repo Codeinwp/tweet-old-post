@@ -58,5 +58,60 @@ UPSELLHTML;
 
 	}
 
+	/**
+	 * The ID of the notice about X and OAuth 1.0a.
+	 *
+	 * A new ID from the first day of the month X stops it, so the notice comes back once.
+	 *
+	 * @return 'rop-x-oauth1-notice-dismissed'|'rop-x-oauth1-last-notice-dismissed'
+	 */
+	private function x_oauth1_notice_id() {
+		$last_month = gmdate( 'Y-m', Rop_Twitter_Service::oauth1_end() );
 
+		return gmdate( 'Y-m' ) < $last_month ? 'rop-x-oauth1-notice-dismissed' : 'rop-x-oauth1-last-notice-dismissed';
+	}
+
+	/**
+	 * Ask to reconnect the X accounts that use OAuth 1.0a.
+	 *
+	 * @return void
+	 */
+	public function x_oauth1_notice() {
+		$notice_id = $this->x_oauth1_notice_id();
+		if ( ! Rop_Admin_Notices_Helpers::rop_should_show_notice( get_current_user_id(), $notice_id ) ) {
+			return;
+		}
+
+		$messages = array();
+		$date     = date_i18n( get_option( 'date_format' ), Rop_Twitter_Service::oauth1_end() );
+		foreach ( ( new Rop_Services_Model() )->get_authenticated_services( 'twitter' ) as $service ) {
+			if ( empty( $service['available_accounts'] ) || ! Rop_Twitter_Service::is_oauth1( $service['credentials'] ) ) {
+				continue;
+			}
+			$message = Rop_Twitter_Service::has_oauth1_ended()
+				/* translators: 1: the name of an X account, 2: a date. */
+				? __( 'Your X account %1$s uses a sign-in that X turned off on %2$s. Reconnect it to keep sharing.', 'tweet-old-post' )
+				/* translators: 1: the name of an X account, 2: a date. */
+				: __( 'Your X account %1$s uses a sign-in that X turns off on %2$s. Reconnect it to keep sharing.', 'tweet-old-post' );
+			foreach ( $service['available_accounts'] as $account ) {
+				$messages[] = sprintf( $message, $account['user'], $date );
+			}
+		}
+
+		if ( ! $messages ) {
+			return;
+		}
+		$dismiss_url = wp_nonce_url( admin_url( 'admin-ajax.php?action=rop_notice_dismissed&rop_notice_id=' . $notice_id ), 'rop_notice_nonce_value', 'rop_notice_nonce' );
+		?>
+		<div class="notice notice-warning">
+			<?php foreach ( $messages as $message ) : ?>
+				<p><b>Revive Social:</b> <?php echo esc_html( $message ); ?></p>
+			<?php endforeach; ?>
+			<p>
+				<a class="button button-primary" href="<?php echo esc_url( admin_url( 'admin.php?page=TweetOldPost' ) ); ?>"><?php esc_html_e( 'Reconnect X', 'tweet-old-post' ); ?></a>
+				<a class="button" href="<?php echo esc_url( $dismiss_url ); ?>"><?php esc_html_e( 'Dismiss', 'tweet-old-post' ); ?></a>
+			</p>
+		</div>
+		<?php
+	}
 }

@@ -735,8 +735,8 @@ class Rop_Global_Settings {
 	 */
 	private static function x_credentials() {
 		$x_callback = ( new Rop_Twitter_Service() )->callback_url();
-		// ponytail: the 'auth' key picks the field set in the sign-in modal; drop the oauth1 fields after March 31, 2027.
-		return array(
+		// The 'auth' key picks the field set in the sign-in modal.
+		$oauth2 = array(
 			'client_id' => array(
 				'auth' => 'oauth2',
 				'name' => __( 'Client ID', 'tweet-old-post' ),
@@ -748,6 +748,12 @@ class Rop_Global_Settings {
 				'name' => __( 'Client Secret', 'tweet-old-post' ),
 				'description' => __( 'Enter the OAuth 2.0 Client Secret from your X app.', 'tweet-old-post' ),
 			),
+		);
+		if ( Rop_Twitter_Service::has_oauth1_ended() ) {
+			return $oauth2;
+		}
+
+		return $oauth2 + array(
 			'consumer_key' => array(
 				'auth' => 'oauth1',
 				'name' => __( 'API Key', 'tweet-old-post' ),
