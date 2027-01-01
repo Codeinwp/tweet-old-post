@@ -31,16 +31,11 @@
         </div>
       </div>
     </div>
-    <div
+    <upgrade-line
       v-if="!isPro && wpml_active_status"
-      class="columns "
-    >
-      <div class="column text-center">
-        <p class="upsell">
-          <i class="fa fa-info-circle" /> <span v-html="labels.full_wpml_support_upsell" />
-        </p>
-      </div>
-    </div>
+      place="language"
+      :feature="labels.language_title"
+    />
     <span class="divider" />
 
     <div class="columns py-2">
@@ -69,36 +64,41 @@
               {{ labels.post_content_option_excerpt }}
             </option>
             <option value="custom_field">
-              {{ labels.post_content_option_custom_field }} {{ isNewUserPro ? "(Pro)" : '' }}
+              {{ labels.post_content_option_custom_field }} {{ isNewUserPro ? "(Starter)" : '' }}
             </option>
             <option value="custom_content">
-              {{ labels.post_content_option_custom_content }} {{ !isPro ? "(Pro)" : '' }}
+              {{ labels.post_content_option_custom_content }} {{ !isPro ? "(Starter)" : '' }}
             </option>
             <option
               v-if="yoast_seo_active_status"
               value="yoast_seo_title"
               :disabled="!isPro"
             >
-              {{ labels.post_content_option_yoast_seo_title }} {{ !isPro ? "(Pro)" : '' }}
+              {{ labels.post_content_option_yoast_seo_title }} {{ !isPro ? "(Starter)" : '' }}
             </option>
             <option
               v-if="yoast_seo_active_status"
               value="yoast_seo_description"
               :disabled="!isPro"
             >
-              {{ labels.post_content_option_yoast_seo_description }} {{ !isPro ? "(Pro)" : '' }}
+              {{ labels.post_content_option_yoast_seo_description }} {{ !isPro ? "(Starter)" : '' }}
             </option>
             <option
               v-if="yoast_seo_active_status"
               value="yoast_seo_title_description"
               :disabled="!isPro"
             >
-              {{ labels.post_content_option_yoast_seo_title_description }} {{ !isPro ? "(Pro)" : '' }}
+              {{ labels.post_content_option_yoast_seo_title_description }} {{ !isPro ? "(Starter)" : '' }}
             </option>
           </select>
         </div>
       </div>
     </div>
+    <upgrade-line
+      v-if="!isPro && yoast_seo_active_status"
+      place="yoast-seo"
+      :feature="labels_upgrades.yoast_seo"
+    />
 
     <div
       v-if="post_format.post_content === 'custom_field'"
@@ -124,16 +124,11 @@
         </div>
       </div>
     </div>
-    <div
+    <upgrade-line
       v-if="isNewUserPro && (post_format.post_content === 'custom_field')"
-      class="columns "
-    >
-      <div class="column text-center">
-        <p class="upsell">
-          <i class="fa fa-info-circle" /> {{ labels.custom_meta_field_upsell }}
-        </p>
-      </div>
-    </div>
+      place="custom-meta-field"
+      :feature="labels.custom_meta_title"
+    />
 
     <span class="divider" />
 
@@ -193,6 +188,11 @@
         </label>
       </div>
     </div>
+    <upgrade-line
+      v-if="!isPro && allAccounts[account_id].service === 'twitter'"
+      place="x-premium"
+      :feature="labels.x_premium_title"
+    />
 
     <span class="divider" />
 
@@ -245,16 +245,11 @@
     </div>
 
     <!-- Upsell for Custom Content -->
-    <div
+    <upgrade-line
       v-if="is_message_custom_content_enabled && !isPro"
-      class="columns "
-    >
-      <div class="column text-center">
-        <p class="upsell">
-          <i class="fa fa-info-circle" /> {{ labels.message_custom_content_upsell }}
-        </p>
-      </div>
-    </div>
+      place="custom-content"
+      :feature="labels.post_content_option_custom_content"
+    />
 
     <!-- Additional Text Position -->
     <div
@@ -338,16 +333,11 @@
       </div>
     </div>
 
-    <div
+    <upgrade-line
       v-if="!isPro && ( postCommentAllowed && post_format.include_link )"
-      class="columns "
-    >
-      <div class="column text-center">
-        <p class="upsell">
-          <i class="fa fa-info-circle" /> {{ labels.share_link_upsell }}
-        </p>
-      </div>
-    </div>
+      place="link-in-comment"
+      :feature="labels.share_link_title"
+    />
 
     <span
       v-if="isPro && ( postCommentAllowed && post_format.include_link && post_format.share_link_in_comment )"
@@ -401,16 +391,11 @@
         </div>
       </div>
     </div>
-    <div
+    <upgrade-line
       v-if="isNewUserPro"
-      class="columns "
-    >
-      <div class="column text-center">
-        <p class="upsell">
-          <i class="fa fa-info-circle" /> {{ labels.custom_meta_upsell }}
-        </p>
-      </div>
-    </div>
+      place="custom-field"
+      :feature="labels.meta_link_title"
+    />
 
     <!-- Custom Field -->
     <div
@@ -503,16 +488,11 @@
         </div>
       </div>
     </div>
-    <div
+    <upgrade-line
       v-if="!isPro || (license_price_id === 7)"
-      class="columns "
-    >
-      <div class="column text-center">
-        <p class="upsell">
-          <i class="fa fa-info-circle" /> {{ labels.taxonomy_based_sharing_upsell }}
-        </p>
-      </div>
-    </div>
+      place="account-filters"
+      :feature="labels_upgrades.account_filters"
+    />
 
     <span class="divider" />
 
@@ -563,7 +543,7 @@
               :disabled="shortener.active !== true"
               :selected="shortener.name == post_format.short_url_service"
             >
-              {{ shortener.name }}{{ (isNewUserPro && shortener.is_free === false) || shortener.active !== true ? " (Pro)" : '' }}
+              {{ shortener.name }}{{ (isNewUserPro && shortener.is_free === false) || shortener.active !== true ? " (Starter)" : '' }}
             </option>
           </select>
         </div>
@@ -596,16 +576,11 @@
           </div>
         </div>
       </div>
-      <div
+      <upgrade-line
         v-if="isNewUserPro && (post_format.short_url_service !== 'rviv.ly' && post_format.short_url_service !== 'wp_short_url')"
-        class="columns "
-      >
-        <div class="column text-center">
-          <p class="upsell">
-            <i class="fa fa-info-circle" /> {{ labels.hashtag_field_upsell }}
-          </p>
-        </div>
-      </div>
+        place="url-shortener"
+        :feature="labels.shortner_title"
+      />
     </template>
 
 
@@ -631,13 +606,13 @@
               {{ labels.hashtags_option_common }}
             </option>
             <option value="categories-hashtags">
-              {{ labels.hashtags_option_cats }} {{ isNewUserPro ? "(Pro)" : '' }}
+              {{ labels.hashtags_option_cats }} {{ isNewUserPro ? "(Starter)" : '' }}
             </option>
             <option value="tags-hashtags">
-              {{ labels.hashtags_option_tags }} {{ isNewUserPro ? "(Pro)" : '' }}
+              {{ labels.hashtags_option_tags }} {{ isNewUserPro ? "(Starter)" : '' }}
             </option>
             <option value="custom-hashtags">
-              {{ labels.hashtags_option_field }} {{ isNewUserPro ? "(Pro)" : '' }}
+              {{ labels.hashtags_option_field }} {{ isNewUserPro ? "(Starter)" : '' }}
             </option>
           </select>
         </div>
@@ -740,16 +715,11 @@
         </div>
       </div>
     </div>
-    <div
+    <upgrade-line
       v-if="isNewUserPro && (post_format.hashtags !== 'no-hashtags' && post_format.hashtags !== 'common-hashtags')"
-      class="columns "
-    >
-      <div class="column text-center">
-        <p class="upsell">
-          <i class="fa fa-info-circle" /> {{ labels.hashtag_field_upsell }}
-        </p>
-      </div>
-    </div>
+      place="hashtags"
+      :feature="labels.hashtags_title"
+    />
 
     <span class="divider" />
 
@@ -826,16 +796,11 @@
       </div>
     </div>
 
-    <div
+    <upgrade-line
       v-if="!isPro"
-      class="columns "
-    >
-      <div class="column text-center">
-        <p class="upsell">
-          <i class="fa fa-info-circle" /> {{ labels.image_upsell }}
-        </p>
-      </div>
-    </div>
+      place="image-post"
+      :feature="labels.image_title"
+    />
     <span class="divider" />
     <!-- Google Analytics -->
     <div
@@ -883,22 +848,18 @@
         </div>
       </div>
     </div>
-    <div
+    <upgrade-line
       v-if="!isPro"
-      class="columns "
-    >
-      <div class="column text-center">
-        <p class="upsell">
-          <i class="fa fa-info-circle" /> {{ labels.custom_utm_upsell }}
-        </p>
-      </div>
-    </div>
+      place="utm"
+      :feature="labels_upgrades.utm"
+    />
     <span class="divider" />
   </div>
 </template>
 
 <script>
     import MultipleSelect from './reusables/multiple-select.vue'
+    import UpgradeLine from './reusables/upgrade-line.vue'
 
     export default {
         name: "PostFormat",
@@ -915,13 +876,15 @@
             }
         },
         components: {
-            MultipleSelect
+            MultipleSelect,
+            UpgradeLine
         },
         props: ['account_id', 'license'],
         data: function () {
             return {
                 labels: this.$store.state.labels.post_format,
                 labels_settings: this.$store.state.labels.settings,
+                labels_upgrades: this.$store.state.labels.upgrades,
                 labels_generic: this.$store.state.labels.generic,
                 upsell_link: ropApiSettings.upsell_link,
                 wpml_active_status: ropApiSettings.rop_get_wpml_active_status,

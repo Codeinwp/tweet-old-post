@@ -73,10 +73,11 @@
           class="fa fa-trash"
         />
       </div>
-      <a
-        href="https://revive.social/plugins/revive-old-post/?utm_source=wpadmin&utm_medium=accounts&utm_campaign=more-accounts"
-        target="_blank"
-      ><p v-if="informFbProProducts">{{ all_labels.generic.only_pro_suffix }}</p></a>
+      <upgrade-line
+        v-if="informFbProProducts"
+        :place="isInstagram ? 'network-instagram' : 'facebook-groups'"
+        :feature="isInstagram ? 'Instagram' : all_labels.upgrades.facebook_groups"
+      />
     </div>
   </div>
 </template>
@@ -84,10 +85,13 @@
 <script>
 
 	import Vue from 'vue'
+	import UpgradeLine from './reusables/upgrade-line.vue'
 
 	export default {
 		name: 'ServiceUserTile',
-		components: {},
+		components: {
+			UpgradeLine
+		},
 		props: ['account_data', 'account_id'],
 		data: function () {
 			return {
@@ -101,8 +105,11 @@
 			}
 		},
 		computed: {
+			isInstagram() {
+				return this.account_data.account_type === 'instagram_account';
+			},
 			/**
-			 * Inform the user that Instagram and Facebook Groups are available in Pro version
+			 * Whether the current plan does not include this Instagram account or Facebook group.
 			 * @returns {boolean}
 			 */
 			informFbProProducts: function(){
@@ -119,6 +126,7 @@
 					}
 				}
 
+				return false;
 			},
 			/**
 			 * Check if the account is allowed to be activate.

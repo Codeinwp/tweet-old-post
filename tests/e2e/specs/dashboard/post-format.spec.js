@@ -20,7 +20,7 @@ test.describe('Post Format', () => {
 		);
 		await expect(
 			shareContent.locator('option[value="custom_content"]')
-		).toHaveText('Custom Content (Pro)');
+		).toHaveText('Custom Content (Starter)');
 
 		await expect(shareContent).toHaveValue('post_title');
 		await expect(
@@ -46,7 +46,7 @@ test.describe('Post Format', () => {
 
 		// Free plan: Custom Content is a Pro feature, so the upsell is shown.
 		await expect(
-			page.getByText(/Custom Content feature is available in the Pro version/)
+			page.getByText(/Custom Content: included from the Starter plan/)
 		).toBeVisible();
 	});
 });

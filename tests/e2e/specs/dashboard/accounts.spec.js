@@ -29,7 +29,7 @@ test.describe( 'Accounts', () => {
         await expect( page.getByRole('button', { name: 'Twitter' }) ).toBeVisible();
         await expect( page.getByRole('button', { name: 'LinkedIn' }) ).toBeVisible();
         await expect( page.getByRole('button', { name: 'Tumblr' }) ).toBeVisible();
-        await expect( page.getByRole('button', { name: 'GMB' }) ).toBeVisible();
+        await expect( page.getByRole('button', { name: 'Google My Business' }) ).toBeVisible();
         await expect( page.getByRole('button', { name: 'Vk' }) ).toBeVisible();
         await expect( page.getByRole('button', { name: 'Webhook' }) ).toBeVisible();
 	} );

@@ -22,16 +22,12 @@
       </div>
 
       <div v-else-if="start_status && queueCount > 0 ">
-        <div
+        <upgrade-line
           v-if="! is_business_and_higher"
-          class="columns py-2"
-        >
-          <div class="column text-center">
-            <p class="upsell">
-              <i class="fa fa-lock" /> <span v-html="labels.business_or_higher_only" />
-            </p>
-          </div>
-        </div>
+          class="py-2"
+          place="queue"
+          :feature="$store.state.labels.upgrades.queue_editing"
+        />
 
         <!-- When sharing is started but we  have the business plan. -->
         <div class="d-inline-block mt-2 column col-8">
@@ -96,11 +92,13 @@
 
 <script>
 	import QueueCard from './reusables/queue-card.vue'
+	import UpgradeLine from './reusables/upgrade-line.vue'
 
 	export default {
 		name: 'QueueView',
 		components: {
-			QueueCard
+			QueueCard,
+			UpgradeLine
 		},
 		data: function () {
 			return {

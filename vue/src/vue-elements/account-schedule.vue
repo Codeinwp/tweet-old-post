@@ -130,16 +130,12 @@
     </div>
 
     <!-- Upsell -->
-    <div
+    <upgrade-line
       v-if="license < 2 || license === 7"
-      class="columns py-2"
-    >
-      <div class="column text-center">
-        <p class="upsell">
-          <i class="fa fa-lock" /> {{ labels.schedule_upsell }}
-        </p>
-      </div>
-    </div>
+      class="py-2"
+      place="custom-schedule"
+      :feature="labels.menu_item"
+    />
     <span class="divider" />
   </div>
 </template>
@@ -148,6 +144,7 @@
 	import ButtonCheckbox from './reusables/button-checkbox.vue'
 	import VueTimepicker from 'vue2-timepicker'
 	import CounterInput from './reusables/counter-input.vue'
+	import UpgradeLine from './reusables/upgrade-line.vue'
 	import moment from 'moment'
 
 	export default {
@@ -155,7 +152,8 @@
 		components: {
 			ButtonCheckbox,
 			CounterInput,
-			VueTimepicker
+			VueTimepicker,
+			UpgradeLine
 		},
 		props: ['account_id', 'license'],
 		data: function () {

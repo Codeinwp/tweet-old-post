@@ -79,16 +79,12 @@
             <span>{{ labels.activate_license }}</span>
           </div>
         </div>
-        <div
+        <upgrade-line
           v-if="hasActiveAccountsLimitation"
-          class="columns my-2"
-        >
-          <div class="column col-12">
-            <p class="upsell">
-              <i class="fa fa-info-circle " /> <span v-html="labels.upsell_accounts" />
-            </p>
-          </div>
-        </div>
+          class="my-2"
+          place="accounts"
+          :feature="$store.state.labels.upgrades.more_accounts"
+        />
         <div class="column col-12 text-right">
           <button
             class="btn btn-secondary"
@@ -116,6 +112,7 @@
     import AddAccountTile from './reusables/add-account-tile.vue'
     import vue_spinner from './reusables/vue-spinner.vue'
     import WebhookAccountModal from './reusables/webhook-account-modal.vue'
+    import UpgradeLine from './reusables/upgrade-line.vue'
 
     export default {
         name: 'AccountView',
@@ -132,6 +129,7 @@
             ServiceUserTile,
             AddAccountTile,
             WebhookAccountModal,
+            UpgradeLine,
             'vue_spinner': vue_spinner
         },
         data: function () {

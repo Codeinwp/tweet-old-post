@@ -28,16 +28,12 @@
       </div>
 
       <span class="divider" />
-      <div
+      <upgrade-line
         v-if="!isPro"
-        class="columns py-2"
-      >
-        <div class="column text-center">
-          <p class="upsell">
-            <i class="fa fa-lock" /> {{ labels.post_types_upsell }}
-          </p>
-        </div>
-      </div>
+        class="py-2"
+        place="exclude-page-post-types"
+        :feature="labels.post_types_title"
+      />
       <div class="columns py-2">
         <div class="column col-12 col-sm-12 vertical-align">
           <b>{{ labels.taxonomies_title }}</b>
@@ -107,10 +103,10 @@
             </label>
           </div>
 
-          <p
+          <upgrade-line
             v-if="apply_limit_exclude"
-            class="text-primary rop-post-type-badge"
-            v-html="labels.post_types_exclude_limit"
+            place="exclude-posts"
+            :feature="$store.state.labels.upgrades.more_excluded_posts"
           />
         </div>
         <div
@@ -156,10 +152,9 @@
                           <span v-html=" ( post.selected ? labels.include_single_post : labels.exclude_single_post) " />
                         </button>
                       </div>
-                      <div
-                        slot="tooltip"
-                        v-html="labels.post_types_exclude_limit_tooltip"
-                      />
+                      <div slot="tooltip">
+                        {{ excludeLimitText }}
+                      </div>
                     </tooltip>
                   </template>
                 </td>
@@ -197,6 +192,8 @@
 <script>
 	import MultipleSelect from './reusables/multiple-select.vue'
 	import UpsellSidebar from './upsell-sidebar.vue'
+	import UpgradeLine from './reusables/upgrade-line.vue'
+	import { getUpgradeText } from '../models/rop_upgrades.js'
 	import Tooltip from './reusables/popover.vue'
 
 	import Vue from 'vue'
@@ -206,7 +203,7 @@
 	export default {
 		name: 'ExcludePostsPage',
 		components: {
-			MultipleSelect, UpsellSidebar, Tooltip
+			MultipleSelect, UpsellSidebar, Tooltip, UpgradeLine
 		},
 		data: function () {
 			return {
@@ -216,7 +213,7 @@
 				paged: 1,
 				has_pages: true,
 				labels: this.$store.state.labels.settings,
-				upsell_link: ropApiSettings.upsell_link,
+				excludeLimitText: getUpgradeText( 'exclude-posts', this.$store.state.labels.upgrades.more_excluded_posts ),
 				is_loading: false,
 				is_loading_single: false,
 				is_taxonomy_message: false,
@@ -291,7 +288,6 @@
 			},
 			excludeSinglePost( post_id, state ) {
 				if ( false === state && this.apply_limit_exclude ) {
-					//alert( this.$store.state.labels.settings.post_types_exclude_limit );
 					return false;
 				}
 

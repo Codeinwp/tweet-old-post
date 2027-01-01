@@ -1,6 +1,4 @@
-import { Button } from '@wordpress/components';
-
-import { getUtmLink } from '../utils';
+import UpgradeText from '../UpgradeText';
 
 const Upsell = () => (
 	<div
@@ -28,7 +26,10 @@ const Upsell = () => (
 				color: '#555',
 			}}
 		>
-			{ropApiSettings.labels.post_editor.upsell.subtitle}
+			<UpgradeText
+				place="share-variations"
+				feature={ropApiSettings.labels.upgrades.share_variations}
+			/>
 		</p>
 		<ul
 			style={{
@@ -42,18 +43,6 @@ const Upsell = () => (
 			<li>{ropApiSettings.labels.post_editor.upsell.line_two}</li>
 			<li>{ropApiSettings.labels.post_editor.upsell.line_three}</li>
 		</ul>
-		<Button
-			variant="primary"
-			href={getUtmLink({
-				link: ropApiSettings.upsell_link,
-				source: 'post-editor',
-				medium: 'sidebar',
-				campaign: 'variations',
-			})}
-			target="_blank"
-		>
-			{ropApiSettings.labels.post_editor.upsell.cta}
-		</Button>
 	</div>
 );
 

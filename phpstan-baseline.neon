@@ -159,7 +159,7 @@ parameters:
 		-
 			message: '#^Cannot access offset ''service'' on array\{id\: mixed, service\: mixed, credentials\: mixed, access_token\?\: mixed, user\: mixed, is_company\: mixed, account_type\: mixed, \.\.\.\}\|false\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
-			count: 7
+			count: 6
 			path: includes/admin/class-rop-admin.php
 
 		-
@@ -219,7 +219,7 @@ parameters:
 		-
 			message: '#^Parameter \#2 \$args of method Rop_Services_Abstract\:\:share\(\) expects array\{\}\|array\{id\: mixed, service\: mixed, credentials\: mixed, access_token\?\: mixed, user\: mixed, is_company\: mixed, account_type\: mixed, \.\.\.\}, array\{id\: mixed, service\: mixed, credentials\: mixed, access_token\?\: mixed, user\: mixed, is_company\: mixed, account_type\: mixed, \.\.\.\}\|false given\.$#'
 			identifier: argument.type
-			count: 2
+			count: 1
 			path: includes/admin/class-rop-admin.php
 
 		-
