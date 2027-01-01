@@ -64,8 +64,14 @@ class Test_Rop_X_OAuth1_End extends WP_UnitTestCase {
 
 	public function test_the_date_can_move_and_a_broken_one_is_ignored() {
 		$this->assertSame( '2027-03-31 00:00', gmdate( 'Y-m-d H:i', Rop_Twitter_Service::oauth1_end() ) );
-		add_filter( 'rop_x_oauth1_end_date', function () { return 'never'; } );
-		$this->assertSame( '2027-03-31 00:00', gmdate( 'Y-m-d H:i', Rop_Twitter_Service::oauth1_end() ) );
+		foreach ( array( 'never', '', null, '2027-02-31', '+1 day' ) as $broken ) {
+			$answer = function () use ( $broken ) {
+				return $broken;
+			};
+			add_filter( 'rop_x_oauth1_end_date', $answer );
+			$this->assertSame( '2027-03-31 00:00', gmdate( 'Y-m-d H:i', Rop_Twitter_Service::oauth1_end() ) );
+			remove_filter( 'rop_x_oauth1_end_date', $answer );
+		}
 		$this->end_on( '2030-06-01' );
 		$this->assertSame( '2030-06-01 00:00', gmdate( 'Y-m-d H:i', Rop_Twitter_Service::oauth1_end() ) );
 	}
@@ -90,19 +96,42 @@ class Test_Rop_X_OAuth1_End extends WP_UnitTestCase {
 		$this->assertSame( '', $this->notice(), 'No X account.' );
 		$this->connect( $credentials );
 		$this->assertSame( $shown, false !== strpos( $this->notice(), 'Your X account @example uses a sign-in that X turns off on' ) );
+		$this->end_on( 'today' );
+		$this->assertSame( $shown, false !== strpos( $this->notice(), 'uses a sign-in that X turned off on' ) );
 	}
 
 	public function test_the_notice_is_for_administrators() {
 		$this->connect( self::OAUTH1 );
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'editor' ) ) );
 		$this->assertSame( '', $this->notice() );
+
+		// Managed hosts take the right to install plugins away from administrators.
+		wp_set_current_user( 1 );
+		add_filter(
+			'user_has_cap',
+			function ( $caps ) {
+				return array_merge( $caps, array( 'install_plugins' => false ) );
+			}
+		);
+		$this->assertStringContainsString( '@example', $this->notice() );
 	}
 
 	public function test_a_dismissed_notice_comes_back_once_in_the_last_month() {
 		$this->connect( self::OAUTH1 );
 		$dismiss = function () {
-			preg_match( '/rop_notice_id=([\w-]+)/', $this->notice(), $id );
-			add_user_meta( 1, $id[1], 'true', true );
+			preg_match( '/href="([^"]+admin-ajax[^"]+)"/', $this->notice(), $link );
+			parse_str( (string) wp_parse_url( html_entity_decode( $link[1] ), PHP_URL_QUERY ), $_REQUEST );
+			$stop = function () {
+				throw new Exception( 'redirect' );
+			};
+			add_filter( 'wp_redirect', $stop );
+			try {
+				Rop_Admin_Notices_Helpers::rop_notice_dismissed();
+			} catch ( Exception $e ) {
+				$this->assertSame( 'redirect', $e->getMessage() );
+			}
+			remove_filter( 'wp_redirect', $stop );
+			$_REQUEST = array();
 		};
 
 		$this->end_on( '+3 months' );
@@ -110,9 +139,11 @@ class Test_Rop_X_OAuth1_End extends WP_UnitTestCase {
 		$dismiss();
 		$this->assertSame( '', $this->notice() );
 
-		$this->end_on( 'today' );
-		$this->assertStringContainsString( 'turned off on', $this->notice() );
+		$this->end_on( 'last day of this month' );
+		$this->assertStringContainsString( '@example', $this->notice() );
 		$dismiss();
+		$this->assertSame( '', $this->notice() );
+		$this->end_on( 'today' );
 		$this->assertSame( '', $this->notice() );
 		$this->end_on( '-2 months' );
 		$this->assertSame( '', $this->notice() );
@@ -205,5 +236,31 @@ class Test_Rop_X_OAuth1_End extends WP_UnitTestCase {
 		$logs = wp_json_encode( $log->get_logs() );
 		$this->assertStringContainsString( 'Error posting on X', $logs );
 		$this->assertSame( $asks, false !== strpos( $logs, 'Reconnect it to keep sharing.' ) );
+	}
+
+	/**
+	 * X refuses a video before the plugin gets an answer: the library throws.
+	 *
+	 * @testWith ["today", 1]
+	 *           ["+1 day", 0]
+	 */
+	public function test_a_refused_video_asks_to_reconnect_after_the_end( $end, $asks ) {
+		$this->end_on( $end );
+		$log = new Rop_Logger();
+		$log->clear_user_logs();
+		$api = $this->createMock( Rop_Vendor\TwitterOAuth\TwitterOAuth::class );
+		$api->method( 'upload' )->willThrowException( new Exception( 'refused' ) );
+		$x = new Rop_Twitter_Service();
+		$x->set_credentials( self::OAUTH1 );
+		$upload = new ReflectionMethod( $x, 'twitter_media_post' );
+		$upload->setAccessible( true );
+
+		try {
+			$upload->invoke( $x, array( 'post_image' => home_url( '/clip.mp4' ), 'mimetype' => array( 'type' => 'video/mp4' ) ), $api );
+			$this->fail( 'The error must still stop the share.' );
+		} catch ( Exception $e ) {
+			$this->assertSame( 'refused', $e->getMessage() );
+		}
+		$this->assertSame( $asks, substr_count( wp_json_encode( $log->get_logs() ), 'Reconnect it to keep sharing.' ) );
 	}
 }

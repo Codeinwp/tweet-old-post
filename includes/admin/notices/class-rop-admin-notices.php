@@ -61,14 +61,17 @@ UPSELLHTML;
 	/**
 	 * The ID of the notice about X and OAuth 1.0a.
 	 *
-	 * A new ID from the first day of the month X stops it, so the notice comes back once.
+	 * A new ID from the first day of the month X stops it, so the notice comes back once. In a network each site has
+	 * its own ID, because dismissing is stored for the user and not for the site.
 	 *
-	 * @return 'rop-x-oauth1-notice-dismissed'|'rop-x-oauth1-last-notice-dismissed'
+	 * @return non-falsy-string
 	 */
 	private function x_oauth1_notice_id() {
 		$last_month = gmdate( 'Y-m', Rop_Twitter_Service::oauth1_end() );
 
-		return gmdate( 'Y-m' ) < $last_month ? 'rop-x-oauth1-notice-dismissed' : 'rop-x-oauth1-last-notice-dismissed';
+		$notice_id  = gmdate( 'Y-m' ) < $last_month ? 'rop-x-oauth1-notice-dismissed' : 'rop-x-oauth1-last-notice-dismissed';
+
+		return is_multisite() ? $notice_id . '-' . get_current_blog_id() : $notice_id;
 	}
 
 	/**
@@ -78,7 +81,8 @@ UPSELLHTML;
 	 */
 	public function x_oauth1_notice() {
 		$notice_id = $this->x_oauth1_notice_id();
-		if ( ! Rop_Admin_Notices_Helpers::rop_should_show_notice( get_current_user_id(), $notice_id ) ) {
+		// The same right as the dashboard, where the account is reconnected.
+		if ( ! current_user_can( 'manage_options' ) || get_user_meta( get_current_user_id(), $notice_id ) ) {
 			return;
 		}
 

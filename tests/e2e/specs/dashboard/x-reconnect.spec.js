@@ -59,6 +59,24 @@ test.describe( 'X accounts on OAuth 1.0a', () => {
 		await expect.poll( () => sent ).toEqual( { service: 'twitter', credentials: { client_id: 'client', client_secret: 'secret' } } );
 	} );
 
+	test( 'Reconnect waits until the sign-in fields are loaded', async ( { page, admin } ) => {
+		let release;
+		const held = new Promise( ( resolve ) => ( release = resolve ) );
+		await page.route(
+			( url ) => url.searchParams.get( 'req' ) === 'get_available_services',
+			async ( route ) => {
+				await held;
+				await route.continue();
+			}
+		);
+		await openAccounts( page, admin, { oauth_token: 't' } );
+		const button = page.getByRole( 'button', { name: 'Reconnect' } );
+		await expect( button ).toBeDisabled();
+		release();
+		await button.click();
+		await expect( page.locator( '.rop-credentials-modal.active' ).getByPlaceholder( 'Client ID' ) ).toBeVisible();
+	} );
+
 	test( 'the dialog can be closed and opened again', async ( { page, admin } ) => {
 		await openAccounts( page, admin, { oauth_token: 't' } );
 		const modal = page.locator( '.rop-credentials-modal.active' );

@@ -75,9 +75,11 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 		 *
 		 * @param string $date The date, as Y-m-d.
 		 */
-		$end = strtotime( apply_filters( 'rop_x_oauth1_end_date', self::OAUTH1_END_DATE ) . ' UTC' );
+		$date = (string) apply_filters( 'rop_x_oauth1_end_date', self::OAUTH1_END_DATE );
+		$end  = (int) strtotime( $date . ' UTC' );
 
-		return false === $end ? (int) strtotime( self::OAUTH1_END_DATE . ' UTC' ) : $end;
+		// Also ignores a day that does not exist, such as February 31.
+		return gmdate( 'Y-m-d', $end ) === $date ? $end : (int) strtotime( self::OAUTH1_END_DATE . ' UTC' );
 	}
 
 	/**
@@ -100,6 +102,24 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 	 */
 	public static function is_oauth1( $credentials ) {
 		return empty( $credentials['auth_type'] ) && empty( $credentials['rop_auth_token'] );
+	}
+
+	/**
+	 * Whether the account of this share uses OAuth 1.0a after X has stopped it.
+	 *
+	 * @return bool
+	 */
+	private function needs_reconnect() {
+		return self::is_oauth1( $this->credentials ) && self::has_oauth1_ended();
+	}
+
+	/**
+	 * The text that asks to reconnect the account after X has stopped OAuth 1.0a.
+	 *
+	 * @return string
+	 */
+	private function reconnect_message() {
+		return Rop_I18n::get_labels( 'accounts.tw_oauth1_ended' ) . ' ' . __( 'Reconnect it to keep sharing.', 'tweet-old-post' );
 	}
 
 	/**
@@ -628,6 +648,7 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 	 * @param object         $api Instance of twitter api wrapper.
 	 *
 	 * @return array{}|array{text: string, media?: array{media_ids: non-empty-list<string>}} Empty when a GIF or video upload fails.
+	 * @throws Exception When X refuses the first request of a video or GIF.
 	 */
 	private function twitter_media_post( $post_details, $api ) {
 
@@ -700,7 +721,15 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 			$api->setTimeouts( 10, 60 );
 			$api->setApiVersion( '2' );
 		}
-		$media_response = $api->upload( 'media/upload', $upload_args, $options );
+		try {
+			$media_response = $api->upload( 'media/upload', $upload_args, $options );
+		} catch ( Exception $exception ) {
+			// The library throws when X refuses the first request of a video or GIF.
+			if ( $this->needs_reconnect() ) {
+				$this->logger->alert_error( $this->reconnect_message() );
+			}
+			throw $exception;
+		}
 
 		/** Delete this image if it was an external one downloaded temporarily. */
 		if ( strpos( $media_path, ROP_TEMP_IMAGES ) !== false ) {
@@ -1011,8 +1040,8 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 			}
 		}
 
-		if ( self::is_oauth1( $this->credentials ) && self::has_oauth1_ended() ) {
-			$msg .= ' ' . Rop_I18n::get_labels( 'accounts.tw_oauth1_ended' ) . ' ' . __( 'Reconnect it to keep sharing.', 'tweet-old-post' );
+		if ( $this->needs_reconnect() ) {
+			$msg .= ' ' . $this->reconnect_message();
 		}
 
 		$this->logger->alert_error( sprintf( 'Error posting on X: %s | Additional info: %s', $msg, json_encode( $extra ) ) );

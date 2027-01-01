@@ -51,6 +51,7 @@
         v-if="usesOAuth1"
         type="button"
         class="btn btn-primary btn-sm mr-2"
+        :disabled="! $store.state.availableServices.twitter"
         @click="openEditPopup()"
       >
         {{ account_labels.reconnect }}
