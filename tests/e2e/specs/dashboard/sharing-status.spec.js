@@ -2,10 +2,33 @@ import { test, expect } from '../../fixtures';
 import { tryCloseTourModal } from '../../utils';
 
 test.describe('Sharing status', () => {
+	/**
+	 * Send a request to the plugin API.
+	 *
+	 * @param {import('@wordpress/e2e-test-utils-playwright').RequestUtils} requestUtils Request utils.
+	 * @param {string} req The API method.
+	 * @param {Object} data The request data.
+	 * @return {Promise<Object>}
+	 */
+	const callApi = (requestUtils, req, data) =>
+		requestUtils.rest({
+			method: 'POST',
+			path: '/tweet-old-post/v8/api',
+			params: { req },
+			data,
+		});
+
 	test.beforeEach(async ({ ropUtils, requestUtils }) => {
 		await requestUtils.deleteAllPosts();
 		await ropUtils.reset();
 		await ropUtils.seedAccount();
+		// Earlier specs can leave errors in the log, which replace the status, and the first test changes the age.
+		await callApi(requestUtils, 'get_log', { force: true });
+		await callApi(requestUtils, 'save_general_settings', {
+			minimum_post_age: 30,
+			selected_post_types: [{ name: 'Posts', value: 'post', selected: true }],
+			tracking: false,
+		});
 	});
 
 	/**
