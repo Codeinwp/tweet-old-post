@@ -64,7 +64,7 @@ test.describe( 'Sharing Queue groups', () => {
 				if ( req === 'get_active_accounts' ) {
 					const response = await route.fetch();
 					const json = await response.json();
-					Object.assign( json.data, { page: { service: 'facebook', user: 'Demo Page' }, insta: { service: 'facebook', user: 'demo.site' } } );
+					Object.assign( json.data, { page: { service: 'facebook', user: 'Demo Page' }, insta: { service: 'facebook', user: 'demo.site' }, long: { service: 'facebook', user: 'The Very Long Name Of A Page With_A_Word_That_Does_Not_End_Anywhere_Soon' } } );
 					return route.fulfill( { response, json } );
 				}
 				if ( req === 'get_authenticated_services' ) {
@@ -73,7 +73,14 @@ test.describe( 'Sharing Queue groups', () => {
 					json.data.facebook_1 = { service: 'facebook', available_accounts: { insta: { service: 'facebook', account_type: 'instagram_account', user: 'demo.site', account: 'demo.site' } } };
 					return route.fulfill( { response, json } );
 				}
-				if ( req.endsWith( '_queue_event' ) ) {
+				if ( req === 'update_queue_event' ) {
+					const change = route.request().postDataJSON();
+					changes.push( { req, ...change } );
+					await new Promise( ( resolve ) => setTimeout( resolve, 500 ) );
+					queue = queue.map( ( item ) => item.post_id === change.post_id && item.post_data.account_id === change.account_id
+						? { ...item, post_data: { ...item.post_data, content: { ...item.post_data.content, content: change.custom_data.text } } }
+						: item );
+				} else if ( req.endsWith( '_queue_event' ) ) {
 					changes.push( { req, ...route.request().postDataJSON() } );
 					queue = queue.filter( ( { post_id: id, post_data: data } ) => id !== changes.at( -1 ).post_id || data.account_id !== changes.at( -1 ).account_id );
 				} else if ( req !== 'get_queue' ) {
@@ -134,6 +141,53 @@ test.describe( 'Sharing Queue groups', () => {
 		} );
 	}
 
+	const edit = async ( page, line, text ) => {
+		await menuOf( line ).click();
+		await line.getByRole( 'button', { name: 'Edit this share' } ).click();
+		await line.getByLabel( 'Content' ).fill( text );
+	};
+	const saved = ( page ) => page.waitForResponse( ( response ) => response.url().includes( 'req=update_queue_event' ) );
+
+	test( 'saving changes only the chosen account, and leaves the editor beside it alone', async ( { page, admin } ) => {
+		const changes = await openQueue( page, admin, [ entry( 0, 1 ), entry( 0, 1, 'page' ), entry( 0, 2, 'insta' ) ] );
+		const lines = page.locator( '.rop-queue-line' );
+		await edit( page, lines.first(), 'New text' );
+		const response = saved( page );
+		await lines.first().getByRole( 'button', { name: 'Save' } ).click();
+		await edit( page, lines.nth( 2 ), 'My draft' );
+		await response;
+
+		await expect( lines.first().locator( '.rop-queue-content' ) ).toContainText( 'New text' );
+		await expect( lines.nth( 1 ).locator( '.rop-queue-content' ) ).toContainText( 'Post 1' );
+		await expect( lines.nth( 2 ).getByLabel( 'Content' ) ).toBeFocused();
+		await expect( lines.nth( 2 ).getByLabel( 'Content' ) ).toHaveValue( 'My draft' );
+		expect( changes ).toEqual( [ { req: 'update_queue_event', account_id: accountId, post_id: 1, custom_data: { text: 'New text' } } ] );
+	} );
+
+	test( 'an editor that is canceled while it is saved stays closed, and a new draft stays open', async ( { page, admin } ) => {
+		const errors = [];
+		page.on( 'pageerror', ( error ) => errors.push( error.message ) );
+		await openQueue( page, admin, [ entry( 0, 1 ) ] );
+		const line = page.locator( '.rop-queue-line' );
+		for ( const isOpenedAgain of [ false, true ] ) {
+			await edit( page, line, 'Saved ' + isOpenedAgain );
+			const response = saved( page );
+			await line.getByRole( 'button', { name: 'Save' } ).click();
+			await line.getByRole( 'button', { name: 'Cancel' } ).click();
+			if ( isOpenedAgain ) {
+				await edit( page, line, 'Second draft' );
+			}
+			await response;
+			await expect( line.locator( '.fa-spinner' ) ).toHaveCount( 0 );
+			if ( isOpenedAgain ) {
+				await expect( line.getByLabel( 'Content' ) ).toHaveValue( 'Second draft' );
+			} else {
+				await expect( line.locator( '.rop-queue-content' ) ).toContainText( 'Saved false' );
+			}
+		}
+		expect( errors ).toEqual( [] );
+	} );
+
 	test( 'the menu works with the keyboard and closes by itself', async ( { page, admin } ) => {
 		await openQueue( page, admin, [ entry( 0, 1, '', { post_url: 'https://example.com/post', short_url_service: 'rviv.ly' } ), entry( 0, 2, 'page' ) ] );
 		const line = page.locator( '.rop-queue-line' ).first();
@@ -166,12 +220,22 @@ test.describe( 'Sharing Queue groups', () => {
 		const line = page.locator( '.rop-queue-line' ).first();
 		const height = async () => ( await line.locator( '.rop-queue-content' ).boundingBox() ).height;
 		const short = await height();
+		const lineHeight = await line.locator( '.rop-queue-content' ).evaluate( ( text ) => parseFloat( window.getComputedStyle( text ).lineHeight ) );
+		expect( Math.round( short / lineHeight ) ).toBe( 2 );
 		await line.getByRole( 'button', { name: 'Show all' } ).click();
 		await expect( line.getByRole( 'button', { name: 'Show less' } ) ).toBeVisible();
 		expect( await height() ).toBeGreaterThan( short * 2 );
 		await line.getByRole( 'button', { name: 'Show less' } ).click();
 		expect( await height() ).toBe( short );
 		await expect( page.getByRole( 'button', { name: 'Show all' } ) ).toHaveCount( 1 );
+	} );
+
+	test( 'a text that gets less room offers "Show all", also when the window stays the same', async ( { page, admin } ) => {
+		await openQueue( page, admin, [ entry( 0, 1, '', { content: 'Some words for this. '.repeat( 5 ) } ) ] );
+		const showAll = page.getByRole( 'button', { name: 'Show all' } );
+		await expect( showAll ).toHaveCount( 0 );
+		await page.locator( '#rop_core' ).evaluate( ( dashboard ) => ( dashboard.style.width = '500px' ) );
+		await expect( showAll ).toBeVisible();
 	} );
 
 	test( 'a plan without queue editing keeps the actions locked', async ( { page, admin } ) => {
@@ -184,17 +248,20 @@ test.describe( 'Sharing Queue groups', () => {
 		await expect( line.getByRole( 'link', { name: 'Open post in the editor' } ) ).toBeVisible();
 	} );
 
-	test( 'fits a narrow screen', async ( { page, admin } ) => {
-		await page.setViewportSize( { width: 390, height: 800 } );
-		await openQueue( page, admin, [ entry( 0, 1, '', { content: 'x'.repeat( 300 ) } ), entry( 0, 2, 'insta' ) ] );
-		for ( const line of await page.locator( '.rop-queue-line' ).all() ) {
-			await menuOf( line ).click();
-			for ( const part of [ line, line.getByRole( 'list' ) ] ) {
-				const box = await part.boundingBox();
-				expect( box.x ).toBeGreaterThanOrEqual( 0 );
-				expect( box.x + box.width ).toBeLessThanOrEqual( 390 );
+	test.describe( 'on a phone', () => {
+		test.use( { hasTouch: true, viewport: { width: 390, height: 800 } } );
+
+		test( 'fits a narrow screen', async ( { page, admin } ) => {
+			await openQueue( page, admin, [ entry( 0, 1, '', { content: 'x'.repeat( 300 ) } ), entry( 0, 2, 'long' ) ] );
+			for ( const line of await page.locator( '.rop-queue-line' ).all() ) {
+				await menuOf( line ).tap();
+				for ( const part of [ line, line.getByRole( 'list' ) ] ) {
+					const box = await part.boundingBox();
+					expect( box.x ).toBeGreaterThanOrEqual( 0 );
+					expect( box.x + box.width ).toBeLessThanOrEqual( 390 );
+				}
+				await page.keyboard.press( 'Escape' );
 			}
-			await page.keyboard.press( 'Escape' );
-		}
+		} );
 	} );
 } );

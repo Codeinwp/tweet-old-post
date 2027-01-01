@@ -141,6 +141,7 @@
 
     <div
       v-else
+      ref="editor"
       class="form-group rop-queue-editor"
       role="group"
       :aria-label="labelFor( labels.edit_share_for )"
@@ -214,7 +215,7 @@
       <button
         type="button"
         class="btn btn-sm btn-secondary"
-        @click="cancelChanges"
+        @click="closeEditor"
       >
         {{ labels.cancel_edit }}
       </button>
@@ -297,15 +298,16 @@
 			}
 		},
 		mounted: function () {
-			this.measureText();
-			window.addEventListener('resize', this.measureText);
+			// Also when only the WordPress menu or a neighbour changes its width.
+			this.resizeObserver = new ResizeObserver(() => this.measureText());
+			this.resizeObserver.observe(this.$el);
 		},
 		updated: function () {
 			this.measureText();
 		},
 		beforeDestroy: function () {
 			document.removeEventListener('click', this.clickOutside);
-			window.removeEventListener('resize', this.measureText);
+			this.resizeObserver.disconnect();
 		},
 		methods: {
 			/**
@@ -354,7 +356,7 @@
 			},
 			openEditor: function () {
 				this.closeMenu();
-				this.toggleEditState();
+				this.edit = true;
 				this.$nextTick(() => this.$refs.caption.focus());
 			},
 			skipPost: function (account, post_id) {
@@ -391,9 +393,6 @@
 					this.$log.error('Got nothing from server. Prompt user to check internet connection and try again', error)
 				})
 			},
-			toggleEditState: function () {
-				this.edit = !this.edit;
-			},
 			checkCount: function (evt) {
 				this.post_edit.text = ''
 				if (this.post_edit.text !== evt.srcElement.value) {
@@ -406,6 +405,14 @@
 					return;
 				}
 				this.is_loading = 'edit';
+				const draft = this.post_edit;
+				const done = () => {
+					this.is_loading = false;
+					// Canceled in the meantime, and maybe opened again with a new draft.
+					if (this.post_edit === draft) {
+						this.closeEditor();
+					}
+				};
 				this.$store.dispatch('fetchAJAXPromise', {
 					req: 'update_queue_event',
 					data: {
@@ -413,19 +420,23 @@
 						post_id: post_id,
 						custom_data: this.post_edit
 					}
-				}).then(response => {
-					this.is_loading = false;
-					this.cancelChanges()
-				}, error => {
-					this.is_loading = false;
-					this.cancelChanges()
+				}).then(done, error => {
+					done();
 					this.$log.error('Got nothing from server. Prompt user to check internet connection and try again', error)
 				})
 			},
-			cancelChanges: function () {
+			/**
+			 * Close the editor without its draft, and go back to the button when the user was in it.
+			 */
+			closeEditor: function () {
+				const active = document.activeElement;
+				// Safari does not focus a button that is clicked.
+				const wasInside = active === document.body || this.$refs.editor?.contains(active);
 				this.post_edit = {};
-				this.toggleEditState()
-				this.$nextTick(() => this.$refs.more.focus());
+				this.edit = false;
+				if (wasInside) {
+					this.$nextTick(() => this.$refs.more?.focus());
+				}
 			},
 			uploadImage: function () {
 				let window = wp.media({

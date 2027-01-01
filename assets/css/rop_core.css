@@ -4487,10 +4487,6 @@ a.active {
    height: fit-content;
 }
 
-.rop-queue-post i.service {
-    background: none;
-}
-
 #rop_core .sidebar .card {
     min-width: 0;
     margin-top: 0;
@@ -4514,24 +4510,6 @@ a.active {
 #rop_core .no-wrap-tooltip.tooltip::after {
     white-space: initial;
     text-overflow: initial;
-}
-
-#rop_core .rop-queue-post .card-top-header.columns {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    margin-right: 0;
-    margin-left: 0;
-}
-
-#rop_core .rop-queue-post .card-top-footer.columns {
-    position: absolute;
-    right: 0;
-    bottom: 0;
-    width: 100%;
-    margin-right: 0;
-    margin-left: 0;
 }
 
 #rop_core .column.col-justified {

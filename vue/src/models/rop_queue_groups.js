@@ -6,8 +6,9 @@ const SAME_TIME = 60
 /**
  * Put the sorted queue into groups that share at the same time.
  *
- * @param {{time: number}[]} queue The queue entries, sorted by time.
- * @returns {Object[][]}
+ * @template {{time: number}} T
+ * @param {T[]} queue The queue entries, sorted by time.
+ * @returns {T[][]}
  */
 export const groupByTime = ( queue ) => {
 	const groups = []

@@ -133,7 +133,7 @@
 			 *
 			 * The keys follow an entry when the queue changes, so that an open editor keeps its draft.
 			 *
-			 * @return {{data: Object, key: string, heading: string}[]}
+			 * @return {{data: {time: number, post_id: number, post_data: Object}, key: string, heading: string}[]}
 			 */
 			lines: function () {
 				/** @type {Record<string, number>} */
