@@ -373,6 +373,7 @@ q2 -17 -1.5 -33t-13.5 -30q-16 -22 -41 -32q-17 -7 -35.5 -6.5t-35.5 7.5q-28 12 -43
 <script>
 import Tooltip from './reusables/popover.vue';
 import WebhookHeaders from './reusables/webhook-headers.vue';
+import { rememberSignIn, trackAddedAccount, trackFailedAccount } from '../models/rop_track_connection.js';
 
 export default {
   name: 'SignInBtn',
@@ -410,6 +411,9 @@ export default {
       pluginVersion: ropAuthAppData.pluginVersion,
       windowParameters: 'top=20,left=100,width=560,height=670',
       authPopupWindow: null,
+      authPopupTimer: null,
+      authPopupService: '',
+      hasAuthPopupFailed: false,
       showLiAppBtn: ropApiSettings.show_li_app_btn,
       showTmblrAppBtn: ropApiSettings.show_tmblr_app_btn,
       hideOwnAppOption: ropApiSettings.hide_own_app_option,
@@ -667,6 +671,7 @@ export default {
     openPopup(url) {
       this.$log.debug('Opening popup for url ', url)
       this.$store.commit('logMessage', ['Trying to open popup for url:' + url, 'notice'])
+      rememberSignIn( this.activePopup );
       window.open(url, '_self')
     },
     openEditPopup() {
@@ -706,12 +711,14 @@ export default {
         //  console.log( 'Got some data, now lets show something in this component', response )
         if (!response.url || response.url == '') {
           this.cancelModal()
+          trackFailedAccount( this.activePopup, 'refused' );
           alert('Could not authenticate, please make sure you entered the correct credentials.');
         } else {
           this.openPopup(response.url)
         }
       }, error => {
-        Vue.$log.error('Got nothing from server. Prompt user to check internet connection and try again', error)
+        trackFailedAccount( this.activePopup, 'server_error' );
+        this.$log.error('Got nothing from server. Prompt user to check internet connection and try again', error)
       })
     },
     requestAuthentication() {
@@ -746,6 +753,9 @@ export default {
       }
 
       if ( ! valid ) {
+        if ( ! this.isOpenToEdit ) {
+          trackFailedAccount( this.modal.serviceName, 'missing_field' );
+        }
         this.$forceUpdate()
         return;
       }
@@ -757,14 +767,14 @@ export default {
         if( this.isOpenToEdit ) {
           this.editAccountWebhook( credentials );
         } else {
-          this.addAccountWebhook( credentials );
+          this.addAccountWithKeys( 'add_account_webhook', credentials );
         }
 
         this.webhooksHeaders = [];
       } else if ( this.isTelegram ) {
-        this.addAccountTelegram(credentials);
+        this.addAccountWithKeys( 'add_account_telegram', credentials );
       } else if ( this.isBluesky ) {
-        this.addAccountBluesky(credentials);
+        this.addAccountWithKeys( 'add_account_bluesky', credentials );
       } else {
         this.getUrlAndGo(credentials)
       }
@@ -796,7 +806,7 @@ export default {
         data: data
       }).then(response => {
         if ( response && false === response.success ) {
-          throw new Error( req + ': the account was not stored.' );
+          throw Object.assign( new Error( req + ': the account was not stored.' ), { isRefused: true } );
         }
 
         return response;
@@ -857,34 +867,25 @@ export default {
       return this.persistAccount( 'add_account_vk', data );
     },
     /**
-     * Add Bluesky account.
+     * Add an account of a network that is connected with keys, without leaving the dashboard.
      *
-     * @param data Data.
+     * @param {string} req  Name of the REST request.
+     * @param {Object} data Credentials.
      */
-    addAccountBluesky(data) {
+    addAccountWithKeys( req, data ) {
+      const network = this.modal.serviceName;
       this.$store.dispatch('fetchAJAXPromise', {
-        req: 'add_account_bluesky',
+        req: req,
         updateState: false,
         data: data
-      }).then(() => {
+      }).then( async response => {
+        await ( false === response?.success ? trackFailedAccount( network, response.reason ?? 'refused' ) : trackAddedAccount( network ) );
         window.removeEventListener("message", this.getChildWindowMessage );
         window.location.reload();
       }, error => {
+        trackFailedAccount( network, 'server_error' );
         this.is_loading = false;
-        Vue.$log.error('Got nothing from server. Prompt user to check internet connection and try again', error)
-      });
-    },
-    addAccountWebhook(data) {
-      this.$store.dispatch('fetchAJAXPromise', {
-        req: 'add_account_webhook',
-        updateState: false,
-        data: data
-      }).then(() => {
-        window.removeEventListener("message", this.getChildWindowMessage );
-        window.location.reload();
-      }, error => {
-        this.is_loading = false;
-        Vue.$log.error('Got nothing from server. Prompt user to check internet connection and try again', error)
+        this.$log.error('Got nothing from server. Prompt user to check internet connection and try again', error)
       });
     },
     editAccountWebhook( data ) {
@@ -916,24 +917,28 @@ export default {
         return;
       }
 
+      clearInterval( this.authPopupTimer );
+
       let accountData;
       try {
         accountData = JSON.parse(event.data);
       } catch (e) {
         this.is_loading = false;
         window.removeEventListener("message", this.getChildWindowMessage );
-        Vue.$log.error('Received a malformed message from the authorization window', e);
+        this.trackFailedAuthPopup( 'server_error' );
+        this.$log.error('Received a malformed message from the authorization window', e);
         return;
       }
 
       if ( ! accountData || 'object' !== typeof accountData || accountData.error ) {
         this.is_loading = false;
         window.removeEventListener("message", this.getChildWindowMessage );
-        Vue.$log.error('Authorization failed', accountData);
+        this.trackFailedAuthPopup( 'refused' );
+        this.$log.error('Authorization failed', accountData);
         return;
       }
 
-      const serviceName = this.modal.serviceName;
+      const serviceName = this.authPopupService;
       let storing;
 
       if ('Twitter' === serviceName) {
@@ -960,13 +965,15 @@ export default {
         await storing;
       } catch ( error ) {
         this.$log.error( 'Could not store the ' + serviceName + ' account.', error );
+        // Without a Page the server refuses the account. A request without an answer says nothing about Pages.
+        this.trackFailedAuthPopup( error?.isRefused && [ 'Facebook', 'Instagram' ].includes( serviceName ) && ! accountData.pages?.length ? 'no_page' : 'server_error' );
         this.showServiceError( serviceName );
         this.closeAuthPopup();
         this.$store.state.auth_in_progress = false;
         return;
       }
 
-      await this.trackAddedAccount();
+      await trackAddedAccount( serviceName );
       this.closeAuthPopup();
 
       window.location.reload();
@@ -997,21 +1004,6 @@ export default {
         requestName: 'update_toast'
       } );
     },
-    /**
-     * Send the add-account tracking event.
-     */
-    trackAddedAccount: async function () {
-      try {
-        window?.tiTrk?.with('tweet')?.add({
-          feature: 'add-account',
-          featureComponent: 'sign-in-btn',
-          featureValue: this.modal.serviceName?.toLowerCase(),
-        });
-        await window?.tiTrk?.uploadEvents();
-      } catch (e) {
-        console.warn( e );
-      }
-    },
     addWebhookHeader() {
       if ( ! this.currentWebhookHeader ) {
         return;
@@ -1019,91 +1011,66 @@ export default {
 
       this.webhooksHeaders.push( this.currentWebhookHeader );
     },
+    /**
+     * Open the sign-in window, wait for its message, and count the attempt as failed when the window is closed without one.
+     *
+     * @param {string} loginUrl The address of the sign-in page.
+     * @param {string} name     The window name.
+     */
+    openAuthPopup( loginUrl, name ) {
+      this.closeAuthPopup();
+      const popup = this.authPopupWindow = window.open( loginUrl, name, this.windowParameters );
+      this.authPopupService = this.modal.serviceName;
+      this.hasAuthPopupFailed = false;
+      this.cancelModal();
+      window.addEventListener("message", this.getChildWindowMessage );
+
+      clearInterval( this.authPopupTimer );
+      let closedChecks = 0;
+      this.authPopupTimer = setInterval( () => {
+        // A closed window is checked twice, so a message it sent just before closing comes first.
+        if ( ( popup && ! popup.closed ) || ++closedChecks < 2 ) {
+          return;
+        }
+        clearInterval( this.authPopupTimer );
+        this.trackFailedAuthPopup( 'window_closed' );
+      }, 1000 );
+    },
+    /**
+     * Count the attempt in the sign-in window as failed, once.
+     *
+     * @param {string} reason The general reason.
+     */
+    trackFailedAuthPopup( reason ) {
+      if ( ! this.hasAuthPopupFailed ) {
+        this.hasAuthPopupFailed = true;
+        trackFailedAccount( this.authPopupService, reason );
+      }
+    },
     openPopupFB: function () {
       let loginUrl = this.appOrigin + this.appPathFB + '?callback_url=' + this.siteAdminUrl + '&token=' + this.appUniqueId + '&signature=' + this.appSignature + '&data=' + this.appAdminEmail;
-      try {
-        this.authPopupWindow.close();
-      } catch (e) {
-        // nothing to do
-      } finally {
-        this.authPopupWindow = window.open(loginUrl, 'authFB', this.windowParameters);
-        this.cancelModal();
-      }
-      window.addEventListener("message", this.getChildWindowMessage );
+      this.openAuthPopup( loginUrl, 'authFB' );
     },
     openPopupTW: function () { // Open the popup specific for Twitter
       let loginUrl = this.appOrigin + this.appPathTW + '?callback_url=' + this.siteAdminUrl + '&token=' + this.appUniqueId + '&signature=' + this.appSignature + '&data=' + this.appAdminEmail + '&plugin_version=' + this.pluginVersion;
 
-      try {
-        this.authPopupWindow.close();
-      } catch (e) {
-        // nothing to do
-      } finally {
-        this.authPopupWindow = window.open(loginUrl, 'authTW', this.windowParameters);
-        this.cancelModal();
-      }
-      window.addEventListener("message", this.getChildWindowMessage );
+      this.openAuthPopup( loginUrl, 'authTW' );
     },
     openPopupLI: function () { // Open the popup specific for LinkedIn
       let loginUrl = this.appOrigin + this.appPathLI + '?callback_url=' + this.siteAdminUrl + '&token=' + this.appUniqueId + '&signature=' + this.appSignature + '&data=' + this.appAdminEmail;
-      try {
-        this.authPopupWindow.close();
-      } catch (e) {
-        // nothing to do
-      } finally {
-        this.authPopupWindow = window.open(loginUrl, 'authLI', this.windowParameters);
-        this.cancelModal();
-      }
-      window.addEventListener("message", this.getChildWindowMessage );
+      this.openAuthPopup( loginUrl, 'authLI' );
     },
     openPopupTumblr: function () { // Open the popup specific for Tumblr
       let loginUrl = this.appOrigin + this.appPathTumblr + '?callback_url=' + this.siteAdminUrl + '&token=' + this.appUniqueId + '&signature=' + this.appSignature + '&data=' + this.appAdminEmail;
-      try {
-        this.authPopupWindow.close();
-      } catch (e) {
-        // nothing to do
-      } finally {
-        this.authPopupWindow = window.open(loginUrl, 'authTmblr', this.windowParameters);
-        this.cancelModal();
-      }
-      window.addEventListener("message", this.getChildWindowMessage );
+      this.openAuthPopup( loginUrl, 'authTmblr' );
     },
     openPopupGmb: function () { // Open the popup specific for Google My Business
       let loginUrl = this.appOrigin + this.appPathGmb + '?callback_url=' + this.siteAdminUrl + '&token=' + this.appUniqueId + '&signature=' + this.appSignature + '&data=' + this.appAdminEmail;
-      try {
-        this.authPopupWindow.close();
-      } catch (e) {
-        // nothing to do
-      } finally {
-        this.authPopupWindow = window.open(loginUrl, 'authGmb', this.windowParameters);
-        this.cancelModal();
-      }
-      window.addEventListener("message", this.getChildWindowMessage );
+      this.openAuthPopup( loginUrl, 'authGmb' );
     },
     openPopupVk: function () { // Open the popup specific for VK
       let loginUrl = this.appOrigin + this.appPathVk + '?callback_url=' + this.siteAdminUrl + '&token=' + this.appUniqueId + '&signature=' + this.appSignature + '&data=' + this.appAdminEmail;
-      try {
-        this.authPopupWindow.close();
-      } catch (e) {
-        // nothing to do
-      } finally {
-        this.authPopupWindow = window.open(loginUrl, 'authVk', this.windowParameters);
-        this.cancelModal();
-      }
-      window.addEventListener("message", this.getChildWindowMessage );
-    },
-    addAccountTelegram(data) {
-      this.$store.dispatch('fetchAJAXPromise', {
-        req: 'add_account_telegram',
-        updateState: false,
-        data: data
-      }).then(() => {
-        window.removeEventListener("message", this.getChildWindowMessage );
-        window.location.reload();
-      }, error => {
-        this.is_loading = false;
-        Vue.$log.error('Got nothing from server. Prompt user to check internet connection and try again', error)
-      });
+      this.openAuthPopup( loginUrl, 'authVk' );
     },
   }
 }

@@ -207,6 +207,7 @@ abstract class Rop_Services_Abstract {
 	 * @return false|void
 	 */
 	public function authorize() {
+		$is_connected = false;
 
 		try {
 
@@ -231,12 +232,13 @@ abstract class Rop_Services_Abstract {
 
 			$model = new Rop_Services_Model();
 			$model->add_authenticated_service( $new_service );
+			$is_connected = $authenticated;
 
 		} catch ( Exception $exception ) {
 			$this->error->throw_exception( 'Error', sprintf( 'The service "' . $this->display_name . '" can not be authorized %s', $exception->getMessage() ) );
 		}
 
-		exit( wp_redirect( admin_url( 'admin.php?page=TweetOldPost' ) ) );
+		exit( wp_redirect( admin_url( 'admin.php?page=TweetOldPost' . ( $is_connected ? '&rop_connected=1' : '' ) ) ) );
 	}
 
 	/**

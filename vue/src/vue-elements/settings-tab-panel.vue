@@ -857,6 +857,11 @@
               return acc;
             }, {});
          
+          if ( ! savedSettings.tracking ) {
+            // The tracking script keeps the permission it had when the page was loaded.
+            ( window.tiTrk?.products || [] ).filter( product => product.slug?.includes( 'tweet' ) ).forEach( product => ( product.consent = false ) );
+          }
+
           window?.tiTrk?.with('tweet').add({
             feature: 'general-settings',
             featureComponent: 'saved-settings',

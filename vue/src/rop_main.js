@@ -6,6 +6,7 @@ import Vue from 'vue'
 
 import store from './models/rop_store.js'
 import MainPagePanel from './vue-elements/main-page-panel.vue'
+import { trackReturnFromSignIn } from './models/rop_track_connection.js'
 
 /**
  * Consume a rejected start-up request, so it does not surface as an unhandled rejection.
@@ -25,6 +26,7 @@ window.addEventListener( 'load', function () {
 			MainPagePanel
 		},
 		created() {
+			trackReturnFromSignIn()
 			store.dispatch( 'fetchAJAX', {req: 'manage_cron', data: {action: 'status'}} )
 			store.dispatch( 'fetchAJAXPromise', {req: 'get_available_services'} ).catch( logStartupFailure( 'get_available_services' ) )
 			store.dispatch( 'fetchAJAXPromise', {req: 'get_authenticated_services'} ).catch( logStartupFailure( 'get_authenticated_services' ) )
