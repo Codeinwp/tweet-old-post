@@ -70,7 +70,13 @@ class Test_RopMinimumAge extends WP_UnitTestCase {
 	private function assert_shareable( array $expected, array $all ) {
 		$selector = new Rop_Posts_Selector_Model();
 		$this->assertEqualsCanonicalizing( $expected, $selector->select( Rop_InitAccounts::get_account_id() ), 'Posts for the queue.' );
-		$this->assertSame( $expected, array_values( array_filter( $all, array( $selector, 'is_post_eligible' ) ) ), 'Posts that pass the check before sharing.' );
+		$eligible = array_filter(
+			$all,
+			static function ( int $post_id ) use ( $selector ): bool {
+				return $selector->is_post_eligible( $post_id, Rop_InitAccounts::get_account_id() );
+			}
+		);
+		$this->assertSame( $expected, array_values( $eligible ), 'Posts that pass the check before sharing.' );
 	}
 
 	/**
@@ -150,9 +156,58 @@ class Test_RopMinimumAge extends WP_UnitTestCase {
 	 */
 	public function test_unusual_answers( $age, bool $at_once ) {
 		$this->set_page_age( $age );
-		$all = array( $this->item( 'post', 60 ), $this->item( 'page', 60 ), $this->item( 'page', 1 ) );
+		add_filter(
+			'rop_minimum_post_age',
+			static function ( $days, $post_type ) {
+				return 'post' === $post_type ? 10 : $days;
+			},
+			10,
+			2
+		);
+		$all = array( $this->item( 'post', 20 ), $this->item( 'page', 60 ), $this->item( 'page', 0 ), $this->item( 'post', 1 ) );
 
 		$this->assert_shareable( array_slice( $all, 0, $at_once ? 3 : 2 ), $all );
+	}
+
+	/**
+	 * An age of thousands of years only keeps the posts of its own type back.
+	 */
+	public function test_huge_age_does_not_empty_the_pool() {
+		$this->set_page_age( 1000000 );
+		$all = array( $this->item( 'post', 60 ), $this->item( 'page', 60 ) );
+
+		$this->assert_shareable( array( $all[0] ), $all );
+	}
+
+	/**
+	 * The lowest age stays a condition of the query, for sites where a plugin switches the filters of queries off.
+	 */
+	public function test_lowest_age_counts_without_query_filters() {
+		$this->set_page_age( 10 );
+		add_action(
+			'pre_get_posts',
+			static function ( WP_Query $query ) {
+				$query->set( 'suppress_filters', true );
+			}
+		);
+		$this->item( 'page', 5 );
+		$expected = $this->item( 'page', 20 );
+
+		$this->assertSame( array( $expected ), ( new Rop_Posts_Selector_Model() )->select( Rop_InitAccounts::get_account_id() ) );
+	}
+
+	/**
+	 * A negative age that was saved earlier keeps its meaning while no plugin changes it.
+	 */
+	public function test_saved_negative_age_is_kept() {
+		$this->save_settings( array( 'minimum_post_age' => -5 ) );
+		$this->assertSame( -5, ( new Rop_Settings_Model() )->get_minimum_post_age() );
+		$all = array( $this->item( 'post', 1 ), $this->item( 'post', -7 ) );
+		global $wpdb;
+		$wpdb->update( $wpdb->posts, array( 'post_status' => 'publish' ), array( 'ID' => $all[1] ) );
+		clean_post_cache( $all[1] );
+
+		$this->assert_shareable( array( $all[0] ), $all );
 	}
 
 	/**
@@ -166,6 +221,7 @@ class Test_RopMinimumAge extends WP_UnitTestCase {
 			'text'     => array( 'soon', false ),
 			'list'     => array( array( 0 ), false ),
 			'negative' => array( -5, true ),
+			'half a day' => array( 0.5, false ),
 		);
 	}
 }

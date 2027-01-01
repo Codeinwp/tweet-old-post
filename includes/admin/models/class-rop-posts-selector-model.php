@@ -714,11 +714,10 @@ class Rop_Posts_Selector_Model extends Rop_Model_Abstract {
 		}
 		if ( count( array_unique( $min_ages ) ) > 1 ) {
 			$args['rop_minimum_age_dates'] = array_filter( array_map( array( $this, 'get_post_age_date' ), $min_ages ) );
-		} else {
-			$min_age_date = $this->get_post_age_date( empty( $min_ages ) ? $this->settings->get_minimum_post_age() : reset( $min_ages ) );
-			if ( ! empty( $min_age_date ) ) {
-				$args['date_query'][]['before'] = $min_age_date;
-			}
+		}
+		$min_age_date = $this->get_post_age_date( empty( $min_ages ) ? $this->settings->get_minimum_post_age() : min( $min_ages ) );
+		if ( ! empty( $min_age_date ) ) {
+			$args['date_query'][]['before'] = $min_age_date;
 		}
 		$max_age_date = $this->get_post_age_date( $this->settings->get_maximum_post_age() );
 		if ( ! empty( $max_age_date ) ) {
@@ -766,19 +765,24 @@ class Rop_Posts_Selector_Model extends Rop_Model_Abstract {
 	 *
 	 * @param string $post_type The post type name.
 	 *
-	 * @return int<0, max> The age in days.
+	 * @return int The age in days.
 	 */
 	private function get_minimum_age( string $post_type ): int {
 		$setting = $this->settings->get_minimum_post_age();
 		/**
 		 * Filters the minimum post age for one post type.
 		 *
-		 * @param mixed  $days      The age in days, by default the one from the general settings. A value that is not a number is ignored.
+		 * @param mixed  $days      The age in whole days, by default the one from the general settings. Return a number from 0
+		 *                          to 36500 (100 years). A value that is not a number is ignored, and part of a day counts as a day.
 		 * @param string $post_type The post type name.
 		 */
 		$days = apply_filters( 'rop_minimum_post_age', $setting, $post_type );
 
-		return max( 0, (int) ( is_numeric( $days ) ? $days : $setting ) );
+		if ( $days === $setting || ! is_numeric( $days ) ) {
+			return $setting;
+		}
+
+		return (int) min( 36500, max( 0, ceil( (float) $days ) ) );
 	}
 
 	/**
