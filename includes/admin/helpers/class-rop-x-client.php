@@ -230,7 +230,13 @@ class Rop_X_Client {
 					'body' => null === $body ? '' : (string) wp_json_encode( (object) $body ),
 				)
 			);
-			if ( 401 !== wp_remote_retrieve_response_code( $response ) || $retry || ! $this->refresh() ) {
+			if ( 401 !== wp_remote_retrieve_response_code( $response ) || $retry ) {
+				break;
+			}
+			if ( ! $this->refresh() ) {
+				if ( ! self::$token_refused ) {
+					return (object) array( 'status' => 503 );
+				}
 				break;
 			}
 		}

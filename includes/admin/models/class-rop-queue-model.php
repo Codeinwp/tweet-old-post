@@ -159,6 +159,11 @@ class Rop_Queue_Model extends Rop_Model_Abstract {
 	const SHARE_NOW_TIMEOUT = 10 * MINUTE_IN_SECONDS;
 
 	/**
+	 * The option with the posts that "Share now" is sending. Also used in uninstall.php.
+	 */
+	const CLAIMS_OPTION = 'rop_share_now';
+
+	/**
 	 * Load what other requests saved in the queue and the buffer.
 	 *
 	 * @return void
@@ -172,15 +177,33 @@ class Rop_Queue_Model extends Rop_Model_Abstract {
 	}
 
 	/**
-	 * The transient that reserves a queued post for "Share now".
+	 * Get the posts that "Share now" is sending, from the database. Needs the lock.
+	 *
+	 * @return array<string, int> When each claim ends, by account and post.
+	 */
+	private function get_claims(): array {
+		// An option, because an object cache can drop a transient while the post is on its way.
+		$this->forget_cached_option( self::CLAIMS_OPTION );
+
+		return array_filter(
+			(array) get_option( self::CLAIMS_OPTION, array() ),
+			static function ( $end ): bool {
+				return $end > time();
+			}
+		);
+	}
+
+	/**
+	 * Claim a post, or end its claim. Needs the lock.
 	 *
 	 * @param int    $post_id    The post ID.
 	 * @param string $account_id The account ID.
+	 * @param int    $seconds    How long the claim lasts, 0 to end it.
 	 *
-	 * @return non-falsy-string
+	 * @return bool Whether it was saved.
 	 */
-	private static function share_now_key( int $post_id, string $account_id ): string {
-		return 'rop_share_now_' . md5( $account_id . '|' . $post_id );
+	private function set_claim( int $post_id, string $account_id, int $seconds ): bool {
+		return update_option( self::CLAIMS_OPTION, array( $account_id . '|' . $post_id => time() + $seconds ) + $this->get_claims(), false );
 	}
 
 	/**
@@ -196,12 +219,11 @@ class Rop_Queue_Model extends Rop_Model_Abstract {
 			0,
 			function () use ( $post_id, $account_id ): bool {
 				$this->reload();
-				$key = self::share_now_key( $post_id, $account_id );
-				if ( false !== get_transient( $key ) || ! in_array( $post_id, array_merge( array(), ...array_values( $this->queue[ $account_id ] ?? array() ) ) ) ) {
+				if ( isset( $this->get_claims()[ $account_id . '|' . $post_id ] ) || ! in_array( $post_id, array_merge( array(), ...array_values( $this->queue[ $account_id ] ?? array() ) ) ) ) {
 					return false;
 				}
 
-				return set_transient( $key, 'sharing', self::SHARE_NOW_TIMEOUT );
+				return $this->set_claim( $post_id, $account_id, self::SHARE_NOW_TIMEOUT );
 			}
 		);
 	}
@@ -215,7 +237,12 @@ class Rop_Queue_Model extends Rop_Model_Abstract {
 	 * @return void
 	 */
 	public function release_post( int $post_id, string $account_id ): void {
-		delete_transient( self::share_now_key( $post_id, $account_id ) );
+		self::with_publish_now_lock(
+			0,
+			function () use ( $post_id, $account_id ): void {
+				$this->set_claim( $post_id, $account_id, 0 );
+			}
+		);
 	}
 
 	/**
@@ -235,8 +262,7 @@ class Rop_Queue_Model extends Rop_Model_Abstract {
 				$this->selector->update_buffer( $account_id, $shared_id );
 				$this->selector->update_buffer( $account_id, $post_id );
 				$this->skip_post( $post_id, $account_id );
-				// A sharing job that loaded the queue before this change must still leave the post out.
-				set_transient( self::share_now_key( $post_id, $account_id ), 'shared', 5 * MINUTE_IN_SECONDS );
+				$this->set_claim( $post_id, $account_id, 0 );
 			}
 		);
 	}
@@ -244,33 +270,36 @@ class Rop_Queue_Model extends Rop_Model_Abstract {
 	/**
 	 * Take a due event out of the queue and get the posts to share.
 	 *
-	 * @param int       $timestamp  The time of the event.
-	 * @param string    $account_id The account ID.
-	 * @param list<int> $posts      The posts of the event.
+	 * @param int    $timestamp  The time of the event.
+	 * @param string $account_id The account ID.
 	 *
-	 * @return list<int> The posts without the ones "Share now" sent. Empty while "Share now" is sending
-	 *                   one of them: the event then stays in the queue for the next run.
+	 * @return list<int> The posts the event has now. Empty when "Share now" has taken or is sending one of
+	 *                   them: the event then stays for the next run.
 	 */
-	public function take_event( $timestamp, $account_id, $posts ): array {
+	public function take_event( $timestamp, $account_id ): array {
 		return self::with_publish_now_lock(
 			0,
-			function () use ( $timestamp, $account_id, $posts ): array {
-				$to_share = array();
+			function () use ( $timestamp, $account_id ): array {
+				$this->reload();
+				// The times move up when an earlier event is taken, so the posts have to move too.
+				$this->queue[ $account_id ] = array_values( $this->queue[ $account_id ] ?? array() );
+
+				$index = array_search( $timestamp, $this->scheduler->get_upcoming_events( $account_id ) );
+				$posts = false === $index ? array() : ( $this->queue[ $account_id ][ $index ] ?? array() );
+				if ( empty( $posts ) ) {
+					return array();
+				}
+				$claims = $this->get_claims();
 				foreach ( $posts as $post_id ) {
-					$state = get_transient( self::share_now_key( $post_id, $account_id ) );
-					if ( 'sharing' === $state ) {
+					if ( isset( $claims[ $account_id . '|' . $post_id ] ) ) {
 						return array();
-					}
-					if ( false === $state ) {
-						$to_share[] = $post_id;
 					}
 				}
 
-				$this->reload();
 				// Refresh the options data, so settings or access tokens saved during the run are not overwritten.
 				$this->remove_from_queue( $timestamp, $account_id, true );
 
-				return $to_share;
+				return array_values( $posts );
 			}
 		);
 	}

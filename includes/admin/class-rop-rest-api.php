@@ -240,7 +240,7 @@ class Rop_Rest_Api {
 			return new WP_Error( 'rop_plan', wp_strip_all_tags( Rop_I18n::get_labels( 'queue.business_or_higher_only' ) ), array( 'status' => 403 ) );
 		}
 
-		$result  = ( new Rop_Admin() )->share_now( (int) $data['post_id'], (string) $data['account_id'] );
+		$result  = ( new Rop_Admin() )->share_now( (int) ( $data['post_id'] ?? 0 ), (string) ( $data['account_id'] ?? '' ) );
 		$message = is_wp_error( $result ) ? sprintf( Rop_I18n::get_labels( 'queue.not_shared' ), $result->get_error_message() ) : Rop_I18n::get_labels( 'queue.shared' );
 		$this->response->set_code( '200' )
 					->set_data(
@@ -807,7 +807,7 @@ class Rop_Rest_Api {
 	 * @return RopRestResponse `data` has the `result` (works, refused or unknown) and the `message` to show.
 	 */
 	private function test_connection( $data ) {
-		$account_id = (string) $data['account_id'];
+		$account_id = (string) ( $data['account_id'] ?? '' );
 		$limit_key  = 'rop_test_connection_' . md5( $account_id );
 		$result     = null;
 

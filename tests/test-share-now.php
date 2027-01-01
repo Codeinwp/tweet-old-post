@@ -105,7 +105,7 @@ class Test_RopShareNow extends WP_UnitTestCase {
 		$scheduler = new Rop_Scheduler_Model();
 		$events    = $scheduler->get_upcoming_events( self::ACCOUNT );
 		for ( $i = 0; $i < $count; $i++ ) {
-			$events[ $i ] = Rop_Scheduler_Model::get_current_time() - MINUTE_IN_SECONDS + $i;
+			$events[ $i ] = Rop_Scheduler_Model::get_current_time() - ( $count - $i ) * MINUTE_IN_SECONDS;
 		}
 		$scheduler->update_timeline( $events, self::ACCOUNT );
 	}
@@ -162,9 +162,11 @@ class Test_RopShareNow extends WP_UnitTestCase {
 	 */
 	public function test_failed_share_keeps_the_post(): void {
 		$before         = $this->queued();
+		$events         = ( new Rop_Scheduler_Model() )->get_upcoming_events( self::ACCOUNT );
 		$this->status   = array( 'send' => 401, 'test' => 401 );
 		$this->assertSame( 'the account needs to be reconnected.', $this->share_now( $before[0] ) );
 		$this->assertSame( $before, $this->queued() );
+		$this->assertSame( $events, ( new Rop_Scheduler_Model() )->get_upcoming_events( self::ACCOUNT ) );
 		$this->assertFalse( ( new Rop_Posts_Selector_Model() )->buffer_has_post_id( self::ACCOUNT, $before[0] ) );
 
 		$this->status['test'] = 200;
@@ -195,15 +197,15 @@ class Test_RopShareNow extends WP_UnitTestCase {
 	/**
 	 * The sharing job and a second click leave a post alone while it is being sent.
 	 *
-	 * @testWith [false]
-	 *           [true]
-	 *
-	 * @param bool $object_cache Whether transients live in an object cache, which accepts an unchanged value.
+	 * It also holds when an object cache drops what it has.
 	 */
-	public function test_nothing_else_sends_the_post_meanwhile( $object_cache ): void {
-		$before = wp_using_ext_object_cache( $object_cache );
+	public function test_nothing_else_sends_the_post_meanwhile(): void {
+		$before            = wp_using_ext_object_cache( true );
 		$post              = $this->queued()[0];
 		$this->during_send = function () use ( $post ) {
+			wp_cache_flush();
+			// An unchanged option is not saved, so give the claim another end than a second click would.
+			update_option( Rop_Queue_Model::CLAIMS_OPTION, array( self::ACCOUNT . '|' . $post => time() + 60 ) );
 			$this->assertNotSame( '', $this->share_now( $post ) );
 			$this->make_due();
 			( new Rop_Admin() )->rop_cron_job();
@@ -239,6 +241,7 @@ class Test_RopShareNow extends WP_UnitTestCase {
 
 	/**
 	 * A job that is already running neither repeats a post shared meanwhile nor puts it back in the queue.
+	 * The time slot of that post goes to another one.
 	 */
 	public function test_running_job_respects_posts_shared_meanwhile(): void {
 		list( $first, $second, $third, $later ) = $this->queued();
@@ -250,8 +253,11 @@ class Test_RopShareNow extends WP_UnitTestCase {
 
 		( new Rop_Admin() )->rop_cron_job();
 
-		$this->assertSame( array_map( 'get_the_title', array( $first, $second, $later, $third ) ), $this->sent );
-		$this->assertNotContains( $later, $this->queued() );
+		$this->assertCount( 5, $this->sent );
+		$this->assertCount( 5, array_unique( $this->sent ) );
+		$this->assertSame( array_map( 'get_the_title', array( $first, $second, $later ) ), array_slice( $this->sent, 0, 3 ) );
+		$this->assertSame( get_the_title( $third ), $this->sent[4] );
+		$this->assertSame( array(), array_intersect( array( $first, $second, $later ), $this->queued() ) );
 	}
 
 	/**
@@ -264,7 +270,7 @@ class Test_RopShareNow extends WP_UnitTestCase {
 		$job  = new Rop_Queue_Model();
 		$this->assertSame( '', $this->share_now( $later ) );
 
-		$this->assertSame( array( $first ), $job->take_event( $time, self::ACCOUNT, array( $first ) ) );
+		$this->assertSame( array( $first ), $job->take_event( $time, self::ACCOUNT ) );
 		$this->assertNotContains( $first, $this->queued() );
 		$this->assertNotContains( $later, $this->queued() );
 	}

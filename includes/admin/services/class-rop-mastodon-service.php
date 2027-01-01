@@ -990,8 +990,9 @@ class Rop_Mastodon_Service extends Rop_Services_Abstract {
 		$response = wp_remote_get(
 			$this->get_api_endpoint( $args['credentials']['domain'], 'api/v1/accounts/verify_credentials' ),
 			array(
-				'timeout' => 15,
-				'headers' => array( 'Authorization' => 'Bearer ' . $args['credentials']['oauth_token'] ),
+				'timeout'     => 15,
+				'redirection' => 0, // The token must not go to another site.
+				'headers'     => array( 'Authorization' => 'Bearer ' . $args['credentials']['oauth_token'] ),
 			)
 		);
 		$result   = $this->connection_result( (int) wp_remote_retrieve_response_code( $response ) );

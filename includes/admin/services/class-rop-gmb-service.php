@@ -234,7 +234,7 @@ class Rop_Gmb_Service extends Rop_Services_Abstract {
 	 * @access private
 	 * @param RopShareArgs|array{} $arguments Arguments needed by the method.
 	 *
-	 * @return array<string, mixed>|false|null
+	 * @return array<string, mixed>|false|null Null when Google refused the account, false when there was no usable answer.
 	 */
 	private function gmb_refresh_access_token( $arguments ) {
 
@@ -307,9 +307,10 @@ class Rop_Gmb_Service extends Rop_Services_Abstract {
 
 		$response = json_decode( wp_remote_retrieve_body( $response ), true );
 
-		if ( $response['code'] !== 200 ) {
+		$code = $response['code'] ?? 0;
+		if ( 200 !== $code ) {
 			$this->logger->alert_error( Rop_I18n::get_labels( 'errors.gmb_failed_access_token_refresh' ) . print_r( $response, true ) );
-			return null;
+			return in_array( $code, array( 400, 401, 403 ), true ) ? null : false;
 		}
 
 		$update_token = array(
@@ -327,9 +328,13 @@ class Rop_Gmb_Service extends Rop_Services_Abstract {
 
 		);
 
-		$rop_updated_data = array_replace_recursive( $rop_data, $update_token );
-
-		update_option( 'rop_data', $rop_updated_data );
+		// The request took a while: keep what was saved meanwhile, and do not bring back a removed account.
+		wp_cache_delete( 'rop_data', 'options' );
+		wp_cache_delete( 'alloptions', 'options' );
+		$rop_data = get_option( 'rop_data' );
+		if ( isset( $rop_data['services'][ $gmb_service_id ] ) ) {
+			update_option( 'rop_data', array_replace_recursive( $rop_data, $update_token ) );
+		}
 
 		return $response['token_data'];
 

@@ -191,6 +191,30 @@ class Test_RopConnectionTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * X can refuse a token and then be too busy to renew it. Only a refused renewal needs a new sign-in.
+	 *
+	 * @testWith [429, "unknown"]
+	 *           [400, "refused"]
+	 *
+	 * @param int    $status   What X answers to the renewal.
+	 * @param string $expected The result.
+	 */
+	public function test_x_renewal_decides_after_a_refused_token( $status, $expected ): void {
+		$account = $this->connect( 'twitter' );
+		$this->answer( 401 );
+		add_filter(
+			'pre_http_request',
+			static function ( $answer, $args, $url ) use ( $status ) {
+				return false === strpos( $url, 'oauth2/token' ) ? $answer : array( 'response' => array( 'code' => $status ), 'body' => '{}', 'headers' => array() );
+			},
+			20,
+			3
+		);
+
+		$this->assertSame( $expected, $this->result( $account ) );
+	}
+
+	/**
 	 * X accounts with OAuth 1.0a keys ask the same question through the old client.
 	 */
 	public function test_x_oauth1_uses_the_old_client(): void {
@@ -234,8 +258,40 @@ class Test_RopConnectionTest extends WP_UnitTestCase {
 
 		$this->answer( 200, array( 'code' => 400 ) );
 		$this->assertSame( 'refused', $this->result( $account ) );
+		$this->answer( 200, array( 'code' => 503 ) );
+		$this->assertSame( 'unknown', $this->result( $account ) );
+		$this->answer( 502, array() );
+		$this->assertSame( 'unknown', $this->result( $account ) );
 		$this->answer( 0 );
 		$this->assertSame( 'unknown', $this->result( $account ) );
+	}
+
+	/**
+	 * A Google account that is removed while its token is renewed stays removed; otherwise the new token is saved.
+	 *
+	 * @testWith [true]
+	 *           [false]
+	 *
+	 * @param bool $removed Whether the account is removed meanwhile.
+	 */
+	public function test_google_renewal_keeps_newer_data( $removed ): void {
+		$account = $this->connect( 'gmb', array( 'access_token' => 'old', 'refresh_token' => 'r', 'created' => 1, 'expires_in' => 3600 ) );
+		$this->answer( 200, array( 'code' => 200, 'token_data' => array( 'access_token' => 'new', 'created' => time(), 'expires_in' => 3600 ) ) );
+		add_filter(
+			'pre_http_request',
+			static function ( $answer, $args, $url ) use ( $removed ) {
+				if ( $removed && false !== strpos( $url, 'gmb/v1/access-token' ) ) {
+					update_option( 'rop_data', array( 'services' => array() ) );
+				}
+
+				return $answer;
+			},
+			20,
+			3
+		);
+
+		$this->assertSame( 'works', $this->result( $account ) );
+		$this->assertSame( $removed ? null : 'new', get_option( 'rop_data' )['services']['gmb_s1']['credentials']['access_token'] ?? null );
 	}
 
 	/**
@@ -307,11 +363,15 @@ class Test_RopConnectionTest extends WP_UnitTestCase {
 	 * Only administrators can test a connection.
 	 */
 	public function test_api_needs_an_administrator(): void {
-		wp_set_current_user( self::factory()->user->create( array( 'role' => 'editor' ) ) );
+		$data = array( 'account_id' => $this->connect( 'telegram' ) );
 		$this->answer( 200 );
-
-		$this->assertSame( 403, $this->api( 'test_connection', array( 'account_id' => $this->connect( 'telegram' ) ) )->get_status() );
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'editor' ) ) );
+		$this->assertSame( 403, $this->api( 'test_connection', $data )->get_status() );
 		$this->assertSame( array(), $this->requests );
+
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		$this->assertSame( 200, $this->api( 'test_connection', $data )->get_status() );
+		$this->assertCount( 1, $this->requests );
 	}
 
 	/**

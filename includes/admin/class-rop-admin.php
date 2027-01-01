@@ -1944,7 +1944,7 @@ class Rop_Admin {
 				 * Trigger share if we have an event in the past, and the timestamp of that event is in the last 15mins.
 				 */
 				if ( $event['time'] <= Rop_Scheduler_Model::get_current_time() ) {
-					$posts = $queue->take_event( $event['time'], $account, $event['posts'] );
+					$posts = $queue->take_event( $event['time'], $account );
 
 					if ( ( Rop_Scheduler_Model::get_current_time() - $event['time'] ) < ( 15 * MINUTE_IN_SECONDS ) ) {
 						$account_data = $services_model->find_account( $account );
