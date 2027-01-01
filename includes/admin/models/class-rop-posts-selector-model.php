@@ -434,7 +434,7 @@ class Rop_Posts_Selector_Model extends Rop_Model_Abstract {
 		$tax_queries = $this->apply_post_format_filters( $this->get_filter_post_format( $account_id ) );
 		$args        = $this->build_query_args( $this->build_post_types(), $tax_queries, array() );
 		// is_post_eligible() checks the age limits.
-		unset( $args['date_query'] );
+		unset( $args['date_query'], $args['rop_minimum_age_dates'] );
 		$args['post__in'] = array( $post_id );
 
 		if ( ! function_exists( 'icl_object_id' ) && ! class_exists( 'TRP_Translate_Press' ) ) {
@@ -606,8 +606,13 @@ class Rop_Posts_Selector_Model extends Rop_Model_Abstract {
 			add_filter( 'posts_where', array( $this, 'filter_keyword_where' ), 10, 2 );
 		}
 
+		if ( ! empty( $args['rop_minimum_age_dates'] ) ) {
+			add_filter( 'posts_where', array( $this, 'filter_minimum_age_where' ), 10, 2 );
+		}
+
 		$query = new WP_Query( $args );
 
+		remove_filter( 'posts_where', array( $this, 'filter_minimum_age_where' ), 10 );
 		if ( ! empty( $keywords ) ) {
 			remove_filter( 'posts_where', array( $this, 'filter_keyword_where' ), 10 );
 		}
@@ -659,7 +664,8 @@ class Rop_Posts_Selector_Model extends Rop_Model_Abstract {
 	 *     tax_query?: array<int|string, 'AND'|'OR'|TaxQueryClause>,
 	 *     post_mime_type?: array<int, string>,
 	 *     meta_query?: array{relation: 'OR', 0: array{relation: 'AND', 0: array{key: '_rop_media_share', value: 'on'}, 1: array{key: '_wp_attached_file', compare: 'EXISTS'}}, 1: array{key: '_wp_attached_file', compare: 'NOT EXISTS'}},
-	 *     date_query?: array{relation: 'AND', 0: array{before: string}|array{after: non-falsy-string}, 1?: array{after: non-falsy-string}}
+	 *     date_query?: array{relation: 'AND', 0: array{before: string}|array{after: non-falsy-string}, 1?: array{after: non-falsy-string}},
+	 *     rop_minimum_age_dates?: array<string, non-falsy-string>
 	 * }
 	 * @since   8.0.0
 	 * @access  private
@@ -702,9 +708,17 @@ class Rop_Posts_Selector_Model extends Rop_Model_Abstract {
 				),
 			);
 		}
-		$min_age_date = $this->get_post_age_date( $this->settings->get_minimum_post_age() );
-		if ( ! empty( $min_age_date ) ) {
-			$args['date_query'][]['before'] = $min_age_date;
+		$min_ages = array();
+		foreach ( $post_types as $post_type ) {
+			$min_ages[ $post_type ] = $this->get_minimum_age( $post_type );
+		}
+		if ( count( array_unique( $min_ages ) ) > 1 ) {
+			$args['rop_minimum_age_dates'] = array_filter( array_map( array( $this, 'get_post_age_date' ), $min_ages ) );
+		} else {
+			$min_age_date = $this->get_post_age_date( empty( $min_ages ) ? $this->settings->get_minimum_post_age() : reset( $min_ages ) );
+			if ( ! empty( $min_age_date ) ) {
+				$args['date_query'][]['before'] = $min_age_date;
+			}
 		}
 		$max_age_date = $this->get_post_age_date( $this->settings->get_maximum_post_age() );
 		if ( ! empty( $max_age_date ) ) {
@@ -742,9 +756,29 @@ class Rop_Posts_Selector_Model extends Rop_Model_Abstract {
 	 * @return bool True when no minimum age is set or the post is old enough.
 	 */
 	private function has_reached_minimum_age( WP_Post $post ): bool {
-		$min_age_date = $this->get_post_age_date( $this->settings->get_minimum_post_age() );
+		$min_age_date = $this->get_post_age_date( $this->get_minimum_age( $post->post_type ) );
 
 		return empty( $min_age_date ) || strtotime( $post->post_date ) < strtotime( $min_age_date );
+	}
+
+	/**
+	 * Get the minimum age that the posts of a post type must have.
+	 *
+	 * @param string $post_type The post type name.
+	 *
+	 * @return int<0, max> The age in days.
+	 */
+	private function get_minimum_age( string $post_type ): int {
+		$setting = $this->settings->get_minimum_post_age();
+		/**
+		 * Filters the minimum post age for one post type.
+		 *
+		 * @param mixed  $days      The age in days, by default the one from the general settings. A value that is not a number is ignored.
+		 * @param string $post_type The post type name.
+		 */
+		$days = apply_filters( 'rop_minimum_post_age', $setting, $post_type );
+
+		return max( 0, (int) ( is_numeric( $days ) ? $days : $setting ) );
 	}
 
 	/**
@@ -861,6 +895,31 @@ class Rop_Posts_Selector_Model extends Rop_Model_Abstract {
 
 		$group = '( ' . implode( ' OR ', $clauses ) . ' )';
 		$where .= ! empty( $config['exclude'] ) ? " AND NOT {$group}" : " AND {$group}";
+
+		return $where;
+	}
+
+	/**
+	 * Leave out the posts that are too young for their own post type.
+	 *
+	 * Hooked on `posts_where` only while a selector query runs whose post types have different minimum ages.
+	 *
+	 * @param string   $where The WHERE clause of the query.
+	 * @param WP_Query $query The current WP_Query instance.
+	 *
+	 * @return string
+	 */
+	public function filter_minimum_age_where( $where, $query ) {
+		global $wpdb;
+
+		$dates = $query->get( 'rop_minimum_age_dates' );
+		if ( ! is_array( $dates ) ) {
+			return $where;
+		}
+
+		foreach ( $dates as $post_type => $date ) {
+			$where .= $wpdb->prepare( " AND NOT ({$wpdb->posts}.post_type = %s AND {$wpdb->posts}.post_date >= %s)", $post_type, $date . ' 00:00:00' );
+		}
 
 		return $where;
 	}
