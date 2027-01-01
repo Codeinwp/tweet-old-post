@@ -1,3 +1,4 @@
+import { readFileSync } from 'fs';
 import { test, expect } from '../../fixtures';
 
 test.describe( 'Accounts', () => {
@@ -66,15 +67,22 @@ test.describe( 'Webhook account editing', () => {
 } );
 
 test.describe( 'Tracking of account connections', () => {
-	/** @type {Object[]} */
+	/** @type {Object[]} What the tracking server gets. */
 	let events;
+	const tracker = readFileSync( 'vendor/codeinwp/themeisle-sdk/assets/js/build/tracking/tracking.js', 'utf8' );
 
 	test.beforeEach( async ( { page, ropUtils } ) => {
 		await ropUtils.reset();
 		events = [];
-		await page.exposeFunction( 'recordEvent', ( event ) => events.push( event ) );
+		await page.context().route( 'https://tracking.test/**', ( route ) => {
+			for ( const { data: { feature, featureComponent, featureValue, featureData } } of route.request().postDataJSON() ) {
+				if ( feature.startsWith( 'add-account' ) ) {
+					events.push( { featureComponent, feature, featureValue, ...( featureData && { featureData } ) } );
+				}
+			}
+			return route.fulfill( { json: {} } );
+		} );
 		await page.addInitScript( () => {
-			window.tiTrk = { with: () => ( { add: ( event ) => window.recordEvent( event ) } ), uploadEvents: async () => {} };
 			const open = window.open;
 			window.open = ( url, name, ...rest ) => {
 				window.signInWindow = { closed: false, close() {} };
@@ -86,20 +94,15 @@ test.describe( 'Tracking of account connections', () => {
 	test.afterEach( ( { page } ) => page.unrouteAll( { behavior: 'ignoreErrors' } ) );
 
 	/**
-	 * Open the accounts tab of a site that agreed to usage tracking.
+	 * Open the accounts tab with the real tracking script.
 	 *
-	 * @param {import('@playwright/test').Page} page  Playwright page.
-	 * @param {Object}                          admin Admin utilities.
+	 * @param {import('@playwright/test').Page} page    Playwright page.
+	 * @param {Object}                          admin   Admin utilities.
+	 * @param {boolean}                         consent Whether the site agreed to usage tracking.
 	 */
-	const openAccounts = async ( page, admin ) => {
-		await page.route(
-			( url ) => url.searchParams.get( 'page' ) === 'TweetOldPost',
-			async ( route ) => {
-				const response = await route.fetch();
-				const body = ( await response.text() ).replace( '"tracking":""', '"tracking":"1"' );
-				await route.fulfill( { response, body } );
-			}
-		);
+	const openAccounts = async ( page, admin, consent = true ) => {
+		const products = [ { slug: 'tweet-old-post', consent, trackHash: 'free' } ];
+		await page.addInitScript( `window.tiTelemetry = ${ JSON.stringify( { endpoint: 'https://tracking.test/bulk', products } ) };\n${ tracker }` );
 		const services = page.waitForResponse( ( response ) => response.url().includes( 'req=get_available_services' ) );
 		await admin.visitAdminPage( '/admin.php?page=TweetOldPost' );
 		await services;
@@ -114,7 +117,7 @@ test.describe( 'Tracking of account connections', () => {
 	 *
 	 * @param {import('@playwright/test').Page} page Playwright page.
 	 * @param {string}                          req  The request name.
-	 * @param {Object}                          json The answer, or nothing to let the request fail.
+	 * @param {Object}                          [json] The answer, or nothing to let the request fail.
 	 */
 	const answer = ( page, req, json ) => page.route(
 		( url ) => url.searchParams.get( 'req' ) === req,
@@ -144,6 +147,7 @@ test.describe( 'Tracking of account connections', () => {
 		await message( 'no JSON' );
 		await expect.poll( () => events.slice( 2 ) ).toEqual( [ failed( 'facebook', 'server_error' ) ] );
 
+		await answer( page, 'add_account_fb', { code: '400', data: { success: false } } );
 		await signIn();
 		await message( JSON.stringify( { id: 'x', pages: [] } ) );
 		await expect.poll( () => events.slice( 3 ) ).toEqual( [ failed( 'facebook', 'no_page' ) ] );
@@ -151,6 +155,22 @@ test.describe( 'Tracking of account connections', () => {
 		// Longer than the check for a closed window, which must not add an event of its own.
 		await page.waitForTimeout( 2500 );
 		expect( events ).toHaveLength( 4 );
+
+		// The window was closed, and a late answer comes while the form of X is open.
+		await signIn();
+		await page.evaluate( () => { window.signInWindow.closed = true; } );
+		await expect.poll( () => events.slice( 4 ) ).toEqual( [ failed( 'facebook', 'window_closed' ) ] );
+		await page.getByRole( 'button', { name: 'Twitter' } ).click();
+		await message( JSON.stringify( { error: 'late' } ) );
+		await page.waitForTimeout( 500 );
+		expect( events ).toHaveLength( 5 );
+
+		// The request to save fails on the way. That says nothing about Pages.
+		await page.locator( '.modal.active .btn-clear' ).first().click();
+		await answer( page, 'add_account_fb' );
+		await signIn();
+		await message( JSON.stringify( { id: 'x', pages: [] } ) );
+		await expect.poll( () => events.slice( 5 ) ).toEqual( [ failed( 'facebook', 'server_error' ) ] );
 	} );
 
 	for ( const [ network, req ] of [ [ 'Bluesky', 'add_account_bluesky' ], [ 'Telegram', 'add_account_telegram' ], [ 'Webhook', 'add_account_webhook' ] ] ) {
@@ -192,60 +212,82 @@ test.describe( 'Tracking of account connections', () => {
 			await reloaded;
 			expect( events.slice( 2 ) ).toEqual( [ failed( key, 'refused' ) ] );
 
+			await answer( page, req, { code: '500', data: { success: false, reason: 'server_error' } } );
+			await page.waitForLoadState( 'networkidle' );
+			reloaded = page.waitForEvent( 'load' );
+			await submit( 'secret' );
+			await reloaded;
+			expect( events.slice( 3 ) ).toEqual( [ failed( key, 'server_error' ) ] );
+
 			await answer( page, req, { code: '200', data: [] } );
 			await page.waitForLoadState( 'networkidle' );
 			reloaded = page.waitForEvent( 'load' );
 			await submit( 'secret' );
 			await reloaded;
-			expect( events.slice( 3 ) ).toEqual( [ added( key ) ] );
+			expect( events.slice( 4 ) ).toEqual( [ added( key ) ] );
+
+			// The tracking server does not answer.
+			await page.context().route( 'https://tracking.test/**', () => {} );
+			await page.waitForLoadState( 'networkidle' );
+			reloaded = page.waitForEvent( 'load', { timeout: 6000 } );
+			await submit( 'secret' );
+			await reloaded;
 			expect( JSON.stringify( events ) ).not.toContain( 'secret' );
 		} );
 	}
 
-	test( 'a sign-in that leaves the dashboard is counted once on return', async ( { page, admin, baseURL } ) => {
-		let accounts = {};
-		await page.route(
-			( url ) => url.searchParams.get( 'req' ) === 'get_authenticated_services',
-			( route ) => route.fulfill( { json: { code: '200', data: accounts } } )
-		);
-		const back = `${ baseURL }/wp-admin/admin.php?page=TweetOldPost`;
-		await answer( page, 'get_service_sign_in_url', { code: '200', data: { url: back } } );
-		await openAccounts( page, admin );
-		const signIn = async () => {
-			await page.getByRole( 'button', { name: 'Twitter' } ).click();
-			const modal = page.locator( '.rop-credentials-modal.active' );
-			for ( const input of await modal.locator( '.form-group input.form-input' ).all() ) {
-				await input.fill( 'secret' );
-			}
-			const reloaded = page.waitForEvent( 'load' );
-			await modal.getByRole( 'button', { name: 'Sign In' } ).click();
-			await reloaded;
-		};
-		const account = ( created ) => ( { twitter_1: { id: '1', service: 'twitter', credentials: {}, available_accounts: { twitter_1_2: { id: '2', user: 'Demo', account: 'demo', service: 'twitter', created } } } } );
+	for ( const [ button, network ] of [ [ 'Twitter', 'twitter' ], [ 'Mastodon', 'mastodon' ] ] ) {
+		test( `a sign-in to ${ network } that leaves the dashboard is counted once on return`, async ( { page, admin, baseURL } ) => {
+			await page.route(
+				( url ) => url.searchParams.get( 'req' ) === 'get_available_services',
+				async ( route ) => {
+					const response = await route.fetch();
+					const json = await response.json();
+					Object.assign( json.data[ network ], { active: true, allowed_accounts: 5, credentials: json.data[ network ].credentials ?? { key: { name: 'Key', description: '' } } } );
+					await route.fulfill( { response, json } );
+				}
+			);
+			await openAccounts( page, admin );
+			const signIn = async ( back ) => {
+				await answer( page, 'get_service_sign_in_url', { code: '200', data: { url: `${ baseURL }/wp-admin/admin.php?page=TweetOldPost${ back }` } } );
+				await page.waitForLoadState( 'networkidle' );
+				await page.getByRole( 'button', { name: button } ).click();
+				const modal = page.locator( '.rop-credentials-modal.active' );
+				for ( const input of await modal.locator( '.form-group input.form-input' ).all() ) {
+					await input.fill( 'secret' );
+				}
+				const reloaded = page.waitForEvent( 'load' );
+				await modal.getByRole( 'button', { name: 'Sign In' } ).click();
+				await reloaded;
+			};
 
-		await signIn();
-		await expect.poll( () => events ).toEqual( [ failed( 'twitter', 'refused' ) ] );
+			await signIn( '&code=1&state=denied' );
+			await expect.poll( () => events ).toEqual( [ failed( network, 'refused' ) ] );
+			await signIn( '&rop_connected=1' );
+			await expect.poll( () => events.slice( 1 ) ).toEqual( [ added( network ) ] );
 
-		accounts = account( '01/01/2027 10:00' );
-		await page.evaluate( () => window.sessionStorage.setItem( 'rop_pending_sign_in', JSON.stringify( { network: 'twitter', before: [] } ) ) );
-		await page.reload();
-		await expect.poll( () => events.slice( 1 ) ).toEqual( [ added( 'twitter' ) ] );
+			await page.reload( { waitUntil: 'networkidle' } );
+			expect( events ).toHaveLength( 2 );
+		} );
+	}
 
-		// The same account, connected again.
-		await page.evaluate( () => window.sessionStorage.setItem( 'rop_pending_sign_in', JSON.stringify( { network: 'twitter', before: [ 'twitter_1 2 01/12/2026 10:00' ] } ) ) );
-		await page.reload();
-		await expect.poll( () => events.slice( 2 ) ).toEqual( [ added( 'twitter' ) ] );
-
-		const loaded = page.waitForResponse( ( response ) => response.url().includes( 'req=get_authenticated_services' ) );
-		await page.reload();
-		await loaded;
-		await expect( page.getByRole( 'button', { name: 'Twitter' } ) ).toBeVisible();
-		expect( events ).toHaveLength( 3 );
-	} );
-
-	test( 'without permission for tracking, nothing is kept about a sign-in', async ( { page, admin, baseURL } ) => {
+	test( 'after tracking is switched off, nothing is sent or kept, also before a reload', async ( { page, admin, baseURL } ) => {
+		await answer( page, 'save_general_settings', { code: '200', data: {} } );
 		await answer( page, 'get_service_sign_in_url', { code: '200', data: { url: `${ baseURL }/wp-admin/admin.php?page=TweetOldPost&back=1` } } );
-		await admin.visitAdminPage( '/admin.php?page=TweetOldPost' );
+		await openAccounts( page, admin );
+		await page.locator( '#generalsettings a' ).click();
+		const row = page.locator( '.columns', { has: page.getByText( 'Contributing', { exact: true } ) } ).last();
+		await row.locator( 'input' ).evaluate( ( input ) => input.checked && input.click() );
+		const saved = page.waitForResponse( ( response ) => response.url().includes( 'req=save_general_settings' ) );
+		await page.locator( '.panel-footer .btn-primary' ).click();
+		await saved;
+
+		await page.locator( '#accounts a' ).click();
+		await page.getByRole( 'button', { name: 'Facebook' } ).first().click();
+		await page.getByRole( 'button', { name: /sign in to facebook/i } ).click();
+		await page.evaluate( () => { window.signInWindow.closed = true; } );
+		await page.waitForTimeout( 2500 );
+
 		await page.getByRole( 'button', { name: 'Twitter' } ).click();
 		const modal = page.locator( '.rop-credentials-modal.active' );
 		for ( const input of await modal.locator( '.form-group input.form-input' ).all() ) {
@@ -253,7 +295,7 @@ test.describe( 'Tracking of account connections', () => {
 		}
 		await modal.getByRole( 'button', { name: 'Sign In' } ).click();
 		await page.waitForURL( /back=1/ );
-		await page.waitForSelector( '.tab-view[type="accounts"]' );
+		await page.waitForLoadState( 'networkidle' );
 		expect( await page.evaluate( () => window.sessionStorage.getItem( 'rop_pending_sign_in' ) ) ).toBeNull();
 		expect( events ).toEqual( [] );
 	} );

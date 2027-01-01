@@ -26,9 +26,10 @@ window.addEventListener( 'load', function () {
 			MainPagePanel
 		},
 		created() {
+			trackReturnFromSignIn()
 			store.dispatch( 'fetchAJAX', {req: 'manage_cron', data: {action: 'status'}} )
 			store.dispatch( 'fetchAJAXPromise', {req: 'get_available_services'} ).catch( logStartupFailure( 'get_available_services' ) )
-			store.dispatch( 'fetchAJAXPromise', {req: 'get_authenticated_services'} ).then( trackReturnFromSignIn ).catch( logStartupFailure( 'get_authenticated_services' ) )
+			store.dispatch( 'fetchAJAXPromise', {req: 'get_authenticated_services'} ).catch( logStartupFailure( 'get_authenticated_services' ) )
 			store.dispatch( 'fetchAJAXPromise', {req: 'get_active_accounts'} ).catch( logStartupFailure( 'get_active_accounts' ) )
 		},
 	} );

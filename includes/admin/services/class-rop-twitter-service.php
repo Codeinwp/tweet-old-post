@@ -111,7 +111,7 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 			$model = new Rop_Services_Model();
 			// @phpstan-ignore method.alreadyNarrowedType (the call saves the account; its result is not needed)
 			$model->add_authenticated_service( array( $this->get_service_id() => $this->service ) );
-			wp_safe_redirect( admin_url( 'admin.php?page=TweetOldPost' ) );
+			wp_safe_redirect( admin_url( 'admin.php?page=TweetOldPost&rop_connected=1' ) );
 			exit;
 		}
 

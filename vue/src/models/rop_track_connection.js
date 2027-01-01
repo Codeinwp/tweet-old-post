@@ -10,7 +10,8 @@ const PENDING_SIGN_IN_KEY = 'rop_pending_sign_in'
 const track = async ( event ) => {
 	try {
 		window.tiTrk?.with( 'tweet' )?.add( { featureComponent: 'sign-in-btn', ...event } )
-		await window.tiTrk?.uploadEvents()
+		// The dashboard reloads after this, so a slow tracking server must not hold it up.
+		await Promise.race( [ window.tiTrk?.uploadEvents(), new Promise( ( resolve ) => setTimeout( resolve, 2000 ) ) ] )
 	} catch ( e ) {
 		console.warn( e )
 	}
@@ -34,49 +35,34 @@ export const trackAddedAccount = ( network ) => track( { feature: 'add-account',
 export const trackFailedAccount = ( network, reason ) => track( { feature: 'add-account-failed', featureValue: network.toLowerCase(), featureData: { reason } } )
 
 /**
- * Identify the connected accounts of a network, with the time of their sign-in.
- *
- * @param {Object} services The authenticated services.
- * @param {string} network  The network key.
- * @returns {string[]}
- */
-const signedInAccounts = ( services, network ) => Object.entries( services )
-	.filter( ( [ , service ] ) => service.service === network )
-	.flatMap( ( [ id, service ] ) => Object.values( service.available_accounts ?? {} ).map( ( account ) => `${ id } ${ account.id } ${ account.created }` ) )
-
-/**
  * Remember a sign-in that leaves the dashboard, to count its result when the user is back.
  *
- * @param {string} network  The network key.
- * @param {Object} services The authenticated services.
+ * @param {string} network The network key.
  */
-export const rememberSignIn = ( network, services ) => {
-	if ( ! ropApiSettings.tracking ) {
-		return
-	}
+export const rememberSignIn = ( network ) => {
 	try {
-		window.sessionStorage.setItem( PENDING_SIGN_IN_KEY, JSON.stringify( { network, before: signedInAccounts( services, network ) } ) )
+		if ( window.tiTrk?.getProductConsent( 'tweet' ) ) {
+			window.sessionStorage.setItem( PENDING_SIGN_IN_KEY, network )
+		}
 	} catch ( e ) {
 		console.warn( e )
 	}
 }
 
 /**
- * Count the result of a sign-in that left the dashboard.
- *
- * @param {Object} services The authenticated services, as the server has them now.
+ * Count the result of a sign-in that left the dashboard. The server adds rop_connected to the address when it stored the account.
  */
-export const trackReturnFromSignIn = ( services ) => {
+export const trackReturnFromSignIn = () => {
 	try {
-		const pending = JSON.parse( window.sessionStorage.getItem( PENDING_SIGN_IN_KEY ) )
-		if ( ! pending ) {
+		const network = window.sessionStorage.getItem( PENDING_SIGN_IN_KEY )
+		if ( ! network ) {
 			return
 		}
 		window.sessionStorage.removeItem( PENDING_SIGN_IN_KEY )
-		if ( signedInAccounts( services, pending.network ).some( ( account ) => ! pending.before.includes( account ) ) ) {
-			trackAddedAccount( pending.network )
+		if ( new URLSearchParams( window.location.search ).has( 'rop_connected' ) ) {
+			trackAddedAccount( network )
 		} else {
-			trackFailedAccount( pending.network, 'refused' )
+			trackFailedAccount( network, 'refused' )
 		}
 	} catch ( e ) {
 		console.warn( e )

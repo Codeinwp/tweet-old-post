@@ -412,6 +412,8 @@ export default {
       windowParameters: 'top=20,left=100,width=560,height=670',
       authPopupWindow: null,
       authPopupTimer: null,
+      authPopupService: '',
+      hasAuthPopupFailed: false,
       showLiAppBtn: ropApiSettings.show_li_app_btn,
       showTmblrAppBtn: ropApiSettings.show_tmblr_app_btn,
       hideOwnAppOption: ropApiSettings.hide_own_app_option,
@@ -669,7 +671,7 @@ export default {
     openPopup(url) {
       this.$log.debug('Opening popup for url ', url)
       this.$store.commit('logMessage', ['Trying to open popup for url:' + url, 'notice'])
-      rememberSignIn( this.activePopup, this.$store.state.authenticatedServices );
+      rememberSignIn( this.activePopup );
       window.open(url, '_self')
     },
     openEditPopup() {
@@ -804,7 +806,7 @@ export default {
         data: data
       }).then(response => {
         if ( response && false === response.success ) {
-          throw new Error( req + ': the account was not stored.' );
+          throw Object.assign( new Error( req + ': the account was not stored.' ), { isRefused: true } );
         }
 
         return response;
@@ -871,16 +873,17 @@ export default {
      * @param {Object} data Credentials.
      */
     addAccountWithKeys( req, data ) {
+      const network = this.modal.serviceName;
       this.$store.dispatch('fetchAJAXPromise', {
         req: req,
         updateState: false,
         data: data
       }).then( async response => {
-        await ( false === response?.success ? trackFailedAccount( this.modal.serviceName, 'refused' ) : trackAddedAccount( this.modal.serviceName ) );
+        await ( false === response?.success ? trackFailedAccount( network, response.reason ?? 'refused' ) : trackAddedAccount( network ) );
         window.removeEventListener("message", this.getChildWindowMessage );
         window.location.reload();
       }, error => {
-        trackFailedAccount( this.modal.serviceName, 'server_error' );
+        trackFailedAccount( network, 'server_error' );
         this.is_loading = false;
         this.$log.error('Got nothing from server. Prompt user to check internet connection and try again', error)
       });
@@ -922,7 +925,7 @@ export default {
       } catch (e) {
         this.is_loading = false;
         window.removeEventListener("message", this.getChildWindowMessage );
-        trackFailedAccount( this.modal.serviceName, 'server_error' );
+        this.trackFailedAuthPopup( 'server_error' );
         this.$log.error('Received a malformed message from the authorization window', e);
         return;
       }
@@ -930,12 +933,12 @@ export default {
       if ( ! accountData || 'object' !== typeof accountData || accountData.error ) {
         this.is_loading = false;
         window.removeEventListener("message", this.getChildWindowMessage );
-        trackFailedAccount( this.modal.serviceName, 'refused' );
+        this.trackFailedAuthPopup( 'refused' );
         this.$log.error('Authorization failed', accountData);
         return;
       }
 
-      const serviceName = this.modal.serviceName;
+      const serviceName = this.authPopupService;
       let storing;
 
       if ('Twitter' === serviceName) {
@@ -962,14 +965,15 @@ export default {
         await storing;
       } catch ( error ) {
         this.$log.error( 'Could not store the ' + serviceName + ' account.', error );
-        trackFailedAccount( this.modal.serviceName, this.isFacebook && ! accountData.pages?.length ? 'no_page' : 'server_error' );
+        // Without a Page the server refuses the account. A request without an answer says nothing about Pages.
+        this.trackFailedAuthPopup( error?.isRefused && [ 'Facebook', 'Instagram' ].includes( serviceName ) && ! accountData.pages?.length ? 'no_page' : 'server_error' );
         this.showServiceError( serviceName );
         this.closeAuthPopup();
         this.$store.state.auth_in_progress = false;
         return;
       }
 
-      await trackAddedAccount( this.modal.serviceName );
+      await trackAddedAccount( serviceName );
       this.closeAuthPopup();
 
       window.location.reload();
@@ -1016,7 +1020,8 @@ export default {
     openAuthPopup( loginUrl, name ) {
       this.closeAuthPopup();
       const popup = this.authPopupWindow = window.open( loginUrl, name, this.windowParameters );
-      const network = this.modal.serviceName;
+      this.authPopupService = this.modal.serviceName;
+      this.hasAuthPopupFailed = false;
       this.cancelModal();
       window.addEventListener("message", this.getChildWindowMessage );
 
@@ -1028,8 +1033,19 @@ export default {
           return;
         }
         clearInterval( this.authPopupTimer );
-        trackFailedAccount( network, 'window_closed' );
+        this.trackFailedAuthPopup( 'window_closed' );
       }, 1000 );
+    },
+    /**
+     * Count the attempt in the sign-in window as failed, once.
+     *
+     * @param {string} reason The general reason.
+     */
+    trackFailedAuthPopup( reason ) {
+      if ( ! this.hasAuthPopupFailed ) {
+        this.hasAuthPopupFailed = true;
+        trackFailedAccount( this.authPopupService, reason );
+      }
     },
     openPopupFB: function () {
       let loginUrl = this.appOrigin + this.appPathFB + '?callback_url=' + this.siteAdminUrl + '&token=' + this.appUniqueId + '&signature=' + this.appSignature + '&data=' + this.appAdminEmail;

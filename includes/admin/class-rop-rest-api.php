@@ -1515,7 +1515,7 @@ class Rop_Rest_Api {
 			$db->migrate_post_formats( $active_accounts );
 		} else {
 			$this->response->set_code( '500' )
-						   ->set_data( array( 'success' => false ) );
+						   ->set_data( array( 'success' => false, 'reason' => 'server_error' ) );
 
 			return $this->response->to_array();
 		}
@@ -1610,7 +1610,7 @@ class Rop_Rest_Api {
 			$db->migrate_post_formats( $active_accounts );
 		} else {
 			$this->response->set_code( '500' )
-			->set_data( array( 'success' => false ) );
+			->set_data( array( 'success' => false, 'reason' => 'server_error' ) );
 
 			return $this->response->to_array();
 		}
@@ -1700,7 +1700,7 @@ class Rop_Rest_Api {
 			$db->migrate_post_formats( $active_accounts );
 		} else {
 			$this->response->set_code( '500' )
-			->set_data( array( 'success' => false ) );
+			->set_data( array( 'success' => false, 'reason' => 'server_error' ) );
 
 			return $this->response->to_array();
 		}
