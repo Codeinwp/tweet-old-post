@@ -172,7 +172,8 @@ export default new Vuex.Store({
                     state.rop_cron_remote = stateData;
                     break;
                 case 'manage_cron':
-                    state.cron_status = stateData;
+                    // Only some answers say whether there is something to share. Keep the last known value.
+                    state.cron_status = {nothing_to_share: state.cron_status.nothing_to_share, ...stateData};
                     break;
                 case 'get_log':
                     state.page.logs = stateData;

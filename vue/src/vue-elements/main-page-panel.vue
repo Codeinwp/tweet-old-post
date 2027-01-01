@@ -395,10 +395,10 @@
             /**
              * Check if the sharing is started, but the queue is empty.
              *
-             * @returns {boolean}
+             * @returns {boolean|undefined}
              */
             nothing_to_share: function () {
-                return this.haveAccountsActive && Boolean(this.$store.state.cron_status.nothing_to_share)
+                return this.haveAccountsActive && this.start_status && Boolean(this.$store.state.cron_status.nothing_to_share)
             },
 
             /**

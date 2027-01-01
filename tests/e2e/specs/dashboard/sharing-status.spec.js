@@ -83,6 +83,22 @@ test.describe('Sharing status', () => {
 		await page.waitForTimeout(2000);
 		await expect(sidebar.getByText('Next share')).toHaveCount(0);
 
+		// An answer to the countdown does not say whether there is something to share.
+		const answer = page.waitForResponse((response) =>
+			response.url().includes('manage_cron')
+		);
+		await page.evaluate(() => {
+			let element = document.querySelector('.sidebar');
+			while (!element.__vue__) {
+				element = element.parentElement;
+			}
+			element.__vue__.$store.dispatch('fetchAJAX', { req: 'manage_cron' });
+		});
+		await (await answer).finished();
+		await page.waitForTimeout(1500);
+		await expect(sidebar.getByText('Status: Nothing to Share')).toBeVisible();
+		await expect(sidebar.getByText('Next share')).toHaveCount(0);
+
 		await page.getByText('General Settings').click();
 		const minimumAge = page.locator('#min_post_age');
 		await expect(minimumAge).toHaveValue('30');

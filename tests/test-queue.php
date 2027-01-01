@@ -138,6 +138,9 @@ class Test_RopQueue extends WP_UnitTestCase {
 		$this->assertSame( $before, get_option( 'rop_queue' ) );
 		$this->assertFalse( $send( array( 'action' => 'status' ) )['nothing_to_share'] );
 
+		// With sharing stopped, an empty queue is expected.
+		( new Rop_Settings_Model() )->save_settings( array( 'minimum_post_age' => 100 ) );
+		$this->assertTrue( $send( array( 'action' => 'status' ) )['nothing_to_share'] );
 		Rop_Cron_Helper::clear_scheduled_hook( Rop_Cron_Helper::CRON_NAMESPACE );
 		$this->assertFalse( $send( array( 'action' => 'status' ) )['nothing_to_share'] );
 	}
