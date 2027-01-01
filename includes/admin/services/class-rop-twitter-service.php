@@ -997,6 +997,12 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 			return $this->authenticate( $account_data['credentials'] );
 		}
 
+		foreach ( array( 'oauth_token', 'oauth_token_secret', 'consumer_key', 'consumer_secret' ) as $key ) {
+			if ( empty( $account_data['credentials'][ $key ] ) ) {
+				return false;
+			}
+		}
+
 		$this->set_api( $account_data['credentials']['oauth_token'], $account_data['credentials']['oauth_token_secret'], $account_data['credentials']['consumer_key'], $account_data['credentials']['consumer_secret'] );
 		$api = $this->get_api();
 

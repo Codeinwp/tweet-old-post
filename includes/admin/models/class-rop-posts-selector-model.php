@@ -192,12 +192,12 @@ class Rop_Posts_Selector_Model extends Rop_Model_Abstract {
 	/**
 	 * Utility method to retrieve posts.
 	 *
-	 * @param array<int, RopSelectedPostType>  $selected_post_types The selected post types.
-	 * @param array<int, array<string, mixed>> $taxonomies The selected taxonomies.
-	 * @param bool                             $exclude The exclude taxonomies flag.
-	 * @param string                           $search A search query.
-	 * @param bool                             $show_excluded_posts Whether to list only the excluded posts.
-	 * @param int|false                        $page The results page, or false to get up to 500 posts.
+	 * @param array<int, RopSelectedPostType>|null  $selected_post_types The selected post types, or null to use the saved ones.
+	 * @param array<int, array<string, mixed>>|null $taxonomies The selected taxonomies, or null to use the saved taxonomies and flag.
+	 * @param bool|null                             $exclude The exclude taxonomies flag, or null to use the saved taxonomies and flag.
+	 * @param string                                $search A search query.
+	 * @param bool                                  $show_excluded_posts Whether to list only the excluded posts.
+	 * @param int|false                             $page The results page, or false to get up to 500 posts.
 	 *
 	 * @return list<array{name: string, value: int, selected: bool}>
 	 * @since   8.0.0
@@ -272,7 +272,7 @@ class Rop_Posts_Selector_Model extends Rop_Model_Abstract {
 	/**
 	 * Utility method to build the post types from settings.
 	 *
-	 * @param array<int, RopSelectedPostType> $selected_post_types [optional] Pass post_type data to use instead of settings.
+	 * @param array<int, RopSelectedPostType>|null $selected_post_types [optional] Pass post_type data to use instead of settings.
 	 *
 	 * @return list<string>
 	 * @since   8.0.0
