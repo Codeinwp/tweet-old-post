@@ -127,6 +127,10 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 			return false;
 		}
 
+		if ( empty( $_GET['oauth_verifier'] ) || ! is_string( $_GET['oauth_verifier'] ) ) {
+			return false;
+		}
+
 		$request_token = $_SESSION['rop_twitter_request_token'];
 
 		$api = $this->get_api( $request_token['oauth_token'], $request_token['oauth_token_secret'] );
@@ -991,6 +995,12 @@ class Rop_Twitter_Service extends Rop_Services_Abstract {
 		$account_data = $account_data['pages'];
 		if ( 'oauth2' === ( $account_data['credentials']['auth_type'] ?? '' ) ) {
 			return $this->authenticate( $account_data['credentials'] );
+		}
+
+		foreach ( array( 'oauth_token', 'oauth_token_secret', 'consumer_key', 'consumer_secret' ) as $key ) {
+			if ( empty( $account_data['credentials'][ $key ] ) ) {
+				return false;
+			}
 		}
 
 		$this->set_api( $account_data['credentials']['oauth_token'], $account_data['credentials']['oauth_token_secret'], $account_data['credentials']['consumer_key'], $account_data['credentials']['consumer_secret'] );
