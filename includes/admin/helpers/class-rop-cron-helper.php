@@ -167,7 +167,7 @@ class Rop_Cron_Helper {
 	 * @access  public
 	 */
 	public function create_cron( $first = true ) {
-		if ( ! $first && 'no' === $this->get_sharing_switch() ) {
+		if ( ! $first && $this->uses_action_scheduler() && 'no' === $this->get_sharing_switch() ) {
 			// The sharing job calls this, and sharing was stopped while the job was running.
 			return true;
 		}
@@ -219,10 +219,14 @@ class Rop_Cron_Helper {
 	/**
 	 * Plan the sharing task again when a fatal error ended its run.
 	 *
+	 * Action Scheduler also reports the actions of other plugins. A fatal error leaves the hook that was running in place.
+	 *
 	 * @return void
 	 */
 	public function restart_after_shutdown(): void {
-		$this->plan_lost_task( false );
+		if ( doing_action( self::CRON_NAMESPACE ) ) {
+			$this->plan_lost_task( false );
+		}
 	}
 
 	/**
@@ -237,20 +241,45 @@ class Rop_Cron_Helper {
 	 * @return void
 	 */
 	private function plan_lost_task( bool $may_be_running ): void {
-		if ( ! $this->uses_action_scheduler() || 'yes' !== $this->get_sharing_switch() || $this->is_task_planned() ) {
+		if ( ! $this->uses_action_scheduler() || $this->is_task_planned() ) {
+			return;
+		}
+
+		// Requests at the same moment would each plan a task, and every post would go out twice.
+		Rop_Queue_Model::with_publish_now_lock(
+			0,
+			function () use ( $may_be_running ): void {
+				$this->plan_lost_task_locked( $may_be_running );
+			}
+		);
+	}
+
+	/**
+	 * Plan the sharing task again when it is still lost. Needs the lock.
+	 *
+	 * @param bool $may_be_running See plan_lost_task().
+	 *
+	 * @return void
+	 */
+	private function plan_lost_task_locked( bool $may_be_running ): void {
+		if ( $this->is_task_planned() || 'yes' !== $this->get_sharing_switch() ) {
 			return;
 		}
 
 		require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
 		// The lock is never released, so it also limits how often a task that always fails is restarted.
-		if ( $may_be_running || ! WP_Upgrader::create_lock( 'rop_sharing_restart', self::RESTART_DELAY ) ) {
-			if ( ! $this->is_scheduled( self::CRON_NAMESPACE_CHECK ) ) {
+		if (
+			$may_be_running
+			|| ! WP_Upgrader::create_lock( 'rop_sharing_restart', self::RESTART_DELAY )
+			|| ! self::schedule_event( time(), '5min', self::CRON_NAMESPACE )
+		) {
+			// A check that is running now also counts as scheduled, but it cannot check again.
+			if ( doing_action( self::CRON_NAMESPACE_CHECK ) || ! $this->is_scheduled( self::CRON_NAMESPACE_CHECK ) ) {
 				self::schedule_single_event( time() + self::RESTART_DELAY, self::CRON_NAMESPACE_CHECK );
 			}
 			return;
 		}
 
-		self::schedule_event( time(), '5min', self::CRON_NAMESPACE );
 		if ( 'yes' !== $this->get_sharing_switch() ) {
 			// Sharing was stopped in the meantime.
 			self::clear_scheduled_hook( self::CRON_NAMESPACE );
@@ -295,7 +324,7 @@ class Rop_Cron_Helper {
 	 *
 	 * @phpstan-impure
 	 *
-	 * @return 'yes'|'no'|false False when sharing was never started.
+	 * @return mixed 'yes' or 'no', or false when sharing was never started.
 	 */
 	private function get_sharing_switch() {
 		wp_cache_delete( 'rop_is_sharing_cron_active', 'options' );

@@ -72,6 +72,17 @@ class Test_RopRestartSharing extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Report a fatal error while an action runs.
+	 *
+	 * @param string $hook The hook of the action.
+	 */
+	private function crash( string $hook = Rop_Cron_Helper::CRON_NAMESPACE ): void {
+		remove_all_actions( $hook );
+		add_action( $hook, array( $this->cron, 'restart_after_shutdown' ) );
+		do_action( $hook );
+	}
+
+	/**
 	 * Check whether a later check is planned.
 	 */
 	private function is_check_planned(): bool {
@@ -86,14 +97,18 @@ class Test_RopRestartSharing extends WP_UnitTestCase {
 		$queue   = new Rop_Queue_Model();
 		$events  = $queue->build_queue();
 		( new Rop_Posts_Selector_Model() )->update_buffer( $account, $events[ $account ][0]['posts'][0] );
-		$before = array( get_option( 'rop_queue' ), get_option( 'rop_events_timeline' ), ( new Rop_Posts_Selector_Model() )->get_buffer() );
+		$timeline = static function (): array {
+			return ( new Rop_Scheduler_Model() )->get_upcoming_events( Rop_InitAccounts::get_account_id() );
+		};
+		$before   = array( get_option( 'rop_queue' ), $timeline(), ( new Rop_Posts_Selector_Model() )->get_buffer() );
 		$this->assertNotEmpty( $before[0] );
+		$this->assertNotEmpty( get_option( 'rop_schedules_data' )['rop_events_timeline'][ $account ] );
 		$this->assertNotEmpty( $before[2] );
 
 		$this->cron->restart_lost_task();
 
 		$this->assertTrue( $this->is_planned() );
-		$this->assertSame( $before, array( get_option( 'rop_queue' ), get_option( 'rop_events_timeline' ), ( new Rop_Posts_Selector_Model() )->get_buffer() ) );
+		$this->assertSame( $before, array( get_option( 'rop_queue' ), $timeline(), ( new Rop_Posts_Selector_Model() )->get_buffer() ) );
 		$this->assertSame( array( Rop_I18n::get_labels( 'sharing.task_restarted' ) ), wp_list_pluck( ( new Rop_Logger() )->get_logs(), 'message' ) );
 	}
 
@@ -111,7 +126,7 @@ class Test_RopRestartSharing extends WP_UnitTestCase {
 		}
 
 		$this->cron->restart_lost_task();
-		$this->cron->restart_after_shutdown();
+		$this->crash();
 
 		$this->assertFalse( $this->is_planned() );
 		$this->assertFalse( $this->is_check_planned() );
@@ -166,13 +181,13 @@ class Test_RopRestartSharing extends WP_UnitTestCase {
 	 * A job that ends after the user stopped sharing does not turn it on again.
 	 */
 	public function test_job_does_not_undo_a_stop() {
-		( new Rop_Cron_Helper() )->remove_cron();
-		( new Rop_Cron_Helper() )->create_cron( false );
+		$this->cron->remove_cron();
+		$this->cron->create_cron( false );
 
 		$this->assertFalse( $this->is_planned() );
 		$this->assertSame( 'no', get_option( 'rop_is_sharing_cron_active' ) );
 
-		( new Rop_Cron_Helper() )->create_cron( true );
+		$this->cron->create_cron( true );
 		$this->assertTrue( $this->is_planned(), 'The user can start sharing again.' );
 	}
 
@@ -198,7 +213,7 @@ class Test_RopRestartSharing extends WP_UnitTestCase {
 	 */
 	public function test_restart_after_a_fatal_error() {
 		$this->cron->record_activity();
-		$this->cron->restart_after_shutdown();
+		$this->crash();
 		$this->assertTrue( $this->is_planned() );
 	}
 
@@ -206,16 +221,44 @@ class Test_RopRestartSharing extends WP_UnitTestCase {
 	 * A task that always fails is planned once in five minutes, and the later check is planned meanwhile.
 	 */
 	public function test_restarts_are_limited() {
-		$this->cron->restart_after_shutdown();
+		$this->crash();
 		wp_clear_scheduled_hook( Rop_Cron_Helper::CRON_NAMESPACE );
 
-		$this->cron->restart_after_shutdown();
+		$this->crash();
 		$this->assertFalse( $this->is_planned() );
 		$this->assertTrue( $this->is_check_planned() );
 
 		update_option( 'rop_sharing_restart.lock', time() - 301, false );
-		$this->cron->restart_after_shutdown();
+		$this->crash();
 		$this->assertTrue( $this->is_planned() );
+	}
+
+	/**
+	 * A fatal error in an action of another plugin says nothing about the sharing job.
+	 */
+	public function test_other_actions_are_ignored() {
+		$this->cron->record_activity();
+		$this->crash( 'other_plugin_action' );
+		$this->assertFalse( $this->is_planned() );
+		$this->assertFalse( $this->is_check_planned() );
+	}
+
+	/**
+	 * When the task cannot be planned, the log does not say that sharing started, and a later check tries again.
+	 */
+	public function test_failed_restart_is_tried_again() {
+		add_filter(
+			'pre_schedule_event',
+			static function ( $answer, $event ) {
+				return Rop_Cron_Helper::CRON_NAMESPACE === $event->hook ? false : $answer;
+			},
+			10,
+			2
+		);
+		$this->cron->restart_lost_task();
+
+		$this->assertSame( array(), ( new Rop_Logger() )->get_logs() );
+		$this->assertTrue( $this->is_check_planned() );
 	}
 
 	/**
@@ -223,7 +266,7 @@ class Test_RopRestartSharing extends WP_UnitTestCase {
 	 */
 	public function test_planned_task_is_left_alone() {
 		wp_schedule_event( time() + 200, '5min', Rop_Cron_Helper::CRON_NAMESPACE );
-		$this->cron->restart_after_shutdown();
+		$this->crash();
 		$this->assertSame( time() + 200, wp_next_scheduled( Rop_Cron_Helper::CRON_NAMESPACE ) );
 		$this->assertSame( array(), ( new Rop_Logger() )->get_logs() );
 	}
@@ -234,7 +277,7 @@ class Test_RopRestartSharing extends WP_UnitTestCase {
 	public function test_task_in_wp_cron_is_not_doubled() {
 		wp_schedule_event( time() + 200, '5min', Rop_Cron_Helper::CRON_NAMESPACE );
 		$this->cron->tasks = array();
-		$this->cron->restart_after_shutdown();
+		$this->crash();
 		$this->assertSame( array(), ( new Rop_Logger() )->get_logs() );
 	}
 
@@ -246,6 +289,11 @@ class Test_RopRestartSharing extends WP_UnitTestCase {
 		$this->cron->record_activity();
 		$this->cron->restart_lost_task();
 		$this->assertFalse( $this->is_check_planned() );
+
+		// The check that runs now still counts as scheduled, but must plan the next one.
+		add_action( Rop_Cron_Helper::CRON_NAMESPACE_CHECK, array( $this->cron, 'restart_lost_task' ) );
+		do_action( Rop_Cron_Helper::CRON_NAMESPACE_CHECK );
+		$this->assertTrue( $this->is_check_planned() );
 	}
 
 	/**
@@ -255,11 +303,14 @@ class Test_RopRestartSharing extends WP_UnitTestCase {
 		$cron = new Rop_Cron_Helper();
 		$cron->record_activity();
 		$cron->restart_lost_task();
-		$cron->restart_after_shutdown();
 
 		$this->assertFalse( $this->is_planned() );
 		$this->assertFalse( $this->is_check_planned() );
 		$this->assertFalse( get_option( Rop_Cron_Helper::LAST_ACTIVITY_OPTION ) );
+
+		$cron->remove_cron();
+		$cron->create_cron( false );
+		$this->assertTrue( $this->is_planned(), 'The job plans itself on WP-Cron as before.' );
 	}
 
 	/**
