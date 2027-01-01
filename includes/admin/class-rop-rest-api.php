@@ -26,7 +26,8 @@ class Rop_Rest_Api {
 	 * The fields that `api()` checks before it runs a request.
 	 *
 	 * The types are `string` (text or a number, not empty), `array`, `account` (an account ID), `value` (anything but a list or null)
-	 * and `any` (anything but null). A question mark marks a field that may be left out or empty.
+	 * and `any` (anything but null). A question mark marks a field that may be left out or null.
+	 * An optional `?string` may also be empty.
 	 */
 	const REQUEST_FIELDS = array(
 		'add_account_bluesky'      => array( 'identifier' => '?string', 'password' => '?string' ),
@@ -34,7 +35,7 @@ class Rop_Rest_Api {
 		'add_account_telegram'     => array( 'chat_id' => '?string', 'access_token' => '?string' ),
 		'authenticate_service'     => array( 'service' => 'string' ),
 		'exclude_post'             => array( 'post_id' => 'any', 'exclude' => 'value' ),
-		'exclude_post_batch'       => array( 'post_types' => '?array', 'taxonomies' => '?array', 'search' => '?string', 'exclude' => '?value' ),
+		'exclude_post_batch'       => array( 'post_types' => '?array', 'taxonomies' => '?array', 'search' => 'string', 'exclude' => '?value' ),
 		'get_posts'                => array( 'post_types' => '?array', 'taxonomies' => '?array', 'search_query' => '?string', 'exclude' => '?value', 'show_excluded' => '?value', 'page' => '?value' ),
 		'get_service_sign_in_url'  => array( 'service' => 'string', 'credentials' => '?array' ),
 		'get_shortner_credentials' => array( 'short_url_service' => '?string' ),
@@ -188,6 +189,14 @@ class Rop_Rest_Api {
 		foreach ( array( $data['credentials'] ?? null, $data['pages']['credentials'] ?? null ) as $credentials ) {
 			if ( is_array( $credentials ) && array_filter( $credentials, 'is_array' ) ) {
 				return 'credentials';
+			}
+		}
+
+		if ( is_array( $data['taxonomies'] ?? null ) ) {
+			foreach ( $data['taxonomies'] as $taxonomy ) {
+				if ( ! is_array( $taxonomy ) || ! isset( $taxonomy['value'] ) ) {
+					return 'taxonomies';
+				}
 			}
 		}
 
@@ -718,7 +727,7 @@ class Rop_Rest_Api {
 	 * @return RopRestResponse
 	 */
 	private function exclude_post_batch( $data ) {
-		$search          = sanitize_text_field( $data['search'] ?? '' );
+		$search          = sanitize_text_field( $data['search'] );
 		$post_selector   = new Rop_Posts_Selector_Model();
 		$available_posts = $post_selector->get_posts( $data['post_types'] ?? null, $data['taxonomies'] ?? null, $data['exclude'] ?? null, $search, false, false );
 		$post_ids        = wp_list_pluck( $available_posts, 'value' );
@@ -1096,7 +1105,7 @@ class Rop_Rest_Api {
 				$required = array( 'client_id', 'client_secret' );
 			}
 			foreach ( $required as $key ) {
-				if ( ! is_string( $credentials[ $key ] ?? null ) || '' === trim( $credentials[ $key ] ) ) {
+				if ( ! is_string( $credentials[ $key ] ?? null ) || empty( trim( $credentials[ $key ] ) ) ) {
 					return $this->invalid_field_response( $key, array( 'url' => '' ) );
 				}
 			}

@@ -92,7 +92,9 @@ class Test_RopApiRequestFields extends WP_UnitTestCase {
 
 		return $cases + array(
 			'remove_account with a malformed ID'       => array( 'remove_account', array( 'account_id' => 'invalid' ), 'account_id' ),
-			'exclude_post_batch with text post types'  => array( 'exclude_post_batch', array( 'post_types' => 'post', 'search' => '' ), 'post_types' ),
+			'exclude_post_batch with text post types'  => array( 'exclude_post_batch', array( 'post_types' => 'post', 'search' => 'x' ), 'post_types' ),
+			'exclude_post_batch without a search'      => array( 'exclude_post_batch', array(), 'search' ),
+			'exclude_post_batch with text taxonomies'  => array( 'exclude_post_batch', array( 'search' => 'x', 'taxonomies' => array( 'category' ), 'exclude' => false ), 'taxonomies' ),
 			'exclude_post_batch with a list search'    => array( 'exclude_post_batch', array( 'post_types' => array(), 'search' => $list ), 'search' ),
 			'save_post_format without data'            => array( 'save_post_format', array( 'account_id' => $id, 'service' => 'twitter' ), 'data' ),
 			'save_post_format without service'         => array( 'save_post_format', array( 'account_id' => $id, 'data' => array() ), 'service' ),
@@ -140,6 +142,7 @@ class Test_RopApiRequestFields extends WP_UnitTestCase {
 			'linkedin'   => array( 'linkedin', array( 'secret' => 'x' ), 'client_id' ),
 			'mastodon'   => array( 'mastodon', array( 'foo' => 'bar' ), 'md_domain' ),
 			'pinterest'  => array( 'pinterest', array( 'foo' => 'bar' ), 'app_id' ),
+			'pinterest 0' => array( 'pinterest', array( 'app_id' => '0', 'secret' => 'x' ), 'app_id' ),
 			'tumblr'     => array( 'tumblr', array( 'consumer_key' => '' ), 'consumer_key' ),
 			'x oauth1'   => array( 'twitter', array( 'consumer_key' => 'x' ), 'consumer_secret' ),
 			'x oauth2'   => array( 'twitter', array( 'client_id' => 'x' ), 'client_secret' ),
