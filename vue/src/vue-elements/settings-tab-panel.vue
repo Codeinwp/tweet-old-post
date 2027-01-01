@@ -547,6 +547,42 @@
         </div>
         <span class="divider" />
 
+        <!-- Settings added by other plugins -->
+        <template v-for="field in extraSettings">
+          <div
+            :key="field.id"
+            class="columns py-2"
+          >
+            <div class="column col-6 col-sm-12 vertical-align rop-control">
+              <b><label :for="'rop-extra-' + field.id">{{ field.label }}</label></b>
+              <p class="text-gray">
+                {{ field.description }}
+              </p>
+            </div>
+            <div class="column col-6 col-sm-12 vertical-align text-left rop-control">
+              <div class="form-group">
+                <select
+                  :id="'rop-extra-' + field.id"
+                  v-model="extra_values[field.id]"
+                  class="form-select"
+                >
+                  <option
+                    v-for="(name, value) in field.options"
+                    :key="value"
+                    :value="value"
+                  >
+                    {{ name }}
+                  </option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <span
+            :key="field.id + '-divider'"
+            class="divider"
+          />
+        </template>
+
         <!-- tracking -->
         <div class="columns py-2">
           <div class="column col-6 col-sm-12 vertical-align rop-control">
@@ -614,6 +650,8 @@
                 upsell_link: ropApiSettings.upsell_link,
                 is_loading: false,
                 is_taxonomy_message: false,
+                /** @type {Record<string, string>} */
+                extra_values: Object.fromEntries(this.$store.state.extra_settings.map(({id, value}) => [id, value])),
                 /**
                  * @category New Cron System
                  */
@@ -627,6 +665,9 @@
         computed: {
             generalSettings: function () {
                 return this.$store.state.generalSettings
+            },
+            extraSettings: function () {
+                return this.$store.state.extra_settings
             },
             isPro: function () {
                 return (this.$store.state.license >= 1);
@@ -818,7 +859,8 @@
           instant_share_default: this.generalSettings.instant_share_default,
           housekeeping: this.generalSettings.housekeeping,
           remove_invalid_characters: this.generalSettings.remove_invalid_characters,
-          tracking: this.generalSettings.tracking
+          tracking: this.generalSettings.tracking,
+          extra_settings: { ...this.extra_values }
         };
 
 				this.$store.dispatch('fetchAJAXPromise', {
@@ -828,6 +870,7 @@
 				}).then(response => {
 					this.is_loading = false;
 					this.$log.info('Successfully saved general settings.');
+					this.$store.commit('extraSettingsSaved', savedSettings.extra_settings);
 
           const ignoredKeys = [
             'available_post_types',
@@ -837,7 +880,7 @@
             'selected_taxonomies',
           ];
 
-          const trackingPayload = Object.entries(savedSettings)
+          const trackingPayload = Object.entries({ ...savedSettings, ...savedSettings.extra_settings })
             .map(([key, value]) => {
               if( 'selected_post_types' === key ) {
                 value = value.map( postType => postType.value ).join( ',' );

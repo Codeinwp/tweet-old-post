@@ -510,7 +510,14 @@ class Rop_Posts_Selector_Model extends Rop_Model_Abstract {
 		// Helps in preventing the same post from being added to the queue over and over again
 		$results_count = count( $results );
 
-		if ( $results_count <= 1 && $this->settings->get_more_than_once() ) {
+		/**
+		 * Filters whether the shared posts can be shared again while one post is still waiting.
+		 *
+		 * @param bool $restart Return false to wait until every post was shared.
+		 */
+		$restart_early = apply_filters( 'rop_restart_before_last_post', true );
+
+		if ( $results_count <= 1 && $restart_early && $this->settings->get_more_than_once() ) {
 
 			$this->clear_buffer( $account_id );
 			$results = $this->query_results( $account_id, $post_types, $tax_queries, $excluded_by_user );
@@ -606,6 +613,12 @@ class Rop_Posts_Selector_Model extends Rop_Model_Abstract {
 			add_filter( 'posts_where', array( $this, 'filter_keyword_where' ), 10, 2 );
 		}
 
+		/**
+		 * Filters the query that selects the posts to share.
+		 *
+		 * @param array<string, mixed> $args The WP_Query arguments. The query must return post IDs.
+		 */
+		$args  = apply_filters( 'rop_posts_query_args', $args );
 		$query = new WP_Query( $args );
 
 		if ( ! empty( $keywords ) ) {

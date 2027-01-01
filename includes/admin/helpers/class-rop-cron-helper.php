@@ -421,7 +421,14 @@ class Rop_Cron_Helper {
 		 * Clear buffer for all accounts.
 		 */
 		$selector = new Rop_Posts_Selector_Model();
-		$selector->clear_buffer();
+		/**
+		 * Filters whether the lists of shared posts are kept when sharing starts.
+		 *
+		 * @param bool $keep Return true to continue after the posts that were already shared.
+		 */
+		if ( ! apply_filters( 'rop_keep_shared_posts', false ) ) {
+			$selector->clear_buffer();
+		}
 		/**
 		 * Clear all blocked posts.
 		 */

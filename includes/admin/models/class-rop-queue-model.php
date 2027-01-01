@@ -234,6 +234,14 @@ class Rop_Queue_Model extends Rop_Model_Abstract {
 			// Normalizes the array keys so next available posts can go to the bottom of the Sharing Queue (stack)
 			$account_queue = array_values( $account_queue );
 
+			/**
+			 * Filters the queue of an account before its free places are filled.
+			 *
+			 * @param list<array<int, int>> $account_queue The post IDs of each event, in the order of the events. An event without posts is a free place.
+			 * @param int                   $no_of_posts   The number of posts of an event.
+			 */
+			$account_queue = apply_filters( 'rop_queue_before_fill', $account_queue, $no_of_posts );
+
 			$normalized_queue[ $account_id ] = array();
 
 			$post_pool = '';
@@ -275,12 +283,23 @@ class Rop_Queue_Model extends Rop_Model_Abstract {
 					if ( empty( $post_pool ) ) {
 						break;
 					}
-					$rand_key      = rand( 0, count( $post_pool ) - 1 );
-					// Grab a random post id from the pool to add to the queue.
-					$post_id       = $post_pool[ $rand_key ];
+					$rand_key = rand( 0, count( $post_pool ) - 1 );
+
+					/**
+					 * Filters the post that fills the next place in the queue.
+					 *
+					 * @param int             $post_id   A random post of the pool. Return 0 to leave the place empty.
+					 * @param array<int, int> $post_pool The posts to choose from, in the order of their query.
+					 * @param list<int>       $queued    The posts that are already in the queue of the account.
+					 */
+					$post_id  = apply_filters( 'rop_queue_next_post', $post_pool[ $rand_key ], $post_pool, array_merge( $event_queue, ...$account_queue, ...$normalized_queue[ $account_id ] ) );
+					$pool_key = array_search( $post_id, $post_pool, true );
+					if ( false === $pool_key ) {
+						break;
+					}
 
 					$event_queue[] = $post_id;
-					unset( $post_pool[ $rand_key ] );
+					unset( $post_pool[ $pool_key ] );
 
 					$post_pool = array_values( $post_pool );
 					$i++;
