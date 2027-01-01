@@ -37,6 +37,21 @@ class Test_RopFacebookPageEntry extends WP_UnitTestCase {
 	}
 
 	/**
+	 * A sign-in without a chosen Page says what is missing, in the response and in the log.
+	 */
+	public function test_asks_for_a_page_when_none_was_chosen(): void {
+		$request = new WP_REST_Request( 'POST', '/example' );
+		$request->set_param( 'req', 'add_account_fb' );
+		$request->set_body( wp_json_encode( array( 'id' => base64_encode( serialize( '1' ) ), 'pages' => array() ) ) );
+
+		$response = ( new Rop_Rest_Api() )->api( $request );
+
+		$expected = 'To connect Facebook, choose at least one Page. If you do not have a Page yet, create one on Facebook first.';
+		$this->assertSame( array( 'success' => false, 'error' => $expected ), $response['data'] );
+		$this->assertSame( $expected, ( new Rop_Logger() )->get_logs()[0]['message'] );
+	}
+
+	/**
 	 * Payloads that each add-account service rejects.
 	 *
 	 * An array id is now rejected by the page-entry check instead of throwing,
