@@ -297,7 +297,7 @@ class Rop_Post_Format_Helper {
 			$base_content = $content_helper->token_truncate( $base_content, $max_length );
 		}
 		$response = array(
-			'display_content' => $base_content,
+			'display_content' => rtrim( $base_content, ' ' ),
 			'hashtags'        => $hashtags,
 		);
 
@@ -827,7 +827,7 @@ class Rop_Post_Format_Helper {
 			return $content;
 		}
 
-		if ( 'custom_content' === $this->post_format['post_content'] || '' === $content ) {
+		if ( 'custom_content' === $this->post_format['post_content'] ) {
 			return $this->post_format['custom_text'];
 		}
 

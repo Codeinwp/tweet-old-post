@@ -264,10 +264,22 @@ class Test_RopPostFormat extends WP_UnitTestCase {
 	 * @covers Rop_Post_Format_Helper::build_content
 	 */
 	public function test_line_breaks_leave_room_for_the_link() {
-		$text = str_repeat( 'a', 255 );
-		$post = $this->format_post_with( array( 'custom_text' => $text . "\n\n", 'custom_text_pos' => 'end', 'maximum_length' => 280, 'include_link' => true ), '' );
+		$text = str_repeat( 'a', 253 );
+		$post = $this->format_post_with( array( 'custom_text' => $text . "\n\n", 'custom_text_pos' => 'end', 'maximum_length' => 280, 'include_link' => true ), 'A' );
 
-		$this->assertSame( $text, $post['content'] );
+		$this->assertSame( 'A ' . $text, $post['content'] );
+	}
+
+	/**
+	 * Line breaks that would push the hashtags over the maximum length are removed.
+	 *
+	 * @covers Rop_Post_Format_Helper::build_content
+	 */
+	public function test_line_breaks_leave_room_for_the_hashtags() {
+		$post = $this->format_post_with( array( 'custom_text' => "Extra text\n\n", 'custom_text_pos' => 'end', 'maximum_length' => 19, 'include_link' => false, 'hashtags' => 'common-hashtags', 'hashtags_common' => 'news', 'hashtags_length' => 10 ), 'A' );
+
+		$this->assertSame( ' #news', $post['hashtags'] );
+		$this->assertSame( 'A Extra text', $post['content'] );
 	}
 
 	/**
