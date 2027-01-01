@@ -202,7 +202,11 @@ class Rop_Share_History_Model {
 	 * @return RopShareHistory
 	 */
 	private static function get_history( string $account_id ): array {
-		/** @var RopShareHistory|false $history Only written by add(). */
+		/**
+		 * Only add() writes the option.
+		 *
+		 * @var RopShareHistory|false $history
+		 */
 		$history = get_option( self::get_option_name( $account_id ) );
 
 		return is_array( $history ) ? $history : array(
