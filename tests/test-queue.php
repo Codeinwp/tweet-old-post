@@ -115,6 +115,34 @@ class Test_RopQueue extends WP_UnitTestCase {
 	}
 
 	/**
+	 * The status says whether the queue is empty, and the countdown requests do not touch the queue.
+	 *
+	 * @covers Rop_Rest_Api::api
+	 */
+	public function test_status_reports_an_empty_queue() {
+		( new Rop_Settings_Model() )->save_settings( array( 'minimum_post_age' => 100 ) );
+		self::factory()->post->create( array( 'post_date' => gmdate( 'Y-m-d H:i:s', time() - 60 * DAY_IN_SECONDS ) ) );
+		$api  = new Rop_Rest_Api();
+		$send = static function ( array $body ) use ( $api ): array {
+			$request = new WP_REST_Request( 'POST', '/tweet-old-post/v8/api' );
+			$request->set_param( 'req', 'manage_cron' );
+			$request->set_body( wp_json_encode( $body ) );
+			return $api->api( $request )['data'];
+		};
+
+		$this->assertTrue( $send( array( 'action' => 'start' ) )['nothing_to_share'] );
+
+		( new Rop_Settings_Model() )->save_settings( array( 'minimum_post_age' => 30 ) );
+		$before = get_option( 'rop_queue' );
+		$this->assertArrayNotHasKey( 'nothing_to_share', $send( array() ) );
+		$this->assertSame( $before, get_option( 'rop_queue' ) );
+		$this->assertFalse( $send( array( 'action' => 'status' ) )['nothing_to_share'] );
+
+		Rop_Cron_Helper::clear_scheduled_hook( Rop_Cron_Helper::CRON_NAMESPACE );
+		$this->assertFalse( $send( array( 'action' => 'status' ) )['nothing_to_share'] );
+	}
+
+	/**
 	 * Testing the queue model.
 	 *
 	 * @since   8.0.0

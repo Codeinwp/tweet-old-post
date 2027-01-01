@@ -157,7 +157,7 @@
 				this.is_loading = true;
 				this.$store.dispatch('fetchAJAXPromise', {req: 'get_queue', data: {force: force}}).then(response => {
 					this.is_loading = false;
-					this.$store.dispatch('fetchAJAX', {req: 'manage_cron'});
+					this.$store.dispatch('fetchAJAX', {req: 'manage_cron', data: {action: 'status'}});
 				}, error => {
 					this.is_loading = false;
 					Vue.$log.error('Got nothing from server. Prompt user to check internet connection and try again', error)

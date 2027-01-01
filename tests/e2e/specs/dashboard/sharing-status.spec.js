@@ -8,9 +8,20 @@ test.describe('Sharing status', () => {
 		await ropUtils.seedAccount();
 	});
 
-	test.afterEach(async ({ page }) => {
-		await page.unrouteAll({ behavior: 'ignoreErrors' });
-	});
+	/**
+	 * Publish a post some days ago.
+	 *
+	 * @param {import('@wordpress/e2e-test-utils-playwright').RequestUtils} requestUtils Request utils.
+	 * @param {number} days The age of the post in days.
+	 * @return {Promise<void>}
+	 */
+	const createPost = async (requestUtils, days) => {
+		await requestUtils.createPost({
+			title: 'Old post',
+			status: 'publish',
+			date_gmt: new Date(Date.now() - days * 24 * 3600 * 1000).toISOString(),
+		});
+	};
 
 	/**
 	 * Open the dashboard and start sharing.
@@ -31,10 +42,13 @@ test.describe('Sharing status', () => {
 		await expect(button).toContainText('Stop');
 	};
 
-	test('says that there is nothing to share when no post matches the settings', async ({
+	test('says that there is nothing to share until a post matches the settings', async ({
 		page,
 		admin,
+		requestUtils,
 	}) => {
+		// The default minimum age is 30 days.
+		await createPost(requestUtils, 10);
 		await startSharing(page, admin);
 
 		const sidebar = page.locator('.sidebar');
@@ -42,7 +56,17 @@ test.describe('Sharing status', () => {
 		await expect(
 			sidebar.getByText('no post is waiting to be shared')
 		).toBeVisible();
+		// The countdown would appear with the next tick of the clock.
+		await page.waitForTimeout(2000);
 		await expect(sidebar.getByText('Next share')).toHaveCount(0);
+
+		await page.getByText('General Settings').click();
+		await page.locator('#min_post_age').fill('0');
+		await page.getByRole('button', { name: 'Save' }).click();
+		await expect(
+			sidebar.getByText('Status: Sharing to Accounts')
+		).toBeVisible();
+		await expect(sidebar.getByText('Next share')).toBeVisible();
 	});
 
 	test('says that it is sharing when a post is queued', async ({
@@ -50,18 +74,14 @@ test.describe('Sharing status', () => {
 		admin,
 		requestUtils,
 	}) => {
-		const lastMonth = new Date(Date.now() - 40 * 24 * 3600 * 1000);
-		await requestUtils.createPost({
-			title: 'Queued post',
-			status: 'publish',
-			date_gmt: lastMonth.toISOString(),
-		});
+		await createPost(requestUtils, 40);
 		await startSharing(page, admin);
 
 		const sidebar = page.locator('.sidebar');
 		await expect(
 			sidebar.getByText('Status: Sharing to Accounts')
 		).toBeVisible();
+		await expect(sidebar.getByText('Next share')).toBeVisible();
 		await expect(sidebar.getByText('Nothing to Share')).toHaveCount(0);
 	});
 });
